@@ -1256,6 +1256,51 @@ fechamento.
     não existe); (b) estudos sobre volume de informação por resposta
     e quebra em blocos digeríveis. Resultados a registrar no plano;
     solução consolidada ao fim do teste.
+  - **Pesquisa web (2026-10-05, 2 buscas, 13 fontes identificadas,
+    6 principais)** — tema A, contextualização (conceito: falha de
+    grounding / common ground, Clark; curse of knowledge):
+    - Shaikh et al. 2024 (arXiv 2503.13975): LLMs 3x menos propensas
+      a clarificar e 16x menos a fazer follow-up que humanos; 45% das
+      respostas de assistentes são over-responses; falha de grounding
+      no início da conversa triplica a chance de falha seguinte
+      (confirma o efeito cascata relatado).
+    - Benchmark common ground human-AI (arXiv 2602.21337): padrões
+      prejudiciais incluem respostas longas de turno único, ônus de
+      alinhamento jogado no humano, falha em atualizar suposições
+      após reparo.
+    - Tolzin & Janson 2025 (Internet Research, revisão sistemática,
+      38 artigos): 5 mecanismos de common ground em agentes
+      conversacionais (embodiment, social features, joint action,
+      knowledge base, mental model).
+    - Sterken & Kirkpatrick 2024 (Phil. Phenom. Research): LLMs sem
+      "pragmatic anchoring"; mitigação por negociação explícita de
+      contexto e verificação ("o que você acha que é meu objetivo
+      aqui?").
+    - tema B, volume de informação:
+    - Spoken conversational search (2025, N=139, NASA-TLX): resposta
+      curta reduz carga cognitiva em tarefa simples; em tarefa
+      complexa fragmenta e gera mais queries; recomendação:
+      estratégia adaptativa (resposta longa seguida de sumário).
+    - Not Too Short, Not Too Long (arXiv 2603.06878, N=24):
+      comprimento médio é o ponto ótimo para o humano detectar erro;
+      curto demais ou longo demais induzem o humano a seguir resposta
+      errada.
+    - Information overload em agentes (CHIIR 2026, n=50): sobrecarga
+      correlaciona com detalhe irrelevante e excesso; coping mais
+      comum do usuário: perguntar de novo (64%).
+    - Adapt AI (Creativity & Cognition 2026): valor está em
+      reestruturar (hierarquia, resposta-concreta-primeiro,
+      progressive disclosure), não em encurtar; toggle
+      original/adaptado preserva agência.
+    - Steyvers et al. 2025 (Nature Machine Intelligence): viés de
+      comprimento — explicação mais longa aumenta a confiança do
+      humano sem aumentar acurácia (falsa confiança).
+    - Síntese cruzada: os dois problemas relatados são faces do
+      mesmo fenômeno (falha de grounding + over-informativeness);
+      literatura valida blocos progressivos e sugere refinamentos:
+      resposta-concreta-primeiro, adaptação à complexidade da
+      decisão, declaração explícita do contexto lido, follow-up de
+      entendimento.
   - Decisão do humano (2026-10-05): registrar sem ajuste de regra
     agora; soluções serão pensadas de forma consolidada ao fim do
     teste. Pendências acumuladas para consolidação: (a) reforço da
