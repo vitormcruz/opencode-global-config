@@ -1295,12 +1295,40 @@ fechamento.
     - Steyvers et al. 2025 (Nature Machine Intelligence): viés de
       comprimento — explicação mais longa aumenta a confiança do
       humano sem aumentar acurácia (falsa confiança).
-    - Síntese cruzada: os dois problemas relatados são faces do
-      mesmo fenômeno (falha de grounding + over-informativeness);
-      literatura valida blocos progressivos e sugere refinamentos:
-      resposta-concreta-primeiro, adaptação à complexidade da
-      decisão, declaração explícita do contexto lido, follow-up de
+    - Síntese cruzada: os dois problemas relatados são faces do mesmo
+      fenômeno (falha de grounding + over-informativeness); literatura
+      valida blocos progressivos e sugere refinamentos:
+      resposta-concreta-primeiro, adaptação à complexidade da decisão,
+      declaração explícita do contexto lido, follow-up de
       entendimento.
+    - Tradução por estudo (o que manda fazer / quando / onde
+      aplicaria aqui; detalhes na conversa e nos papers):
+      1. Shaikh/RIFTS: clarificar quando o pedido está
+         subespecificado; follow-up para avançar em colaboração;
+         NADA quando bem especificado (withhold). Destino: triagem da
+         skill + regra global.
+      2. Benchmark CG (2602.21337): instrumento de medição, sem
+         instrução direta; valida o diagnóstico (padrões ruins:
+         resposta longa de turno único, ônus no humano).
+      3. Tolzin & Janson: panorama (5 mecanismos); mapa, não ação.
+      4. Sterken: declarar a leitura do contexto antes de agir;
+         apontar ambiguidade; verificação pontual em decisão crítica.
+         Destino: skill (declaração antes de propor).
+      5. SCS 139: comprimento adaptativo; tarefa simples resposta
+         curta; complexa resposta completa COM sumário no fim. Destino:
+         Concisão no AGENTS.base.md.
+      6. NotTooShort: mirar o meio; extremos (muito curto/longo)
+         degradam a detecção de erro. Destino: calibração da Concisão
+         (direção, sem número rígido).
+      7. CHIIR IO: sumário ao fim de resposta inevitavelmente longa;
+         cortar detalhe irrelevante (o correlato mais forte de
+         sobrecarga). Destino: Concisão.
+      8. Adapt AI: conclusão concreta primeiro; profundidade sob
+         demanda; camada de UI não existente aqui. Destino:
+         apresentação de propostas (skill/agente).
+      9. Steyvers: expressar incerteza calibrada; comprimento maior
+         infla confiança do humano sem precisão. Destino: regra nova
+         candidata (global).
   - Decisão do humano (2026-10-05): registrar sem ajuste de regra
     agora; soluções serão pensadas de forma consolidada ao fim do
     teste. Pendências acumuladas para consolidação: (a) reforço da
