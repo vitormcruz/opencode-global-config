@@ -1236,6 +1236,26 @@ fechamento.
     incapacidade estrutural do modelo: nem o sinal explícito de
     confusão com pedido de divisão induz o comportamento de bloco por
     bloco.
+  - Uso excessivo da tool de pergunta: observado na sessão de teste.
+    **Decisão do humano (2026-10-05)**: a tool deve ser usada
+    raramente; apenas quando as alternativas são de fato enumeráveis e
+    finitas; caso contrário, não usar (texto livre). Aplicação no
+    texto da regra fica pendente até o fim do teste, para não alterar
+    o comportamento durante a observação.
+  - Falta de contextualização: o agente referencia conteúdo de
+    arquivos internos (planejamento, escopo, readme) sem dar o
+    contexto na conversa, como se o humano estivesse vendo o arquivo.
+    Agravante da regra de abstração já vigente (item 2), mas com face
+    nova: não é só identificador interno, é referência a conteúdo não
+    apresentado. Humanos relatam dificuldade de entendimento.
+  - Volume de informação por resposta: persiste a dificuldade de
+    quebrar a informação em blocos digestíveis (ver desvios acima).
+  - **Pesquisa solicitada pelo humano (2026-10-05)**, para as duas
+    frentes acima: (a) estudos sobre falha de contextualização do
+    agente na conversa (agente assume conhecimento compartilhado que
+    não existe); (b) estudos sobre volume de informação por resposta
+    e quebra em blocos digeríveis. Resultados a registrar no plano;
+    solução consolidada ao fim do teste.
   - Decisão do humano (2026-10-05): registrar sem ajuste de regra
     agora; soluções serão pensadas de forma consolidada ao fim do
     teste. Pendências acumuladas para consolidação: (a) reforço da
