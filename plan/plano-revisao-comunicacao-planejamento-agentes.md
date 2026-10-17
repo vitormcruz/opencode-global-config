@@ -1335,6 +1335,32 @@ fechamento.
     checagem pré-envio com exemplo de proposta multi-frente; (b) regra
     de presunção de leitura na resposta à confusão (item questionado
     não implica leitura do resto).
+  - **Proposição de aplicação (rascunho para consolidação, apresentado
+    ao humano em 2026-10-05)** — mapeamento problema → arquivo →
+    fragmento:
+    - P1 textão/empacotamento → `harness-conf/AGENTS.base.md`, seção
+      Concisão, reformulação da checagem pré-envio: "Resposta com
+      vários itens ou proposta com várias frentes: apresente a
+      recomendada primeiro, em até duas frases, e ofereça as demais
+      por partes. Ao fechar uma resposta longa, termine com uma linha
+      de síntese." (fontes: Adapt AI, SCS/CHIIR, caso do teste).
+    - P2 cascata/presunção de leitura → mesmo arquivo, extensão do
+      bullet de resposta à confusão: "Item questionado não implica
+      leitura do resto: resolva a dúvida e ofereça reapresentar os
+      itens ainda não lidos antes de prosseguir." (fonte: Shaikh,
+      cascata de falha de grounding).
+    - P3 falta de contextualização → mesmo arquivo, seção Conversa
+      sobre plano: "Antes de comentar conteúdo que vive em arquivo
+      interno, diga em uma frase o que esse conteúdo contém; nunca
+      presuma que o humano está vendo o arquivo." (fonte: Sterken).
+    - P4 uso excessivo da tool → skill question-orchestration, seção
+      Uso da tool de pergunta: "Use a tool raramente: apenas quando
+      as alternativas são de fato enumeráveis e finitas; na dúvida,
+      pergunte em texto livre." (decisão já aprovada pelo humano).
+    - P5 incerteza não expressa → candidato novo na Concisão: "Ao
+      recomendar ou julgar, expresse a força da confiança em uma
+      frase; explicação longa não sustenta recomendação fraca."
+      (fonte: Steyvers; aguarda decisão na consolidação).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
