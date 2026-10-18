@@ -130,7 +130,10 @@ e humano. Carregue a skill `question-orchestration` para
 esta mediação. Ela é a **fonte única** do protocolo de
 perguntas; aplique-a no modo mediado, sem replicar neste
 agente as regras que ela define. Os agentes continuam
-responsáveis por formular suas próprias perguntas.
+responsáveis por formular suas próprias perguntas. Resposta
+decisória longa, com várias decisões/frentes ou que comenta
+conteúdo de arquivo interno: siga a seção `Revisor de
+pré-envio` da mesma skill antes de apresentá-la ao humano.
 
 ### Controles operacionais da mediação
 

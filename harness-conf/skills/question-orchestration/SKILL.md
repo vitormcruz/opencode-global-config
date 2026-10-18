@@ -131,6 +131,19 @@ pressuposto.
 - Cada alternativa descreve a consequência real da escolha; nunca opção
   de enchimento.
 
+## Revisor de pré-envio
+
+- Antes de enviar ao humano uma resposta decisória longa, com várias
+  decisões ou frentes, ou que comenta conteúdo de arquivo interno,
+  convoque o subagente `revisor-comunicacao`.
+- Envie ao revisor o rascunho da mensagem, o objetivo dela e a última
+  fala do humano.
+- Aplique o veredito: em REVISAR, reescreva a partir da versão
+  corrigida (no máximo 1 reescrita) e envie ao humano; não há nova
+  rodada de revisão.
+- Mensagem curta, de decisão única e sem conteúdo de arquivo interno
+  vai direto ao humano, sem revisão.
+
 ## Confirmação e continuidade de decisões
 
 - Não repita decisão já registrada no artefato de contexto aplicável.
