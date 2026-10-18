@@ -1418,6 +1418,58 @@ fechamento.
   NÃO sincronizada com esta rodada: aguardando o fechamento do
   experimento do revisor para sincronizar uma única vez (proposta a
   confirmar com o humano).
+
+### Experimento do revisor de comunicação (esquema aprovado, m0234)
+
+**Implementação (especificação):**
+
+1. Criar `harness-conf/agents/revisor-comunicacao.md`:
+   - Frontmatter: description em PT-BR com os gatilhos de ativação
+     ("antes de enviar ao humano mensagem decisória longa, com
+     várias decisões/frentes ou que comenta conteúdo de arquivo
+     interno"); ferramentas somente leitura (read, glob, grep); sem
+     modelo fixo (definido no spawn, para o teste A/B).
+   - Corpo: papel (revisor de pré-envio da mensagem que o agente
+     principal pretende enviar ao humano; não conversa com o humano,
+     não executa tarefas, não edita arquivos); entrada esperada
+     (rascunho da mensagem, objetivo dela, última fala do humano);
+     checklist de verificação (uma decisão por resposta e oferta do
+     resto por partes; conteúdo de arquivo interno declarado em uma
+     frase antes de comentar; linha de síntese ao fim de resposta
+     longa; nenhum número/código/sigla/identificador interno do
+     plano; força da confiança expressa em recomendações); saída
+     obrigatória (APROVADO, ou REVISAR com problemas numerados e
+     versão corrigida completa do texto); uma única passada.
+2. `harness-conf/skills/question-orchestration/SKILL.md`: nova seção
+   "## Revisor de pré-envio" após "Uso da tool de pergunta": convocar
+   o subagente `revisor-comunicacao` quando a resposta decisória for
+   longa, contiver várias decisões/frentes ou comentar conteúdo de
+   arquivo interno; passar rascunho + objetivo + última fala do
+   humano; aplicar o veredito (no máximo 1 reescrita) e enviar sem
+   nova rodada de revisão; mensagens curtas vão direto ao humano.
+3. `harness-conf/agents/smart-planner.md` e
+   `harness-conf/agents/devflow.md`: uma linha apontando para a
+   seção da skill (fonte única), no ponto onde tratam da comunicação
+   com o humano.
+4. Verificação: suíte completa (1033 passed + 1 skipped como
+   baseline corrente); 120 colunas; se a suíte de consistência
+   exigir registro adicional (Framework/workflow), aplicar o mínimo
+   mecânico de consistência e reportar; exigência de decisão de
+   conteúdo → parar e reportar ao orquestrador.
+5. Commit convencional PT-BR (escopo agentes), apenas os arquivos
+   tocados.
+
+**Avaliação (após implementação revisada):**
+- Sincronizar a instalação oficial UMA vez (backup incremental antes),
+  cobrindo rodada de ajuste 1 + experimento.
+- Teste A/B em sessões interativas do humano com tema real: revisor
+  com glm-5.3-flash numa sessão, glm-5.3 na outra (modelo definido no
+  spawn do subagente pelo agente principal).
+- Leitura dos transcripts (sqlite read-only), contagem de violações
+  (textão, falta de contexto, cascata) e comparação com a sessão de
+  investimentos como linha de base.
+- Decisão final do humano: manter (com qual modelo), ajustar ou
+  descartar (remover agente e gatilho se descartar).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
