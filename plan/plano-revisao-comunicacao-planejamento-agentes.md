@@ -1498,6 +1498,9 @@ fechamento.
   **Decisões do humano sobre os achados (2026-10-18)**:
   - Achado 1 (task allow no revisor): APLICAR `task: deny` no
     frontmatter do `revisor-comunicacao.md` (m0242).
+  - Achado 2 (gatilho duplicado em 4 lugares): MANTER como está
+    durante o experimento (saliência); se virar permanente, encolher
+    os apontamentos dos agentes a referência pura à skill (m0246).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
