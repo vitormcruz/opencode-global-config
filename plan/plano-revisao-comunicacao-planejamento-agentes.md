@@ -1494,6 +1494,10 @@ fechamento.
   (decisão posterior), mas pode gerar falsos positivos no REVISAR;
   alimentar a avaliação A/B ou alinhar às exceções. Achados
   pendentes de decisão do humano.
+
+  **Decisões do humano sobre os achados (2026-10-18)**:
+  - Achado 1 (task allow no revisor): APLICAR `task: deny` no
+    frontmatter do `revisor-comunicacao.md` (m0242).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
