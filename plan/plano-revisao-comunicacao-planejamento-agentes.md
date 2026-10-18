@@ -1404,6 +1404,20 @@ fechamento.
   (flash e maior); avaliação em sessão interativa do humano com tema
   real. Esquema detalhado a apresentar ao humano; só após a aplicação
   e a sincronização da instalação.
+
+  **Resultado da rodada de ajuste 1 (2026-10-18)**: aplicada pelo
+  executor (task `ses_eafb48f9cffej0oft6DxdQkdN1`) no commit
+  `7cc8822` (2 arquivos, +16/-4; suíte 1033 passed, 1 skipped de
+  plataforma, 31 deselected — baseline 942 defasado por evolução
+  alheia da suíte, coleta conferida idêntica via stash). Revisão
+  independente (rev, opencode/glm-5.3, task
+  `ses_eaf61bc82ffe2jmLjbxRcV4BV7`): APROVADO SEM RESSALVAS —
+  fidelidade literal nos 4 trechos, posições e ordem corretas,
+  não-regressão (2 arquivos, 0 linhas >120, sem texto revogado),
+  coerência com regras vizinhas, suíte limpa. Instalação oficial AINDA
+  NÃO sincronizada com esta rodada: aguardando o fechamento do
+  experimento do revisor para sincronizar uma única vez (proposta a
+  confirmar com o humano).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
