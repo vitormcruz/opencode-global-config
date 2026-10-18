@@ -1470,6 +1470,30 @@ fechamento.
   investimentos como linha de base.
 - Decisão final do humano: manter (com qual modelo), ajustar ou
   descartar (remover agente e gatilho se descartar).
+
+  **Implementação (2026-10-18)**: commit `ba6c753` (executor
+  `ses_eaf504a72ffeAk0EB2WvcU6Hug`): agente `revisor-comunicacao.md`
+  criado (description com triggers, mode subagent, temperature 0.2,
+  somente leitura via deny de edit/bash/webfetch/websearch/question,
+  sem model fixo; corpo com papel, entrada, checklist 1-5, saída
+  APROVADO/REVISAR, uma passada); seção `## Revisor de pré-envio` na
+  skill (4 bullets, sem duplicar checklist); linha de apontamento em
+  smart-planner (Protocolo Conversacional) e devflow (Função de
+  mediação). Suíte 1033 passed (1 failed flaky de integração no run
+  completo, passou isolado; registrar como sensibilidade ambiental).
+  Revisão independente (rev `ses_eaf400ef4ffekVQU8C4yu1S1WN`):
+  APROVADO COM RESSALVAS, 3 achados de melhoria, 0 bloqueantes:
+  (1) `task` ficou allow no frontmatter do revisor: subagente pode
+  spawnar subagente com edit/bash, contornando o somente-leitura;
+  recomenda `task: deny`. (2) condição do gatilho condensada em 4
+  lugares (description, skill, smart-planner, devflow): risco de
+  divergência futura; aceitar redundância de saliência ou encolher a
+  referência. (3) checklist do revisor (item 1, uma decisão por
+  resposta) é mais duro que as regras vigentes (exceção de agrupar
+  até 4 autocontadas; entregas completas): fiel à spec do experimento
+  (decisão posterior), mas pode gerar falsos positivos no REVISAR;
+  alimentar a avaliação A/B ou alinhar às exceções. Achados
+  pendentes de decisão do humano.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
