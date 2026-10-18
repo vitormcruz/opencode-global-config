@@ -124,9 +124,9 @@ pressuposto.
 
 - Pergunte em texto livre como padrão; a resposta do humano vem como
   veio.
-- A tool é exceção para casos muito simples: decisão clara e
-  alternativas enumeráveis e determinísticas (poucas, completas,
-  mutuamente exclusivas).
+- A tool é rara: use apenas quando as alternativas são de fato
+  enumeráveis e finitas (poucas, completas, mutuamente exclusivas) e a
+  decisão é simples. Na dúvida, pergunte em texto livre.
 - Questão nova ou complexa: texto, nunca tool.
 - Cada alternativa descreve a consequência real da escolha; nunca opção
   de enchimento.
