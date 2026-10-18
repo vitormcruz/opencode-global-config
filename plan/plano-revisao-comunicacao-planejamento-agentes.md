@@ -1361,6 +1361,49 @@ fechamento.
       recomendar ou julgar, expresse a força da confiança em uma
       frase; explicação longa não sustenta recomendação fraca."
       (fonte: Steyvers; aguarda decisão na consolidação).
+
+  **Rodada de ajuste 1 (2026-10-05, aprovada pelo humano: "vamos
+  aplicar isso")** — especificação exata da aplicação (simulação
+  apresentada e aprovada; aplicar com texto literal):
+
+  1. `harness-conf/AGENTS.base.md`, seção Concisão:
+     a. Reformular o bullet da checagem pré-envio para: "Antes de
+        enviar, confira: a resposta tem uma única ação ou decisão? Se
+        não, corte o excedente e guarde para o turno seguinte.
+        Proposta com várias frentes: apresente a recomendada primeiro,
+        em até duas frases, e ofereça as demais por partes."
+     b. Inserir, logo após o bullet "Ao sinal de confusão..." (que
+        permanece como está), três bullets nesta ordem:
+        - "Resposta que precisou ser longa termina com uma linha de
+          síntese; quem lê só a síntese sabe o que foi proposto ou
+          decidido."
+        - "Item questionado não implica leitura do resto: ao receber
+          dúvida sobre parte de uma resposta longa, resolva a dúvida e
+          ofereça reapresentar os itens ainda não lidos antes de
+          prosseguir."
+        - "Ao recomendar ou julgar, expresse a força da confiança em
+          uma frase; explicação longa não sustenta recomendação
+          fraca."
+  2. `harness-conf/AGENTS.base.md`, seção Conversa sobre plano:
+     inserir após o bullet "Traduza sempre...": "Antes de comentar
+     conteúdo que vive em arquivo interno (plano, escopo,
+     especificação, readme), diga em uma frase o que esse conteúdo
+     contém; nunca presuma que o humano está vendo o arquivo."
+  3. `harness-conf/skills/question-orchestration/SKILL.md`, seção Uso
+     da tool de pergunta: substituir o segundo bullet por: "A tool é
+     rara: use apenas quando as alternativas são de fato enumeráveis e
+     finitas (poucas, completas, mutuamente exclusivas) e a decisão é
+     simples. Na dúvida, pergunte em texto livre."
+  Verificação: suíte completa; 120 colunas; commit só com os dois
+  arquivos.
+
+  **Experimento do subagente revisor de comunicação (aprovado para
+  desenho, 2026-10-05)**: subagente que faz prévia/avaliação inicial
+  do que o agente principal pretende enviar ao humano; gatilho na
+  skill (fonte única) e nos agentes de conversa; modelos a testar
+  (flash e maior); avaliação em sessão interativa do humano com tema
+  real. Esquema detalhado a apresentar ao humano; só após a aplicação
+  e a sincronização da instalação.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
