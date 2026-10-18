@@ -1501,6 +1501,12 @@ fechamento.
   - Achado 2 (gatilho duplicado em 4 lugares): MANTER como está
     durante o experimento (saliência); se virar permanente, encolher
     os apontamentos dos agentes a referência pura à skill (m0246).
+  - Achado 3 (checklist mais rígido que as regras vigentes): CORRIGIR
+    agora (m0250): item 1 do checklist do revisor passa a espelhar a
+    exceção aprovada (uma decisão DEPENDENTE por resposta; até quatro
+    perguntas autocontidas e independentes podem ser agrupadas, resto
+    por partes) e a distinção comunicação/entrega (entrega completa
+    não é violação; a regra vale para a conversa decisória).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
