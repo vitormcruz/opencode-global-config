@@ -1540,6 +1540,33 @@ fechamento.
   de violações e comparação com a sessão de investimentos (baseline).
   Decisão final do humano: manter (com qual modelo), ajustar ou
   descartar.
+
+  **Redesenho do A/B (m0261-m0268)**: instruir o agente na abertura
+  quebra a autonomia (m0261); o spawn pode especificar o modelo do
+  revisor independentemente do principal (m0264). Decisões: variar SÓ
+  o revisor (opção A, m0266); principal glm-5.3 (`zai-coding-plan/
+  glm-5.3`, família do flash; se o humano quiser `opencode/glm-5.3`,
+  ajustar frontmatters antes do teste) NAS DUAS sessões (m0268);
+  revisor varia: flash numa sessão, glm-5.3 na outra. Wrappers leves
+  (sem duplicar o corpo do smart-planner):
+  - `harness-conf/agents/smart-planner-rev-flash.md`: mode primary,
+    temperature 0.2, model `zai-coding-plan/glm-5.3`, permissions
+    iguais ao base, description experimental (remoção fácil);
+    corpo: "Você é o Planejador Interativo, derivação experimental
+    (teste A/B do revisor de comunicação). Leia
+    `~/.config/opencode/agents/smart-planner.md` e siga-o
+    integralmente como seu conjunto completo de instruções, incluindo
+    carregar as skills que ele mandar. Única diferença: ao convocar o
+    subagente `revisor-comunicacao` (seção Revisor de pré-envio da
+    skill `question-orchestration`), passe explicitamente o modelo
+    `zai-coding-plan/glm-5.3-flash` no parâmetro de modelo do spawn."
+  - `harness-conf/agents/smart-planner-rev-glm53.md`: idem, com
+    modelo do revisor `zai-coding-plan/glm-5.3`.
+  - Revisor e smart-planner originais intocados.
+  Implementação: executor + revisão independente + sincronização da
+  instalação (novos agentes precisam aparecer na instalação global).
+  Avaliação: humano escolhe o agente na sessão (sem instrução extra);
+  ao vivo + leitura de transcripts + comparação com baseline.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
