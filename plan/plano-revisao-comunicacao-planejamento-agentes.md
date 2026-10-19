@@ -1567,6 +1567,24 @@ fechamento.
   instalação (novos agentes precisam aparecer na instalação global).
   Avaliação: humano escolhe o agente na sessão (sem instrução extra);
   ao vivo + leitura de transcripts + comparação com baseline.
+
+  **Implementação dos wrappers (2026-10-18)**: commit `83f58d3`
+  (executor `ses_eab291360ffe2vwUlzoiRGQGeg`; 2 arquivos novos,
+  +72; suíte no baseline exato). Revisão independente (rev
+  `ses_eab233a2fffesuKjB0YrzGTJ7x`): APROVADO SEM RESSALVAS —
+  fidelidade à spec, divergência entre os wrappers exatamente nos 2
+  pontos previstos (description + linha do modelo do spawn),
+  permissions idênticas ao base, YAML válido por paridade estrutural,
+  0 linhas >120, suíte 1033 passed. Ressalvas operacionais (condições
+  de uso): no POSIX os wrappers já estão visíveis pela natureza symlink
+  do diretório agents (sincronização extra desnecessária; AGENTS.md
+  global não mudou); no Windows seria preciso re-executar o adapter
+  antes do teste; não renomear/mover `smart-planner.md` durante o
+  experimento (wrappers referenciam por path). TESTE LIBERADO: humano
+  escolhe `smart-planner-rev-flash` ou `smart-planner-rev-glm53` na
+  sessão, tema real, sem instrução de abertura; após as duas sessões,
+  leitura de transcripts + contagem de violações + comparação com a
+  sessão de investimentos.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
