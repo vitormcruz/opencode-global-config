@@ -1507,6 +1507,19 @@ fechamento.
     perguntas autocontidas e independentes podem ser agrupadas, resto
     por partes) e a distinção comunicação/entrega (entrega completa
     não é violação; a regra vale para a conversa decisória).
+
+  **Correções aplicadas e re-conferidas (2026-10-18)**: executor
+  (task `ses_eaeedea88ffeJU707wuiLIh3Km`) aplicou `task: deny`
+  escalar no frontmatter e o item 1 reformulado do checklist no
+  commit `96f3793` (1 arquivo, +8/-3; suíte 1033 passed no baseline;
+  verificado que `task: deny` escalar não é captado pelas guardas que
+  proíbem deny dentro do bloco `permission.task:`). Re-conferência
+  (rev `ses_eaee6dacfffeWXXlbcvH27S45m`): APROVADO — 4 eixos OK
+  (permissões fechadas, fidelidade às decisões m0242/m0250, coerência
+  com Concisão e skill, não-regressão). Achado residual cosmético
+  (item 1 sem negrito/travessão, itens 2-5 com): pendência para o
+  fechamento do experimento (padronizar só se o revisor for
+  mantido; a ausência de travessão é aderente à escrita natural).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
