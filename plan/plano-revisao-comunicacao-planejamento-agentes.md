@@ -1520,6 +1520,26 @@ fechamento.
   (item 1 sem negrito/travessão, itens 2-5 com): pendência para o
   fechamento do experimento (padronizar só se o revisor for
   mantido; a ausência de travessão é aderente à escrita natural).
+
+  **Sincronização única da instalação oficial (2026-10-18)**: estado
+  anterior preservado em `/tmp/opencode/backup-instalacao-20261018/`
+  (AGENTS.md md5 6c1f09e0..., 254 linhas); `configurar-repo.sh --yes`
+  regenerou o AGENTS.md global (md5 72f157e1..., 266 linhas) com a
+  rodada de ajuste 1 incluída (frase "linha de síntese" presente);
+  agente `revisor-comunicacao` e skill `question-orchestration`
+  atualizados na instalação. Agora o ambiente oficial roda com:
+  regras de comunicação (rodadas 1-6 + ajuste 1), regras de
+  planejamento, e o revisor de pré-envio experimental.
+
+  **Teste A/B (aguardando execução pelo humano)**: duas sessões
+  interativas com tema real, agente de conversa usual (smart-planner
+  recomendado, onde o problema apareceu); na abertura de cada sessão o
+  humano instrui o agente a convocar o revisor com o modelo da vez
+  (sessão 1: glm-5.3-flash; sessão 2: glm-5.3). Avaliação ao vivo pelo
+  humano; depois leitura dos transcripts (sqlite read-only), contagem
+  de violações e comparação com a sessão de investimentos (baseline).
+  Decisão final do humano: manter (com qual modelo), ajustar ou
+  descartar.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
