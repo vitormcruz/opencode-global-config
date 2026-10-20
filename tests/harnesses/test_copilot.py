@@ -567,7 +567,7 @@ def test_copilot_adapter_routes_skills_from_global_permissions(
     }
 
     assert len(global_skills) == 11
-    assert len(domain_skills) == 23
+    assert len(domain_skills) == 24
     assert global_skills.isdisjoint(domain_skills)
     assert global_skills | domain_skills == source_skills
     assert discovered_source_skills == global_skills

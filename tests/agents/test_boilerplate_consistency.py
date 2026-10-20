@@ -225,6 +225,7 @@ def test_rev_has_domain_skill_anchors(repo_root: Path) -> None:
         "tests-as-spec",
         "api-and-interface-design",
         "documentation-and-adrs",
+        "docker-build-good-practices",
     )
 
     for skill in domain_skills:

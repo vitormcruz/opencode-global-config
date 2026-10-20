@@ -30,6 +30,7 @@
             "data-modeling": "deny",
             "debugging-and-error-recovery": "deny",
             "documentation-and-adrs": "deny",
+            "docker-build-good-practices": "deny",
             "frontend-ui-engineering": "deny",
             "performance-optimization": "deny",
             "planning-and-task-breakdown": "deny",

@@ -38,6 +38,14 @@ def test_eng_software_keeps_internal_tdd_smoke(eng_content: str) -> None:
     assert "test-driven-development" in eng_content
 
 
+@pytest.mark.unit
+def test_eng_software_has_docker_skill_activation_anchor(
+    eng_content: str,
+) -> None:
+    assert "docker-build-good-practices" in eng_content
+    assert "Dockerfile/Containerfile, contexto ou imagem" in eng_content
+
+
 def _refactoring_section(content: str) -> str:
     """Extrai a regra de acomodação do código novo."""
 

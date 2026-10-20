@@ -20,6 +20,7 @@ permission:
     code-simplification: allow
     data-modeling: allow
     documentation-and-adrs: allow
+    docker-build-good-practices: allow
     frontend-ui-engineering: allow
     security-and-hardening: allow
     tests-as-spec: allow
@@ -114,6 +115,7 @@ agentes adicionais.
 
 | Skill | Capacidade | Condição |
 |-------|-----------|----------|
+| docker-build-good-practices | Dockerfiles e imagens | Ao revisar Dockerfile/Containerfile, contexto ou imagem |
 | code-simplification | Identificar complexidade | Quando revisar qualidade de código |
 | reliable-async-operations | Revisão multi-eixo | Código revisado dispara processo externo, rede, |
 |  |  | async/await, fila, lock ou polling |

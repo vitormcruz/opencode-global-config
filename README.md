@@ -364,9 +364,9 @@ Destinos sincronizados pelo Copilot CLI:
 - `harness-conf/agents/*.md` → `~/.copilot/agents/*.agent.md`
 - `harness-conf/commands/*.md` → `~/.copilot/skills/*/SKILL.md`
 - `harness-conf/skills/*/` sem deny global em `harness-conf/opencode.json`
-  → `~/.copilot/skills/` (10 skills globais no mapa atual)
+  → `~/.copilot/skills/` (11 skills globais no mapa atual)
 - `harness-conf/skills/*/` cobertas por deny global no mesmo mapa
-  → `~/.copilot/referencias/skills/` (23 skills de domínio no mapa atual),
+  → `~/.copilot/referencias/skills/` (24 skills de domínio no mapa atual),
   fora da descoberta automática
 - `harness-conf/agents/default-artifacts/` →
   `~/.copilot/agents/default-artifacts/`

@@ -18,6 +18,7 @@ permission:
     code-simplification: allow
     debugging-and-error-recovery: allow
     documentation-and-adrs: allow
+    docker-build-good-practices: allow
     performance-optimization: allow
     planning-and-task-breakdown: allow
     spec-executavel: allow
@@ -140,6 +141,7 @@ unidades lógicas seguindo `git-workflow-and-versioning`.
 | api-and-interface-design | Planejar implementação | Quando a tarefa envolver API ou interface pública |
 | code-review-and-quality | Aplicar ajustes integrativos | Na capacidade 3 (ajustes de revisão) |
 | debugging-and-error-recovery | Diagnosticar falhas | Quando testes falham ou build quebra |
+| docker-build-good-practices | Boas práticas Docker | Ao alterar Dockerfile/Containerfile, contexto ou imagem |
 | performance-optimization | Otimizar performance | Quando há requisitos de performance |
 | reliable-async-operations | Construir via TDD | Código escrito dispara processo externo, |
 |  |  | chamada de rede, async/await, fila, lock ou polling |
