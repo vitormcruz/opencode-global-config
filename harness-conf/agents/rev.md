@@ -115,12 +115,12 @@ O motivo é evitar execução longa.
 | tests-as-spec | Cobertura como spec | Quando revisar cobertura de testes ou imutabilidade de spec |
 | api-and-interface-design | Contratos públicos | Quando revisar consistência de API ou interface pública |
 | documentation-and-adrs | Documentação e ADRs | Quando revisar consistência de docs ou decisões arquiteturais |
+| docker-build-good-practices | Dockerfiles e imagens | Ao revisar Dockerfile/Containerfile, contexto ou imagem |
 
 ### Condicionais gerais (carregar quando a condição se aplicar)
 
 | Skill | Capacidade | Condição |
 |-------|-----------|----------|
-| docker-build-good-practices | Dockerfiles e imagens | Ao revisar Dockerfile/Containerfile, contexto ou imagem |
 | code-simplification | Identificar complexidade | Quando revisar qualidade de código |
 | reliable-async-operations | Revisão multi-eixo | Código revisado dispara processo externo, rede, |
 |  |  | async/await, fila, lock ou polling |
