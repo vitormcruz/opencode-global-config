@@ -122,8 +122,7 @@ O motivo é evitar execução longa.
 | Skill | Capacidade | Condição |
 |-------|-----------|----------|
 | code-simplification | Identificar complexidade | Quando revisar qualidade de código |
-| reliable-async-operations | Revisão multi-eixo | Código revisado dispara processo externo, rede, |
-|  |  | async/await, fila, lock ou polling |
+| reliable-async-operations | Revisão multi-eixo | Código revisado dispara processo externo, rede, async/await, fila, lock ou polling |
 
 
 ## Capacidade: Revisão integrativa
