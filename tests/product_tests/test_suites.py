@@ -181,6 +181,39 @@ def test_pip_audit_targets_the_repository_venv(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
+def test_pip_audit_propagates_existing_ssl_ca_to_requests(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    site_packages = tmp_path / ".venv" / "lib" / "python3.12" / "site-packages"
+    site_packages.mkdir(parents=True)
+    ca_file = tmp_path / "corporate-ca.pem"
+    ca_file.touch()
+    monkeypatch.setenv("SSL_CERT_FILE", str(ca_file))
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
+    observed_environment: dict[str, str] = {}
+
+    def runner(command, **kwargs):
+        observed_environment.update(kwargs["env"] or {})
+        normalized = tuple(str(item) for item in command)
+        if normalized[0] == "/tool/pip-audit":
+            return ProcessResult(normalized, 0, json.dumps({"dependencies": []}), "")
+        if normalized[0] == "/tool/bandit":
+            return ProcessResult(normalized, 0, json.dumps({"results": []}), "")
+        return ProcessResult(normalized, 0, "", "")
+
+    run_security_suite(
+        tmp_path,
+        which=lambda name: "/tool/gradle" if name == "java" else f"/tool/{name}",
+        runner=runner,
+        progress=lambda _message: None,
+    )
+
+    assert observed_environment["REQUESTS_CA_BUNDLE"] == str(ca_file)
+
+
+@pytest.mark.unit
 def test_pip_audit_reports_missing_repository_environment_as_blocking(
     tmp_path: Path,
 ) -> None:

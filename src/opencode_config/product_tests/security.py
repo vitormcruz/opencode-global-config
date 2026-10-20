@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 from collections.abc import Callable
@@ -162,6 +163,19 @@ def _venv_site_packages(repo_root: Path) -> Path | None:
     return None
 
 
+def _pip_audit_environment() -> dict[str, str] | None:
+    """Propaga a CA do ambiente para a biblioteca Requests do pip-audit."""
+
+    environment = dict(os.environ)
+    if environment.get("REQUESTS_CA_BUNDLE") or environment.get("CURL_CA_BUNDLE"):
+        return None
+    certificate = environment.get("SSL_CERT_FILE")
+    if certificate and Path(certificate).is_file():
+        environment["REQUESTS_CA_BUNDLE"] = certificate
+        return environment
+    return None
+
+
 def _run_pip_audit(
     repo_root: Path,
     *,
@@ -187,6 +201,7 @@ def _run_pip_audit(
         cwd=repo_root,
         progress=progress,
         runner=runner,
+        env=_pip_audit_environment(),
         label="pip-audit",
     )
     if result.error:
