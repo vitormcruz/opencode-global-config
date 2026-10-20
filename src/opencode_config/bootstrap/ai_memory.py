@@ -941,7 +941,7 @@ def _endpoint_is_reachable(url: str) -> bool:
         return False
     try:
         request = urllib.request.Request(url, method="GET")
-        with urllib.request.urlopen(
+        with urllib.request.urlopen(  # nosec B310 - esquema já restrito a http e porta fixa antes da chamada.
             request,
             timeout=_HTTP_PROBE_TIMEOUT_SECONDS,
         ) as response:
