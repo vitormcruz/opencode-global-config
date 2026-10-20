@@ -444,3 +444,213 @@ def test_devflow_model_selection_keeps_pause_before_model_change(
     assert "`/model`" in window
     assert "`model`" in window
     assert "solicite a troca ao humano" in lower
+
+
+_REVIEW_CAN_READ = (
+    "pode ler arquivos, dar parecer e usar bash para verificação pontual"
+)
+_REVIEW_CANNOT_RUN = "não pode rodar teste completo nem demorado"
+_REVIEW_REASON = "o motivo é evitar execução longa"
+_PLAIN_LANGUAGE = "linguagem comum"
+_TRANSLATES_INTERNAL = "traduz número interno"
+_DOES_NOT_PASTE = "não cola o arquivo"
+_PLANS_FOLDER = "os planos ficam na pasta `/plan`"
+_FOLDER_TOKEN = "`/plan`"
+_CREATE_PLAN = "crie o Arquivo de Planejamento com"
+_SUPERSEDED_REVIEW = ("não executa teste algum", "só lê arquivos")
+_STEP_BANS = (
+    _REVIEW_CAN_READ,
+    _REVIEW_CANNOT_RUN,
+    _REVIEW_REASON,
+    "testes-produto",
+    "executar teste",
+    "execute os testes",
+    "pytest",
+    "suíte",
+    "agregador",
+)
+
+
+def _normalized(content: str) -> str:
+    return " ".join(content.split())
+
+
+def _contains_literal(content: str, literal: str) -> bool:
+    """Aceita o literal ou a mesma frase com maiúscula inicial."""
+
+    normalized = _normalized(content)
+    capitalized = literal[:1].upper() + literal[1:]
+    return literal in normalized or capitalized in normalized
+
+
+def _require_literals(content: str, literals: tuple[str, ...]) -> None:
+    for literal in literals:
+        assert _contains_literal(content, literal), literal
+
+
+def _reject_literals(content: str, literals: tuple[str, ...]) -> None:
+    normalized = _normalized(content)
+    for literal in literals:
+        capitalized = literal[:1].upper() + literal[1:]
+        assert literal not in normalized, literal
+        assert capitalized not in normalized, capitalized
+
+
+def _slice(content: str, start: str, end: str | None = None) -> str:
+    assert start in content, start
+    start_index = content.index(start)
+    if end is None:
+        return content[start_index:]
+    remainder = content[start_index + len(start) :]
+    assert end in remainder, end
+    return content[start_index : start_index + len(start) + remainder.index(end)]
+
+
+def _paragraph(content: str, needle: str) -> str:
+    for block in re.split(r"\n\s*\n", content.replace("\r", "")):
+        if _contains_literal(block, needle):
+            return block
+    raise AssertionError(needle)
+
+
+def _sentence(content: str, needle: str) -> str:
+    for sentence in re.split(r"(?<=[.!?])\s+", _normalized(content)):
+        if _contains_literal(sentence, needle):
+            return sentence
+    raise AssertionError(needle)
+
+
+@pytest.mark.unit
+def test_review_phase_states_current_rule_and_steps_only_point(
+    repo_root: Path,
+) -> None:
+    """A fase Revisão declara a regra vigente; os passos só apontam."""
+
+    framework = framework_content(repo_root)
+    review = _slice(framework, "#### Revisão", "#### Testes")
+    _require_literals(
+        review,
+        (_REVIEW_CAN_READ, _REVIEW_CANNOT_RUN, _REVIEW_REASON),
+    )
+    _reject_literals(review, _SUPERSEDED_REVIEW)
+
+    for step in (
+        _slice(framework, "3.1. **Revisão e achados**", "3.2. **"),
+        _slice(framework, "5.1. **Revisão e achados**", "5.2. **"),
+    ):
+        _reject_literals(step, _STEP_BANS)
+
+    assert "#### Testes" in framework
+    execution = _slice(framework, "6.1. **Execução e evidência**", "6.2. **")
+    assert "`qa`" in execution
+    assert "testes-produto" in execution
+
+
+@pytest.mark.unit
+def test_plan_section_names_folder_and_keeps_format(repo_root: Path) -> None:
+    """A seção 3 nomeia `/plan` e mantém o formato já definido."""
+
+    framework = framework_content(repo_root)
+    section = _slice(framework, "#### 3. Arquivo de Planejamento", "### Etapas/Fases")
+    _require_literals(section, (_PLANS_FOLDER,))
+    assert "planning-and-task-breakdown" in section
+    assert "`Status` no topo" in section
+    assert "## Perguntas" in section
+    assert "## Evidências de Testes — <fase>" in section
+    assert "o executor e o modelo utilizados nos registros de trabalho" in section
+    assert "o histórico das alterações relevantes" in section
+    folder_sentence = _sentence(section, _PLANS_FOLDER)
+    assert _FOLDER_TOKEN in folder_sentence
+    assert "plan/" not in folder_sentence
+    assert _FOLDER_TOKEN not in _slice(framework, "#### Fluxo Detalhado")
+
+
+@pytest.mark.unit
+def test_devflow_plan_section_knows_format_and_folder(repo_root: Path) -> None:
+    """O devflow lista o formato da seção 3 e a pasta `/plan`."""
+
+    content = devflow_content(repo_root)
+    section = _slice(
+        content,
+        "## Arquivo de planejamento",
+        "## Contrato com agentes spawnados",
+    )
+    _require_literals(section, (_PLANS_FOLDER,))
+    assert "planning-and-task-breakdown" in section
+    assert "`Status` no topo" in section
+    assert "## Perguntas" in section
+    assert "## Evidências de Testes — <fase>" in section
+    assert "o executor e o modelo" in section
+    assert "o histórico" in section
+    folder_sentence = _sentence(section, _PLANS_FOLDER)
+    assert _FOLDER_TOKEN in folder_sentence
+    assert "plan/" not in folder_sentence
+    assert _CREATE_PLAN not in _normalized(section)
+    normalized = _normalized(content)
+    assert (
+        "Não executar suítes por especialidade na Construção "
+        "nem na Revisão da Construção"
+    ) in normalized
+    assert "`Status: PLANEJAMENTO`" in content
+    assert "apenas o campo `Status`" in normalized
+
+
+@pytest.mark.unit
+def test_devflow_creates_plan_in_folder_without_duplicating_phrase(
+    repo_root: Path,
+) -> None:
+    """A criação fica na definição de escopo e usa `/plan`."""
+
+    content = devflow_content(repo_root)
+    scope = _slice(
+        content,
+        "### Definição de escopo antes do plano",
+        "## Arquivo de planejamento",
+    )
+    assert _CREATE_PLAN in scope
+    assert _FOLDER_TOKEN in _sentence(scope, _CREATE_PLAN)
+    plan_section = _slice(
+        content,
+        "## Arquivo de planejamento",
+        "## Contrato com agentes spawnados",
+    )
+    assert _CREATE_PLAN not in _normalized(plan_section)
+
+
+@pytest.mark.unit
+def test_framework_plan_presentation_is_plain_language(
+    repo_root: Path,
+) -> None:
+    """O recorte do plano é apresentado em linguagem comum."""
+
+    framework = framework_content(repo_root)
+    paragraph = _paragraph(framework, "apresenta ao humano o recorte")
+    _require_literals(
+        paragraph,
+        (_PLAIN_LANGUAGE, _TRANSLATES_INTERNAL, _DOES_NOT_PASTE),
+    )
+    step = _slice(framework, "3.3. **Aprovação e transição**", "4. **Construção**")
+    _reject_literals(
+        step,
+        (_PLAIN_LANGUAGE, _TRANSLATES_INTERNAL, _DOES_NOT_PASTE),
+    )
+
+
+@pytest.mark.unit
+def test_devflow_presents_consolidated_plan_in_plain_language(
+    repo_root: Path,
+) -> None:
+    """O plano consolidado segue a mesma apresentação do framework."""
+
+    content = devflow_content(repo_root)
+    paragraph = _paragraph(content, "apresenta o plano consolidado")
+    _require_literals(
+        paragraph,
+        (_PLAIN_LANGUAGE, _TRANSLATES_INTERNAL, _DOES_NOT_PASTE),
+    )
+    approval = _sentence(content, "plano apresentado na conversa")
+    assert "não do arquivo" in approval
+    _reject_literals(
+        approval,
+        (_PLAIN_LANGUAGE, _TRANSLATES_INTERNAL, _DOES_NOT_PASTE),
+    )

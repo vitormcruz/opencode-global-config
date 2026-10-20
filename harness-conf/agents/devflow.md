@@ -103,7 +103,7 @@ indicado pelo humano.
   recomece a elicitação.
 
 Só depois que o humano confirmar que o escopo está definido,
-crie o Arquivo de Planejamento com `Status: PLANEJAMENTO` e
+crie o Arquivo de Planejamento com `Status: PLANEJAMENTO` na pasta `/plan` e
 registre nele o escopo recebido, a verificação das Diretrizes e
 as decisões tomadas. Se o escopo foi definido com o `analista`,
 aguarde o retorno do humano pela conversa ou pelo artefato que
@@ -187,6 +187,17 @@ Status: <FASE> [— detalhe opcional]
 Valores: `PLANEJAMENTO`, `REVISÃO DO PLANO`, `CONSTRUÇÃO`,
 `GATE-REFATORAÇÃO — volta ao planejamento`,
 `REVISÃO DA CONSTRUÇÃO`, `TESTES`, `FINALIZAÇÃO`.
+
+Os planos ficam na pasta `/plan`.
+
+O arquivo segue o template da skill `planning-and-task-breakdown`.
+Para retomada, mantém:
+
+- `Status` no topo, indicando a fase atual;
+- `## Perguntas`, para decisões pendentes do humano;
+- `## Evidências de Testes — <fase>`, para evidências produzidas;
+- o executor e o modelo utilizados nos registros de trabalho;
+- o histórico das alterações relevantes.
 
 - **Criação**: se não existe, crie com `Status: PLANEJAMENTO`
   somente depois que o humano confirmar o escopo e a decisão
@@ -420,7 +431,8 @@ Somente uma resposta afirmativa permite nova instância independente do
 aprovação do plano; a recusa apenas impede uma nova revisão automática.
 
 Quando a revisão estiver sem achados bloqueantes, o `devflow` apresenta
-o plano consolidado ao humano. A aprovação humana é obrigatória antes
+o plano consolidado ao humano em linguagem comum, traduz número interno
+e não cola o arquivo. A aprovação humana é obrigatória antes
 de `Status: CONSTRUÇÃO`; sem aprovação, o status permanece
 `REVISÃO DO PLANO`.
 

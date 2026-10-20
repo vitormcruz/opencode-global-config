@@ -252,3 +252,140 @@ def test_eng_software_has_committer_unico_rule(repo_root: Path) -> None:
     )
     assert "Committer único" in content
     assert "git-workflow-and-versioning" in content
+
+
+_REVIEW_CAN_READ = (
+    "pode ler arquivos, dar parecer e usar bash para verificação pontual"
+)
+_REVIEW_CANNOT_RUN = "não pode rodar teste completo nem demorado"
+_REVIEW_REASON = "o motivo é evitar execução longa"
+_REVIEW_LITERALS = (_REVIEW_CAN_READ, _REVIEW_CANNOT_RUN, _REVIEW_REASON)
+_SUPERSEDED_REVIEW = ("não executa teste algum", "só lê arquivos")
+_FORBIDDEN_REV_TOKENS = {
+    "devflow",
+    "workflow",
+    "fluxo",
+    "fluxos",
+    "fase",
+    "fases",
+    "etapa",
+    "etapas",
+    "plan/",
+}
+
+
+def _normalized(content: str) -> str:
+    return " ".join(content.split())
+
+
+def _contains_literal(content: str, literal: str) -> bool:
+    """Aceita o literal ou a mesma frase com maiúscula inicial."""
+
+    normalized = _normalized(content)
+    capitalized = literal[:1].upper() + literal[1:]
+    return literal in normalized or capitalized in normalized
+
+
+def _require_literals(content: str, literals: tuple[str, ...]) -> None:
+    for literal in literals:
+        assert _contains_literal(content, literal), literal
+
+
+def _reject_literals(content: str, literals: tuple[str, ...]) -> None:
+    normalized = _normalized(content)
+    for literal in literals:
+        capitalized = literal[:1].upper() + literal[1:]
+        assert literal not in normalized, literal
+        assert capitalized not in normalized, capitalized
+
+
+def _rev_text(repo_root: Path) -> str:
+    return (repo_root / "harness-conf" / "agents" / "rev.md").read_text(
+        encoding="utf-8"
+    )
+
+
+def _paragraph(content: str, needle: str) -> str:
+    for block in content.replace("\r", "").split("\n\n"):
+        if _contains_literal(block, needle):
+            return block
+    raise AssertionError(needle)
+
+
+def _list_item(content: str, needle: str) -> str:
+    lines = content.replace("\r", "").splitlines()
+    start = next(index for index, line in enumerate(lines) if needle in line)
+    while start > 0 and not lines[start].lstrip().startswith("- "):
+        start -= 1
+    end = start + 1
+    while end < len(lines):
+        if lines[end].lstrip().startswith("- ") or lines[end].startswith("## "):
+            break
+        if lines[end].strip() == "":
+            break
+        end += 1
+    return "\n".join(lines[start:end])
+
+
+def _tokens(content: str) -> set[str]:
+    cleaned = "".join(
+        char if char.isalnum() or char == "/" else " " for char in content.lower()
+    )
+    return set(cleaned.split())
+
+
+def _assert_rev_window_stays_agnostic(content: str) -> None:
+    assert _FORBIDDEN_REV_TOKENS.isdisjoint(_tokens(content))
+    assert "`/plan`" not in content
+
+
+@pytest.mark.unit
+def test_rev_own_sections_state_current_review_rule(repo_root: Path) -> None:
+    """Os trechos próprios do rev fecham a regra vigente."""
+
+    content = _rev_text(repo_root)
+    windows = (
+        _paragraph(content, "executa testes, planeja"),
+        _list_item(content, "responsabilidade do `qa`"),
+    )
+    for window in windows:
+        _require_literals(window, _REVIEW_LITERALS)
+        _reject_literals(window, _SUPERSEDED_REVIEW)
+        _assert_rev_window_stays_agnostic(window)
+    assert "responsabilidade do `qa`" in windows[1]
+    assert "`/plan`" not in content
+
+
+@pytest.mark.unit
+def test_rev_bash_allows_spot_check_and_keeps_permission(
+    repo_root: Path,
+) -> None:
+    """O bash faz verificação pontual e a permissão permanece."""
+
+    content = _rev_text(repo_root)
+    paragraph = _paragraph(content, "read/glob/grep/bash/edit")
+    normalized = _normalized(paragraph)
+    assert "verificação pontual" in normalized
+    assert "suíte" in normalized
+    assert "agregador" in normalized
+    assert "teste completo e demorado" in normalized
+    assert "não executa teste" not in normalized.lower()
+    _assert_rev_window_stays_agnostic(paragraph)
+    permission = content.split("permission:", 1)[1].split("\n---", 1)[0]
+    assert "bash: allow" in permission
+    assert "edit: allow" in permission
+
+
+@pytest.mark.unit
+def test_rev_coverage_item_uses_spot_check(repo_root: Path) -> None:
+    """A cobertura permanece e não manda teste completo."""
+
+    content = _rev_text(repo_root)
+    item = _list_item(content, "Cobertura de testes ↔ requisitos")
+    assert "Cobertura de testes ↔ requisitos" in item
+    assert "verificação pontual" in _normalized(item)
+    _reject_literals(
+        item,
+        ("só lê arquivos", "executar teste", "suíte", "agregador", "pytest"),
+    )
+    _assert_rev_window_stays_agnostic(item)

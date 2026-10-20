@@ -115,11 +115,12 @@ Fonte de verdade temporária durante o Fluxo. Criado pelo
 `devflow` depois da definição do escopo, é entrada e saída de
 cada agente. É commitado durante o trabalho como ponto de
 salvamento e consultado para retomada e auditoria. É excluído
-no encerramento com autorização humana.
+no encerramento com autorização humana. Os planos ficam na pasta `/plan`.
 
 O planejamento é produzido pelos agentes e consolidado pelo
 `devflow`. O `devflow` apresenta ao humano o recorte do
-planejamento que requer decisão. O Arquivo de Planejamento é a
+planejamento que requer decisão, em linguagem comum, traduz número interno
+e não cola o arquivo. O Arquivo de Planejamento é a
 implementação operacional desse planejamento, usada pelos agentes
 durante a execução. O humano não precisa ler o arquivo integralmente,
 e os agentes não devem pressupor que ele acompanha seu conteúdo.
@@ -184,6 +185,8 @@ implementação coerente com o escopo e as decisões registradas.
 
 Revisa o planejamento e a implementação contra o escopo, as
 decisões e os critérios definidos. Não é uma etapa independente.
+A revisão pode ler arquivos, dar parecer e usar bash para verificação pontual.
+Não pode rodar teste completo nem demorado. O motivo é evitar execução longa.
 O resultado é um conjunto de achados que orienta decisões de
 correção.
 
@@ -398,8 +401,9 @@ conforme as regras de falha.
 
    3.1. **Revisão e achados**: O `devflow` aciona uma nova instância do `rev`. O `rev` revisa o
    plano com as skills de domínio aplicáveis, usando o plano e os insumos originais do humano,
-   e retorna os achados no formato `achado · ação · severidade`. O `devflow` registra o
-   resultado e encaminha cada achado ao especialista responsável.
+   segue a regra da fase Revisão e retorna os achados no formato
+   `achado · ação · severidade`. O `devflow` registra o resultado e encaminha cada achado
+   ao especialista responsável.
 
    3.2. **Correções e re-revisão**: Quando os achados exigirem correção, o `devflow` aciona o
    especialista responsável. Depois da correção, o `devflow` apresenta ao humano o resultado e
@@ -408,9 +412,9 @@ conforme as regras de falha.
    humano controla as re-revisões e impede loops infinitos.
 
    3.3. **Aprovação e transição**: O `devflow` consolida o planejamento e apresenta ao humano o
-   recorte que requer decisão. O humano decide sobre o planejamento apresentado, não sobre o
-   arquivo operacional. Depois da aprovação, o `devflow` atualiza o arquivo para
-   `Status: CONSTRUÇÃO`.
+   recorte que requer decisão. A apresentação segue a regra do recorte na seção 3. O humano
+   decide sobre o planejamento apresentado, não sobre o arquivo operacional. Depois da
+   aprovação, o `devflow` atualiza o arquivo para `Status: CONSTRUÇÃO`.
 
 4. **Construção**
 
@@ -440,9 +444,9 @@ conforme as regras de falha.
 5. **Revisão da construção**
 
    5.1. **Revisão e achados**: O `devflow` aciona uma nova instância do `rev` para verificar a
-   implementação contra o plano, as especificações e os artefatos produzidos. O `rev` não
-   corrige a implementação, retorna os achados no formato `achado · ação · severidade`, e o
-   `devflow` os encaminha aos especialistas responsáveis.
+   implementação contra o plano, as especificações e os artefatos produzidos. O `rev` segue a
+   regra da fase Revisão, não corrige a implementação, retorna os achados no formato
+   `achado · ação · severidade`, e o `devflow` os encaminha aos especialistas responsáveis.
 
    5.2. **Correção e re-revisão**: O especialista responsável corrige os achados. Depois, o
    `devflow` apresenta ao humano o resultado e pergunta se deve acionar uma nova instância do
