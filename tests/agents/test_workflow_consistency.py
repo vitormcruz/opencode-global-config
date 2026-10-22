@@ -274,6 +274,7 @@ _GLOBAL_SKILLS: set[str] = {
     "svg-to-image",
     "web-research-exa-crawl4ai",
     "agent-introspection-debugging",
+    "prompt-improver",
 }
 
 

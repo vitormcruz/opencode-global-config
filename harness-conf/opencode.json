@@ -34,7 +34,6 @@
             "frontend-ui-engineering": "deny",
             "performance-optimization": "deny",
             "planning-and-task-breakdown": "deny",
-            "prompt-improver": "deny",
             "security-and-hardening": "deny",
             "spec-driven-development": "deny",
             "spec-executavel": "deny",

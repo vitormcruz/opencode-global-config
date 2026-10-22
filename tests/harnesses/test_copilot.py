@@ -566,8 +566,8 @@ def test_copilot_adapter_routes_skills_from_global_permissions(
         path.name for path in auxiliary_skills.iterdir() if path.is_dir()
     }
 
-    assert len(global_skills) == 11
-    assert len(domain_skills) == 24
+    assert len(global_skills) == 12
+    assert len(domain_skills) == 23
     assert global_skills.isdisjoint(domain_skills)
     assert global_skills | domain_skills == source_skills
     assert discovered_source_skills == global_skills
@@ -586,7 +586,7 @@ def test_copilot_adapter_changes_skill_destination_when_global_deny_changes(
     (harness_dir / "commands").mkdir()
     skills_dir.mkdir()
     (harness_dir / "AGENTS.base.md").write_text("# Agents\n", encoding="utf-8")
-    for skill_name in ("global-skill", "domain-skill"):
+    for skill_name in ("global-skill", "prompt-improver"):
         skill_dir = skills_dir / skill_name
         skill_dir.mkdir()
         (skill_dir / "SKILL.md").write_text(
@@ -596,7 +596,7 @@ def test_copilot_adapter_changes_skill_destination_when_global_deny_changes(
 
     config_path = harness_dir / "opencode.json"
     config_path.write_text(
-        json.dumps({"permission": {"skill": {"domain-skill": "deny"}}}),
+        json.dumps({"permission": {"skill": {"prompt-improver": "deny"}}}),
         encoding="utf-8",
     )
     first_destination = tmp_path / "first"
@@ -608,38 +608,35 @@ def test_copilot_adapter_changes_skill_destination_when_global_deny_changes(
     assert error == ""
     assert (first_destination / ".copilot" / "skills" / "global-skill").is_dir()
     assert not (
-        first_destination / ".copilot" / "skills" / "domain-skill"
+        first_destination / ".copilot" / "skills" / "prompt-improver"
     ).exists()
     assert (
         first_destination
         / ".copilot"
         / "referencias"
         / "skills"
-        / "domain-skill"
+        / "prompt-improver"
     ).is_dir()
 
     config_path.write_text(
-        json.dumps({"permission": {"skill": {"global-skill": "deny"}}}),
+        json.dumps({"permission": {"skill": {}}}),
         encoding="utf-8",
     )
-    second_destination = tmp_path / "second"
     status, _, error = run_adapter(
-        monkeypatch, repo_root, second_destination
+        monkeypatch, repo_root, first_destination
     )
 
     assert status == 0
     assert error == ""
-    assert not (
-        second_destination / ".copilot" / "skills" / "global-skill"
-    ).exists()
-    assert (second_destination / ".copilot" / "skills" / "domain-skill").is_dir()
-    assert (
-        second_destination
+    prompt_improver_auxiliary = (
+        first_destination
         / ".copilot"
         / "referencias"
         / "skills"
-        / "global-skill"
-    ).is_dir()
+        / "prompt-improver"
+    )
+    assert not prompt_improver_auxiliary.exists()
+    assert (first_destination / ".copilot" / "skills" / "prompt-improver").is_dir()
 
 
 @pytest.mark.unit
