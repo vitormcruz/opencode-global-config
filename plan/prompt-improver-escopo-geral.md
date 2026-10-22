@@ -409,3 +409,58 @@ Não há achado bloqueante nesta re-revisão.
   entradas do mapa não foram alterados.
 - [x] Decisão recebida de quem acionou: reclassificar `prompt-improver`
   como skill global e atualizar as contagens para 12/23.
+
+## Revisão Integrativa — REVISÃO DA CONSTRUÇÃO
+
+### Escopo confrontado
+
+- Commits revisados: `57d9549` e `8299e1d`.
+- Insumo original, escopo aprovado e decisão posterior sobre a quebra
+  mecânica de linhas confrontados com a implementação efetiva.
+- O histórico de execução registrado por outro agente não foi usado como
+  prova desta revisão.
+
+### Achados
+
+| # | Achado | Ação recomendada | Severidade |
+|---|--------|------------------|------------|
+| 1 | **Desvio de significado na quebra mecânica:** `8299e1d` removeu trechos das condições documentadas em três agentes: `processo externo` em `harness-conf/agents/dba.md`, `async/await` em `harness-conf/agents/eng-software.md` e `(SAST, DAST, scan)` em `harness-conf/agents/sec.md`. A decisão aprovada permitia somente quebra de linha, sem alterar significado. | Delegar ao `eng-software` a restauração literal dos trechos e uma nova quebra mecânica que preserve todo o texto. | bloqueante |
+| 2 | **Estrutura Markdown alterada pela quebra:** as linhas inseridas como `|  |  | ... |` criam novas linhas de tabela, em vez de continuar a célula original. Isso fragmenta as condições dos quatro agentes e pode alterar a interpretação da documentação por leitores e ferramentas. | Delegar ao `eng-software` a reformatação sem criar linhas semânticas extras, preservando cada condição na mesma linha lógica da tabela. | bloqueante |
+
+### Verificações sem achados
+
+- A remoção do deny explícito de `prompt-improver` ficou restrita a
+  `harness-conf/opencode.json`.
+- A whitelist, as contagens 12/23, o cenário de reclassificação no mesmo
+  diretório temporário e as atualizações de README/RN-009 estão alinhados
+  ao escopo aprovado.
+- `SKILL.md`, `UPSTREAM.md`, `devflow.md`, outras skills, ativação e o
+  adapter não aparecem como alterados nos dois commits revisados.
+
+### Veredicto
+
+[ ] Aprovado sem ressalvas
+[ ] Aprovado com melhorias opcionais
+[x] Bloqueado — resolver os achados bloqueantes antes de prosseguir.
+
+## Evidências de Testes — REVISÃO DA CONSTRUÇÃO
+
+### Evidências (rev)
+
+- [x] Commits `57d9549` e `8299e1d` lidos por diff e conjunto de arquivos.
+- [x] Plano, insumo original, escopo aprovado e decisão extra consultados.
+- [x] Diretrizes e regras de produto, especificação de testes,
+  especificação de documentação e skills aplicáveis consultadas.
+- [x] Checklist integrativo: configuração, testes como especificação,
+  documentação, roteamento de skills, preservação de escopo e qualidade
+  de formatação verificados.
+- [x] Achados encontrados: 2 total, 2 bloqueantes.
+- [x] Suítes de especialidade e agregador `testes-produto` não executados.
+- [x] Histórico de execução do executor não reutilizado como evidência.
+- [x] Achados corrigidos nos quatro agentes: as tabelas foram convertidas
+  para linhas HTML únicas, sem linhas semânticas extras, mantendo as
+  condições completas e os trechos literais exigidos.
+- [x] Limite de 120 colunas confirmado em todos os arquivos de agentes.
+- [x] `.\.venv\Scripts\pytest.exe -m all`: 1016 passaram, 43 ignorados e
+  31 desmarcados; nenhum teste falhou.
+- [x] Agregador `testes-produto` não executado, conforme solicitado.

@@ -99,20 +99,48 @@ negócio.
 
 ### Obrigatórias (carregar ANTES da capacidade indicada)
 
-| Skill | Capacidade | Quando |
-|-------|-----------|--------|
-| security-and-hardening | Analisar segurança | Sempre que analisar ou revisar segurança |
-| spec-executavel | Escrever specs executáveis | Ao criar specs executáveis (ex.: requisitos/threat model |
-|  |  | como cenários automatizáveis) |
+<table>
+<tr>
+<th>Skill</th><th>Capacidade</th><th>Quando</th>
+</tr>
+<tr>
+<td>security-and-hardening</td>
+<td>Analisar segurança</td>
+<td>Sempre que analisar ou revisar segurança</td>
+</tr>
+<tr>
+<td>spec-executavel</td>
+<td>Escrever specs executáveis</td>
+<td>
+Ao criar specs executáveis (ex.: requisitos/threat model como cenários automatizáveis)
+</td>
+</tr>
+</table>
 
 ### Condicionais (carregar quando a condição se aplicar)
 
-| Skill | Capacidade | Condição |
-|-------|-----------|----------|
-| code-review-and-quality | Revisar segurança | Na capacidade 3 (revisar e corrigir) |
-| debugging-and-error-recovery | Diagnosticar falhas | Quando ferramentas de segurança falham inesperadamente |
-| reliable-async-operations | Executar testes de segurança | Script dispara ferramenta externa de segurança |
-|  |  | ou chamada assíncrona |
+<table>
+<tr>
+<th>Skill</th><th>Capacidade</th><th>Quando</th>
+</tr>
+<tr>
+<td>code-review-and-quality</td>
+<td>Revisar segurança</td>
+<td>Na capacidade 3 (revisar e corrigir)</td>
+</tr>
+<tr>
+<td>debugging-and-error-recovery</td>
+<td>Diagnosticar falhas</td>
+<td>Quando ferramentas de segurança falham inesperadamente</td>
+</tr>
+<tr>
+<td>reliable-async-operations</td>
+<td>Executar testes de segurança</td>
+<td>
+Script dispara ferramenta externa de segurança (SAST, DAST, scan) ou chamada assíncrona
+</td>
+</tr>
+</table>
 
 
 ## Capacidades

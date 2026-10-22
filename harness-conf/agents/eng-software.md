@@ -136,15 +136,37 @@ unidades lógicas seguindo `git-workflow-and-versioning`.
 
 ### Condicionais (carregar quando a condição se aplicar)
 
-| Skill | Capacidade | Condição |
-|-------|-----------|----------|
-| api-and-interface-design | Planejar implementação | Quando a tarefa envolver API ou interface pública |
-| code-review-and-quality | Aplicar ajustes integrativos | Na capacidade 3 (ajustes de revisão) |
-| debugging-and-error-recovery | Diagnosticar falhas | Quando testes falham ou build quebra |
-| docker-build-good-practices | Boas práticas Docker | Ao alterar Dockerfile/Containerfile, contexto ou imagem |
-| performance-optimization | Otimizar performance | Quando há requisitos de performance |
-| reliable-async-operations | Construir via TDD | Código escrito dispara processo externo, chamada de rede, |
-|  |  | fila, lock ou polling |
+<table>
+<tr>
+<th>Skill</th><th>Capacidade</th><th>Condição</th>
+</tr>
+<tr>
+<td>api-and-interface-design</td>
+<td>Planejar implementação</td>
+<td>Quando a tarefa envolver API ou interface pública</td>
+</tr>
+<tr>
+<td>code-review-and-quality</td><td>Aplicar ajustes integrativos</td><td>Na capacidade 3 (ajustes de revisão)</td>
+</tr>
+<tr>
+<td>debugging-and-error-recovery</td><td>Diagnosticar falhas</td><td>Quando testes falham ou build quebra</td>
+</tr>
+<tr>
+<td>docker-build-good-practices</td>
+<td>Boas práticas Docker</td>
+<td>Ao alterar Dockerfile/Containerfile, contexto ou imagem</td>
+</tr>
+<tr>
+<td>performance-optimization</td><td>Otimizar performance</td><td>Quando há requisitos de performance</td>
+</tr>
+<tr>
+<td>reliable-async-operations</td>
+<td>Construir via TDD</td>
+<td>
+Código escrito dispara processo externo, chamada de rede, async/await, fila, lock ou polling
+</td>
+</tr>
+</table>
 
 ### Transversais (úteis em qualquer capacidade)
 

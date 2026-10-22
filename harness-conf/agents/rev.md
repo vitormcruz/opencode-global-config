@@ -119,11 +119,23 @@ O motivo é evitar execução longa.
 
 ### Condicionais gerais (carregar quando a condição se aplicar)
 
-| Skill | Capacidade | Condição |
-|-------|-----------|----------|
-| code-simplification | Identificar complexidade | Quando revisar qualidade de código |
-| reliable-async-operations | Revisão multi-eixo | Código revisado dispara processo externo, rede, async/await, |
-|  |  | fila, lock ou polling |
+<table>
+<tr>
+<th>Skill</th><th>Capacidade</th><th>Condição</th>
+</tr>
+<tr>
+<td>code-simplification</td>
+<td>Identificar complexidade</td>
+<td>Quando revisar qualidade de código</td>
+</tr>
+<tr>
+<td>reliable-async-operations</td>
+<td>Revisão multi-eixo</td>
+<td>
+Código revisado dispara processo externo, rede, async/await, fila, lock ou polling
+</td>
+</tr>
+</table>
 
 
 ## Capacidade: Revisão integrativa
