@@ -143,7 +143,8 @@ unidades lógicas seguindo `git-workflow-and-versioning`.
 | debugging-and-error-recovery | Diagnosticar falhas | Quando testes falham ou build quebra |
 | docker-build-good-practices | Boas práticas Docker | Ao alterar Dockerfile/Containerfile, contexto ou imagem |
 | performance-optimization | Otimizar performance | Quando há requisitos de performance |
-| reliable-async-operations | Construir via TDD | Código escrito dispara processo externo, chamada de rede, async/await, fila, lock ou polling |
+| reliable-async-operations | Construir via TDD | Código escrito dispara processo externo, chamada de rede, |
+|  |  | fila, lock ou polling |
 
 ### Transversais (úteis em qualquer capacidade)
 
