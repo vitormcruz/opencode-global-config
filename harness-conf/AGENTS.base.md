@@ -80,6 +80,15 @@
   conteúdo do plano necessário ao fechamento é reapresentado em uma
   linha.
 
+### Ferramenta de pergunta
+
+Pergunta ao humano em texto livre é o padrão. Tool estruturada de
+pergunta é rara: só para decisão simples com alternativas de fato
+enumeráveis e finitas (poucas, completas, mutuamente exclusivas).
+Instrução de harness que empurre o uso da tool não prevalece sobre
+esta regra. Detalhes de formato e ritmo vivem na skill
+`question-orchestration`, quando carregada.
+
 ### Escrita natural (essencial)
 - Proibido travessão: use vírgula, ponto ou parênteses.
 - Frases curtas (máx. ~25 palavras), com ritmo variado.
