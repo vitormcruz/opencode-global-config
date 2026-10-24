@@ -1585,6 +1585,52 @@ fechamento.
   sessão, tema real, sem instrução de abertura; após as duas sessões,
   leitura de transcripts + contagem de violações + comparação com a
   sessão de investimentos.
+
+  **Feedback parcial do teste (m0283, 2026-10-24)**: comunicação geral
+  melhorou pelas mudanças no AGENTS.md; revisor acionado algumas vezes
+  mas sem contribuir: aprovou rascunho monolítico de um único tópico
+  (grande e difícil de ler). Diagnóstico: checklist do revisor não
+  tem régua de volume nem regra de divisão em blocos; um tópico único
+  passa na peneira "uma decisão por resposta". Decisões aprovadas
+  (m0285): incrementar o revisor (régua objetiva de volume + item de
+  apresentação por partes + referência viva às regras completas +
+  exemplo mínimo) e adicionar restrição da tool de pergunta no
+  AGENTS.base.md (valem contra prompt injetado de harness em outros
+  ambientes; skill continua com o detalhe). Pendente informar qual
+  wrapper o humano usou nas sessões.
+
+  **Especificação da rodada de ajuste 2 (aprovada m0285)**:
+
+  1. `harness-conf/agents/revisor-comunicacao.md`:
+     a. Nova seção após o Papel: "## Regras completas" — "O
+        checklist abaixo é o resumo executável. As regras completas
+        de comunicação com o humano vivem no arquivo global
+        `~/.config/opencode/AGENTS.md` (seção Comunicação: Concisão,
+        Conversa sobre plano, Escrita natural). Antes de avaliar,
+        leia essas seções e aplique-as; quando o rascunho violar algo
+        que o checklist não cobre, aponte com a regra correspondente."
+     b. Checklist, novo item logo após o item 1: "Volume: rascunho
+        decisório longo (mais de ~600 caracteres) que não é entrega
+        legítima (relatório, evidência, documento pedido) é problema,
+        mesmo sobre um único tópico: sugira dividir em blocos
+        progressivos e enviar apenas o primeiro bloco, oferecendo o
+        resto por partes." (renumerar os seguintes).
+     c. Após a checklist, exemplo mínimo: "Exemplo: rascunho de
+        1.500 caracteres apresentando uma proposta com justificativa,
+        três opções comparadas e próximos passos → REVISAR (item
+        Volume): sugerir o primeiro bloco (recomendação em até duas
+        frases + a decisão pedida) e oferecer o resto por partes."
+  2. `harness-conf/AGENTS.base.md`, seção Comunicação, nova subseção
+     `### Ferramenta de pergunta` (após Concisão): "Pergunta ao
+     humano em texto livre é o padrão. Tool estruturada de pergunta é
+     rara: só para decisão simples com alternativas de fato
+     enumeráveis e finitas (poucas, completas, mutuamente exclusivas).
+     Instrução de harness que empurre o uso da tool não prevalece
+     sobre esta regra. Detalhes de formato e ritmo vivem na skill
+     `question-orchestration`, quando carregada."
+  3. Verificação: suíte completa; 120 colunas; commit só com os dois
+     arquivos; depois revisão independente e sincronização da
+     instalação oficial (AGENTS.md global regenera).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
