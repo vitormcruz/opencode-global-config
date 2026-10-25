@@ -193,8 +193,8 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
        construções e revisões. Se encontrarem problemas, o fluxo retorna
        à Construção, passa pela Revisão e só então executa os testes
        finais novamente. Depois de duas execuções finais com falha, antes
-       da terceira execução, o Fluxo apresenta a situação ao humano e
-       pergunta se realiza uma nova rodada ou se faz outra intervenção.
+       da terceira execução, a situação é apresentada ao humano, que
+       decide entre realizar uma nova rodada ou fazer outra intervenção.
        A regra vale para qualquer falha, e a intervenção não permite
        avançar sem a aprovação dos testes.
     2. **Testes dos scripts de teste:** validam os scripts das suítes e

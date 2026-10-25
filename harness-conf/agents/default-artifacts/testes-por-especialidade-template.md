@@ -38,10 +38,10 @@ finding com instrução de instalação.
    `testes-produto` executam somente depois de todas as construções e
    revisões. Se encontrarem problemas, o fluxo retorna à Construção, passa
    pela Revisão e só então executa os testes finais novamente.
-   Depois de duas execuções finais com falha, antes da terceira execução, o
-   Fluxo apresenta a situação ao humano e pergunta se realiza uma nova
-   rodada ou se faz outra intervenção. A regra vale para qualquer falha, e
-   a intervenção não permite avançar sem a aprovação dos testes.
+   Depois de duas execuções finais com falha, antes da terceira execução, a
+   situação é apresentada ao humano, que decide entre realizar uma nova
+   rodada ou fazer outra intervenção. A regra vale para qualquer falha, e a
+   intervenção não permite avançar sem a aprovação dos testes.
 2. **Testes dos scripts de teste:** os scripts de suíte e o agregador
    são código e têm testes próprios em `testes-produto/tests/`.
    Eles rodam somente quando esses scripts mudam, nunca no ciclo

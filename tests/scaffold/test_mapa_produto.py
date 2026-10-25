@@ -457,9 +457,10 @@ def test_doc_readme_template_declares_two_test_levels(
     assert "não deve ser repetida a cada correção pequena" in normalized
     assert "somente depois de todas as construções e revisões" in normalized
     assert "depois de duas execuções finais com falha" in normalized
-    assert "pergunta se realiza uma nova rodada ou se faz outra intervenção" in (
-        normalized
-    )
+    assert (
+        "a situação é apresentada ao humano, que decide entre realizar uma nova"
+        " rodada ou fazer outra intervenção"
+    ) in normalized
     assert "qualquer falha" in normalized
 
 
@@ -481,7 +482,7 @@ def test_doc_readme_template_declares_change_record_contract(
     assert "na finalização autorizada" in normalized
     assert "atualiza ou cria o índice" in normalized
     assert "só então exclui o plano" in normalized
-    assert "pelo menos um humano" in normalized
+    assert "todo registro identifica pelo menos uma pessoa" in normalized
     assert "não é um plano de execução, adr ou especificação executável" in normalized
 
 

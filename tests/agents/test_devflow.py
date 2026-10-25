@@ -299,7 +299,7 @@ def test_framework_defines_change_record_before_plan_deletion(
     assert "não é um plano de execução, adr ou especificação executável" not in (
         normalized_record
     )
-    assert "pelo menos uma pessoa" in normalized_record
+    assert "todo registro identifica ao menos uma pessoa" in normalized_record
     assert "não reproduz o conteúdo operacional do ciclo" not in normalized_record
     assert "temporário durante o ciclo" in " ".join(plan.lower().split())
     assert "autorização de finalização" in normalized_finalization
@@ -324,7 +324,7 @@ def test_framework_defers_final_tests_until_accumulated_cycle_is_ready(
         "a execução final acontece somente depois de todas as construções "
         "e revisões"
     ) in normalized
-    assert "testes locais durante a construção podem orientar o trabalho" in (
+    assert "o resultado é um conjunto de evidências sobre a implementação" in (
         normalized
     )
     assert "conjunto acumulado de alterações" in normalized
