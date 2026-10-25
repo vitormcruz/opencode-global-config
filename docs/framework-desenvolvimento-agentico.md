@@ -51,6 +51,22 @@ referenciados aqui:
   projeto-alvo.
   [Consultar template](../harness-conf/agents/default-artifacts/diretrizes-regras-produto-agents-md-template.md)
 
+### Registro de alterações
+
+Quando o elemento **Registro de Alterações** estiver previsto na
+Especificação do Produto, o encerramento autorizado do ciclo transforma o
+plano temporário em um registro histórico. Cada ciclo tem um arquivo próprio
+e uma entrada no índice do destino definido pelo projeto. Esse elemento é o único
+referenciado aqui, pois é importante do ponto de vista de auditoria do workflow de 
+desenvolvimento.
+
+O registro resume a alteração, referencia as especificações criadas ou
+modificadas e identifica todas as pessoas participantes conhecidas no ciclo,
+com o papel que exerceram. Todo registro identifica ao menos uma pessoa. É
+um resumo histórico. Depois de escrito, o arquivo não é editado; o ciclo seguinte 
+cria outro. Se o elemento não estiver previsto, o Fluxo não cria nem atualiza 
+esse registro.
+
 ## Ideação
 
 A Ideação transforma uma necessidade, hipótese ou história em um escopo
@@ -115,11 +131,17 @@ Fonte de verdade temporária durante o Fluxo. Criado pelo
 `devflow` depois da definição do escopo, é entrada e saída de
 cada agente. É commitado durante o trabalho como ponto de
 salvamento e consultado para retomada e auditoria. É excluído
-no encerramento com autorização humana.
+na finalização autorizada, depois que o plano for transformado no registro
+de alterações e o índice for atualizado e verificado. Os planos ficam na
+pasta `/plan`. O plano é temporário durante o ciclo e não substitui o
+registro histórico. O Registro de Alterações só é produzido quando estiver
+previsto na Especificação do Produto; caso contrário, o Fluxo não o cria nem
+o atualiza.
 
 O planejamento é produzido pelos agentes e consolidado pelo
 `devflow`. O `devflow` apresenta ao humano o recorte do
-planejamento que requer decisão. O Arquivo de Planejamento é a
+planejamento que requer decisão, em linguagem comum, traduz número interno
+e não cola o arquivo. O Arquivo de Planejamento é a
 implementação operacional desse planejamento, usada pelos agentes
 durante a execução. O humano não precisa ler o arquivo integralmente,
 e os agentes não devem pressupor que ele acompanha seu conteúdo.
@@ -184,14 +206,45 @@ implementação coerente com o escopo e as decisões registradas.
 
 Revisa o planejamento e a implementação contra o escopo, as
 decisões e os critérios definidos. Não é uma etapa independente.
+A revisão pode ler arquivos, dar parecer e usar bash para verificação pontual.
+Não pode rodar teste completo nem demorado. O motivo é evitar execução longa.
 O resultado é um conjunto de achados que orienta decisões de
 correção.
+
+Todo achado de revisão recebe uma classificação de severidade: bloqueante,
+média ou baixa. Quando houver mais de uma classificação, a maior severidade
+define a transição.
+
+Na primeira revisão:
+
+- Bloqueante: depois de corrigido, aciona automaticamente a segunda revisão;
+- Média, sem bloqueante: pergunta ao humano se haverá segunda revisão;
+- Somente Baixas: segue em frente ou pergunta ao humano se considerar o
+  conjunto de Baixas relevante para uma nova revisão.
+
+Da segunda revisão em diante:
+
+- Ausência de achados: encerra a etapa;
+- Bloqueante ou Média: pergunta ao humano se haverá a próxima revisão;
+- Somente Baixas: segue em frente ou pergunta ao humano se considerar o
+  conjunto de Baixas relevante para uma nova revisão.
 
 #### Testes
 
 Verifica o comportamento implementado e a cobertura prevista para
 o ciclo. O resultado é um conjunto de evidências sobre a
-implementação e os testes executados.
+implementação e os testes executados. Regras:
+
+- A execução final acontece somente depois de todas as construções e revisões.
+- A execução final avalia o conjunto acumulado de alterações do ciclo e não é
+  repetida a cada correção pequena.
+- Se encontrar problemas, o fluxo volta para Construção, passa pela Revisão e
+  só então retorna a Testes.
+- Depois de duas execuções finais com falha, antes da terceira execução, o
+  Fluxo apresenta a situação ao humano e pergunta se realiza uma nova rodada
+  ou se faz outra intervenção.
+- A regra vale para qualquer falha. A intervenção não permite avançar sem a
+  aprovação dos testes.
 
 ### Fluxo das Etapas/Fases
 
@@ -398,19 +451,24 @@ conforme as regras de falha.
 
    3.1. **Revisão e achados**: O `devflow` aciona uma nova instância do `rev`. O `rev` revisa o
    plano com as skills de domínio aplicáveis, usando o plano e os insumos originais do humano,
-   e retorna os achados no formato `achado · ação · severidade`. O `devflow` registra o
-   resultado e encaminha cada achado ao especialista responsável.
+   segue a regra da fase Revisão e retorna os achados no formato
+   `achado · ação · severidade`. O `devflow` registra o resultado e encaminha cada achado
+   ao especialista responsável.
 
-   3.2. **Correções e re-revisão**: Quando os achados exigirem correção, o `devflow` aciona o
-   especialista responsável. Depois da correção, o `devflow` apresenta ao humano o resultado e
-   pergunta se deve acionar uma nova instância do `rev`. Somente uma resposta afirmativa permite
-   nova revisão. Se o humano recusar, o Fluxo segue para a apresentação e aprovação do plano. O
-   humano controla as re-revisões e impede loops infinitos.
+   3.2. **Correções e novas revisões**: Quando a revisão do plano encontrar achados que exigem
+   correção, o `devflow` aciona os especialistas responsáveis e registra as correções. A primeira
+   revisão sem achados encerra a etapa sem nova revisão. Se houver somente achados de severidade
+   baixa, o fluxo segue em frente ou pergunta ao humano se considerar o conjunto de Baixas relevante
+   para uma nova revisão. Um achado de severidade bloqueante, depois de corrigido, aciona
+   automaticamente a segunda revisão. Um achado de severidade média sem bloqueante exige perguntar
+   ao humano se haverá segunda. Da segunda revisão em diante, a ausência de achados encerra a etapa;
+   um achado bloqueante ou médio exige perguntar ao humano se haverá a próxima; somente Baixas
+   permitem seguir em frente ou perguntar ao humano quando o conjunto parecer relevante.
 
    3.3. **Aprovação e transição**: O `devflow` consolida o planejamento e apresenta ao humano o
-   recorte que requer decisão. O humano decide sobre o planejamento apresentado, não sobre o
-   arquivo operacional. Depois da aprovação, o `devflow` atualiza o arquivo para
-   `Status: CONSTRUÇÃO`.
+   recorte que requer decisão. A apresentação segue a regra do recorte na seção 3. O humano
+   decide sobre o planejamento apresentado, não sobre o arquivo operacional. Depois da
+   aprovação, o `devflow` atualiza o arquivo para `Status: CONSTRUÇÃO`.
 
 4. **Construção**
 
@@ -440,14 +498,21 @@ conforme as regras de falha.
 5. **Revisão da construção**
 
    5.1. **Revisão e achados**: O `devflow` aciona uma nova instância do `rev` para verificar a
-   implementação contra o plano, as especificações e os artefatos produzidos. O `rev` não
-   corrige a implementação, retorna os achados no formato `achado · ação · severidade`, e o
-   `devflow` os encaminha aos especialistas responsáveis.
+   implementação contra o plano, as especificações e os artefatos produzidos. O `rev` segue a
+   regra da fase Revisão, não corrige a implementação, retorna os achados no formato
+   `achado · ação · severidade`, e o `devflow` os encaminha aos especialistas responsáveis.
 
-   5.2. **Correção e re-revisão**: O especialista responsável corrige os achados. Depois, o
-   `devflow` apresenta ao humano o resultado e pergunta se deve acionar uma nova instância do
-   `rev`. Somente uma resposta afirmativa permite nova revisão. Se o humano recusar, o Fluxo segue
-   para Testes. O humano controla as re-revisões e impede loops infinitos.
+   5.2. **Correção e novas revisões**: Quando a revisão da construção encontrar achados que exigem
+   correção, o especialista responsável os corrige e o `devflow` aplica a regra da fase Revisão.
+   A primeira revisão sem achados encerra a etapa sem nova revisão. Se houver somente achados de
+   severidade baixa, o fluxo segue em frente ou pergunta ao humano se considerar o conjunto de
+   Baixas relevante para uma nova revisão. Um achado de severidade bloqueante, depois de corrigido,
+   aciona automaticamente a segunda revisão. Um achado de severidade média sem bloqueante exige
+   perguntar ao humano se haverá segunda. Da segunda revisão em diante, a ausência de achados
+   encerra a etapa; um achado bloqueante ou médio exige perguntar ao humano se haverá a próxima;
+   somente Baixas permitem seguir em frente ou perguntar ao humano quando o conjunto parecer
+   relevante. A contagem da série não reinicia quando uma falha de testes devolve o ciclo à
+   Construção e a esta revisão.
 
    5.3. **Transição para Testes**: Quando a revisão da construção terminar, o `devflow` atualiza
    o arquivo para `Status: TESTES`.
@@ -472,13 +537,19 @@ conforme as regras de falha.
    - segurança automática: `sec`;
    - frontend: `front`.
 
-   Depois da correção, o `devflow` aciona o `eng-software` para normalizar o lote e criar o
-   commit. Em seguida, reexecuta obrigatoriamente os testes automáticos determinísticos. Uma
-   falha não pode ser aceita ou contornada: a fase só avança quando os testes passam. Se a mesma
-   falha persistir por três execuções consecutivas, o `devflow` pergunta ao humano se deve
-   interromper novas tentativas para realizar uma análise diagnóstica adicional. Essa análise
-   não autoriza seguir sem aprovação dos testes. Se a falha exigir mudança de escopo ou
-   comportamento, o `devflow` retorna ao Planejamento. Caso contrário, retorna à Construção.
+   Depois da correção, o `devflow` retorna à Construção. A Construção integra a correção, normaliza
+   o lote e cria o commit conforme a skill `git-workflow-and-versioning`; a suíte final não é
+   executada a cada alteração. Quando todas as construções e a revisão da construção terminarem,
+   retorna a Testes e reexecuta obrigatoriamente os testes automáticos determinísticos sobre o
+   conjunto acumulado. Uma falha não pode ser aceita ou contornada: a fase só avança quando os
+   testes passam. Depois de duas execuções finais com falha, o `devflow` apresenta a situação ao
+   humano, antes da terceira execução, e pergunta se realiza uma nova rodada ou se faz outra
+   intervenção. A pergunta ocorre diante de qualquer falha, mesmo que as falhas sejam diferentes.
+   A intervenção ou análise diagnóstica não autoriza seguir sem aprovação dos testes. Se o humano
+   autorizar nova tentativa,
+   o fluxo retorna à Construção e depois à Revisão. Se a falha exigir mudança de escopo ou
+   comportamento, o `devflow` retorna ao Planejamento. Caso contrário, retorna à Construção e
+   depois à revisão.
 
    6.4. **Transição para Finalização**: Quando os testes e a validação das evidências terminarem,
    o `devflow` atualiza o arquivo para `Status: FINALIZAÇÃO`.
@@ -498,7 +569,12 @@ conforme as regras de falha.
    auxiliares. Se a revalidação encontrar novas lacunas, o mesmo gate deve
    ser aplicado antes de outro ciclo de correção e revalidação.
 
-   7.3. **Conclusão e exclusão do planejamento**: Quando os gates forem concluídos, o `devflow`
-   informa ao humano que o Fluxo foi concluído e solicita autorização para excluir o Arquivo de
-   Planejamento e os artefatos auxiliares. Após a autorização, o `curador-produto` exclui o
-   Arquivo de Planejamento e os artefatos auxiliares.
+   7.3. **Conclusão, registro e exclusão do planejamento**: Quando os gates forem concluídos, o
+   `devflow` informa ao humano que o Fluxo está pronto para finalização e solicita a autorização
+   de finalização. Se o Registro de Alterações estiver previsto na Especificação do Produto, essa
+   autorização já inclui, sem pedido separado, transformar o plano temporário em um registro curto,
+   atualizar ou criar o índice, verificar o registro e o índice e só então excluir o Arquivo de
+   Planejamento e os artefatos auxiliares. Se o registro não estiver previsto, o Fluxo não o cria
+   nem atualiza, e a autorização cobre apenas a exclusão ordenada do plano e dos artefatos auxiliares.
+   Após a autorização, o `curador-produto` executa as ações aplicáveis na ordem indicada. Sem
+   autorização de finalização, o plano e os artefatos auxiliares permanecem preservados.

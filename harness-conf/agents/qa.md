@@ -112,8 +112,7 @@ analisa código de produção ou faz revisão integrativa.
 | debugging-and-error-recovery | Diagnosticar falhas | Quando testes falham inesperadamente |
 | accessibility-audit | Auditar acessibilidade | Quando há UI no escopo de testes |
 | performance-optimization | Testar performance | Quando há RNF de performance |
-| reliable-async-operations | Executar testes | Script que dispara suíte de testes, CLI externo |
-|  |  | ou chamada assíncrona |
+| reliable-async-operations | Executar testes | Script que dispara suíte de testes, CLI externo ou chamada assíncrona |
 
 
 ## Capacidades

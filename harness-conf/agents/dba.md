@@ -86,12 +86,24 @@ Seu foco: modelagem conceitual de dados e migrações seguras.
 
 ### Condicionais (carregar quando a condição se aplicar)
 
-| Skill | Capacidade | Condição |
-|-------|-----------|----------|
-| security-and-hardening | Proteger dados | Ao revisar segurança de artefatos de BD |
-| debugging-and-error-recovery | Diagnosticar falhas | Quando migração falha ou lock inesperado |
-| reliable-async-operations | Construir artefatos de BD | Scripts auxiliares (seed, backfill, validação) iniciam |
-|  |  | processo externo ou chamada assíncrona |
+<table>
+<tr>
+<th>Skill</th><th>Capacidade</th><th>Condição</th>
+</tr>
+<tr>
+<td>security-and-hardening</td><td>Proteger dados</td><td>Ao revisar segurança de artefatos de BD</td>
+</tr>
+<tr>
+<td>debugging-and-error-recovery</td><td>Diagnosticar falhas</td><td>Quando migração falha ou lock inesperado</td>
+</tr>
+<tr>
+<td>reliable-async-operations</td>
+<td>Construir artefatos de BD</td>
+<td>
+Scripts auxiliares (seed, backfill, validação) iniciam processo externo ou chamada assíncrona
+</td>
+</tr>
+</table>
 
 
 ## Capacidades

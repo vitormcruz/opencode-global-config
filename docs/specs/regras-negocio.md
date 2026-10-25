@@ -98,7 +98,7 @@ existente. Esta edição não cria testes.
    materializada de cada perfil recebe referências somente às skills de
    domínio autorizadas para aquele agente. Cada referência contém a descrição
    completa da fonte e o caminho absoluto resolvido da cópia auxiliar. O perfil
-   fonte permanece intacto. As contagens 10 globais e 23 de domínio registram o
+   fonte permanece intacto. As contagens 12 globais e 23 de domínio registram o
    estado do ciclo, não valores fixos do contrato.
    - **Verificação:** `tests/harnesses/test_copilot.py` cobre classificação,
      destino, autorização por perfil e preservação da fonte.

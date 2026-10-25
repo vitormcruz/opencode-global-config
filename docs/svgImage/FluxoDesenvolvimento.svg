@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-labelledby="title desc">
   <title id="title">Ciclo com arcos circulares e retornos distintos</title>
-  <desc id="desc">Setas azuis contínuas avançam do Planejamento para a aprovação humana do plano, da aprovação para a Construção e da Construção para os Testes. O percurso pela aprovação usa dois trechos do mesmo círculo. O retorno dos Testes ao Planejamento usa um arco de igual raio. Setas laranja-escuras tracejadas indicam correção e replanejamento. A aprovação termina no topo da Construção, distante do indicador de revisão. Os indicadores de revisão usam apenas conexões cinza sem setas. Testes aprovados levam à Finalização. Nova revisão requer autorização humana.</desc>
+  <desc id="desc">Setas azuis contínuas avançam do Planejamento para a aprovação humana do plano, da aprovação para a Construção e da Construção para os Testes. O percurso pela aprovação usa dois trechos do mesmo círculo. O retorno dos Testes ao Planejamento usa um arco de igual raio. Setas laranja-escuras tracejadas indicam correção e replanejamento. A aprovação termina no topo da Construção, distante do indicador de revisão. Os indicadores de revisão usam apenas conexões cinza sem setas. Achados são classificados como bloqueante, média ou baixa. Na primeira revisão, um bloqueante corrigido aciona automaticamente a segunda; um achado de severidade média sem bloqueante exige decisão humana; somente achados de severidade baixa permitem seguir ou consultar o humano quando o conjunto parecer relevante. Da segunda revisão em diante, ausência de achados encerra a etapa; bloqueante ou média exige decisão humana sobre a próxima; somente achados de severidade baixa seguem a mesma regra de consulta opcional. Após duas execuções finais com falha, o humano decide se haverá nova rodada ou outra intervenção antes da terceira. Testes aprovados levam à Finalização.</desc>
   <defs>
     <style>
       svg{fill:#20344c}text{font-family:"Segoe UI",Arial,sans-serif}
@@ -69,5 +69,5 @@
   <text x="543" y="637" font-size="18" fill="#1d4ed8">Avanço</text>
   <path d="M666 630H711" class="return"/>
   <text x="727" y="637" font-size="18" fill="#c2410c">Retorno</text>
-  <text x="480" y="691" font-size="18" fill="#586b80" text-anchor="middle">Nova revisão só com autorização humana.</text>
+  <text x="480" y="691" font-size="18" fill="#586b80" text-anchor="middle">Até duas revisões podem ocorrer sem aprovação humana; a terceira exige autorização.</text>
 </svg>

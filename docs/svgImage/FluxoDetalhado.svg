@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1260" viewBox="0 0 960 1260" role="img" aria-labelledby="title desc">
   <title id="title">Quem faz o quê no fluxo</title>
-  <desc id="desc">Sete momentos em ordem: inicialização, planejamento, revisão do plano, construção, revisão da construção, testes e finalização. O devflow coordena os especialistas e mantém o estado no Arquivo de Planejamento. Cada linha separa o trabalho dos agentes da decisão humana. Inicialização é rotina de entrada, não um Status do planejamento. Toda revisão usa uma instância nova. Falhas exigem correção e novos testes. O plano só é excluído com autorização humana e após concluir os gates.</desc>
+  <desc id="desc">Sete momentos em ordem: inicialização, planejamento, revisão do plano, construção, revisão da construção, testes e finalização. O devflow coordena os especialistas e mantém o estado no Arquivo de Planejamento. Cada linha separa o trabalho dos agentes das decisões humanas e das regras de transição. Inicialização é rotina de entrada, não um Status do planejamento. Achados de revisão são classificados como bloqueante, média ou baixa. Na primeira revisão, um bloqueante corrigido aciona automaticamente a segunda; um achado de severidade média sem bloqueante exige decisão humana; somente achados de severidade baixa permitem seguir ou consultar o humano quando o conjunto parecer relevante. Da segunda revisão em diante, ausência de achados encerra a etapa; bloqueante ou média exige decisão humana sobre a próxima; somente achados de severidade baixa seguem a mesma regra de consulta opcional. Falhas de testes exigem construção, revisão e novos testes. Após duas execuções finais com falha, o humano decide se haverá nova rodada ou outra intervenção antes da terceira. Quando previsto, a finalização inclui o registro e o índice; depois da verificação, exclui o plano.</desc>
   <defs><style>
     svg{fill:#172b42}text{font-family:"Segoe UI",Arial,sans-serif}
     .body{font-size:18px;fill:#475b70}.heading{font-size:22px;font-weight:650}.label{font-size:18px;font-weight:600;fill:#275ccc}
@@ -39,8 +39,8 @@
   <text x="108" y="498" class="heading">Revisão do plano</text>
   <text x="108" y="528" class="body">rev revisa. Especialistas corrigem.</text>
   <text x="108" y="557" class="body">Toda revisão usa uma instância nova.</text>
-  <text x="656" y="510" class="decision">Autoriza cada nova revisão.</text>
-  <text x="656" y="538" class="decision">Aprova o planejamento.</text>
+  <text x="656" y="510" class="decision">Decide quando a regra</text>
+  <text x="656" y="538" class="decision">exige. Aprova o planejamento.</text>
 
   <rect x="88" y="594" width="524" height="112" rx="10" fill="#f7f9fc"/>
   <rect x="636" y="594" width="284" height="112" rx="10" fill="#fcf6eb"/>
@@ -57,8 +57,8 @@
   <text x="108" y="754" class="heading">Revisão da construção</text>
   <text x="108" y="784" class="body">rev revisa. Especialistas corrigem.</text>
   <text x="108" y="813" class="body">Toda revisão usa uma instância nova.</text>
-  <text x="656" y="766" class="decision">Autoriza cada</text>
-  <text x="656" y="794" class="decision">nova revisão.</text>
+  <text x="656" y="766" class="decision">Decide quando a regra</text>
+  <text x="656" y="794" class="decision">exige nova revisão.</text>
 
   <rect x="88" y="850" width="524" height="132" rx="10" fill="#edf7f3"/>
   <rect x="636" y="850" width="284" height="132" rx="10" fill="#fcf6eb"/>
@@ -66,9 +66,9 @@
   <text x="108" y="884" class="heading">Testes</text>
   <text x="108" y="916" class="body">qa executa → sec testa →</text>
   <text x="108" y="945" class="body">curador-produto valida as evidências.</text>
-  <text x="656" y="890" class="decision">Após 3 falhas iguais</text>
-  <text x="656" y="918" class="decision">consecutivas, decide</text>
-  <text x="656" y="946" class="decision">se pausa para diagnóstico.</text>
+  <text x="656" y="890" class="decision">Após 2 execuções</text>
+  <text x="656" y="918" class="decision">com falha, humano avalia</text>
+  <text x="656" y="946" class="decision">intervenção antes da 3ª.</text>
 
   <rect x="88" y="998" width="524" height="128" rx="10" fill="#f7f9fc"/>
   <rect x="636" y="998" width="284" height="128" rx="10" fill="#fcf6eb"/>
@@ -76,11 +76,11 @@
   <text x="108" y="1030" class="heading">Finalização</text>
   <text x="108" y="1060" class="body">curador-produto revisa as especificações.</text>
   <text x="108" y="1089" class="body">eng-software corrige lacunas.</text>
-  <text x="656" y="1035" class="decision">Autoriza cada revalidação</text>
-  <text x="656" y="1063" class="decision">e, com gates concluídos,</text>
-  <text x="656" y="1091" class="decision">a exclusão do plano.</text>
+  <text x="656" y="1035" class="decision">Pede ajustes ou, </text>
+  <text x="656" y="1063" class="decision">com gates concluídos,</text>
+  <text x="656" y="1091" class="decision">autoriza a Finalização.</text>
 
   <text x="40" y="1170" class="label" letter-spacing="1">MEMÓRIA TEMPORÁRIA DO CICLO</text>
   <text x="40" y="1201" font-size="19">Arquivo de Planejamento · status, decisões, evidências e handoffs</text>
-  <text x="40" y="1236" class="body">* front participa quando há interface. Falhas exigem correção e novos testes.</text>
+  <text x="40" y="1236" class="body">* front participa quando há interface. Falhas exigem correção, revisão e novos testes.</text>
 </svg>
