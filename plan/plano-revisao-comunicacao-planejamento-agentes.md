@@ -1631,6 +1631,22 @@ fechamento.
   3. Verificação: suíte completa; 120 colunas; commit só com os dois
      arquivos; depois revisão independente e sincronização da
      instalação oficial (AGENTS.md global regenera).
+
+  **Resultado da rodada de ajuste 2 (2026-10-24)**: o diff começou na
+  execução interrompida e foi completado pelo executor (task
+  `ses_e8fafa2a8ffeSByGZNxf0Jt6CV`), que conferiu o worktree linha a
+  linha contra a spec antes de commitar. Commit `76b4c84` (2 arquivos,
+  +34/-4; suíte 1033 passed no baseline exato). Revisão independente
+  (rev `ses_e8fa65ae1ffeB5DCcQI7lHNffI`): APROVADO SEM RESSALVAS —
+  fidelidade literal, integridade pós-interrupção (sem duplicação nem
+  renumeração errada), não-regressão, coerência (item Volume fecha a
+  lacuna do tópico monolítico; subseção nova converge com a skill).
+  FYI registrados: itens 1-2 do checklist sem negrito (uniformizar só
+  se o revisor for mantido, junto da pendência cosmética anterior);
+  warning do plugin quota segue em frente própria. Instalação oficial
+  sincronizada na sequência (AGENTS.md global regenerado com a
+  subseção "Ferramenta de pergunta"); push autorizado pelo humano
+  (m0296) incluiu plano + ajuste.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
