@@ -243,6 +243,126 @@ def test_devflow_requires_human_confirmation_before_rereview(
 
 
 @pytest.mark.unit
+def test_framework_classifies_findings_and_limits_autonomous_reviews(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    review = _slice(framework, "#### Revisão", "#### Testes")
+    normalized = " ".join(review.lower().split())
+
+    assert "bloqueante, média ou baixa" in normalized
+    assert "a maior severidade define a transição" in normalized
+    assert "na primeira revisão" in normalized
+    assert "bloqueante: depois de corrigido, aciona automaticamente a segunda revisão" in (
+        normalized
+    )
+    assert "média, sem bloqueante: pergunta ao humano se haverá segunda revisão" in (
+        normalized
+    )
+    assert "somente baixas: segue em frente ou pergunta ao humano" in normalized
+    assert "da segunda revisão em diante" in normalized
+    assert "ausência de achados: encerra a etapa" in normalized
+    assert "bloqueante ou média: pergunta ao humano se haverá a próxima revisão" in (
+        normalized
+    )
+    assert "conjunto de baixas relevante" in normalized
+    assert "todo achado de revisão recebe uma classificação de severidade" in (
+        normalized
+    )
+
+
+@pytest.mark.unit
+def test_framework_defines_change_record_before_plan_deletion(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    record = _slice(framework, "### Registro de alterações", "## Ideação")
+    normalized_record = " ".join(record.lower().split())
+    plan = _slice(
+        framework,
+        "#### 3. Arquivo de Planejamento",
+        "##### Formato do arquivo",
+    )
+    finalization = framework.split(
+        "7.3. **Conclusão, registro e exclusão do planejamento**",
+        1,
+    )[1]
+    normalized_finalization = " ".join(finalization.lower().split())
+
+    assert (
+        "arquivo próprio e uma entrada no índice do destino definido pelo projeto"
+        in normalized_record
+    )
+    assert "esse elemento é o único referenciado aqui" in normalized_record
+    assert "é um resumo histórico" in normalized_record
+    assert "docs/changes/" not in normalized_record
+    assert "não é um plano de execução, adr ou especificação executável" not in (
+        normalized_record
+    )
+    assert "pelo menos uma pessoa" in normalized_record
+    assert "não reproduz o conteúdo operacional do ciclo" not in normalized_record
+    assert "temporário durante o ciclo" in " ".join(plan.lower().split())
+    assert "autorização de finalização" in normalized_finalization
+    assert "sem pedido separado" in normalized_finalization
+    assert (
+        normalized_finalization.index("transformar o plano temporário")
+        < normalized_finalization.index("atualizar ou criar o índice")
+        < normalized_finalization.index("verificar o registro e o índice")
+        < normalized_finalization.index("excluir o arquivo de planejamento")
+    )
+
+
+@pytest.mark.unit
+def test_framework_defers_final_tests_until_accumulated_cycle_is_ready(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    tests = _slice(framework, "#### Testes", "### Fluxo das Etapas/Fases")
+    normalized = " ".join(tests.lower().split())
+
+    assert (
+        "a execução final acontece somente depois de todas as construções "
+        "e revisões"
+    ) in normalized
+    assert "testes locais durante a construção podem orientar o trabalho" in (
+        normalized
+    )
+    assert "conjunto acumulado de alterações" in normalized
+    assert "se encontrar problemas, o fluxo volta para construção, passa pela revisão e" in (
+        normalized
+    )
+    assert "não é repetida a cada correção pequena" in normalized
+    assert "depois de duas execuções finais com falha" in normalized
+    assert "pergunta se realiza uma nova rodada ou se faz outra intervenção" in (
+        normalized
+    )
+    assert "qualquer falha" in normalized
+
+
+@pytest.mark.unit
+def test_review_diagrams_show_the_automatic_second_review_rule(
+    repo_root: Path,
+) -> None:
+    diagram_paths = (
+        repo_root / "docs/svgImage/FluxoDesenvolvimento.svg",
+        repo_root / "docs/svgImage/FluxoDetalhado.svg",
+    )
+
+    for path in diagram_paths:
+        content = path.read_text(encoding="utf-8")
+        normalized = " ".join(content.lower().split())
+        assert "autoriza cada nova revisão" not in normalized
+        assert "nova revisão só com autorização humana" not in normalized
+
+    flow = diagram_paths[0].read_text(encoding="utf-8").lower()
+    assert "um bloqueante corrigido aciona automaticamente a segunda" in (
+        flow
+    )
+    assert "após duas execuções finais com falha" in flow
+    assert "nova rodada ou outra intervenção antes da terceira" in flow
+
+
+@pytest.mark.unit
 def test_devflow_requires_deterministic_retries_and_blocks_finalization(
     repo_root: Path,
 ) -> None:

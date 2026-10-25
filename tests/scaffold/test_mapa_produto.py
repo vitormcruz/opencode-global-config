@@ -65,6 +65,7 @@ def test_doc_scaffold_creates_required_sections(tmp_path: Path) -> None:
     content = destination.read_text(encoding="utf-8")
 
     assert status == 0
+    assert "## Índice dos Documentos de Especificação" in content
     assert "## Definição de Escopo" in content
     assert "## Elementos de Especificação" in content
     assert "### Regras de Documentação" in content
@@ -384,6 +385,7 @@ def test_default_artifacts_contains_key_elements(
         "Threat Model",
         "Plano de Testes",
         "ADR (Arquitetura)",
+        "Registro de Alterações",
     ):
         assert element in template
 
@@ -450,6 +452,64 @@ def test_doc_readme_template_declares_two_test_levels(
     assert "testes da aplicação" in normalized
     assert "testes dos scripts de teste" in normalized
     assert "somente quando esses scripts mudam" in normalized
+    assert "conjunto acumulado de alterações" in normalized
+    assert "testes locais durante a construção" in normalized
+    assert "não deve ser repetida a cada correção pequena" in normalized
+    assert "somente depois de todas as construções e revisões" in normalized
+    assert "depois de duas execuções finais com falha" in normalized
+    assert "pergunta se realiza uma nova rodada ou se faz outra intervenção" in (
+        normalized
+    )
+    assert "qualquer falha" in normalized
+
+
+@pytest.mark.unit
+def test_doc_readme_template_declares_change_record_contract(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root
+        / "harness-conf/agents/default-artifacts/doc-readme-template.md"
+    ).read_text(encoding="utf-8")
+    record = content.split("##### Registro de Alterações", 1)[1].split(
+        "##### Modelo de Dados", 1
+    )[0]
+    normalized = " ".join(record.lower().split())
+
+    assert "cada ciclo tem um arquivo próprio e uma entrada no índice" in normalized
+    assert "`docs/changes/` é recomendação, não caminho obrigatório" in normalized
+    assert "na finalização autorizada" in normalized
+    assert "atualiza ou cria o índice" in normalized
+    assert "só então exclui o plano" in normalized
+    assert "pelo menos um humano" in normalized
+    assert "não é um plano de execução, adr ou especificação executável" in normalized
+
+
+@pytest.mark.unit
+def test_doc_readme_template_indexes_specification_documents(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root
+        / "harness-conf/agents/default-artifacts/doc-readme-template.md"
+    ).read_text(encoding="utf-8")
+    index = content.split(
+        "## Índice dos Documentos de Especificação", 1
+    )[1].split("## Definição de Escopo", 1)[0]
+
+    for link in (
+        "specs/regras-negocio.md",
+        "specs/",
+        "specs/rnf-gerais.md",
+        "modelo.dbml",
+        "threat-model.md",
+        "testes-por-especialidade.md",
+        "../plan/ui/",
+        "adr/",
+        "adr/diagrama-c4-l1.md",
+        "changes/README.md",
+    ):
+        assert link in index
 
 
 @pytest.mark.unit

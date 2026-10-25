@@ -10,6 +10,21 @@ from typing import TextIO
 
 DOC_TEMPLATE = dedent(
     """
+    ## Índice dos Documentos de Especificação
+
+    | Elemento | Documento |
+    |----------|-----------|
+    | Regras de Negócio | `docs/specs/regras-negocio.md` |
+    | Critérios de Aceite + Requisitos | `docs/specs/` |
+    | Regras de Produto | não armazenado |
+    | Modelo de Dados | `docs/modelo.dbml` |
+    | Threat Model | `docs/threat-model.md` |
+    | Testes por Especialidade | `docs/testes-por-especialidade.md` |
+    | Plano de Testes | não armazenado |
+    | Identidade Visual | `plan/ui/` |
+    | ADR (Arquitetura) | `docs/adr/` |
+    | Registro de Alterações | `docs/changes/` |
+
     ## Definição de Escopo
 
     O analista deve elicitar:
@@ -31,6 +46,7 @@ DOC_TEMPLATE = dedent(
     | Plano de Testes | Markdown | qa | nenhum |
     | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
     | ADR (Arquitetura) | Markdown | eng-software | docs/adr/ |
+    | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
     ### Regras de Documentação
 
@@ -97,6 +113,19 @@ DOC_TEMPLATE = dedent(
     ADR. ADRs existentes não são alterados — gerar
     novo ADR que referencia o anterior.
 
+    #### Registro de Alterações
+
+    Se estiver previsto na Especificação do Produto, manter
+    um registro histórico por ciclo e uma entrada no índice
+    do destino escolhido pelo projeto. `docs/changes/` é
+    recomendação, não caminho obrigatório. Registrar a
+    alteração, as especificações relacionadas e todas as
+    pessoas participantes conhecidas no ciclo, com os papéis
+    que exerceram. Todo registro identifica pelo menos uma
+    pessoa. O texto é conciso e não reproduz o conteúdo
+    operacional do ciclo. Depois de escrito, o registro não
+    é editado.
+
     ## Estratégias de Indexação de Código
 
     - (preencher com ferramentas selecionadas)
@@ -155,8 +184,19 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
 
     ## Dois níveis de teste
 
-    1. **Testes da aplicação:** validam o produto em desenvolvimento e
-       rodam via as suítes e o agregador `testes-produto`.
+    1. **Testes da aplicação:** validam o conjunto acumulado de alterações
+       do ciclo. Testes locais durante a Construção podem orientar o
+       trabalho, mas não substituem a execução final; a execução final
+       completa e demorada também não substitui os testes locais simples
+       e não deve ser repetida a cada correção pequena. As suítes e o
+       agregador `testes-produto` executam só depois de todas as
+       construções e revisões. Se encontrarem problemas, o fluxo retorna
+       à Construção, passa pela Revisão e só então executa os testes
+       finais novamente. Depois de duas execuções finais com falha, antes
+       da terceira execução, o Fluxo apresenta a situação ao humano e
+       pergunta se realiza uma nova rodada ou se faz outra intervenção.
+       A regra vale para qualquer falha, e a intervenção não permite
+       avançar sem a aprovação dos testes.
     2. **Testes dos scripts de teste:** validam os scripts das suítes e
        o agregador quando esses scripts mudam.
 

@@ -3,6 +3,23 @@
      e regras de documentação. Ponto de partida das Diretrizes e Regras de
      Produto; copie e adapte
      seção por seção com o humano. -->
+
+
+## Índice dos Documentos de Especificação
+
+| Elemento | Documento |
+|----------|-----------|
+| [Regras de Negócio](specs/regras-negocio.md) | `docs/specs/regras-negocio.md` |
+| [Critérios de Aceite + Requisitos](specs/) | `docs/specs/` |
+| [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
+| [Modelo de Dados](modelo.dbml) | `docs/modelo.dbml` |
+| [Threat Model](threat-model.md) | `docs/threat-model.md` |
+| [Testes por Especialidade](testes-por-especialidade.md) | `docs/testes-por-especialidade.md` |
+| [Identidade Visual](../plan/ui/) | `plan/ui/` |
+| [ADR (Arquitetura)](adr/) | `docs/adr/` |
+| [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md`, `docs/adr/diagrama-c4-l2.md` |
+| [Registro de Alterações](changes/README.md) | `docs/changes/` |
+
 # Especificação do Produto
 
 Este documento define como o escopo deve ser definido/elicitado, o que é usado como documentação de 
@@ -59,6 +76,7 @@ O analista deve elicitar:
 | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
 | ADR (Arquitetura) | Concordion - Markdown | eng-software | docs/adr/ |
 | Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md |
+| Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
 ### Regras de Documentação
 
@@ -99,6 +117,20 @@ O analista deve elicitar:
 - Escopo: decisões de produto que guiam a implementação (comportamentos
   padrão, limites, validações que o sistema deve impor)
 - Descartadas junto com o arquivo de planejamento ao fim do ciclo
+
+##### Registro de Alterações
+- É o registro histórico do ciclo, derivado do arquivo de planejamento.
+- Resume a alteração, referencia as especificações relacionadas e identifica
+  todas as pessoas participantes conhecidas no ciclo, com os papéis que
+  exerceram. Todo registro identifica pelo menos uma pessoa.
+- Cada ciclo tem um arquivo próprio e uma entrada no índice. `docs/changes/` é
+  recomendação, não caminho obrigatório; outro destino deve ser registrado
+  nas próprias Diretrizes e Regras de Produto.
+- O registro não substitui as especificações nem o plano durante a execução.
+  É conciso, não reproduz o conteúdo operacional do ciclo e não é um plano de
+  execução, ADR ou especificação executável. Depois de escrito, não é editado.
+- Na finalização autorizada, transforma o plano em registro, atualiza ou cria
+  o índice, verifica ambos e só então exclui o plano e os artefatos auxiliares.
 
 ##### Modelo de Dados
 - Schema versionado em DBML e validado contra o BD real (diff)
