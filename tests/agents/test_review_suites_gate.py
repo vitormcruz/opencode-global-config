@@ -173,6 +173,7 @@ def test_deterministic_failure_retries_block_finalization(
         "## Fluxo posterior — FINALIZAÇÃO",
     )
     normalized = " ".join(tests.lower().split())
+    normalized_file = " ".join(content.lower().split())
 
     final_position = normalized.index(
         "a execução final acontece somente depois de todas as construções e revisões"
@@ -195,8 +196,8 @@ def test_deterministic_failure_retries_block_finalization(
     assert final_position < accumulated_position < failure_position
     assert failure_position < retry_gate_position < question_position
     assert question_position < approved_position < finalization_position
-    assert "três falhas consecutivas" not in normalized
-    assert "análise diagnóstica adicional" not in normalized
+    assert "três falhas consecutivas" not in normalized_file
+    assert "análise diagnóstica adicional" not in normalized_file
 
 
 @pytest.mark.unit

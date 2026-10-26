@@ -218,8 +218,11 @@ Para retomada, mantém:
 Ciclo de vida: commitado durante o trabalho como ponto de
 salvamento e consultável para auditoria; excluído no
 encerramento com autorização humana. O checkpoint do arquivo
-é delegado a subagente comitador: o `devflow` não recebe
-permissão de terminal e não commita. A aprovação humana é
+é delegado ao `eng-software`, único committer: o `devflow`
+roteia e não commita, por separação de papéis. A permissão de
+terminal atende verificações pontuais quando a interação com o
+humano exige, sem substituir a delegação da tarefa de domínio.
+A aprovação humana é
 sempre do plano apresentado na conversa, não do arquivo.
 
 ---
@@ -351,18 +354,14 @@ revisão.
 
 #### Testes determinísticos
 
-Depois de cada correção de uma falha, faça a **reexecução obrigatória
-dos testes automáticos determinísticos**. Falha não pode ser aceita,
-contornada ou convertida em evidência verde. O `devflow` não pode
-avançar para `Status: FINALIZAÇÃO` enquanto houver falha.
-
-Se a mesma falha persistir por três falhas consecutivas, consulte o
-humano sobre interromper novas tentativas para realizar **análise
-diagnóstica adicional**. A análise somente começa depois dessa resposta
-e não autoriza avanço sem aprovação dos testes. O `devflow` mantém o
-fluxo em Testes. Se a falha exigir mudança de escopo ou
-comportamento, o `devflow` retorna ao Planejamento. Caso contrário,
-retorna à Construção. Nunca finaliza com falha.
+A execução final avalia o conjunto acumulado de alterações do ciclo.
+Se encontrar problemas, o fluxo retorna à Construção, passa pela Revisão
+e só então retorna a Testes para re-executar a suíte final.
+Depois de duas execuções finais com falha, antes da terceira execução, o Fluxo
+apresenta a situação ao humano e pergunta se realiza uma nova rodada ou se faz
+outra intervenção. A regra vale para qualquer falha. A intervenção não permite
+avançar sem aprovação dos testes. O `devflow` não atualiza o status para
+`Status: FINALIZAÇÃO` enquanto houver falha.
 
 ---
 

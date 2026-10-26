@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO
+Status: REVISÃO DA CONSTRUÇÃO
 
 # Ajuste do repo ao framework novo (bundle master-nova)
 
@@ -85,7 +85,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   Destino da tabela de Elementos (de "nenhum" para "armazenado no planejamento
   e descartado depois"); o comportamento permanece — as regras continuam
   vivendo no arquivo de planejamento e descartadas ao fim do ciclo, com a
-  subseção existente permanecendo a explicação.
+  subseção existente permanecendo a explicação. Consolidação da abrangência
+  decidida pelo humano: "vamos mudar, inclusive no template, para não
+  confundir depois"; o rótulo vale nos três lugares, `docs/README.md`,
+  `harness-conf/agents/default-artifacts/doc-readme-template.md` e
+  `src/opencode_config/cli/scaffold_mapa.py`. O comportamento não muda.
 
 ## Mapa de modelos
 
@@ -291,6 +295,13 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   com 1.079 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 210,62
   segundos (3:30), de 1.111 testes coletados. Nenhuma falha exigiu correção;
   commit da evidência: `8916eb33`.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · correção dos achados
+  1-4 da Revisão da Construção: `harness-conf/agents/devflow.md`,
+  `tests/agents/test_devflow.py`, `tests/agents/test_review_suites_gate.py` e
+  este plano. Testes vermelhos antes da correção: 2 falhas; testes verdes
+  finais: 241 passaram em `tests/agents/`. Achados 1-3 corrigidos nos artefatos
+  e testes; achado 4 consolidado em Decisões, Acceptance criterion e nota de
+  resolução. Commits pendentes.
 
 ## Registro de instâncias
 
@@ -833,8 +844,9 @@ framework (linhas 54-68) e passo 7.3.
       `docs/changes/`, subseção nas Regras de Documentação, índice apontando o
       destino), cada um aprovado pelo humano antes de persistir.
 - [ ] `docs/changes/` criado com o índice no formato definido pela spec aprovada.
-- [ ] Templates de `default-artifacts/` inalterados; teste novo verde; linhas ≤ 120
-      colunas; PT-BR com acentuação.
+- [ ] Templates de `default-artifacts/` inalterados, exceto o rótulo de Regras de
+      Produto decidido pelo humano no template e no scaffold; teste novo verde;
+      linhas ≤ 120 colunas; PT-BR com acentuação.
 
 **Verification:**
 - [ ] Testes existentes (guardam o contrato do elemento no scaffold e no template;
@@ -1396,6 +1408,143 @@ relevante; a mediação é do `devflow`.
       (inexistente), `scaffold_mapa.py`, `tests/agents/` (nomes citados
       existem), `pyproject.toml` (`testpaths`).
 - [x] Achados encontrados: 1 total, 0 bloqueantes, 0 médias, 1 baixa.
+
+## Revisão da Construção
+
+Parecer do `rev` (instância nova e independente, sem acesso ao histórico do
+executor), 2026-10-26. Objeto: a construção das Tasks 1-11 — atendimento dos
+Acceptance criteria nos artefatos reais, fidelidade às decisões humanas de
+`## Decisões`, consistência integrativa framework ↔ agentes ↔ spec de testes ↔
+`AGENTS.md`, coerência dos testes de conteúdo e escopo do diff
+(`7a72f89d..7da22ef3`). Fontes: este plano completo, os artefatos editados e
+verificação pontual (leitura, grep e git show/diff por commit; sem suíte,
+conforme a regra da fase Revisão).
+
+### Conferência por task (Acceptance criteria)
+
+- Task 1 (âncoras): atendida. Âncoras acentuadas no framework (linhas 10-11,
+  88, 89 e 123: `#governança-de-produto`, `#ideação`, `#construção`,
+  `#revisão`); `tests/agents/test_framework_anchors.py` guarda a regra geral
+  (toda âncora interna resolve para título existente).
+- Task 2 (`plan/`): atendida. Framework linha 136-137 e devflow linhas 109 e
+  194 usam `plan/`; busca literal por "pasta `/plan`" vazia em `docs/` e
+  `harness-conf/`.
+- Task 3 (subseções): atendida. `AGENTS.md` linhas 261, 265 e 269
+  (`#### devflow`, `#### analista`, `#### revisor-historia`), cada uma com o
+  literal `SEM INSTRUÇÕES A PEDIDO DO HUMANO`; seção sem comando de suíte.
+- Task 4 (re-revisão por severidade): atendida. Seção "Re-revisão"
+  (linhas 326-350), passo 3.3 e parágrafo da seção 3 (linhas 444-458),
+  itens pós-correção da seção 5 (linhas 492-503) e bullet de Governança
+  (linhas 575-577) com a regra nova, revisão automática pós-bloqueante
+  corrigido e contagem que não reinicia; zero ocorrências de "Resubmeter" e
+  de "Somente uma resposta afirmativa".
+- Task 5 (contraste de níveis de teste): atendida. Os dois parágrafos
+  aprovados estão no framework (linhas 206-212) verbatim, conferidos palavra
+  por palavra contra `## Decisões`; gate de aprovação prévia registrado em
+  `## Decisões` e Registros de trabalho (commit `c2326c90`); sem contradição
+  com as Instruções por Agente do `AGENTS.md` nem com o "TDD" da Construção.
+- Task 6 (execução final única): PARCIAL — ver achado 1. O texto pós-tabela
+  da seção 6 (linhas 516-540) foi reescrito corretamente (bloco "Dois níveis
+  de teste" sem o eco antigo e com os termos exigidos, execução final única,
+  retorno Construção → Revisão → Testes, pergunta antes da terceira execução),
+  mas a seção "#### Testes determinísticos" dos Gates (linhas 352-365) não
+  foi reescrita, como o Description da task exigia.
+- Task 7 (spec local de testes): atendida. Item 1 de "Dois níveis de teste"
+  em `docs/testes-por-especialidade.md` com a redação do template novo
+  (diff `11cec121`); item 2 intacto no mesmo diff.
+- Task 8 (eco da política antiga): atendida. Diffs `de1d9d47` nos três
+  agentes (`qa.md` capacidade 3 com reexecução somente após Construção e
+  Revisão e mantendo "Não execute suítes por especialidade por conta
+  própria" na linha 267; `eng-software.md` bloco "Scripts de
+  testes-produto"; `curador-produto.md` orientação ao humano); grep global
+  de "sempre que se desenvolve funcionalidade" vazio no repo; teste novo
+  `test_key_agents_use_final_suite_policy_without_legacy_echo`.
+- Task 9 (elemento Registro de Alterações): atendida nos três pontos, com
+  uma ressalva de escopo (achado 4). `docs/README.md`: linha do elemento na
+  tabela (linha 76, "Markdown curto por ciclo + índice | curador-produto |
+  docs/changes/"), subseção "##### Registro de Alterações" (linhas 123-136)
+  conforme aprovado, índice com a linha de Regras de Produto usando o rótulo
+  novo "armazenado no planejamento e descartado depois" (linha 16) e célula
+  Destino da tabela com o mesmo rótulo (linha 68); subseção existente de
+  Regras de Produto preservada (comportamento intacto, linhas 117-121);
+  `docs/changes/README.md` criado como índice vazio;
+  `tests/docs/test_registro_alteracoes.py` com as 4 asserções do esboço e o
+  rótulo novo no índice.
+- Task 10 (finalização): atendida. Devflow "Fluxo posterior — FINALIZAÇÃO"
+  item 5 com os dois ramos (previsto/não previsto; diff `b8e05f40`);
+  curador-produto capacidade 5 (produzir registro e índice na finalização
+  autorizada, por solicitação, destino lido da Especificação do Produto);
+  marcadores "4. Se o humano recusar" e "5. Quando o curador retornar OK"
+  preservados; testes `test_finalization_authorization_handles_change_record_branches`
+  e `test_curador_produto_waits_for_caller_before_revalidation_or_deletion`
+  atualizados.
+- Task 11 (papel do devflow): PARCIAL — ver achado 2. Frontmatter com
+  `bash: allow` e `websearch: allow`, corpo e description sem "stateless"
+  (diff `ef08558d`), premissa 2 do framework atualizada, testes
+  `test_devflow_routes_with_tools_for_human_interaction` e
+  `test_planning_agents_websearch.py` (devflow em PLANNING_AGENTS);
+  aprovação pós-fato ainda pendente (achado 5).
+
+### Achados
+
+| # | Achado | Ação recomendada | Severidade |
+|---|--------|------------------|------------|
+| 1 | Desvio da Task 6: a seção "#### Testes determinísticos" dos Gates controlados pelo humano (`harness-conf/agents/devflow.md`, linhas 354-365) mantém o modelo antigo — "reexecução obrigatória" a cada correção e o gate de "três falhas consecutivas" com "análise diagnóstica adicional" — que a task mandava remover. O devflow passa a carregar duas regras de gate contraditórias no mesmo arquivo (seção 6: pergunta antes da terceira execução para qualquer falha; Gates: pergunta após três falhas consecutivas da mesma falha), em desacordo com o passo 6.3 do framework. O Acceptance criterion "devflow sem o gate de três falhas" não foi atendido no artefato real | `eng-software` reescreve a seção "#### Testes determinísticos" para a regra da execução final única (mesma unidade lógica da Task 6), atualizando os testes de conteúdo correspondentes | bloqueante |
+| 2 | Desvio da Task 11: o corpo do devflow (linhas 220-222) mantém "o `devflow` não recebe permissão de terminal e não commita", a restrição de roteador sem ferramentas que a task mandava remover de "outros arquivos que reproduzam a restrição" — no caso, o próprio agente. Contradição interna com o frontmatter `bash: allow` e com a decisão humana de 2026-10-26; o teste novo não cobre a frase (quebra de linha a torna invisível a greps de linha única e o assert nega apenas "roteador stateless"). A parte verdadeira da frase (não commita; único committer é `eng-software`) deve permanecer, com a justificativa reescrita | `eng-software` reescreve a justificativa do checkpoint (delegação a comitador sem negar a permissão de terminal), aproveitando a revisão humana pós-fato da redação da Task 11 como janela de correção | bloqueante |
+| 3 | Cobertura falsa nos testes da Task 6: `test_devflow_requires_deterministic_retries_and_blocks_finalization` (`tests/agents/test_devflow.py`) e `test_deterministic_failure_retries_block_finalization` (`tests/agents/test_review_suites_gate.py`) aplicam os asserts negativos ("três falhas consecutivas" / "análise diagnóstica adicional" `not in`) apenas ao slice "### 6. TESTES" do devflow, razão pela qual o achado 1 passou verde. O contrato automatizado "devflow sem o gate antigo" não vale para o arquivo todo; a checagem manual do qa na fase de Testes cobriria o furo, mas tarde | Na mesma correção do achado 1, estender os asserts negativos ao arquivo inteiro (ou incluir a seção dos Gates no slice), codificando o contrato na abrangência que o critério declara | média |
+| 4 | Desvio do Acceptance criterion da Task 9 ("Templates de `default-artifacts/` inalterados"): o commit `977dc9b2` alterou `harness-conf/agents/default-artifacts/doc-readme-template.md` e `src/opencode_config/cli/scaffold_mapa.py` para o rótulo novo de Regras de Produto. A mudança é coerente com a decisão humana do rótulo (manter o scaffold gerando "não armazenado"/"nenhum" contradiria a spec aprovada) e está registrada nos Registros de trabalho, mas a decisão registrada em `## Decisões` nomeia a célula Destino da tabela de Elementos sem citar template e scaffold, e a regra do repo exige decisão e escopo próprios para evoluir artefato default | `devflow` submete a ratificação humana explícita da mudança em `default-artifacts/` e do scaffold; ratificada, atualizar o critério da Task 9 e o registro para deixar a decisão rastreável | média |
+| 5 | Pendência de processo da Task 11: o critério "aprovação humana pós-fato da redação fica registrada nesta task" ainda não pode ser encerrado — o registro de trabalho declara "Redação submetida à revisão humana pós-fato; aprovação ainda pendente". Não é falha de construção; a task permanece aberta até o registro | `devflow` conduz a revisão pós-fato com o humano (idealmente já com os achados 2 e 3 resolvidos, para revisar a redação final) e registra a decisão na task | baixa |
+
+### Notas de resolução dos achados
+
+- Achado 4 resolvido: a decisão humana de 2026-10-26 foi consolidada em
+  `## Decisões`, com o literal "vamos mudar, inclusive no template, para não
+  confundir depois" e abrangência nos três lugares do rótulo de Regras de
+  Produto. O Acceptance criterion da Task 9 registra a exceção; o restante
+  dos templates permanece inalterado.
+
+### Veredicto
+
+[ ] Aprovado sem ressalvas
+[ ] Aprovado com melhorias opcionais
+[x] Bloqueado — resolver achados bloqueantes antes de prosseguir
+    (achados 1 e 2 são critérios de aceitação não atendidos nos artefatos
+    reais; a correção roteia por `eng-software`, com os testes na mesma
+    unidade lógica. Escopo do diff verificado: fora os commits de `plan/`
+    (registro de hash e evidências, esperados), nenhuma alteração fora do
+    previsto no plano)
+
+### Evidências (rev — Revisão da Construção)
+
+- [x] Artefato lido: `plan/ajuste-framework-novo.md` (completo).
+- [x] Plano ou insumos originais recebidos consultados: sim
+      (`docs/framework-desenvolvimento-agentico.md` pós-construção,
+      `docs/README.md`, `docs/changes/README.md`,
+      `docs/testes-por-especialidade.md`, `AGENTS.md` da raiz,
+      `harness-conf/agents/{devflow,qa,eng-software,curador-produto}.md`,
+      `harness-conf/agents/default-artifacts/doc-readme-template.md`,
+      `src/opencode_config/cli/scaffold_mapa.py`).
+- [x] Checklist integrativo: 9 dimensões verificadas (Acceptance criteria
+      por task 1-11; fidelidade às decisões humanas — Task 5 verbatim e as
+      três seções da Task 9 com o rótulo novo sem mudança de comportamento;
+      consistência framework ↔ agentes ↔ spec ↔ `AGENTS.md`; coerência dos
+      testes de conteúdo; cobertura total do escopo; contradições e lacunas;
+      escopo do diff). BD ↔ código, segurança e UI: não aplicáveis (sem
+      modelo de dados, sem código de produção novo além do rótulo no
+      scaffold, sem UI).
+- [x] Verificação pontual (sem suîte): `git log`/`git diff --name-only`
+      `7a72f89d..7da22ef3`; `git show` dos commits `c947d9e7`, `65aabaa7`,
+      `40fe79bb`, `433381cc`, `c2326c90`, `15ad241d`, `ef08558d`, `11cec121`,
+      `de1d9d47`, `1106a06b`, `977dc9b2`, `b8e05f40`; greps de "Resubmeter",
+      "três falhas", "análise diagnóstica", "stateless", "pasta `/plan`",
+      "sempre que se desenvolve funcionalidade", "Somente uma resposta
+      afirmativa"; leitura de `tests/agents/test_devflow.py`,
+      `test_review_suites_gate.py`, `test_executores_instrucoes.py`,
+      `test_framework_anchors.py`, `test_workflow_consistency.py`,
+      `test_planning_agents_websearch.py`, `test_curador_produto.py`,
+      `tests/docs/test_registro_alteracoes.py`; conferência de linhas
+      adicionadas > 120 colunas (nenhuma).
+- [x] Achados encontrados: 5 total, 2 bloqueantes, 2 médias, 1 baixa.
 
 ## Evidências de Testes
 
