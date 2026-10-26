@@ -183,7 +183,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `harness-conf/agents/devflow.md`, `tests/agents/test_devflow.py` e
   `tests/agents/test_review_suites_gate.py`. Testes vermelhos após reescrever
   a spec: 3 falhas; testes verdes finais: 53 passaram. Também passaram o teste
-  de largura, ruff, busca do modelo antigo e `git diff --check`. Commit pendente.
+  de largura, ruff, busca do modelo antigo e `git diff --check`. Commit:
+  `433381cc` (`fix(agentes): aplica re-revisão por severidade`).
 - 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 5:
   proposta completa registrada em `## Perguntas`, sem edição de
   `docs/framework-desenvolvimento-agentico.md`. Task parada no gate de aprovação
