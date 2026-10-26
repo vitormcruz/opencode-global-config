@@ -233,7 +233,7 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/agents/test_executores_instrucoes.py`. Teste vermelho após atualizar a
   spec: 1 falha; testes verdes: 240 passaram em `tests/agents/`. Blocos de
   boilerplate, largura, ruff, busca do eco antigo e `git diff --check` verdes.
-  Commit pendente.
+  Commit: `de1d9d47` (`fix(agentes): alinha política de testes`).
 
 ## Registro de instâncias
 
