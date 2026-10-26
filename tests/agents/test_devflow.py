@@ -360,6 +360,33 @@ def test_framework_defers_final_tests_until_accumulated_cycle_is_ready(
 
 
 @pytest.mark.unit
+def test_framework_construction_requires_targeted_tests_before_final_suite(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    construction = _slice(framework, "#### Construção", "#### Revisão")
+    normalized = " ".join(construction.lower().split())
+
+    assert (
+        "durante a construção e as correções, o executor aplica tdd e roda "
+        "testes pontuais relacionados às próprias modificações."
+    ) in normalized
+    assert (
+        "esses testes são incluídos junto com o artefato alterado e verificam "
+        "a regressão local."
+    ) in normalized
+    assert (
+        "a suíte completa não é executada durante a construção nem a cada "
+        "correção."
+    ) in normalized
+    assert (
+        "ela roda somente na execução final da fase de testes, depois de todas "
+        "as construções e revisões, sobre o conjunto acumulado de alterações "
+        "do ciclo."
+    ) in normalized
+
+
+@pytest.mark.unit
 def test_review_diagrams_show_the_automatic_second_review_rule(
     repo_root: Path,
 ) -> None:

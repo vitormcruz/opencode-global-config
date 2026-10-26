@@ -58,7 +58,16 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   no plano para incluir essa regra no framework (você aprova a redação antes
   de persistir), antes das tarefas que reescrevem os agentes" — resposta
    "SIm". Gate explícito: a redação é aprovada pelo humano antes de persistir
-   no framework.
+  no framework.
+- Redação da Task 5 aprovada pelo humano em 2026-10-26, antes de persistir no
+  framework. Texto aprovado, verbatim:
+  > Durante a Construção e as correções, o executor aplica TDD e roda testes
+  > pontuais relacionados às próprias modificações. Esses testes são incluídos
+  > junto com o artefato alterado e verificam a regressão local.
+  >
+  > A suíte completa não é executada durante a Construção nem a cada correção.
+  > Ela roda somente na execução final da fase de Testes, depois de todas as
+  > construções e revisões, sobre o conjunto acumulado de alterações do ciclo.
 - Papel do `devflow`: deixa de ser definido como roteador sem ferramentas
   ("stateless"). Mantém a função principal de roteador, orientado a repassar
   ao máximo o trabalho aos subagentes, mas passa a ter `bash` e pesquisa web
@@ -186,9 +195,12 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   de largura, ruff, busca do modelo antigo e `git diff --check`. Commit:
   `433381cc` (`fix(agentes): aplica re-revisão por severidade`).
 - 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 5:
-  proposta completa registrada em `## Perguntas`, sem edição de
-  `docs/framework-desenvolvimento-agentico.md`. Task parada no gate de aprovação
-  humana da redação antes de persistir no framework.
+  aprovação humana da redação recebida em 2026-10-26; persistidos os dois
+  parágrafos aprovados em `docs/framework-desenvolvimento-agentico.md` e
+  atualizados `tests/agents/test_devflow.py` e
+  `tests/agents/test_workflow_consistency.py`. Testes vermelhos antes do texto:
+  2 falhas; testes verdes finais: 76 passaram, incluindo
+  `test_executores_instrucoes.py` e `test_framework_anchors.py`. Commit pendente.
 
 ## Registro de instâncias
 
@@ -1102,26 +1114,7 @@ cenário manual, com roteiro, resultado por passo e instância usada.
 
 ## Perguntas
 
-### Task 5 — aprovação da redação antes de persistir
-
-**Local exato de inserção:** `docs/framework-desenvolvimento-agentico.md`, na
-seção `### Etapas/Fases`, subseção `#### Construção`, imediatamente depois do
-parágrafo que termina em "decisões registradas." e antes de `#### Revisão`.
-
-**Proposta completa:**
-
-> Durante a Construção e as correções, o executor aplica TDD e roda testes
-> pontuais relacionados às próprias modificações. Esses testes são incluídos
-> junto com o artefato alterado e verificam a regressão local.
->
-> A suíte completa não é executada durante a Construção nem a cada correção.
-> Ela roda somente na execução final da fase de Testes, depois de todas as
-> construções e revisões, sobre o conjunto acumulado de alterações do ciclo.
-
-A proposta ainda não foi persistida no Framework. A Task 5 está parada neste
-gate e aguarda aprovação humana explícita da redação; as Instruções por Agente
-que determinam executar os testes relacionados às modificações permanecem no
-`AGENTS.md`.
+(Nenhuma pendente.)
 
 ## Revisão do Plano
 

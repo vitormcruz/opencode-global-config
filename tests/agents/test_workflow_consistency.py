@@ -1022,6 +1022,30 @@ def test_framework_work_records_require_executor_and_model(
 
 
 @pytest.mark.unit
+def test_framework_construction_rule_matches_executor_instruction_contract(
+    repo_root: Path,
+) -> None:
+    framework = (
+        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+    ).read_text(encoding="utf-8")
+    construction = framework.split("#### Construção", 1)[1].split(
+        "#### Revisão", 1
+    )[0]
+    normalized_construction = " ".join(construction.lower().split())
+    agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+
+    assert "testes pontuais relacionados às próprias modificações" in (
+        normalized_construction
+    )
+    assert "a suíte completa não é executada durante a construção" in (
+        normalized_construction
+    )
+    assert agents.count(
+        "Sempre execute os testes automatizados relacionados às modificações feitas"
+    ) == 2
+
+
+@pytest.mark.unit
 def test_devflow_uses_framework_governance_contract(repo_root: Path) -> None:
     devflow = (
         repo_root / "harness-conf" / "agents" / "devflow.md"

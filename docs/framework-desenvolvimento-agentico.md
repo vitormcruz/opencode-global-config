@@ -203,6 +203,14 @@ Realiza as alterações previstas no planejamento e integra os
 resultados produzidos durante a execução. O resultado é uma
 implementação coerente com o escopo e as decisões registradas.
 
+Durante a Construção e as correções, o executor aplica TDD e roda testes
+pontuais relacionados às próprias modificações. Esses testes são incluídos
+junto com o artefato alterado e verificam a regressão local.
+
+A suíte completa não é executada durante a Construção nem a cada correção.
+Ela roda somente na execução final da fase de Testes, depois de todas as
+construções e revisões, sobre o conjunto acumulado de alterações do ciclo.
+
 #### Revisão
 
 Revisa o planejamento e a implementação contra o escopo, as
