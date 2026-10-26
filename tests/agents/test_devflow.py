@@ -574,8 +574,9 @@ _REVIEW_REASON = "o motivo é evitar execução longa"
 _PLAIN_LANGUAGE = "linguagem comum"
 _TRANSLATES_INTERNAL = "traduz número interno"
 _DOES_NOT_PASTE = "não cola o arquivo"
-_PLANS_FOLDER = "os planos ficam na pasta `/plan`"
-_FOLDER_TOKEN = "`/plan`"
+_PLANS_FOLDER = "os planos ficam na pasta `plan/`"
+_FOLDER_TOKEN = "`plan/`"
+_LEGACY_FOLDER_TOKEN = "`/plan`"
 _CREATE_PLAN = "crie o Arquivo de Planejamento com"
 _SUPERSEDED_REVIEW = ("não executa teste algum", "só lê arquivos")
 _STEP_BANS = (
@@ -668,7 +669,7 @@ def test_review_phase_states_current_rule_and_steps_only_point(
 
 @pytest.mark.unit
 def test_plan_section_names_folder_and_keeps_format(repo_root: Path) -> None:
-    """A seção 3 nomeia `/plan` e mantém o formato já definido."""
+    """A seção 3 nomeia `plan/` e mantém o formato já definido."""
 
     framework = framework_content(repo_root)
     section = _slice(framework, "#### 3. Arquivo de Planejamento", "### Etapas/Fases")
@@ -681,13 +682,13 @@ def test_plan_section_names_folder_and_keeps_format(repo_root: Path) -> None:
     assert "o histórico das alterações relevantes" in section
     folder_sentence = _sentence(section, _PLANS_FOLDER)
     assert _FOLDER_TOKEN in folder_sentence
-    assert "plan/" not in folder_sentence
-    assert _FOLDER_TOKEN not in _slice(framework, "#### Fluxo Detalhado")
+    assert _LEGACY_FOLDER_TOKEN not in section
+    assert _LEGACY_FOLDER_TOKEN not in _slice(framework, "#### Fluxo Detalhado")
 
 
 @pytest.mark.unit
 def test_devflow_plan_section_knows_format_and_folder(repo_root: Path) -> None:
-    """O devflow lista o formato da seção 3 e a pasta `/plan`."""
+    """O devflow lista o formato da seção 3 e a pasta `plan/`."""
 
     content = devflow_content(repo_root)
     section = _slice(
@@ -704,7 +705,7 @@ def test_devflow_plan_section_knows_format_and_folder(repo_root: Path) -> None:
     assert "o histórico" in section
     folder_sentence = _sentence(section, _PLANS_FOLDER)
     assert _FOLDER_TOKEN in folder_sentence
-    assert "plan/" not in folder_sentence
+    assert _LEGACY_FOLDER_TOKEN not in section
     assert _CREATE_PLAN not in _normalized(section)
     normalized = _normalized(content)
     assert (
@@ -719,7 +720,7 @@ def test_devflow_plan_section_knows_format_and_folder(repo_root: Path) -> None:
 def test_devflow_creates_plan_in_folder_without_duplicating_phrase(
     repo_root: Path,
 ) -> None:
-    """A criação fica na definição de escopo e usa `/plan`."""
+    """A criação fica na definição de escopo e usa `plan/`."""
 
     content = devflow_content(repo_root)
     scope = _slice(

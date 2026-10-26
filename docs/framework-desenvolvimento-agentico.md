@@ -134,7 +134,7 @@ cada agente. É commitado durante o trabalho como ponto de
 salvamento e consultado para retomada e auditoria. É excluído
 na finalização autorizada, depois que o plano for transformado no registro
 de alterações e o índice for atualizado e verificado. Os planos ficam na
-pasta `/plan`. O plano é temporário durante o ciclo e não substitui o
+pasta `plan/`. O plano é temporário durante o ciclo e não substitui o
 registro histórico. O Registro de Alterações só é produzido quando estiver
 previsto na Especificação do Produto; caso contrário, o Fluxo não o cria nem
 o atualiza.

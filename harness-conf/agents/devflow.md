@@ -103,7 +103,7 @@ indicado pelo humano.
   recomece a elicitação.
 
 Só depois que o humano confirmar que o escopo está definido,
-crie o Arquivo de Planejamento com `Status: PLANEJAMENTO` na pasta `/plan` e
+crie o Arquivo de Planejamento com `Status: PLANEJAMENTO` na pasta `plan/` e
 registre nele o escopo recebido, a verificação das Diretrizes e
 as decisões tomadas. Se o escopo foi definido com o `analista`,
 aguarde o retorno do humano pela conversa ou pelo artefato que
@@ -188,7 +188,7 @@ Valores: `PLANEJAMENTO`, `REVISÃO DO PLANO`, `CONSTRUÇÃO`,
 `GATE-REFATORAÇÃO — volta ao planejamento`,
 `REVISÃO DA CONSTRUÇÃO`, `TESTES`, `FINALIZAÇÃO`.
 
-Os planos ficam na pasta `/plan`.
+Os planos ficam na pasta `plan/`.
 
 O arquivo segue o template da skill `planning-and-task-breakdown`.
 Para retomada, mantém:
