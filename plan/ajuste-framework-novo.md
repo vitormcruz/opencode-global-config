@@ -158,6 +158,12 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/agents/test_framework_anchors.py`. Teste vermelho antes da correção:
   1 falha; teste verde depois: 1 passou. `git diff --check` verde. Commit:
   `c947d9e7` (`fix(framework): corrige âncoras internas`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 2:
+  `docs/framework-desenvolvimento-agentico.md`,
+  `harness-conf/agents/devflow.md` e `tests/agents/test_devflow.py`. Testes
+  vermelhos após atualizar a spec: 3 falhas; teste verde depois: 40 passaram.
+  Busca literal por "pasta `/plan`" vazia e `git diff --check` verde. Commit:
+  `65aabaa7` (`fix(agentes): corrige pasta de planos`).
 
 ## Registro de instâncias
 
