@@ -1,4 +1,4 @@
-Status: PLANEJAMENTO
+Status: REVISÃO DO PLANO
 
 # Ajuste do repo ao framework novo (bundle master-nova)
 
@@ -42,6 +42,10 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
 - Mapa de modelos: glm-flash (Z.AI) nas execuções; modelo corrente
   (glm-5.3) nas demais etapas (orquestração, planejamento, testes,
   revisão, curadoria). Definido pelo humano em 2026-10-25.
+- Subseções de Instruções por Agente para `devflow`, `analista` e
+  `revisor-historia`: `SEM INSTRUÇÕES A PEDIDO DO HUMANO` para os três.
+  Decisão humana de 2026-10-25, dada ao devflow na conversa, literal: "Só o
+  que estiver no template, fora isso, fica sem instrução específica".
 
 ## Mapa de modelos
 
@@ -68,6 +72,47 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   tabela na Task List), Task List com 8 tasks e 3 checkpoints, seção Regras de
   Produto iniciada, avaliação de segurança (sem matéria para sec). Skills:
   planning-and-task-breakdown.
+- 2026-10-25 · qa · zai-coding-plan/glm-5.3 · planejamento de testes do ciclo:
+  execução final única via agregador `testes-produto` (contém o `-m all`),
+  preflight de ferramentas, verificação por task, critérios de aprovação e
+  fluxo de falha com roteamento por especialidade; suíte meta não roda
+  (contingência por diff); sem teste manual de agente. Skills:
+  test-driven-development, tests-as-spec.
+- 2026-10-25 · eng-software · zai-coding-plan/glm-5.3 · impedimento: primeira
+  retomada de correção pós-revisão devolveu resumo vazio sem aplicar edições;
+  retentativa na mesma instância.
+- 2026-10-25 · eng-software · zai-coding-plan/glm-5.3 · correções no plano após
+  a 1ª revisão (achados 2-5): D5 estendida aos quatro artefatos com eco da
+  política antiga e eng-software.md removido da lista de aderentes; bloco "Dois
+  níveis de teste" do devflow incluído na Task 5; Task 7 ampliada para qa.md,
+  eng-software.md e curador-produto.md; decisão das subseções consolidada em
+  Decisões e pendência removida de Perguntas; test_executores_instrucoes.py nas
+  Verification das Tasks 4, 5 e 7;   rótulo "suíte local (`-m all`)" nos
+  checkpoints. Skills: planning-and-task-breakdown.
+- 2026-10-25 · curador-produto · zai-coding-plan/glm-5.3 · task da frente 2 inserida
+  como Task 8 (elemento Registro de Alterações na Especificação do Produto) e
+  finalização renumerada de Task 8 para Task 9; referências atualizadas fora de
+  Plano de Testes/Revisão do Plano (intro do Task List, checkpoint Tasks 6-9,
+  dependência da Task 9, ordem sequencial e risco de destino nos Riscos, escopo das
+  Regras de Produto). Pendências para o qa atualizar no Plano de Testes: item "Task 8
+  (Registro de Alterações na finalização)" passa a Task 9; acrescentar verificação
+  por task para a nova Task 8 (curadoria); nota — na seção Revisão do Plano, o achado
+  1 cita "Task 8" com o sentido da ex-Task 8 (agora Task 9). Verificação do curador:
+  nenhum teste existente lê o `docs/README.md` real (scaffold e templates cobrem o
+  elemento); a Task 8 propõe teste novo `tests/docs/test_registro_alteracoes.py`.
+  Skills: documentation-and-adrs.
+- 2026-10-25 · qa · zai-coding-plan/glm-5.3 · atualização do Plano de Testes
+  na Revisão do Plano: renumeração da finalização para Task 9, verificação
+  por task da nova Task 8 (frente 2; teste novo
+  `tests/docs/test_registro_alteracoes.py` e rastro das aprovações por
+  seção), checagem transversal do eco da política antiga nos quatro
+  artefatos e itens das Tasks 4, 5 e 7 ampliados (test_executores_instrucoes
+  e blocos estendidos). Skills: test-driven-development, tests-as-spec.
+- 2026-10-25 · eng-software · zai-coding-plan/glm-5.3 · aplicado o achado
+  baixa da 2ª revisão: Task 7 declarada antes da Task 9 nas Dependencies
+  (mesmo arquivo `curador-produto.md`, regiões distintas); sem nova revisão
+  (baixa na segunda rodada, o Fluxo segue nos termos do framework). Skills:
+  planning-and-task-breakdown.
 
 ## Registro de instâncias
 
@@ -77,8 +122,24 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
 - curador-produto (verificação das diretrizes): instância nova, papel
   distinto de leitura.
 - revisor-comunicacao (pré-envio): instância nova por rodada.
-- Próximos spawns: decidir reutilizar/criar por unidade de trabalho e
-  registrar aqui (papel, último handoff, motivo).
+- eng-software (planejamento da frente 1): instância nova; unidade de
+  trabalho distinta da integração da bundle (objetivo novo: planejar).
+- qa (planejamento de testes): instância nova; papel próprio.
+- rev (revisão do plano): instância nova e independente, sem contexto do
+  executor, conforme o Framework.
+- eng-software (correções pós-1ª revisão do plano): instância reutilizada —
+  continuação da mesma unidade de trabalho de planejamento, corrigindo o
+  próprio plano estruturado por ela (achados 2-5); falha anterior foi
+  transitória, com estado confiável.
+- curador-produto (task da frente 2 na revisão do plano): instância nova;
+  unidade de trabalho distinta da verificação inicial das diretrizes (agora
+  redige a task e edita o plano).
+- qa (atualização do Plano de Testes na revisão do plano): instância
+  reutilizada — mesma unidade de trabalho (o Plano de Testes do ciclo),
+  correção decorrente da 1ª revisão com estado confiável.
+- eng-software (achado baixa da 2ª revisão): instância reutilizada —
+  continuação da mesma unidade de trabalho de planejamento (ajuste pontual
+  de dependência na Task 9, no próprio plano estruturado por ela).
 
 ## Task List
 
@@ -86,7 +147,8 @@ Plano da frente 1 (implementar o framework nos agentes), produzido pela skill
 `planning-and-task-breakdown`. Auditoria em modo leitura sobre o estado pós-merge
 `1a2e861f` (inclui os 4 commits locais em `revisor-comunicacao.md` e
 `AGENTS.base.md`, sem conflito com as regras novas: régua de volume no revisor de
-comunicação e seção "Ferramenta de pergunta" no base).
+comunicação e seção "Ferramenta de pergunta" no base). A Task 8 (frente 2, curadoria)
+foi incluída pelo curador-produto na revisão do plano (achado 1 da 1ª revisão).
 
 ### Tabela de divergências (auditoria pós-merge)
 
@@ -149,13 +211,23 @@ atualizado pela bundle.
 </tr>
 <tr>
 <td>D5</td>
-<td>Mesma política refletida nos agentes que executam suítes</td>
-<td><code>harness-conf/agents/qa.md</code></td>
+<td>Mesma política refletida nos agentes (eco da política antiga de execução)</td>
+<td><code>harness-conf/agents/qa.md</code>;
+<code>harness-conf/agents/eng-software.md</code>;
+<code>harness-conf/agents/curador-produto.md</code>;
+<code>harness-conf/agents/devflow.md</code></td>
 <td>
-<strong>Diverge</strong> (baixa): capacidade 3 repete "sempre que se desenvolve
-funcionalidade" e "Depois de uma correção, reexecute os testes automáticos
-determinísticos quando quem o acionou solicitar; essa reexecução é obrigatória"
-(modelo de reexecução pós-correção).
+<strong>Diverge</strong> (baixa): eco da política antiga ("sempre que se desenvolve
+funcionalidade" e/ou reexecução imediata pós-correção) em quatro artefatos:
+<code>qa.md</code> capacidade 3 ("Executar testes", com "Depois de uma correção,
+reexecute os testes automáticos determinísticos quando quem o acionou solicitar");
+<code>eng-software.md</code> bloco "Scripts de testes-produto" (L285-289);
+<code>curador-produto.md</code> orientação ao humano na entrevista (L132-144);
+<code>devflow.md</code> bloco "Dois níveis de teste" da seção 6 (L484-491). Nenhum
+teste pega a frase antiga
+(<code>test_executores_instrucoes.py::test_key_agents_declare_two_test_levels</code>
+exige só os termos do bloco); a checagem manual correspondente no roteiro do qa
+será acrescentada por ele ao Plano de Testes (fora desta edição).
 </td>
 </tr>
 <tr>
@@ -196,9 +268,8 @@ muda (evolução de artefato default exige decisão e escopo próprios).
 </table>
 
 Sem divergência (aderente pós-merge): `rev.md` (bash para verificação pontual aplicado
-pela bundle, com permissões e testes); `eng-software.md` (skill docker nova; política
-de testes locais compatível com "testes locais podem orientar o trabalho");
-`docs/workflow-definicao-escopo.md`; `docs/workflow-agentico-simples.md` (workflow
+pela bundle, com permissões e testes); `docs/workflow-definicao-escopo.md`;
+`docs/workflow-agentico-simples.md` (workflow
 genérico que declara não substituir nem definir fases do framework; nenhuma regra
 nova do framework se aplica a ele); SVGs de fluxo (bundle atualizou; teste
 `test_review_diagrams_show_the_automatic_second_review_rule` cobre); apresentação do
@@ -271,18 +342,19 @@ no devflow (linhas 106 e 191), atualizando junto as constantes e os 3 testes de
 **Description:** adicionar as subseções `#### devflow`, `#### analista` e
 `#### revisor-historia` na seção Instruções por Agente do `AGENTS.md` da raiz
 (agentes existem em `harness-conf/agents/`; nenhum teste guarda a lista de subseções).
-Conteúdo conforme decisão pendente registrada em `## Perguntas` (proposta:
-`SEM INSTRUÇÕES A PEDIDO DO HUMANO` para os três). Template default-artifacts não
+Conteúdo conforme decisão humana de 2026-10-25 (ver `## Decisões`):
+`SEM INSTRUÇÕES A PEDIDO DO HUMANO` para os três. Template default-artifacts não
 muda.
 
 **Acceptance criteria:**
-- [ ] Três subseções presentes, com o conteúdo decidido.
+- [ ] Três subseções presentes, cada uma com o literal
+      `SEM INSTRUÇÕES A PEDIDO DO HUMANO`.
 - [ ] Seção continua sem comando de suíte; testes que leem o `AGENTS.md` verdes.
 
 **Verification:**
 - [ ] Testes: `.venv/bin/pytest tests/test_agents_md.py tests/agents/ -q`.
 
-**Dependencies:** decisão de `## Perguntas` (conteúdo das subseções).
+**Dependencies:** None.
 
 **Files likely touched:**
 - `AGENTS.md`
@@ -291,7 +363,7 @@ muda.
 
 ### Checkpoint: após Tasks 1-3 (pontos menores)
 
-- [ ] Suíte unit local verde (`-m all`).
+- [ ] Suíte local (`-m all`) verde.
 - [ ] Pontos menores aprovados concluídos; apresentação ao humano antes das regras.
 
 ### Task 4: Regras de re-revisão por severidade no devflow
@@ -319,7 +391,10 @@ perguntar).
 - [ ] Testes reescritos verdes; nenhum teste antigo do modelo "Resubmeter sempre".
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py tests/agents/test_review_suites_gate.py -q`.
+- [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py
+      tests/agents/test_review_suites_gate.py
+      tests/agents/test_executores_instrucoes.py -q` (o último guarda o bloco
+      "Dois níveis de teste" do devflow, adjacente aos trechos reescritos).
 - [ ] Manual: leitura comparativa dos trechos revisados contra a fase Revisão.
 
 **Dependencies:** Task 2 (mesmo arquivo).
@@ -341,7 +416,11 @@ Construção e à Revisão antes de voltar a Testes; depois de duas execuções 
 falha, antes da terceira, o devflow apresenta a situação ao humano e pergunta entre
 nova rodada e outra intervenção (vale para qualquer falha); sem avanço sem aprovação
 dos testes. Remover o gate antigo ("três falhas consecutivas" + "análise diagnóstica
-adicional"). Atualizar juntos: `test_devflow_requires_deterministic_retries_and_blocks_finalization`
+adicional"). Reescrever também, na mesma seção 6, o bloco **Dois níveis de teste**
+(L484-491): sair o eco "sempre que se desenvolve funcionalidade" e valer a execução
+final única da fase (testes da aplicação nesta fase, sobre o conjunto acumulado do
+ciclo), preservando os termos exigidos por `tests/agents/test_executores_instrucoes.py`.
+Atualizar juntos: `test_devflow_requires_deterministic_retries_and_blocks_finalization`
 (Devflow) e `test_deterministic_failure_retries_block_finalization` (review suites
 gate); conferir `test_devflow_evidence_validated_at_end_of_test_phase` (exige
 "re-executar" — manter equivalente na redação nova ou ajustar o teste).
@@ -349,10 +428,14 @@ gate); conferir `test_devflow_evidence_validated_at_end_of_test_phase` (exige
 **Acceptance criteria:**
 - [ ] devflow sem o gate de três falhas; regra de retorno Construção → Revisão →
       Testes explícita; pergunta ao humano antes da terceira execução final.
+- [ ] Bloco "Dois níveis de teste" sem o eco antigo, preservando os termos
+      exigidos pelo teste de conteúdo.
 - [ ] Testes atualizados verdes.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py tests/agents/test_review_suites_gate.py -q`.
+- [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py
+      tests/agents/test_review_suites_gate.py
+      tests/agents/test_executores_instrucoes.py -q`.
 - [ ] Manual: leitura comparativa contra o passo 6.3 e a fase Testes.
 
 **Dependencies:** Task 4 (mesma região de gates; redação coerente).
@@ -366,7 +449,7 @@ gate); conferir `test_devflow_evidence_validated_at_end_of_test_phase` (exige
 
 ### Checkpoint: após Tasks 4-5 (regras de revisão e testes no devflow)
 
-- [ ] Suíte unit local verde.
+- [ ] Suíte local (`-m all`) verde.
 - [ ] Trechos revisados conferidos contra o framework; apresentação ao humano.
 
 ### Task 6: Política de execução final única na spec local de testes
@@ -396,31 +479,91 @@ Diretriz; a aprovação humana deste plano cobre a edição.
 
 **Estimated scope:** S
 
-### Task 7: Alinhar qa.md à política nova de execução
+### Task 7: Alinhar o eco da política antiga de execução nos agentes
 
-**Description:** ajustar a capacidade 3 ("Executar testes") do qa.md: dois níveis com
-os testes da aplicação executados na fase de Testes sobre o conjunto acumulado (sem
-"sempre que se desenvolve funcionalidade"); após falha, o reteste acontece somente
-depois de Construção e Revisão, quando acionado; manter "Não execute suítes por
-especialidade por conta própria". Os blocos guardados por
+**Description:** remover o eco da política antiga ("sempre que se desenvolve
+funcionalidade" e reexecução imediata pós-correção) em três agentes, preservando os
+termos exigidos por `tests/agents/test_executores_instrucoes.py` ("dois níveis de
+teste", "testes da aplicação", "testes dos scripts", "somente quando os scripts
+mudam"): (a) `qa.md`, capacidade 3 — testes da aplicação executados na fase de
+Testes sobre o conjunto acumulado; após falha, o reteste acontece somente depois de
+Construção e Revisão, quando acionado; manter "Não execute suítes por especialidade
+por conta própria"; (b) `eng-software.md`, bloco "Scripts de testes-produto"
+(L285-289); (c) `curador-produto.md`, orientação ao humano na entrevista (L132-144,
+trecho que explica os dois níveis). Os blocos guardados por
 `test_boilerplate_consistency.py` (Contrato Operacional e introdução de Evidências,
 idênticos entre agentes) permanecem intactos.
 
 **Acceptance criteria:**
-- [ ] qa.md sem o eco da política antiga de reexecução imediata pós-correção.
-- [ ] Blocos de boilerplate inalterados; testes verdes.
+- [ ] Os três agentes sem o eco da política antiga de reexecução imediata
+      pós-correção.
+- [ ] Blocos de boilerplate inalterados; `test_executores_instrucoes.py` verde.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_boilerplate_consistency.py tests/agents/ -q`.
+- [ ] Testes: `.venv/bin/pytest tests/agents/test_boilerplate_consistency.py
+      tests/agents/test_executores_instrucoes.py tests/agents/ -q`.
 
-**Dependencies:** Task 6 (vocabulário da spec).
+**Dependencies:** Task 6 (vocabulário da spec); Task 5 (mesmo padrão de redação
+já aplicado ao bloco do devflow).
 
 **Files likely touched:**
 - `harness-conf/agents/qa.md`
+- `harness-conf/agents/eng-software.md`
+- `harness-conf/agents/curador-produto.md`
+
+**Estimated scope:** M
+
+### Task 8: Elemento Registro de Alterações na Especificação do Produto (frente 2)
+
+**Description:** editar `docs/README.md` (Especificação do Produto) com aprovação
+humana explícita por seção, mediada pelo devflow (curador-produto conduz a entrevista;
+nenhum trecho persiste sem aprovação da seção correspondente): (a) linha do elemento
+**Registro de Alterações** na tabela de Elementos de Especificação — formato "Markdown
+curto por ciclo + índice", responsável `curador-produto`, destino `docs/changes/` —
+espelhando o contrato já previsto no template `default-artifacts/doc-readme-template.md`
+e no scaffold `src/opencode_config/cli/scaffold_mapa.py` (linhas 26, 49 e 116-127);
+(b) subseção `##### Registro de Alterações` nas Regras de Documentação: registro
+histórico derivado do plano, resumo com as especificações relacionadas e todas as
+pessoas participantes com seus papéis (ao menos uma), um arquivo por ciclo e entrada no
+índice, destino registrado na própria spec, texto conciso que não é editado depois de
+escrito, produzido na finalização autorizada; (c) índice dos documentos de
+especificação apontando `docs/changes/` (a spec local hoje não tem índice). Criar
+`docs/changes/` com o índice no formato que a spec aprovada definir (referência do
+template: `docs/changes/README.md`). O conteúdo exato de cada trecho é decidido com o
+humano na execução; templates de `default-artifacts/` não mudam (evolução deles exige
+decisão e escopo próprios). Insumos de conformidade: seção "Registro de alterações" do
+framework (linhas 54-68) e passo 7.3.
+
+**Acceptance criteria:**
+- [ ] `docs/README.md` prevê o elemento nos três pontos (linha na tabela com destino
+      `docs/changes/`, subseção nas Regras de Documentação, índice apontando o
+      destino), cada um aprovado pelo humano antes de persistir.
+- [ ] `docs/changes/` criado com o índice no formato definido pela spec aprovada.
+- [ ] Templates de `default-artifacts/` inalterados; teste novo verde; linhas ≤ 120
+      colunas; PT-BR com acentuação.
+
+**Verification:**
+- [ ] Testes existentes (guardam o contrato do elemento no scaffold e no template;
+      verificação do curador: NENHUM teste existente lê o `docs/README.md` real):
+      `.venv/bin/pytest tests/scaffold/test_mapa_produto.py
+      tests/cli/test_scaffold_mapa_curadoria.py -q`.
+- [ ] Teste novo (criar na execução): `tests/docs/test_registro_alteracoes.py` lendo
+      `docs/README.md` (elemento na tabela, subseção, índice → `docs/changes/`) e a
+      existência do índice em `docs/changes/`.
+- [ ] Manual: leitura comparativa com a seção "Registro de alterações" do framework
+      (linhas 54-68), o passo 7.3 e o template `doc-readme-template.md`.
+
+**Dependencies:** None. Executar antes da Task 9 (finalização), que depende do
+elemento existir; sem sobreposição de arquivos com as Tasks 1-7.
+
+**Files likely touched:**
+- `docs/README.md`
+- `docs/changes/` (índice novo no formato da spec aprovada; ex.: `README.md`)
+- `tests/docs/test_registro_alteracoes.py` (novo)
 
 **Estimated scope:** S
 
-### Task 8: Registro de Alterações na finalização (devflow e curador-produto)
+### Task 9: Registro de Alterações na finalização (devflow e curador-produto)
 
 **Description:** (a) no devflow.md, "Fluxo posterior — FINALIZAÇÃO" item 5 e o ciclo
 de vida do plano: substituir a pergunta "Excluir plano e artefatos auxiliares?" pela
@@ -447,9 +590,11 @@ atualizar o teste junto na mesma unidade.
 - [ ] Testes: `.venv/bin/pytest tests/agents/ -q`.
 - [ ] Manual: leitura comparativa contra a seção "Registro de alterações" e o passo 7.3.
 
-**Dependencies:** frente 2 (curador-produto) para o elemento existir na Especificação
+**Dependencies:** Task 8 (frente 2; curadoria) para o elemento existir na Especificação
 do Produto; a implementação é condicional e não bloqueia. Tasks 4-5 antes (mesmo
-arquivo devflow).
+arquivo devflow). Task 7 antes (mesmo arquivo `curador-produto.md`: a Task 7 edita a
+orientação ao humano na entrevista e a Task 9(b) acrescenta capacidade nova — regiões
+distintas, ordem declarada para evitar churn de edição; achado baixa da 2ª revisão).
 
 **Files likely touched:**
 - `harness-conf/agents/devflow.md`
@@ -458,10 +603,10 @@ arquivo devflow).
 
 **Estimated scope:** M
 
-### Checkpoint: após Tasks 6-8 (políticas correlatas e finalização)
+### Checkpoint: após Tasks 6-9 (políticas correlatas, curadoria e finalização)
 
-- [ ] Suíte unit local verde.
-- [ ] Fechamento da frente 1; validação com suíte completa na fase de Testes
+- [ ] Suíte local (`-m all`) verde.
+- [ ] Fechamento das frentes 1 e 2; validação com suíte completa na fase de Testes
       (frente 3, qa), conforme a política nova de execução final única.
 
 ### Segurança (avaliação da frente 1)
@@ -495,20 +640,21 @@ do framework novo
 <tr>
 <td>Edição do devflow.md em várias tasks</td>
 <td>conflito de redação</td>
-<td>ordem sequencial (2 → 4 → 5 → 8); commits atômicos por task</td>
+<td>ordem sequencial (2 → 4 → 5 → 9); commits atômicos por task</td>
 </tr>
 <tr>
 <td>Registro de Alterações sem destino definido</td>
 <td>curador sem onde gravar</td>
 <td>
-implementação lê o destino da Especificação do Produto (frente 2); sem hardcode
+implementação lê o destino da Especificação do Produto (Task 8, frente 2); sem
+hardcode
 </td>
 </tr>
 </table>
 
 ## Regras de Produto
 
-Regras aplicáveis à frente 1, extraídas dos requisitos e do repo:
+Regras aplicáveis às frentes 1 e 2, extraídas dos requisitos e do repo:
 
 - Linhas de Markdown limitadas a 120 colunas; PT-BR com acentuação.
 - Commits Conventional Commits em PT-BR (`tipo(escopo): descrição curta`), atômicos
@@ -520,15 +666,386 @@ Regras aplicáveis à frente 1, extraídas dos requisitos e do repo:
 - Testes: suíte unit/integration local por task relacionada; suíte completa
   (`testes-produto`) somente na fase de Testes pela frente 3; suíte meta dos scripts
   não roda (scripts de suíte não mudam).
-- (a definir) Conteúdo das subseções `devflow`, `analista` e `revisor-historia` em
-  Instruções por Agente (ver `## Perguntas`).
+- Subseções de Instruções por Agente para `devflow`, `analista` e
+  `revisor-historia`: literal `SEM INSTRUÇÕES A PEDIDO DO HUMANO` (decisão
+  humana de 2026-10-25, ver `## Decisões`).
+- Frente 2: cada seção da Especificação do Produto editada pela curadoria exige
+  aprovação humana explícita antes de persistir (mediação do devflow); destino do
+  Registro de Alterações registrado na própria spec (`docs/changes/`); templates de
+  `default-artifacts/` permanecem inalterados.
+
+## Plano de Testes
+
+Plano do `qa` para o ciclo, produzido na fase de Planejamento. Execução na
+fase de Testes (frente 3), conforme a política nova do framework: execução
+final única, depois de todas as construções e revisões, avaliando o conjunto
+acumulado. Insumos: Task List acima, `docs/testes-por-especialidade.md`,
+regras de teste do `AGENTS.md` e a decisão humana de 2026-10-25 sobre as
+subseções de Instruções por Agente (padrão `SEM INSTRUÇÕES A PEDIDO DO
+HUMANO`, informada pelo devflow).
+
+Atualizado na Revisão do Plano (2026-10-25): achado 2 da 1ª revisão (eco da
+política antiga estendido a quatro artefatos), Task 8 nova da frente 2
+(curadoria) e renumeração da finalização para Task 9.
+
+### Composição da execução
+
+- **Testes locais por task (Construção; executores, não o qa):** testes
+  listados em Verification de cada task e suíte `-m all` nos checkpoints.
+  Teste aprovado em plano é spec: falha na Construção corrige código ou
+  artefato, nunca o teste.
+- **Fase de Testes (qa; `Status: TESTES`), nesta ordem:**
+  1. Preflight de ambiente (checagem leve, sem executar suíte): conferir as
+     ferramentas da spec (pytest da `.venv`, ruff, shellcheck,
+     PSScriptAnalyzer, pytest-cov, Concordion, gitleaks, pip-audit, bandit).
+     Ferramenta ausente é reportada ao devflow ANTES da execução final —
+     evita gastar uma execução do gate com falha de ambiente (a spec trata
+     ferramenta ausente como finding bloqueante com instrução de instalação).
+  2. Execução final única do agregador: `python testes-produto`, sem
+     argumentos, na raiz do checkout. Engloba as suítes `backend` (pytest
+     `-m all` completo do ambiente corrente, ruff, shellcheck,
+     PSScriptAnalyzer, cobertura total ≥ 70%, specs Concordion) e `seguranca`
+     (gitleaks, pip-audit, bandit, specs Concordion). A suíte
+     `.venv/bin/pytest -m all` não roda à parte nesta fase: está contida na
+     suíte backend; execução separada duplicaria a execução final e violaria
+     a política de execução única.
+  3. Roteiro manual do qa (buscas e leitura; verificação por task abaixo).
+  4. Contingência da suíte meta: `testes-produto/tests/` não roda neste
+     ciclo porque os scripts de suíte e o agregador não mudam (item 2 da
+     spec). Verificação: `git diff --name-only <commit-do-merge>..HEAD --
+     testes-produto/` vazio (commit do merge obtido com `git log --merges
+     -1`); qualquer alteração sob `testes-produto/` torna a suíte meta
+     exigível antes do veredicto final.
+- **Fora do escopo do qa, orquestrados pelo devflow (passo 6.2):** roteiro
+  manual de segurança (`sec`) e validação da evidência do agregador pelo
+  `curador-produto`.
+- **Frente 2 (Task 8; Registro de Alterações na Especificação do Produto):**
+  cobertura automatizada pelo teste novo `tests/docs/test_registro_alteracoes.py`
+  (a criar na execução; roda no `-m all` do agregador) e pelos testes do
+  scaffold e do template; nenhum teste existente lê o `docs/README.md` real.
+  Verificação manual do qa no item Task 8 abaixo; a validação de aderência
+  das diretrizes na fase de Testes (passo 6.2) permanece do curador-produto.
+
+### Checagens transversais do roteiro manual
+
+Sobre o estado final, depois de todas as tasks (complementam os itens por
+task):
+
+1. Eco da política antiga ausente nos quatro artefatos: busca de "sempre
+   que se desenvolve funcionalidade" e da reexecução-pós-correção como
+   política em `harness-conf/agents/devflow.md` (incluído o bloco "Dois
+   níveis de teste", L484-491), `harness-conf/agents/qa.md`,
+   `harness-conf/agents/eng-software.md` (L285-289) e
+   `harness-conf/agents/curador-produto.md` (L132-144): nenhuma ocorrência.
+2. Termos exigidos por `test_key_agents_declare_two_test_levels`
+   (`tests/agents/test_executores_instrucoes.py`) presentes nos quatro
+   agentes: "dois níveis de teste" (exatamente uma ocorrência por agente),
+   "testes da aplicação", "testes dos scripts", "somente quando os scripts
+   mudam" — o teste guarda o contrato; a checagem manual confirma a leitura
+   natural dos blocos reescritos.
+
+### Verificação por task
+
+- **Task 1 (âncoras):** automatizado — teste novo
+  `tests/agents/test_framework_anchors.py` (criado na Construção; roda no
+  `-m all` do agregador). Manual qa — amostra dos 4 links corrigidos (linhas
+  10, 87, 88, 122 do framework) resolvendo para os títulos reais.
+- **Task 2 (redação `plan/`):** automatizado — 3 testes de
+  `tests/agents/test_devflow.py` atualizados. Manual qa — busca do caminho
+  `/plan` (barra inicial) em `docs/framework-desenvolvimento-agentico.md` e
+  `harness-conf/agents/devflow.md` sem ocorrências.
+- **Task 3 (subseções de Instruções por Agente):** automatizado —
+  `tests/test_agents_md.py` e suíte `tests/agents/` (inclui
+  `test_workflow_consistency.py`). Manual qa — subseções `#### devflow`,
+  `#### analista` e `#### revisor-historia` presentes com o literal
+  `SEM INSTRUÇÕES A PEDIDO DO HUMANO` (decisão humana) e sem comando de
+  suíte na seção.
+- **Task 4 (re-revisão por severidade):** automatizado — `test_devflow.py` e
+  `test_review_suites_gate.py` reescritos;
+  `tests/agents/test_executores_instrucoes.py` verde (bloco "Dois níveis de
+  teste" adjacente aos trechos reescritos). Manual qa — devflow sem a
+  pergunta universal "Resubmeter para revisão?"; presença da revisão
+  automática pós-bloqueante corrigido, da pergunta ao humano nos pontos da
+  regra nova e da contagem da série que não reinicia.
+- **Task 5 (execução final única):** automatizado — mesmos arquivos, testes
+  atualizados, e `tests/agents/test_executores_instrucoes.py` verde (bloco
+  "Dois níveis de teste", L484-491, reescrito preservando os termos
+  exigidos). Manual qa — devflow sem "três falhas consecutivas" nem
+  "análise diagnóstica adicional"; bloco "Dois níveis de teste" sem o eco
+  antigo; presença do gate de duas execuções finais com falha, da pergunta
+  antes da terceira e do retorno Construção → Revisão → Testes.
+- **Task 6 (spec local de testes):** automatizado — `tests/test_agents_md.py`
+  e `tests/cli/test_scaffold_mapa_curadoria.py` verdes (nenhum teste valida
+  o item 1). Manual qa — leitura comparativa do item 1 de
+  `docs/testes-por-especialidade.md` com o template novo
+  (`default-artifacts/testes-por-especialidade-template.md`); item 2
+  intacto.
+- **Task 7 (eco da política antiga nos agentes):** automatizado —
+  `tests/agents/test_boilerplate_consistency.py`,
+  `tests/agents/test_executores_instrucoes.py` e suíte `tests/agents/`
+  (blocos de boilerplate intactos). Manual qa — os três agentes sem o eco da
+  política antiga ("sempre que se desenvolve funcionalidade"; reexecução
+  imediata pós-correção): `qa.md` capacidade 3 (mantendo "Não execute suítes
+  por especialidade por conta própria"), `eng-software.md` bloco "Scripts de
+  testes-produto" (L285-289) e `curador-produto.md` (L132-144), com os
+  termos do bloco "Dois níveis de teste" preservados.
+- **Task 8 (frente 2 — elemento Registro de Alterações na Especificação do
+  Produto):** automatizado — teste novo `tests/docs/test_registro_alteracoes.py`
+  (a criar na execução; lê `docs/README.md`: elemento na tabela, subseção
+  nas Regras de Documentação, índice apontando `docs/changes/`; confirma a
+  existência do índice) e testes existentes do scaffold e do template
+  (`tests/scaffold/test_mapa_produto.py`,
+  `tests/cli/test_scaffold_mapa_curadoria.py`). Manual qa — leitura
+  comparativa da spec editada com a seção "Registro de alterações" do
+  framework (linhas 54-68), o passo 7.3 e o template
+  `default-artifacts/doc-readme-template.md` (três pontos: linha na tabela
+  com destino `docs/changes/`, subseção, índice); rastro de aprovação — as
+  aprovações humanas por seção registradas no plano pela curadoria
+  (`## Decisões`/`## Registros de trabalho`); sem rastro, reportar ao
+  devflow como falha de processo (não é finding de suíte).
+- **Task 9 (Registro de Alterações na finalização):** automatizado — suíte
+  `tests/agents/` (inclui `test_review_suites_gate.py` se os marcadores
+  mudarem). Manual qa — leitura comparativa contra a seção "Registro de
+  alterações" e o passo 7.3 do framework: dois ramos (elemento previsto e
+  não previsto) na autorização de finalização; curador-produto produz
+  registro e índice somente quando solicitado, com destino lido da
+  Especificação do Produto.
+
+### Critérios de aprovação da fase de Testes
+
+1. Agregador com `status: pass` (exit 0) e nenhum finding bloqueante;
+   evidência JSON `{ status, findings[] }` registrada em
+   `## Evidências de Testes — Testes`.
+2. Cobertura total ≥ 70% (bloqueante abaixo; critério interno da suíte
+   backend).
+3. Roteiro manual do qa com todos os itens verdes.
+4. Contingência da suíte meta verificada (diff do ciclo sob
+   `testes-produto/` vazio, ou suíte meta executada).
+5. Skips apenas os de plataforma declarados nos próprios testes
+   (`requires_posix`, `requires_windows`), com motivo; nenhum teste deixado
+   de fora da suíte.
+6. Validação da evidência pelo curador-produto concluída (passo 6.2; gate
+   para a transição à Finalização).
+
+### Fluxo em caso de falha
+
+1. Registrar o finding na evidência (JSON do agregador e contexto); teste
+   aprovado é spec, nunca alterado para passar.
+2. Roteamento por especialidade (passo 6.3 do framework): backend →
+   `eng-software`; dados → `dba`; segurança automática → `sec`; frontend →
+   `front`. Neste ciclo as mudanças são Markdown e testes de conteúdo:
+   falhas esperadas são de backend; dados e frontend não estão no escopo.
+3. Após a correção, o ciclo volta à Construção e passa pela Revisão antes de
+   nova execução final; a suíte final não é reexecuída a cada correção
+   pequena.
+4. Após duas execuções finais com falha, antes da terceira, o devflow
+   apresenta a situação ao humano (nova rodada ou outra intervenção).
+5. Contradição entre testes (redação antiga convivendo com a nova) volta ao
+   Planejamento como mudança de spec, registrada neste plano; nunca é
+   resolvida alterando teste na Construção.
+
+### Testes manuais de agente
+
+Não se aplicam a este ciclo. As tasks alteram texto de prompts e testes de
+conteúdo; nenhum critério de aceitação exige rodada com agentes, o efeito
+comportamental das políticas novas só é observável em ciclos futuros e a
+aderência textual fica guardada pelos testes de conteúdo e pela revisão.
+Rodada de fumaça com o devflow real seria opcional, não determinística e
+fora deste plano; se o humano quiser, é decisão de escopo mediada pelo
+devflow (não bloqueia este planejamento). Se aplicasse em ciclo futuro, a
+evidência seria registrada em `## Evidências de Testes — Testes` como
+cenário manual, com roteiro, resultado por passo e instância usada.
 
 ## Perguntas
 
-- Conteúdo das três subseções novas de Instruções por Agente (`devflow`, `analista`,
-  `revisor-historia` — Task 3): manter `SEM INSTRUÇÕES A PEDIDO DO HUMANO` para os
-  três (proposta do eng-software, mesmo estado de `dba`/`sec`/`qa`/`rev`) ou definir
-  instrução real para algum deles? Decisão do humano, mediada pelo devflow.
+(Nenhuma pendente.)
+
+## Revisão do Plano
+
+Parecer do `rev` (instância nova e independente, sem contexto do executor),
+2026-10-25. Fontes: este plano, o pedido original do humano (ajustar o repo ao
+framework novo da bundle e adotar o Registro de Alterações),
+`docs/framework-desenvolvimento-agentico.md` pós-merge,
+`docs/testes-por-especialidade.md`, `AGENTS.md` e verificação pontual
+(leitura, grep e git) dos artefatos auditados. Sem suíte, agregador ou teste
+demorado, conforme a regra da fase Revisão.
+
+### Achados
+
+| # | Achado | Ação recomendada | Severidade |
+|---|--------|------------------|------------|
+| 1 | Lacuna de cobertura do escopo: a frente 2 (adotar Registro de Alterações editando a Especificação do Produto `docs/README.md`, com aprovação humana por seção e destino `docs/changes/`) não tem task na Task List, nem critérios de aceitação, verificação ou momento de execução; a Task 8 depende do elemento existir e o Plano de Testes não tem verificação por task para ela. Verificação pontual: `docs/README.md` não traz o elemento (tabela de Elementos de Especificação e Regras de Documentação) e `docs/changes/` não existe; `src/opencode_config/cli/scaffold_mapa.py` (linhas 26, 49 e 116-120) já prevê o elemento, o que torna a inconsistência visível | `devflow` registra a frente 2 como task (curador-produto mediado pelo `devflow`, aprovação por seção; critérios: elemento na tabela, subseção nas Regras de Documentação e índice criado; verificação: testes que leem `docs/README.md`), ordenada antes da Task 8 e da finalização, ou leva ao humano a decisão explícita de aceitar a ausência | bloqueante |
+| 2 | Inconsistência da auditoria: o eco da política antiga de execução ("sempre que se desenvolve funcionalidade" com reexecução pós-correção), o mesmo padrão da divergência D5 do `qa.md`, também está em `harness-conf/agents/eng-software.md` (linhas 285-289), `harness-conf/agents/curador-produto.md` (linhas 132-144) e no bloco "Dois níveis de teste" da seção 6 do `devflow.md` (linhas 484-491), sem divergência na tabela e sem cobertura em task; `eng-software` consta na lista "Sem divergência (aderente pós-merge)", em desacordo com o artefato real. Nenhum teste guarda essa frase (`test_key_agents_declare_two_test_levels` exige só os termos do bloco), então a execução final não pegaria o furo | Estender a tabela de divergências (D5 passa a cobrir os quatro artefatos, ou nova entrada D9) e cobrir com task: ajustar `eng-software.md` e `curador-produto.md` (nova micro-task ou extensão da Task 7), incluir explicitamente o bloco "Dois níveis de teste" do devflow no escopo da Task 5 e acrescentar a checagem no roteiro manual do qa | bloqueante |
+| 3 | Contradição interna sobre a decisão das subseções de Instruções por Agente: `## Perguntas` mantém a decisão pendente e a Task 3 declara depender dela, mas o `## Histórico` registra "Decisão humana: subseções de Instruções por Agente no padrão do template" e o Plano de Testes afirma "a decisão humana de 2026-10-25 sobre as subseções de Instruções por Agente (padrão `SEM INSTRUÇÕES A PEDIDO DO HUMANO`, informada pelo devflow)"; o executor não consegue determinar se a decisão existe | `devflow` esclarece com o humano e consolida o plano: decisão confirmada vai para `## Decisões`, `## Perguntas` é limpa e a Task 3 com a seção Regras de Produto perdem o "(a definir)"; decisão não confirmada corrige o Histórico e o Plano de Testes | média |
+| 4 | Lacuna de verificação local: as Verification das Tasks 4, 5 e 7 não citam `tests/agents/test_executores_instrucoes.py`, cujo `test_key_agents_declare_two_test_levels` exige em devflow, qa, eng-software e curador-produto exatamente uma ocorrência de "dois níveis de teste" e os termos "testes da aplicação", "testes dos scripts" e "somente quando os scripts mudam"; as reescritas desses blocos (Tasks 5 e 7 e a correção do achado 2) podem quebrar o teste fora da verificação da task | Incluir esse arquivo de teste nas Verification das tasks que editam esses blocos | baixa |
+| 5 | Desvio de rótulo: os três checkpoints chamam a execução `-m all` de "suíte unit local"; o atalho cobre `unit or integration` (conforme `AGENTS.md` e o conftest). O comando está correto, o rótulo não | Ajustar o rótulo para "suíte local (`-m all`)" nos checkpoints | baixa |
+
+### Pontos que exigem decisão humana antes de prosseguir
+
+- Achado 1: aceitar a ausência de task para a frente 2 ou registrar a task.
+- Achado 3: confirmar qual versão vale sobre a decisão das subseções
+  (decidida em 2026-10-25 ou ainda pendente).
+
+### Veredicto
+
+[ ] Aprovado sem ressalvas
+[ ] Aprovado com melhorias opcionais
+[x] Bloqueado — resolver achados bloqueantes antes de prosseguir
+    (achados 1 e 2 são ajustes no próprio plano: cobertura da frente 2 e
+    extensão do mapeamento de divergências; o achado 3 pede consolidação de
+    decisão antes da Construção)
+
+### Evidências (rev)
+
+- [x] Artefato lido: `plan/ajuste-framework-novo.md` (completo).
+- [x] Plano ou insumos originais recebidos consultados: sim
+      (`plan/analise-diferencas-framework.md`, framework pós-merge,
+      `docs/testes-por-especialidade.md`, `AGENTS.md`, `docs/README.md`).
+- [x] Checklist integrativo: 7 dimensões aplicáveis verificadas
+      (cobertura de testes frente a requisitos; documentação frente a
+      Diretrizes e Regras de Produto; spec frente a Especificação do
+      Produto; aderência ao escopo; cobertura total do escopo recebido;
+      contradições e lacunas; coerência do plano de testes com a política
+      nova de execução final única e com as regras de teste do repo).
+- [x] Verificação pontual (sem suíte): devflow.md, qa.md, eng-software.md,
+      curador-produto.md, `tests/agents/test_devflow.py`,
+      `tests/agents/test_review_suites_gate.py`,
+      `tests/agents/test_executores_instrucoes.py`,
+      `src/opencode_config/cli/scaffold_mapa.py`, `testes-produto/`,
+      `docs/changes/` (inexistente), git log (merge `1a2e861f`; save point
+      `c402ba2b`).
+- [x] Achados encontrados: 5 total, 2 bloqueantes, 1 média, 2 baixas.
+
+### 2ª revisão — 2026-10-25
+
+Parecer do `rev` (instância nova e independente, sem contexto dos
+executores), fase Revisão do Plano. Objeto: correções aplicadas após a 1ª
+revisão e integridade global do consolidado (coesão das seções, numeração e
+referências cruzadas pós-renumeração, critérios testáveis, dependências,
+cobertura do escopo aprovado e compatibilidade do Plano de Testes com as
+tasks). Fontes: este plano, os insumos originais do ciclo e verificação
+pontual (leitura e grep) dos artefatos citados. Sem suíte, agregador ou
+teste demorado, conforme a regra da fase Revisão.
+
+#### Conferência das correções da 1ª revisão (5/5 aplicadas)
+
+1. Achado 1 (bloqueante) aplicado: Task 8 criada para a frente 2, com teste
+   novo `tests/docs/test_registro_alteracoes.py`, insumos de conformidade
+   (framework, linhas 54-68, e passo 7.3), três pontos na spec e criação de
+   `docs/changes/` com índice; ex-Task 8 renumerada para Task 9; checkpoint
+   final passou a Tasks 6-9; Plano de Testes ganhou verificação por task da
+   Task 8 com rastro das aprovações por seção. Verificação pontual:
+   `docs/README.md` não traz o elemento nem índice e `docs/changes/` não
+   existe (premissa procede); o contrato já está no scaffold
+   (`src/opencode_config/cli/scaffold_mapa.py`, linhas 26, 49 e faixa
+   114-128) e no template `doc-readme-template.md`.
+2. Achado 2 (bloqueante) aplicado: D5 estendida aos quatro artefatos; bloco
+   "Dois níveis de teste" do devflow (L484-491, conferido) incluído na
+   Task 5; Task 7 ampliada a `qa.md`, `eng-software.md` e
+   `curador-produto.md`; `eng-software.md` fora da lista de aderentes;
+   checagens transversais no roteiro manual do qa. Ecos da política antiga
+   confirmados por grep nos quatro arquivos (`qa.md` L227;
+   `eng-software.md` ~L285-289; `curador-produto.md` ~L132-144;
+   `devflow.md` L484-491).
+3. Achado 3 (média) aplicado: decisão humana consolidada em `## Decisões`
+   (com o literal), `## Perguntas` limpa e "(a definir)" removido da Task 3
+   e das Regras de Produto. As duas ocorrências restantes de "a definir" no
+   plano são prosa legítima da Task 8 (linha 523) e citação histórica no
+   parecer da 1ª revisão (registro permanente, corretamente preservado).
+4. Achado 4 (baixa) aplicado: `test_executores_instrucoes.py` nas
+   Verification das Tasks 4, 5 e 7; conferido que
+   `test_key_agents_declare_two_test_levels` exige exatamente uma ocorrência
+   de "dois níveis de teste" e os termos citados nos quatro agentes.
+5. Achado 5 (baixa) aplicado: os três checkpoints usam o rótulo "Suíte
+   local (`-m all`)".
+
+#### Integridade global conferida
+
+- Numeração e referências cruzadas pós-renumeração coerentes: intro do Task
+  List, checkpoint "após Tasks 6-9", dependências da Task 9, ordem
+  sequencial nos Riscos (2 → 4 → 5 → 9), risco de destino citando a Task 8,
+  escopo das Regras de Produto, itens por task 1-9 do Plano de Testes e
+  nota de atualização; registros históricos de "8 tasks" preservados como
+  histórico, com o registro posterior do curador explicando as 9 atuais.
+- Todos os nomes de testes citados existem (conferido em
+  `tests/agents/test_devflow.py` e `test_review_suites_gate.py`, incluindo
+  `test_devflow_evidence_validated_at_end_of_test_phase`, que de fato exige
+  "re-executar", como a Task 5 registra).
+- Mapeamento divergência ↔ task completo: D1→T4, D2→T5, D3→T9, D4→T6,
+  D5→T7 (e bloco do devflow na T5), D6→T2, D7→T1, D8→T3.
+- Cobertura do escopo aprovado: pontos menores nas Tasks 1-3; frente 2 na
+  Task 8; frente 3 no Plano de Testes (execução final única na fase de
+  Testes); mapa de modelos registrado no arquivo (premissa 9 do framework
+  atendida).
+- Plano de Testes compatível com `docs/testes-por-especialidade.md`
+  (agregador sem argumentos, JSON `{ status, findings[] }`, cobertura
+  ≥ 70%, ferramentas do preflight) e com a política nova de execução final
+  única; `tests/docs/` será coletado pelo `-m all` (`testpaths = ["tests"]`
+  no `pyproject.toml`).
+
+#### Achados
+
+<table>
+<tr>
+<th>#</th><th>Achado</th><th>Ação recomendada</th><th>Severidade</th>
+</tr>
+<tr>
+<td>1</td>
+<td>
+Lacuna de ordenação em arquivo compartilhado: <code>curador-produto.md</code> é
+editado pela Task 7 (orientação ao humano na entrevista, L132-144, dentro da
+capacidade 2) e pela Task 9(b) (acréscimo de capacidade na seção de
+capacidades, hoje numeradas 1-6), sem ordem relativa declarada entre as duas
+tasks; a tabela de riscos mapeia apenas a edição multi-task do
+<code>devflow.md</code>. Verificação pontual: as regiões são distintas, a
+capacidade nova não desloca as referências de linha da Task 7 e os commits
+atômicos por task mitigam conflito; risco residual baixo.
+</td>
+<td>
+`eng-software` declara a ordem (Task 7 antes da Task 9) na dependência da
+Task 9, ou registra no plano nota de que as regiões editadas são
+independentes
+</td>
+<td>baixa</td>
+</tr>
+</table>
+
+#### Veredicto
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com melhorias opcionais
+[ ] Bloqueado — resolver achados bloqueantes antes de prosseguir
+
+Segunda revisão com somente baixas, nos termos da fase Revisão do framework:
+o Fluxo segue em frente ou pergunta ao humano se considerar o conjunto
+relevante; a mediação é do `devflow`.
+
+#### Evidências (rev — 2ª revisão)
+
+- [x] Artefato lido: `plan/ajuste-framework-novo.md` (completo).
+- [x] Plano ou insumos originais recebidos consultados: sim
+      (`docs/framework-desenvolvimento-agentico.md` pós-merge,
+      `docs/workflow-definicao-escopo.md`, `AGENTS.md` da raiz,
+      `plan/analise-diferencas-framework.md`,
+      `docs/testes-por-especialidade.md`).
+- [x] Correções da 1ª revisão conferidas: 5/5 aplicadas.
+- [x] Checklist integrativo: 9 dimensões verificadas (correções da 1ª
+      revisão; numeração e referências cruzadas; cobertura de testes frente
+      às tasks; documentação frente a Diretrizes e Regras de Produto; spec
+      frente à Especificação do Produto; aderência ao framework novo;
+      cobertura total do escopo nas três frentes; contradições e lacunas;
+      coerência do Plano de Testes com a spec de testes e a execução final
+      única). BD ↔ código, segurança ↔ implementação e UI ↔ identidade
+      visual: não aplicáveis ao escopo (sem modelo de dados e sem UI;
+      segurança sem matéria, conforme avaliação da frente 1).
+- [x] Verificação pontual (sem suíte): `devflow.md` (`/plan` L106/191;
+      "Resubmeter" L326/423/428/468; "três falhas" L338/501; bloco "Dois
+      níveis de teste" L484-491), `qa.md` L227, `eng-software.md` L283-291,
+      `curador-produto.md` L130-146 e estrutura de capacidades, `AGENTS.md`
+      (subseções atuais), `docs/README.md` (sem o elemento), `docs/changes/`
+      (inexistente), `scaffold_mapa.py`, `tests/agents/` (nomes citados
+      existem), `pyproject.toml` (`testpaths`).
+- [x] Achados encontrados: 1 total, 0 bloqueantes, 0 médias, 1 baixa.
 
 ## Evidências de Testes
 
@@ -543,3 +1060,31 @@ Regras aplicáveis à frente 1, extraídas dos requisitos e do repo:
   execuções; modelo corrente nas demais etapas); iniciada a fase de
   Planejamento com o eng-software (instância nova; unidade de trabalho
   distinta da integração da bundle).
+- 2026-10-25: Planejamento concluído. eng-software: 8 divergências, 8
+  tasks em 3 fases (commit c402ba2b do save point de plan/). Decisão
+  humana: subseções de Instruções por Agente no padrão do template. qa:
+  plano de testes (execução final única via agregador, preflight, roteiro
+  manual, evidências por fase). front, dba e sec sem matéria no ciclo.
+  Status: REVISÃO DO PLANO.
+- 2026-10-25: 1ª revisão do plano (rev, instância independente): veredicto
+  bloqueado com 5 achados. eng-software corrigiu no plano os achados 2-5
+  (mapeamento do eco antigo ampliado a quatro artefatos, decisão das subseções
+  consolidada, verificação local ampliada, rótulo dos checkpoints); achado 1
+  (task da frente 2) fica com o curador-produto. Nova rodada de revisão após
+  as correções restantes.
+- 2026-10-25: curador-produto atendeu o achado 1 no plano: task da frente 2
+  inserida como Task 8 (elemento Registro de Alterações na Especificação do
+  Produto, com aprovação humana por seção e destino `docs/changes/`), finalização
+  renumerada para Task 9 (total: 9 tasks, 3 checkpoints). Plano de Testes e
+  Revisão do Plano intocados; pendências para o qa listadas em Registros de
+  trabalho. Status: REVISÃO DO PLANO.
+- 2026-10-25: qa atualizou o Plano de Testes (retomada da mesma instância):
+  finalização renumerada para Task 9, verificação por task da Task 8 (frente
+  2, com rastro das aprovações por seção), checagem transversal do eco da
+  política antiga nos quatro artefatos e preservação dos termos exigidos por
+  test_executores_instrucoes.py. Status: REVISÃO DO PLANO.
+- 2026-10-25: 2ª revisão do plano (rev, instância nova): aprovado com
+  melhorias opcionais, 1 achado baixa (ordem entre Tasks 7 e 9 no
+  `curador-produto.md`). eng-software aplicou o achado (Task 7 antes da
+  Task 9 nas Dependencies); sem nova revisão — baixa na segunda rodada, o
+  Fluxo segue nos termos do framework. Save point do plano consolidado.
