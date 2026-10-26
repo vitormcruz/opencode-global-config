@@ -169,6 +169,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/agents/test_executores_instrucoes.py`. Teste vermelho antes da
   redação: 1 falha; testes verdes depois: 238 passaram. `git diff --check`
   verde. Commit: `40fe79bb` (`fix(docs): adiciona instruções dos agentes de workflow`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max ·
+  checkpoint após Tasks 1-3: `.venv/bin/pytest -m all` selecionou 1.067 testes
+  (31 deselecionados) e atingiu 54% durante a integração; a ferramenta encerrou
+  por timeout de 120 segundos, sem relatório de falha de teste. Checkpoint
+  inconclusivo; nova execução com espera maior aguarda confirmação humana.
 
 ## Registro de instâncias
 
