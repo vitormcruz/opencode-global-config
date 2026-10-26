@@ -228,6 +228,12 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/cli/test_scaffold_mapa_curadoria.py`. Comparação manual com o template
   novo confirmou o item 1 atualizado e o item 2 intacto. Commit:
   `11cec121` (`feat(testes): atualiza política de execução final`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 8:
+  `harness-conf/agents/qa.md`, `eng-software.md`, `curador-produto.md` e
+  `tests/agents/test_executores_instrucoes.py`. Teste vermelho após atualizar a
+  spec: 1 falha; testes verdes: 240 passaram em `tests/agents/`. Blocos de
+  boilerplate, largura, ruff, busca do eco antigo e `git diff --check` verdes.
+  Commit pendente.
 
 ## Registro de instâncias
 

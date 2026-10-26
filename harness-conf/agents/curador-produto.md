@@ -133,11 +133,13 @@ conteúdo.
 especificação executável dos scripts de suíte e do
 agregador — os scripts são código e são implementados
 para cobrir exatamente o que ela define. Explique os dois
-níveis de teste: (1) testes da aplicação rodam via
-suítes definidas para `testes-produto`, executados pelo agente
-`qa` quando solicitado, sempre que se desenvolve
-funcionalidade; (2) testes dos
-scripts de teste rodam SOMENTE quando os scripts mudam
+níveis de teste: (1) testes da aplicação validam o conjunto
+acumulado de alterações do ciclo. Testes locais durante a Construção
+podem orientar o trabalho, mas não substituem a execução final. As suítes
+e o agregador `testes-produto` executam somente depois de todas as
+construções e revisões; se encontrarem problemas, o fluxo retorna à
+Construção, passa pela Revisão e só então executa os testes finais novamente.
+(2) testes dos scripts de teste rodam SOMENTE quando os scripts mudam
 (por exemplo, as Diretrizes e Regras de Produto alterando ferramentas ou
 critérios por orientação do humano), nunca no ciclo normal de
 desenvolvimento — vivem em `testes-produto/tests/`, fora da

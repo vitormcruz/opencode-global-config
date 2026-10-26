@@ -282,11 +282,14 @@ implementar ou alterar scripts de suíte
 `testes-produto`, a especificação de Testes por Especialidade é
 a especificação executável deles —
 construa com TDD cobrindo exatamente o que a seção
-define. Dois níveis de teste: (1) testes da aplicação
-rodam via suítes definidas na especificação, quando solicitado,
-sempre que se desenvolve funcionalidade; (2) testes dos
-scripts de teste rodam SOMENTE quando os scripts mudam,
-nunca no ciclo normal de desenvolvimento.
+define. Dois níveis de teste: (1) testes da aplicação validam o
+conjunto acumulado de alterações do ciclo. Testes locais durante a
+Construção podem orientar o trabalho, mas não substituem a execução final.
+As suítes e o agregador executam somente depois de todas as construções e
+revisões; se encontrarem problemas, o fluxo retorna à Construção, passa pela
+Revisão e só então executa os testes finais novamente. (2) testes dos scripts
+de teste rodam SOMENTE quando os scripts mudam, nunca no ciclo normal de
+desenvolvimento.
 
 ---
 

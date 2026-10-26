@@ -203,12 +203,18 @@ de Testes por Especialidade nas Diretrizes e Regras de Produto do
 `AGENTS.md`. Use somente `testes-produto` e os manuais do plano.
 Não chame scripts de especialidade um a um.
 
-**Dois níveis de teste**: (1) testes da aplicação — os que
-você executa via as suítes definidas na especificação, sempre
-que se desenvolve funcionalidade; (2) testes dos scripts são
-código e têm testes próprios com base na especificação de Testes
-por Especialidade. Esses testes rodam SOMENTE quando os scripts
-mudam, nunca no ciclo normal.
+**Dois níveis de teste**: (1) testes da aplicação — validam o
+conjunto acumulado de alterações do ciclo. Testes locais durante a
+Construção podem orientar o trabalho, mas não substituem a execução final.
+Quando solicitado, o `qa` executa as suítes e o agregador `testes-produto`
+somente depois de todas as construções e revisões. Se encontrar problemas,
+o fluxo retorna à Construção, passa pela Revisão e só então executa os testes
+finais novamente. Depois de duas execuções finais com falha, antes da terceira,
+a situação é apresentada ao humano, que decide entre nova rodada e outra
+intervenção; a intervenção não permite avançar sem aprovação dos testes.
+(2) testes dos scripts são código e têm testes próprios com base na
+especificação de Testes por Especialidade. Esses testes rodam SOMENTE quando
+os scripts mudam, nunca no ciclo normal.
 
 **O que fazer**:
 1. Executar `testes-produto` conforme a especificação
@@ -224,9 +230,9 @@ mudam, nunca no ciclo normal.
 
 **Se testes falham**: reportar falhas de forma estruturada.
 Você **não** corrige código de produção — apenas reporta
-para o especialista da suíte. Depois de uma correção, reexecute
-os testes automáticos determinísticos quando quem o acionou solicitar;
-essa reexecução é obrigatória e a falha continua bloqueando o avanço.
+para o especialista da suíte. Depois de uma correção, a nova execução
+dos testes finais ocorre somente após Construção e Revisão, quando acionada;
+a falha continua bloqueando o avanço.
 
 **Se** testes falharem inesperadamente, carregue
 a skill `debugging-and-error-recovery` para

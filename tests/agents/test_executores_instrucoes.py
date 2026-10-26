@@ -104,3 +104,33 @@ def test_key_agents_declare_two_test_levels(repo_root: Path) -> None:
         assert "testes da aplicação" in lower, name
         assert "testes dos scripts" in lower, name
         assert "somente quando os scripts mudam" in lower, name
+
+
+@pytest.mark.unit
+def test_key_agents_use_final_suite_policy_without_legacy_echo(
+    repo_root: Path,
+) -> None:
+    qa = _agent_text(repo_root, "qa")
+    qa_execution = qa.split("### 3. Executar testes", 1)[1].split(
+        "## Limites", 1
+    )[0]
+    eng_scripts = _agent_text(repo_root, "eng-software").split(
+        "**Scripts de testes-produto**", 1
+    )[1].split("---", 1)[0]
+    curador_orientation = _agent_text(repo_root, "curador-produto").split(
+        "**Orientação ao humano na entrevista**", 1
+    )[1].split("**Entrevista**", 1)[0]
+
+    for content in (qa_execution, eng_scripts, curador_orientation):
+        lower = _flat(content)
+        assert "dois níveis de teste" in lower
+        assert "testes da aplicação" in lower
+        assert "testes dos scripts" in lower
+        assert "somente quando os scripts mudam" in lower
+        assert "sempre que se desenvolve funcionalidade" not in lower
+
+    assert "reexecução obrigatória" not in _flat(qa_execution)
+    assert "reexecute os testes automáticos determinísticos" not in _flat(
+        qa_execution
+    )
+    assert "não execute suítes por especialidade por conta própria" in _flat(qa)
