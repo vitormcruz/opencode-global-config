@@ -164,6 +164,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   vermelhos após atualizar a spec: 3 falhas; teste verde depois: 40 passaram.
   Busca literal por "pasta `/plan`" vazia e `git diff --check` verde. Commit:
   `65aabaa7` (`fix(agentes): corrige pasta de planos`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 3:
+  `AGENTS.md`, `tests/test_agents_md.py` e
+  `tests/agents/test_executores_instrucoes.py`. Teste vermelho antes da
+  redação: 1 falha; testes verdes depois: 238 passaram. `git diff --check`
+  verde. Commit: `40fe79bb` (`fix(docs): adiciona instruções dos agentes de workflow`).
 
 ## Registro de instâncias
 
