@@ -54,6 +54,23 @@ def test_curated_doc_scaffold_references_separate_test_spec(
 
 
 @pytest.mark.unit
+def test_curated_doc_scaffold_labels_product_rules_destination(
+    tmp_path: Path,
+) -> None:
+    destination = tmp_path / "README.md"
+
+    status, _, _ = run_scaffold("--doc", str(destination))
+    content = destination.read_text(encoding="utf-8")
+
+    assert status == 0
+    assert "armazenado no planejamento e descartado depois" in content
+    assert (
+        "| Regras de Produto | Tabela | eng-software | "
+        "armazenado no planejamento e descartado depois |"
+    ) in content
+
+
+@pytest.mark.unit
 def test_curated_doc_scaffold_does_not_embed_suite_list(
     tmp_path: Path,
 ) -> None:

@@ -69,7 +69,7 @@ O analista deve elicitar:
 | Regras de Negócio | Lista Numerada + Matriz ACL | eng-software | docs/specs/regras-negocio.md |
 | Critérios de Aceite + Requisitos | Concordion | eng-software | docs/specs/ |
 | RNFs Gerais | Concordion | eng-software | docs/specs/rnf-gerais.md |
-| Regras de Produto | Tabela | eng-software | nenhum |
+| Regras de Produto | Tabela | eng-software | armazenado no planejamento e descartado depois |
 | Modelo de Dados | DBML | dba | docs/modelo.dbml |
 | Threat Model | Concordion - Markdown | sec | docs/threat-model.md |
 | Plano de Testes Manuais | Markdown | qa | nenhum |

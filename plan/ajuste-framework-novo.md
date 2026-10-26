@@ -271,6 +271,13 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   rótulo novo neles é aplicação do eng-software). Skills:
   documentation-and-adrs. Commit da unidade: `1106a06b` (`feat(docs): prevê
   registro de alterações na especificação do produto`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · rótulo de
+  Regras de Produto: `harness-conf/agents/default-artifacts/doc-readme-template.md`,
+  `src/opencode_config/cli/scaffold_mapa.py`,
+  `tests/scaffold/test_mapa_produto.py` e
+  `tests/cli/test_scaffold_mapa_curadoria.py`. Testes vermelhos antes da
+  atualização: 2 falhas; verificação final: 43 passaram, ruff e
+  `git diff --check` verdes. Commit pendente.
 
 ## Registro de instâncias
 

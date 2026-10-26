@@ -16,7 +16,7 @@ DOC_TEMPLATE = dedent(
     |----------|-----------|
     | Regras de Negócio | `docs/specs/regras-negocio.md` |
     | Critérios de Aceite + Requisitos | `docs/specs/` |
-    | Regras de Produto | não armazenado |
+    | Regras de Produto | armazenado no planejamento e descartado depois |
     | Modelo de Dados | `docs/modelo.dbml` |
     | Threat Model | `docs/threat-model.md` |
     | Testes por Especialidade | `docs/testes-por-especialidade.md` |
@@ -40,7 +40,7 @@ DOC_TEMPLATE = dedent(
     | Elemento | Formato/Ferramenta | Agente Responsável | Destino |
     |----------|-------------------|-------------------|---------|
     | Critérios de Aceite + Requisitos | Concordion | eng-software | docs/specs/ |
-    | Regras de Produto | Tabela | eng-software | nenhum |
+    | Regras de Produto | Tabela | eng-software | armazenado no planejamento e descartado depois |
     | Modelo de Dados | DBML | dba | docs/modelo.dbml |
     | Threat Model | Markdown | sec | docs/threat-model.md |
     | Plano de Testes | Markdown | qa | nenhum |

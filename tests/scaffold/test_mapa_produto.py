@@ -135,6 +135,7 @@ def test_doc_scaffold_contains_defaults_without_empty_placeholders(
         "docs/threat-model.md",
         "plan/ui/",
         "docs/adr/",
+        "armazenado no planejamento e descartado depois",
     ):
         assert expected in content
 
