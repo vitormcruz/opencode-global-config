@@ -207,7 +207,7 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/agents/test_review_suites_gate.py`. Testes vermelhos após reescrever
   a spec: 2 falhas; testes verdes finais: 54 passaram. A verificação conjunta
   das Tasks 5-6 passou com 83 testes, ruff, largura e `git diff --check` verdes.
-  Commit pendente.
+  Commit: `15ad241d` (`fix(agentes): aplica execução final única`).
 
 ## Registro de instâncias
 
