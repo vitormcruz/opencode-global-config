@@ -153,6 +153,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   conteúdo do framework, leitura comparativa do contraste e rastro do gate
   de aprovação da redação) e referência da frente 2 corrigida para Task 9.
   Skills: test-driven-development, tests-as-spec.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 1:
+  `docs/framework-desenvolvimento-agentico.md` e o teste novo
+  `tests/agents/test_framework_anchors.py`. Teste vermelho antes da correção:
+  1 falha; teste verde depois: 1 passou. `git diff --check` verde. Commit:
+  `c947d9e7` (`fix(framework): corrige âncoras internas`).
 
 ## Registro de instâncias
 
