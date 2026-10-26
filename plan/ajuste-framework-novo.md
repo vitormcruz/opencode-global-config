@@ -217,6 +217,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   busca das menções antigas e `git diff --check`. Redação submetida à revisão
   humana pós-fato; aprovação ainda pendente. Commit:
   `ef08558d` (`feat(agentes): amplia ferramentas do devflow`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max ·
+  checkpoint do grupo 2 após Tasks 4-6 e 11: `.venv/bin/pytest -m all` verde,
+  com 1.071 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 214,83
+  segundos (3:34), de 1.103 testes coletados. Nenhuma falha exigiu correção;
+  commit da evidência pendente.
 
 ## Registro de instâncias
 
