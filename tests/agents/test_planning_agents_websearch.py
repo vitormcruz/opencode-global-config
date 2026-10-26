@@ -10,6 +10,7 @@ PLANNING_AGENTS = (
     "sec",
     "qa",
     "smart-planner",
+    "devflow",
 )
 
 REVIEWER_AGENTS = (

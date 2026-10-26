@@ -554,7 +554,11 @@ def test_devflow_evidence_validated_at_end_of_test_phase(
 
     assert "curador-produto" in content
     assert "testes-produto" in content
-    assert "roteador stateless" in lower
+    assert "roteador" in lower
+    assert "delegação máxima aos subagentes" in lower
+    assert "bash: allow" in lower
+    assert "websearch: allow" in lower
+    assert "roteador stateless" not in lower
     assert "val-harness" not in content
     assert "re-executar" in lower
 

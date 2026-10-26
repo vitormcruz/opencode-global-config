@@ -298,8 +298,10 @@ A disposição dos agentes no processo de desenvolvimento foi otimizada para:
      executa `git push` sem confirmação explícita do humano.
 
 2. **Papel do `devflow`**
-   - O `devflow` conhece o Fluxo e atua como roteador stateless.
-   - **Nunca executa** tarefas de domínio.
+   - O `devflow` conhece o Fluxo e atua como roteador,
+     delegando o trabalho aos subagentes.
+   - Pode usar `bash` e pesquisa web quando a interação com o humano exigir.
+   - **Nunca executa** tarefas de domínio por conta própria.
 
 3. **Contrato de retorno**
    - Todo agente persiste o resultado no Arquivo de Planejamento e retorna um resumo de handoff autocontido, proporcional à tarefa. O resumo informa apenas o resultado, os arquivos ou artefatos alterados, decisões ou impactos, bloqueios ou perguntas pendentes e as skills usadas. Deve ter até cinco itens curtos e exceder esse limite apenas quando a omissão impedir a retomada do trabalho. Detalhes ficam no arquivo de planejamento.

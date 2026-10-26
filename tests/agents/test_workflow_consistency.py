@@ -1060,6 +1060,28 @@ def test_devflow_uses_framework_governance_contract(repo_root: Path) -> None:
 
 
 @pytest.mark.unit
+def test_devflow_routes_with_tools_for_human_interaction(
+    repo_root: Path,
+) -> None:
+    devflow = (
+        repo_root / "harness-conf" / "agents" / "devflow.md"
+    ).read_text(encoding="utf-8")
+    framework = (
+        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+    ).read_text(encoding="utf-8")
+    normalized_devflow = " ".join(devflow.lower().split())
+    normalized_framework = " ".join(framework.lower().split())
+
+    assert "roteador" in normalized_devflow
+    assert "delegação máxima aos subagentes" in normalized_devflow
+    assert "bash: allow" in normalized_devflow
+    assert "websearch: allow" in normalized_devflow
+    assert "roteador stateless" not in normalized_devflow
+    assert "roteador stateless" not in normalized_framework
+    assert "delegando o trabalho aos subagentes" in normalized_framework
+
+
+@pytest.mark.unit
 def test_workflows_are_product_specification_elements(repo_root: Path) -> None:
     """As Diretrizes de Produto registram workflows como documentação."""
 

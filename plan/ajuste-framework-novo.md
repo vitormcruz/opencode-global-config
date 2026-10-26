@@ -208,6 +208,14 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   a spec: 2 falhas; testes verdes finais: 54 passaram. A verificação conjunta
   das Tasks 5-6 passou com 83 testes, ruff, largura e `git diff --check` verdes.
   Commit: `15ad241d` (`fix(agentes): aplica execução final única`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 11:
+  `harness-conf/agents/devflow.md`, `docs/framework-desenvolvimento-agentico.md`,
+  `tests/agents/test_devflow.py`, `test_workflow_consistency.py` e
+  `test_planning_agents_websearch.py`. Testes vermelhos após atualizar a spec:
+  3 falhas; verificação final conjunta: 100 passaram. Também passaram
+  `test_framework_anchors.py`, `test_executores_instrucoes.py`, ruff, largura,
+  busca das menções antigas e `git diff --check`. Redação submetida à revisão
+  humana pós-fato; aprovação ainda pendente. Commit pendente.
 
 ## Registro de instâncias
 
