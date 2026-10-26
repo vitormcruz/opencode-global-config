@@ -7,7 +7,8 @@ produto, contexto e harness para que agentes consigam evoluir no desenvolvimento
 insumo para que os humanos possam entender o sistema e orientar os agentes.
 
 ![Fluxo de Produto](./svgImage/FwcAgenticoBase.svg)
-📍 **Navegar pelo diagrama:** [Governança de Produto](#governanca) · [Ideação](#ideacao)  · [Desenvolvimento](#desenvolvimento)
+📍 **Navegar pelo diagrama:** [Governança de Produto](#governança-de-produto)
+· [Ideação](#ideação) · [Desenvolvimento](#desenvolvimento)
 
 ## Governança de Produto
 
@@ -84,8 +85,8 @@ para execução imediata ou para um ciclo futuro.
 - [Contratos do Fluxo](#contratos-do-fluxo)
 - [Etapas/Fases](#etapasfases)
   - [Planejamento](#planejamento)
-  - [Construção](#construcao)
-  - [Revisão](#revisao)
+  - [Construção](#construção)
+  - [Revisão](#revisão)
   - [Testes](#testes)
 - [Fluxo das Etapas/Fases](#fluxo-das-etapasfases)
   - [Agentes e responsabilidades](#agentes-e-responsabilidades)
@@ -119,7 +120,7 @@ demais escopos.
 Na entrada do Fluxo, o `devflow` verifica primeiro as Diretrizes e
 Regras de Produto. Depois, confirma se o novo escopo está definido.
 Se o humano quiser fazer uma elicitação especializada, pode
-recomendar o `analista`, seguindo o fluxo da [Ideação](#ideacao).
+recomendar o `analista`, seguindo o fluxo da [Ideação](#ideação).
 
 Se o humano preferir continuar, o `devflow` ajuda a definir o
 escopo por perguntas mediadas. O plano só nasce depois dessa
