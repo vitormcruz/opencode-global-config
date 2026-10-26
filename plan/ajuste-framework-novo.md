@@ -174,6 +174,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   (31 deselecionados) e atingiu 54% durante a integração; a ferramenta encerrou
   por timeout de 120 segundos, sem relatório de falha de teste. Checkpoint
   inconclusivo; nova execução com espera maior aguarda confirmação humana.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max ·
+  checkpoint após Tasks 1-3 reexecutado: `.venv/bin/pytest -m all` verde, com
+  1.066 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 209,92
+  segundos (3:29). Nenhuma correção foi necessária; o timeout anterior foi
+  superado com a espera de 600 segundos. Commit da evidência pendente.
 
 ## Registro de instâncias
 
