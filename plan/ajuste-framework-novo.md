@@ -301,7 +301,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   este plano. Testes vermelhos antes da correção: 2 falhas; testes verdes
   finais: 241 passaram em `tests/agents/`. Achados 1-3 corrigidos nos artefatos
   e testes; achado 4 consolidado em Decisões, Acceptance criterion e nota de
-  resolução. Commits pendentes.
+  resolução. Commit: `8401f49b` (`fix(agentes): corrige achados da revisão da
+  construção`).
 
 ## Registro de instâncias
 
