@@ -277,7 +277,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/scaffold/test_mapa_produto.py` e
   `tests/cli/test_scaffold_mapa_curadoria.py`. Testes vermelhos antes da
   atualização: 2 falhas; verificação final: 43 passaram, ruff e
-  `git diff --check` verdes. Commit pendente.
+  `git diff --check` verdes. Commit: `977dc9b2` (`fix(scaffold): esclarece
+  destino das regras de produto`).
 
 ## Registro de instâncias
 
