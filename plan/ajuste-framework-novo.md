@@ -226,7 +226,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `docs/testes-por-especialidade.md` e `tests/test_agents_md.py`. Teste vermelho
   antes da redação: 1 falha; testes verdes: 8 passaram, incluindo
   `tests/cli/test_scaffold_mapa_curadoria.py`. Comparação manual com o template
-  novo confirmou o item 1 atualizado e o item 2 intacto. Commit pendente.
+  novo confirmou o item 1 atualizado e o item 2 intacto. Commit:
+  `11cec121` (`feat(testes): atualiza política de execução final`).
 
 ## Registro de instâncias
 
