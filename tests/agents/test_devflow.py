@@ -414,17 +414,28 @@ def test_devflow_requires_deterministic_retries_and_blocks_finalization(
     repo_root: Path,
 ) -> None:
     content = devflow_content(repo_root)
-    normalized = " ".join(content.lower().split())
+    tests = _slice(content, "### 6. TESTES", "## Fluxo posterior — FINALIZAÇÃO")
+    normalized = " ".join(tests.lower().split())
 
-    assert "reexecução obrigatória dos testes automáticos determinísticos" in (
+    assert "a execução final acontece somente depois de todas as construções e revisões" in (
         normalized
     )
-    assert "não pode avançar para `status: finalização` enquanto houver falha" in (
+    assert "a execução final avalia o conjunto acumulado de alterações do ciclo" in (
         normalized
     )
-    assert "três falhas consecutivas" in normalized
-    assert "análise diagnóstica adicional" in normalized
+    assert "não é repetida a cada correção pequena" in normalized
+    assert "se encontrar problemas, o fluxo volta para construção, passa pela revisão" in (
+        normalized
+    )
+    assert "depois de duas execuções finais com falha" in normalized
+    assert "pergunta se realiza uma nova rodada ou se faz outra intervenção" in (
+        normalized
+    )
+    assert "qualquer falha" in normalized
     assert "sem aprovação dos testes" in normalized
+    assert "três falhas consecutivas" not in normalized
+    assert "análise diagnóstica adicional" not in normalized
+    assert "sempre que se desenvolve funcionalidade" not in normalized
 
 
 @pytest.mark.unit

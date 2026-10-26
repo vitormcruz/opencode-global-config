@@ -511,26 +511,29 @@ Quando a revisão da construção terminar, o `devflow` permite seguir para
 | 6.3 | `curador-produto` | Validar a evidência do agregador |
 
 **Dois níveis de teste**: (1) testes da aplicação —
-rodam via suítes/agregador `testes-produto` nesta
-fase, sempre que se desenvolve funcionalidade;
-(2) testes dos scripts de teste — os scripts de
-suíte/agregador são código, têm testes próprios com
-base na especificação de Testes por Especialidade
-(a spec executável deles) e rodam
+rodam via suítes/agregador `testes-produto` na execução final da fase,
+sobre o conjunto acumulado de alterações do ciclo; (2) testes dos scripts de
+teste — os scripts de suíte/agregador são código, têm testes próprios com base
+na especificação de Testes por Especialidade (a spec executável deles) e rodam
 SOMENTE quando os scripts mudam, nunca no ciclo normal.
 
-Falha de suíte roteia por especialidade: backend →
-`eng-software`; dados → `dba`; segurança automática →
-`sec`; frontend → `front`. Depois o `eng-software`
-normaliza e commita. Em seguida, a reexecução obrigatória dos testes
-automáticos determinísticos ocorre sem pergunta opcional: **re-executar**
-é obrigatório. Uma falha não pode ser aceita ou contornada.
+A execução final acontece somente depois de todas as construções e revisões.
+A execução final avalia o conjunto acumulado de alterações do ciclo e não é
+repetida a cada correção pequena.
 
-O `devflow` não atualiza o status para `Status: FINALIZAÇÃO` enquanto
-houver falha. Se a mesma falha persistir por três falhas consecutivas,
-consulte o humano sobre análise diagnóstica adicional;
-mesmo com autorização para diagnosticar, não há avanço sem aprovação
-dos testes. Com testes aprovados e evidência completa, registre
+Falha de suíte roteia por especialidade: backend → `eng-software`; dados →
+`dba`; segurança automática → `sec`; frontend → `front`. Depois o
+`eng-software` normaliza e commita. Se encontrar problemas, o fluxo volta
+para Construção, passa pela Revisão e só então retorna a Testes para
+re-executar a suíte final.
+
+Depois de duas execuções finais com falha, antes da terceira execução, o Fluxo
+apresenta a situação ao humano e pergunta se realiza uma nova rodada ou se faz
+outra intervenção. A regra vale para qualquer falha. A intervenção não permite
+avançar sem aprovação dos testes.
+
+O `devflow` não atualiza o status para `Status: FINALIZAÇÃO` enquanto houver
+falha. Com testes aprovados e evidência completa, registre
 `Status: FINALIZAÇÃO`.
 
 ## Fluxo posterior — FINALIZAÇÃO

@@ -174,23 +174,29 @@ def test_deterministic_failure_retries_block_finalization(
     )
     normalized = " ".join(tests.lower().split())
 
-    retry_position = normalized.index(
-        "reexecução obrigatória dos testes automáticos determinísticos"
+    final_position = normalized.index(
+        "a execução final acontece somente depois de todas as construções e revisões"
+    )
+    accumulated_position = normalized.index(
+        "a execução final avalia o conjunto acumulado de alterações do ciclo"
     )
     failure_position = normalized.index(
-        "uma falha não pode ser aceita ou contornada"
+        "se encontrar problemas, o fluxo volta para construção, passa pela revisão"
     )
-    blocked_position = normalized.index(
-        "não atualiza o status para `status: finalização` enquanto houver falha"
+    retry_gate_position = normalized.index("depois de duas execuções finais com falha")
+    question_position = normalized.index(
+        "pergunta se realiza uma nova rodada ou se faz outra intervenção"
     )
-    diagnostic_position = normalized.index("três falhas consecutivas")
-    approved_position = normalized.index("com testes aprovados e evidência completa")
+    approved_position = normalized.index(
+        "a intervenção não permite avançar sem aprovação dos testes"
+    )
     finalization_position = normalized.rindex("`status: finalização`")
 
-    assert retry_position < failure_position < blocked_position
-    assert blocked_position < diagnostic_position < approved_position
-    assert approved_position < finalization_position
-    assert "sem aprovação dos testes" in normalized
+    assert final_position < accumulated_position < failure_position
+    assert failure_position < retry_gate_position < question_position
+    assert question_position < approved_position < finalization_position
+    assert "três falhas consecutivas" not in normalized
+    assert "análise diagnóstica adicional" not in normalized
 
 
 @pytest.mark.unit

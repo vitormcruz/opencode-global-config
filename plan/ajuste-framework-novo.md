@@ -202,6 +202,12 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   2 falhas; testes verdes finais: 76 passaram, incluindo
   `test_executores_instrucoes.py` e `test_framework_anchors.py`. Commit:
   `c2326c90` (`feat(framework): registra testes pontuais na construção`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 6:
+  `harness-conf/agents/devflow.md`, `tests/agents/test_devflow.py` e
+  `tests/agents/test_review_suites_gate.py`. Testes vermelhos após reescrever
+  a spec: 2 falhas; testes verdes finais: 54 passaram. A verificação conjunta
+  das Tasks 5-6 passou com 83 testes, ruff, largura e `git diff --check` verdes.
+  Commit pendente.
 
 ## Registro de instâncias
 
