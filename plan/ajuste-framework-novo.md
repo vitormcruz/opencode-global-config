@@ -269,7 +269,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   tests/test_agents_md.py -q` → 46 passed em 0,90s. Propostas removidas de
   `## Perguntas`. Templates de default-artifacts e scaffold intocados (o
   rótulo novo neles é aplicação do eng-software). Skills:
-  documentation-and-adrs.
+  documentation-and-adrs. Commit da unidade: `1106a06b` (`feat(docs): prevê
+  registro de alterações na especificação do produto`).
 
 ## Registro de instâncias
 
