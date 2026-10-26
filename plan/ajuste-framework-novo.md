@@ -284,8 +284,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   `tests/agents/test_review_suites_gate.py` e
   `tests/agents/test_curador_produto.py`. Testes vermelhos antes da redação:
   2 falhas; testes verdes finais: 241 passaram em `tests/agents/`. Comparação
-  manual com o passo 7.3, ruff, largura e `git diff --check` verdes. Commit
-  pendente.
+  manual com o passo 7.3, ruff, largura e `git diff --check` verdes. Commit:
+  `b8e05f40` (`feat(finalizacao): autoriza registro de alteracoes`).
 
 ## Registro de instâncias
 
