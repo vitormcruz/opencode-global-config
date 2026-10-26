@@ -125,7 +125,9 @@ def test_curador_produto_waits_for_caller_before_revalidation_or_deletion(
     assert "docs/testes-por-especialidade.md" not in normalized
     assert "ao fim de um ciclo de desenvolvimento" not in normalized
     assert "### 6. revisão final de documentação" not in normalized
-    assert "finalização" not in normalized
+    assert "finalização autorizada" in normalized
+    assert "produzir o registro de alterações e atualizar o índice" in normalized
+    assert "destino lido da especificação do produto" in normalized
 
 
 @pytest.mark.unit

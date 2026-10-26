@@ -221,3 +221,25 @@ def test_revalidation_refusal_preserves_lacunas_without_completion(
     assert "preservar o Arquivo de Planejamento" in stop_branch
     assert "sem declarar conclusão" in stop_branch
     assert "exclu" not in stop_branch.lower()
+
+
+@pytest.mark.unit
+def test_finalization_authorization_handles_change_record_branches(
+    repo_root: Path,
+) -> None:
+    content = _devflow(repo_root)
+    finalization = content.split(
+        "## Fluxo posterior — FINALIZAÇÃO",
+        1,
+    )[1]
+    normalized = " ".join(finalization.lower().split())
+
+    assert '**"autorizar finalização?"**' in normalized
+    assert "registro de alterações" in normalized
+    assert "transformar o plano temporário em um registro curto" in normalized
+    assert "atualizar ou criar o índice" in normalized
+    assert "verificar o registro e o índice" in normalized
+    assert "só então excluir o arquivo de planejamento" in normalized
+    assert "se o registro não estiver previsto" in normalized
+    assert "autorização cobre apenas a exclusão ordenada" in normalized
+    assert "sem autorização de finalização" in normalized

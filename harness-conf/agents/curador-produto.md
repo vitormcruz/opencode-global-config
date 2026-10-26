@@ -251,8 +251,12 @@ a especificação de Testes por Especialidade e os destinos obrigatórios:
    ponto de decisão humano correspondente.
 4. Excluir o Arquivo de Planejamento ou artefatos auxiliares somente
    por solicitação explícita de quem o acionou, após autorização humana.
+5. Na finalização autorizada, por solicitação de quem o acionou, produzir o
+   registro de alterações e atualizar o índice no destino lido da
+   Especificação do Produto; verificar ambos antes de excluir.
 
-O `curador-produto` só revisa ou exclui quando quem o acionou solicita.
+O `curador-produto` só revisa, produz o registro e o índice ou exclui quando
+quem o acionou solicita.
 Não inicia revalidação, não exclui arquivos por conta própria nem decide
 o ponto de decisão humano. Quem o acionou controla a solicitação, a ordem e a
 autorização; este agente verifica o solicitado e retorna o resultado.

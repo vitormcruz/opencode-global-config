@@ -279,6 +279,13 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   atualização: 2 falhas; verificação final: 43 passaram, ruff e
   `git diff --check` verdes. Commit: `977dc9b2` (`fix(scaffold): esclarece
   destino das regras de produto`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 10:
+  `harness-conf/agents/devflow.md`, `harness-conf/agents/curador-produto.md`,
+  `tests/agents/test_review_suites_gate.py` e
+  `tests/agents/test_curador_produto.py`. Testes vermelhos antes da redação:
+  2 falhas; testes verdes finais: 241 passaram em `tests/agents/`. Comparação
+  manual com o passo 7.3, ruff, largura e `git diff --check` verdes. Commit
+  pendente.
 
 ## Registro de instâncias
 

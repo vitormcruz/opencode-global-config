@@ -554,9 +554,16 @@ dos testes determinísticos.
 4. Se o humano recusar, a decisão significa interromper o Fluxo,
    registrar as lacunas restantes e preservar o Arquivo de Planejamento
    e os artefatos auxiliares sem declarar conclusão.
-5. Quando o curador retornar OK, pergunte:
-   **"Excluir plano e artefatos auxiliares?"**. Só após autorização o
-   curador exclui os arquivos e o Fluxo pode ser declarado concluído.
+5. Quando o curador retornar OK, informe ao humano que o Fluxo está pronto
+   para finalização e pergunte: **"Autorizar finalização?"**. Se o Registro
+   de Alterações estiver previsto na Especificação do Produto, a autorização
+   já inclui transformar o plano temporário em um registro curto, atualizar ou
+   criar o índice, verificar o registro e o índice e só então excluir o Arquivo
+   de Planejamento e os artefatos auxiliares. Se o registro não estiver
+   previsto, o Fluxo não o cria nem atualiza, e a autorização cobre apenas a
+   exclusão ordenada do plano e dos artefatos auxiliares. Após a autorização,
+   o curador executa as ações aplicáveis na ordem indicada. Sem autorização de
+   finalização, o plano e os artefatos auxiliares permanecem preservados.
 
 ---
 
