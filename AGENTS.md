@@ -258,6 +258,18 @@ acionou.
 `SEM INSTRUÇÕES A PEDIDO DO HUMANO` significa que não há
 instrução adicional. Esta seção não contém comando de suíte.
 
+#### devflow
+
+SEM INSTRUÇÕES A PEDIDO DO HUMANO
+
+#### analista
+
+SEM INSTRUÇÕES A PEDIDO DO HUMANO
+
+#### revisor-historia
+
+SEM INSTRUÇÕES A PEDIDO DO HUMANO
+
 #### eng-software
 
 Sempre execute os testes automatizados relacionados às modificações feitas

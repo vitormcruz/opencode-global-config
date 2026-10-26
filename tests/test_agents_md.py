@@ -51,3 +51,14 @@ def test_agents_references_specialty_tests_without_copying_spec(
     assert "testes automatizados relacionados às modificações" in agents
     assert "script agregador" not in agents.lower()
     assert "etapa de Testes apenas" not in agents
+
+
+@pytest.mark.unit
+def test_agents_declares_unconfigured_workflow_agents(repo_root: Path) -> None:
+    agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+
+    for agent in ("devflow", "analista", "revisor-historia"):
+        heading = f"#### {agent}"
+        assert heading in agents
+        section = agents.split(heading, 1)[1].split("\n#### ", 1)[0]
+        assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" in section

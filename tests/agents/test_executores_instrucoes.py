@@ -69,7 +69,6 @@ def test_specialists_return_to_caller_without_naming_devflow(
         assert "quem o acionou" in content.lower(), name
 
     silent = (
-        repo_root / "AGENTS.md",
         repo_root
         / "harness-conf/agents/default-artifacts"
         / "diretrizes-regras-produto-agents-md-template.md",
