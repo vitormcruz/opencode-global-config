@@ -236,10 +236,30 @@ def test_devflow_requires_human_confirmation_before_rereview(
     content = devflow_content(repo_root)
     normalized = " ".join(content.split())
 
-    assert normalized.count('**"Resubmeter para revisão?"**') >= 2
-    assert normalized.count("Somente uma resposta afirmativa") >= 2
-    assert "não aciona uma nova revisão automaticamente" in normalized
-    assert "Humano controla re-revisões" in content
+    rereview = _slice(content, "#### Re-revisão", "#### Testes determinísticos")
+    normalized_rereview = " ".join(rereview.lower().split())
+
+    assert "a maior severidade define a transição" in normalized_rereview
+    assert "na primeira revisão" in normalized_rereview
+    assert (
+        "bloqueante: depois de corrigido, aciona automaticamente a segunda revisão"
+        in normalized_rereview
+    )
+    assert (
+        "média, sem bloqueante: pergunta ao humano se haverá segunda revisão"
+        in normalized_rereview
+    )
+    assert "somente baixas: segue em frente ou pergunta ao humano" in normalized_rereview
+    assert "da segunda revisão em diante" in normalized_rereview
+    assert "ausência de achados: encerra a etapa" in normalized_rereview
+    assert (
+        "bloqueante ou média: pergunta ao humano se haverá a próxima revisão"
+        in normalized_rereview
+    )
+    assert "conjunto de baixas relevante" in normalized_rereview
+    assert "resubmeter para revisão?" not in normalized
+    assert "a contagem da série não reinicia" in normalized
+    assert "humano controla as re-revisões que exigem decisão" in normalized
 
 
 @pytest.mark.unit

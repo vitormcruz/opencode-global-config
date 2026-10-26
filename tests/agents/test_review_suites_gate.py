@@ -80,6 +80,13 @@ def test_plan_review_refusal_still_requires_plan_approval_before_construction(
     assert step_positions == sorted(step_positions)
 
     normalized = " ".join(plan_review.lower().split())
+    assert (
+        "média, sem bloqueante: pergunta ao humano se haverá segunda revisão"
+        in normalized
+    )
+    assert "se o humano recusar, o fluxo segue para a apresentação e aprovação do plano" in (
+        normalized
+    )
     refusal = (
         "se o humano recusar, o fluxo segue para a apresentação e aprovação "
         "do plano"
@@ -108,14 +115,24 @@ def test_plan_review_requires_affirmative_rereview_but_does_not_skip_approval(
         "### 3. REVISÃO DO PLANO",
         "### 4. CONSTRUÇÃO",
     )
-    normalized = " ".join(plan_review.split())
+    normalized = " ".join(plan_review.lower().split())
 
-    assert '**"Resubmeter para revisão?"**' in normalized
-    assert "Somente uma resposta afirmativa permite nova instância" in (
+    assert "a maior severidade define a transição" in normalized
+    assert (
+        "bloqueante, depois de corrigido, aciona automaticamente a segunda revisão"
+        in normalized
+    )
+    assert (
+        "média, sem bloqueante: pergunta ao humano se haverá segunda revisão"
+        in normalized
+    )
+    assert "somente baixas: segue em frente ou pergunta ao humano" in normalized
+    assert "da segunda revisão em diante" in normalized
+    assert "resubmeter para revisão?" not in normalized.lower()
+    assert "apresenta o plano consolidado ao humano" in (
         normalized
     )
-    assert "apresenta o plano consolidado ao humano" in normalized
-    assert "A aprovação humana é obrigatória antes de `Status: CONSTRUÇÃO`" in (
+    assert "a aprovação humana é obrigatória antes de `status: construção`" in (
         normalized
     )
 

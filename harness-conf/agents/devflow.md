@@ -322,11 +322,29 @@ arquivo.
 
 #### Re-revisão
 
-Depois de cada correção de achados, apresente o resultado ao humano e
-pergunte explicitamente: **"Resubmeter para revisão?"**. Somente uma
-resposta afirmativa permite acionar uma nova instância do `rev`, em
-cada ocorrência. Sem resposta afirmativa, o `devflow` não aciona uma
-nova revisão automaticamente; o humano controla re-revisões.
+Depois de cada correção de achados, aplique a regra da fase Revisão.
+A maior severidade define a transição.
+
+Na primeira revisão:
+
+- Bloqueante: depois de corrigido, aciona automaticamente a segunda revisão;
+- Média, sem bloqueante: pergunta ao humano se haverá segunda revisão;
+- Somente Baixas: segue em frente ou pergunta ao humano se considerar o
+  conjunto de Baixas relevante para uma nova revisão.
+
+Da segunda revisão em diante:
+
+- Ausência de achados: encerra a etapa;
+- Bloqueante ou Média: pergunta ao humano se haverá a próxima revisão;
+- Somente Baixas: segue em frente ou pergunta ao humano se considerar o
+  conjunto de Baixas relevante para uma nova revisão.
+
+Se o humano recusar uma nova revisão nos pontos em que a regra exige decisão,
+o `devflow` segue para a apresentação e aprovação da etapa correspondente.
+A contagem da série não reinicia quando uma falha de testes devolve o ciclo à
+Construção e à Revisão. O humano controla as re-revisões que exigem decisão;
+não há loop automático fora da revisão pós-bloqueante corrigido na primeira
+revisão.
 
 #### Testes determinísticos
 
@@ -420,15 +438,21 @@ cria uma variação do Fluxo.
 |-------|--------|------|
 | 3.1 | `rev` | Revisar o plano em instância independente |
 | 3.2 | `devflow` | Encaminhar achados e mediar correções |
-| 3.3 | `devflow` | Perguntar **"Resubmeter para revisão?"** antes de cada nova revisão |
+| 3.3 | `devflow` | Aplicar a regra de severidade e mediar a transição |
 | 3.4 | `devflow` | Apresentar o plano e obter aprovação humana |
 
 O `rev` compara o plano consolidado com as especificações e os
-insumos originais. Após cada correção, o `devflow` apresenta o resultado
-ao humano e pergunta explicitamente **"Resubmeter para revisão?"**.
-Somente uma resposta afirmativa permite nova instância independente do
-`rev`. Se o humano recusar, o Fluxo segue para a apresentação e
-aprovação do plano; a recusa apenas impede uma nova revisão automática.
+insumos originais. A transição segue a regra de severidade da fase
+Revisão. A maior severidade define a transição. Na primeira revisão, um
+achado bloqueante, depois de corrigido, aciona automaticamente a segunda
+revisão; Média, sem bloqueante: pergunta ao humano se haverá segunda revisão;
+Somente Baixas: segue em frente ou pergunta ao humano quando o conjunto for
+relevante.
+Da segunda revisão em diante, a ausência de achados encerra a etapa; um
+achado bloqueante ou médio pergunta ao humano se haverá a próxima revisão;
+somente Baixas permitem seguir em frente ou perguntar ao humano quando o
+conjunto parecer relevante. Se o humano recusar, o Fluxo segue para a
+apresentação e aprovação do plano.
 
 Quando a revisão estiver sem achados bloqueantes, o `devflow` apresenta
 o plano consolidado ao humano em linguagem comum, traduz número interno
@@ -462,16 +486,21 @@ O `rev` carrega as skills aplicáveis e retorna
 `achado · ação · severidade`. O fluxo de achados é
 `rev` → `devflow` → especialista responsável.
 
-Depois de cada correção:
+Depois de cada correção, o `devflow` aplica a regra da fase Revisão:
 
-1. o `devflow` persiste a correção e apresenta o resultado ao humano;
-2. pergunta explicitamente: **"Resubmeter para revisão?"**;
-3. Somente uma resposta afirmativa permite nova instância do `rev`;
-4. sem resposta afirmativa, não aciona uma nova revisão
-   automaticamente e segue conforme a decisão já apresentada.
+1. na primeira revisão, um achado bloqueante, depois de corrigido, aciona
+   automaticamente a segunda revisão;
+2. uma severidade média, sem bloqueante, exige perguntar ao humano se haverá
+   segunda revisão;
+3. somente Baixas permitem seguir em frente ou perguntar ao humano quando o
+   conjunto parecer relevante;
+4. da segunda revisão em diante, a ausência de achados encerra a etapa, e um
+   achado bloqueante ou médio exige perguntar ao humano se haverá a próxima;
+5. a contagem da série não reinicia quando uma falha de testes devolve o ciclo
+   à Construção e a esta revisão.
 
-Depois da revisão da construção, a ausência de nova revisão afirmativa
-permite seguir para `Status: TESTES`.
+Quando a revisão da construção terminar, o `devflow` permite seguir para
+`Status: TESTES`.
 
 ### 6. TESTES
 
@@ -530,7 +559,9 @@ dos testes determinísticos.
 - **Humano aprova o plano** apresentado na conversa antes
   da construção (revisão do plano → Construção); a aprovação é do conteúdo
   abstraído, não do arquivo físico.
-- **Humano controla re-revisões** — sem loops automáticos.
+- **Humano controla as re-revisões que exigem decisão** — o bloqueante corrigido
+  na primeira revisão aciona automaticamente a segunda, e a contagem da série
+  não reinicia.
 - **Identidade visual como contrato** — desvios visuais
   requerem nova aprovação do humano.
 - **Toda comunicação de agentes em modo orquestrado é

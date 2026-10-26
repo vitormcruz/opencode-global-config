@@ -179,6 +179,15 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   1.066 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 209,92
   segundos (3:29). Nenhuma correção foi necessária; o timeout anterior foi
   superado com a espera de 600 segundos. Commit da evidência: `12259990`.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 4:
+  `harness-conf/agents/devflow.md`, `tests/agents/test_devflow.py` e
+  `tests/agents/test_review_suites_gate.py`. Testes vermelhos após reescrever
+  a spec: 3 falhas; testes verdes finais: 53 passaram. Também passaram o teste
+  de largura, ruff, busca do modelo antigo e `git diff --check`. Commit pendente.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 5:
+  proposta completa registrada em `## Perguntas`, sem edição de
+  `docs/framework-desenvolvimento-agentico.md`. Task parada no gate de aprovação
+  humana da redação antes de persistir no framework.
 
 ## Registro de instâncias
 
@@ -1092,7 +1101,26 @@ cenário manual, com roteiro, resultado por passo e instância usada.
 
 ## Perguntas
 
-(Nenhuma pendente.)
+### Task 5 — aprovação da redação antes de persistir
+
+**Local exato de inserção:** `docs/framework-desenvolvimento-agentico.md`, na
+seção `### Etapas/Fases`, subseção `#### Construção`, imediatamente depois do
+parágrafo que termina em "decisões registradas." e antes de `#### Revisão`.
+
+**Proposta completa:**
+
+> Durante a Construção e as correções, o executor aplica TDD e roda testes
+> pontuais relacionados às próprias modificações. Esses testes são incluídos
+> junto com o artefato alterado e verificam a regressão local.
+>
+> A suíte completa não é executada durante a Construção nem a cada correção.
+> Ela roda somente na execução final da fase de Testes, depois de todas as
+> construções e revisões, sobre o conjunto acumulado de alterações do ciclo.
+
+A proposta ainda não foi persistida no Framework. A Task 5 está parada neste
+gate e aguarda aprovação humana explícita da redação; as Instruções por Agente
+que determinam executar os testes relacionados às modificações permanecem no
+`AGENTS.md`.
 
 ## Revisão do Plano
 
