@@ -200,7 +200,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   atualizados `tests/agents/test_devflow.py` e
   `tests/agents/test_workflow_consistency.py`. Testes vermelhos antes do texto:
   2 falhas; testes verdes finais: 76 passaram, incluindo
-  `test_executores_instrucoes.py` e `test_framework_anchors.py`. Commit pendente.
+  `test_executores_instrucoes.py` e `test_framework_anchors.py`. Commit:
+  `c2326c90` (`feat(framework): registra testes pontuais na construção`).
 
 ## Registro de instâncias
 
