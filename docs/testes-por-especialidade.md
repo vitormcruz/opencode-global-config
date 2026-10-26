@@ -18,10 +18,18 @@ referenciam este arquivo. Eles não reproduzem esta especificação.
 
 ## Dois níveis de teste
 
-1. **Testes da aplicação**: validam o produto em desenvolvimento.
-   Rodam via suítes e agregador `testes-produto`, executados pelo agente
-   `qa` quando solicitado, sempre que uma funcionalidade é
-   desenvolvida.
+1. **Testes da aplicação**: validam o conjunto acumulado de alterações
+   do ciclo. Testes locais durante a Construção podem orientar o trabalho,
+   mas não substituem a execução final; a execução final, completa e
+   demorada, também não substitui os testes locais simples e não deve ser
+   repetida a cada correção pequena. As suítes e o agregador
+   `testes-produto` executam somente depois de todas as construções e
+   revisões. Se encontrarem problemas, o fluxo retorna à Construção, passa
+   pela Revisão e só então executa os testes finais novamente. Depois de
+   duas execuções finais com falha, antes da terceira execução, a situação é
+   apresentada ao humano, que decide entre realizar uma nova rodada ou fazer
+   outra intervenção. A regra vale para qualquer falha, e a intervenção não
+   permite avançar sem a aprovação dos testes.
 2. **Testes dos scripts de teste**: os scripts de suíte e o agregador são
    código e têm testes próprios em `testes-produto/tests/`, fora da suíte
    `-m all` (separação por path, sem marker novo). Esses testes cobrem

@@ -222,6 +222,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   com 1.071 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 214,83
   segundos (3:34), de 1.103 testes coletados. Nenhuma falha exigiu correção;
   commit da evidência: `89d065c2`.
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max · Task 7:
+  `docs/testes-por-especialidade.md` e `tests/test_agents_md.py`. Teste vermelho
+  antes da redação: 1 falha; testes verdes: 8 passaram, incluindo
+  `tests/cli/test_scaffold_mapa_curadoria.py`. Comparação manual com o template
+  novo confirmou o item 1 atualizado e o item 2 intacto. Commit pendente.
 
 ## Registro de instâncias
 

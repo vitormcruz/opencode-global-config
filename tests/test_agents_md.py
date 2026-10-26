@@ -62,3 +62,26 @@ def test_agents_declares_unconfigured_workflow_agents(repo_root: Path) -> None:
         assert heading in agents
         section = agents.split(heading, 1)[1].split("\n#### ", 1)[0]
         assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" in section
+
+
+@pytest.mark.unit
+def test_specialty_tests_spec_uses_accumulated_final_execution_policy(
+    repo_root: Path,
+) -> None:
+    content = (repo_root / "docs" / "testes-por-especialidade.md").read_text(
+        encoding="utf-8"
+    )
+    item = content.split("1. **Testes da aplicação**:", 1)[1].split(
+        "2. **Testes dos scripts de teste**:", 1
+    )[0]
+    normalized = " ".join(item.lower().split())
+
+    assert "validam o conjunto acumulado de alterações do ciclo" in normalized
+    assert "testes locais durante a construção podem orientar o trabalho" in (
+        normalized
+    )
+    assert "mas não substituem a execução final" in normalized
+    assert "somente depois de todas as construções e revisões" in normalized
+    assert "retorna à construção, passa pela revisão" in normalized
+    assert "depois de duas execuções finais com falha" in normalized
+    assert "sempre que uma funcionalidade é desenvolvida" not in normalized
