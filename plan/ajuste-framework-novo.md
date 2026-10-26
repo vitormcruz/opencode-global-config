@@ -286,6 +286,11 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   2 falhas; testes verdes finais: 241 passaram em `tests/agents/`. Comparação
   manual com o passo 7.3, ruff, largura e `git diff --check` verdes. Commit:
   `b8e05f40` (`feat(finalizacao): autoriza registro de alteracoes`).
+- 2026-10-26 · eng-software · opencode-go/gpt-5.6-luna · reasoning max ·
+  checkpoint do grupo 3 após Tasks 7-10: `.venv/bin/pytest -m all` verde,
+  com 1.079 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 210,62
+  segundos (3:30), de 1.111 testes coletados. Nenhuma falha exigiu correção;
+  commit da evidência pendente.
 
 ## Registro de instâncias
 
