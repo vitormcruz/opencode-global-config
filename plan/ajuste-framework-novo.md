@@ -290,7 +290,7 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   checkpoint do grupo 3 após Tasks 7-10: `.venv/bin/pytest -m all` verde,
   com 1.079 passed, 0 failed, 1 skipped, 31 deselected e 1 warning em 210,62
   segundos (3:30), de 1.111 testes coletados. Nenhuma falha exigiu correção;
-  commit da evidência pendente.
+  commit da evidência: `8916eb33`.
 
 ## Registro de instâncias
 
