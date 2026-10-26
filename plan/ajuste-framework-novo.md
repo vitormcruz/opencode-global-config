@@ -215,7 +215,8 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   3 falhas; verificação final conjunta: 100 passaram. Também passaram
   `test_framework_anchors.py`, `test_executores_instrucoes.py`, ruff, largura,
   busca das menções antigas e `git diff --check`. Redação submetida à revisão
-  humana pós-fato; aprovação ainda pendente. Commit pendente.
+  humana pós-fato; aprovação ainda pendente. Commit:
+  `ef08558d` (`feat(agentes): amplia ferramentas do devflow`).
 
 ## Registro de instâncias
 
