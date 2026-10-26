@@ -6,6 +6,24 @@ desenvolvimento e as regras que governam como esses artefatos são criados e
 mantidos. É lido por agentes e humanos antes de qualquer ciclo de
 implementação.
 
+## Índice dos Documentos de Especificação
+
+| Elemento | Documento |
+|----------|-----------|
+| [Regras de Negócio](specs/regras-negocio.md) | `docs/specs/regras-negocio.md` |
+| [Critérios de Aceite + Requisitos](specs/) | `docs/specs/` |
+| [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
+| Regras de Produto | armazenado no planejamento e descartado depois |
+| [ADR (Arquitetura)](adr/) | `docs/adr/` |
+| [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
+| [UPSTREAM.md (skills externas)](../harness-conf/skills/) | `harness-conf/skills/<skill>/UPSTREAM.md` |
+| [README — Dependências](../README.md) | `README.md` |
+| [Workflows de Agentes de IA](framework-desenvolvimento-agentico.md) | `docs/framework-desenvolvimento-agentico.md` |
+| [Workflow de Definição de Escopo](workflow-definicao-escopo.md) | `docs/workflow-definicao-escopo.md` |
+| [Workflow Agêntico Simples](workflow-agentico-simples.md) | `docs/workflow-agentico-simples.md` |
+| [Testes por Especialidade](testes-por-especialidade.md) | `docs/testes-por-especialidade.md` |
+| [Registro de Alterações](changes/README.md) | `docs/changes/` |
+
 ## Definição de Escopo
 
 O analista deve elicitar, para cada história de usuário:
@@ -47,7 +65,7 @@ O analista deve elicitar, para cada história de usuário:
 | Regras de Negócio | Lista Numerada | eng-software | docs/specs/regras-negocio.md |
 | Critérios de Aceite + Requisitos | Concordion-Markdown — spec executável (Concordion/Groovy) | eng-software | docs/specs/ |
 | RNFs Gerais | Concordion-Markdown — spec executável (Concordion/Groovy) | eng-software | docs/specs/rnf-gerais.md |
-| Regras de Produto | Tabela | eng-software | nenhum |
+| Regras de Produto | Tabela | eng-software | armazenado no planejamento e descartado depois |
 | ADR (Arquitetura) | Concordion-Markdown (asserção executável obrigatória) | eng-software | docs/adr/ |
 | Arquitetura (Diagrama Gerado) | Mermaid — C4 L1/L2/L3 gerado dos ADRs | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
 | UPSTREAM.md (skills externas) | Markdown padronizado | eng-software | harness-conf/skills/<skill>/UPSTREAM.md |
@@ -55,6 +73,7 @@ O analista deve elicitar, para cada história de usuário:
 | Workflows de Agentes de IA | Markdown | eng-software | docs/framework-desenvolvimento-agentico.md |
 | Workflow de Definição de Escopo | Markdown | eng-software | docs/workflow-definicao-escopo.md |
 | Workflow Agêntico Simples | Markdown | eng-software | docs/workflow-agentico-simples.md |
+| Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
 ### Regras de Documentação
 
@@ -100,6 +119,21 @@ O analista deve elicitar, para cada história de usuário:
 - Escopo: decisões que guiam a implementação (comportamentos padrão,
   limites, validações que o pacote deve impor)
 - Descartadas junto com o arquivo de planejamento ao fim do ciclo
+
+##### Registro de Alterações
+- É o registro histórico do ciclo, derivado do arquivo de planejamento.
+- Resume a alteração, referencia as especificações relacionadas e identifica
+  todas as pessoas participantes conhecidas do ciclo, com os papéis que
+  exerceram. Todo registro identifica pelo menos uma pessoa.
+- Cada ciclo tem um arquivo próprio e uma entrada no índice. O destino deste
+  produto é `docs/changes/`, registrado nesta Especificação do Produto.
+- O registro não substitui as especificações nem o plano durante a execução.
+  É conciso, não reproduz o conteúdo operacional do ciclo e não é um plano de
+  execução, ADR ou especificação executável. Depois de escrito, não é editado;
+  o ciclo seguinte cria outro.
+- Na finalização autorizada, o `curador-produto`, sempre por solicitação de
+  quem o acionou, transforma o plano em registro, atualiza ou cria o índice,
+  verifica ambos e só então exclui o plano e os artefatos auxiliares.
 
 ##### ADR (Arquitetura)
 - Um arquivo Concordion-Markdown por decisão relevante em `docs/adr/`,

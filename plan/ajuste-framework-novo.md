@@ -74,6 +74,18 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   disponíveis quando a interação com o humano exigir. Decisão humana de
   2026-10-26, registrada para execução na Task 11; a redação será revisada
   pelo humano depois da execução, com aprovação pós-fato registrada na task.
+- Aprovações humanas da Task 9 (frente 2), 2026-10-26, mediadas pelo devflow,
+  propostas da curadoria apresentadas por seção: (a) linha do elemento
+  Registro de Alterações na tabela de Elementos de Especificação e (b) subseção
+  `##### Registro de Alterações` nas Regras de Documentação aprovadas sem
+  ajustes; (c) índice `## Índice dos Documentos de Especificação` aprovado com
+  ajuste — a linha de Regras de Produto no índice usa "armazenado no
+  planejamento e descartado depois" (antes "não armazenado"). Decisão
+  adicional do humano: o rótulo de Regras de Produto muda também na célula
+  Destino da tabela de Elementos (de "nenhum" para "armazenado no planejamento
+  e descartado depois"); o comportamento permanece — as regras continuam
+  vivendo no arquivo de planejamento e descartadas ao fim do ciclo, com a
+  subseção existente permanecendo a explicação.
 
 ## Mapa de modelos
 
@@ -234,6 +246,30 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   spec: 1 falha; testes verdes: 240 passaram em `tests/agents/`. Blocos de
   boilerplate, largura, ruff, busca do eco antigo e `git diff --check` verdes.
   Commit: `de1d9d47` (`fix(agentes): alinha política de testes`).
+- 2026-10-26 · curador-produto · zai-coding-plan/glm-5.3 · Task 9, rodada de
+  preparação (sem persistência no produto): propostas exatas dos três trechos
+  da Especificação do Produto (linha da tabela, subseção nas Regras de
+  Documentação, índice apontando `docs/changes/`) e esboço das asserções do
+  teste novo `tests/docs/test_registro_alteracoes.py` redigidas e persistidas
+  em `## Perguntas` ("Task 9 — propostas por seção"), aguardando aprovação
+  humana por seção mediada pelo devflow; `docs/README.md`, `docs/changes/` e o
+  teste seguem intocados. Skills: documentation-and-adrs.
+- 2026-10-26 · curador-produto · zai-coding-plan/glm-5.3 · Task 9, rodada de
+  persistência (aprovações humanas por seção registradas em `## Decisões`):
+  `docs/README.md` editado nos quatro pontos (linha do elemento na tabela,
+  célula Destino de Regras de Produto com o rótulo novo "armazenado no
+  planejamento e descartado depois", subseção `##### Registro de Alterações`
+  nas Regras de Documentação, índice `## Índice dos Documentos de
+  Especificação` com a linha de Regras de Produto ajustada);
+  `docs/changes/README.md` criado como índice inicial (vazio, aguardando o
+  primeiro registro); teste novo `tests/docs/test_registro_alteracoes.py`
+  criado (4 asserções do esboço + rótulo novo no índice). Testes pontuais:
+  `.venv/bin/pytest tests/docs/test_registro_alteracoes.py
+  tests/scaffold/test_mapa_produto.py tests/cli/test_scaffold_mapa_curadoria.py
+  tests/test_agents_md.py -q` → 46 passed em 0,90s. Propostas removidas de
+  `## Perguntas`. Templates de default-artifacts e scaffold intocados (o
+  rótulo novo neles é aplicação do eng-software). Skills:
+  documentation-and-adrs.
 
 ## Registro de instâncias
 
@@ -273,6 +309,10 @@ frente 2) e três baixas (incluídas na frente 1). Detalhe completo em
   reasoning max, por decisão humana de 2026-10-26. Unidade de trabalho:
   preâmbulo e execução do grupo 1, Tasks 1-3. Último handoff: plano aprovado,
   sem ressubmissão da revisão.
+- curador-produto (execução da Task 9, rodada de propostas): instância
+  reutilizada da revisão do plano (mesma sessão do curador); unidade de
+  trabalho distinta (execução da frente 2: preparação das propostas por
+  seção, sem persistência no produto).
 
 ## Task List
 
