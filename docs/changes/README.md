@@ -4,5 +4,6 @@
 Especificação do Produto (`docs/README.md`, elemento Registro de Alterações).
 Entradas em ordem cronológica decrescente.
 
-- (nenhum registro ainda; o primeiro ciclo finalizado com o elemento previsto
-  preenche esta lista)
+- [2026-10-26 — Ajuste do repo ao framework novo](2026-10-26-ajuste-framework-novo.md):
+  integração da bundle master-nova e ajuste do repo ao framework novo em
+  11 tasks (agentes, workflows, specs e testes de conteúdo).
