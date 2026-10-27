@@ -16,7 +16,6 @@ DOC_TEMPLATE = dedent(
     |----------|-----------|
     | Regras de Negócio | `docs/specs/regras-negocio.md` |
     | Critérios de Aceite + Requisitos | `docs/specs/` |
-    | Regras de Produto | armazenado no planejamento e descartado depois |
     | Modelo de Dados | `docs/modelo.dbml` |
     | Threat Model | `docs/threat-model.md` |
     | Testes por Especialidade | `docs/testes-por-especialidade.md` |

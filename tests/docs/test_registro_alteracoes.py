@@ -47,7 +47,9 @@ def test_specification_index_points_to_change_records(repo_root: Path) -> None:
 
     assert "[Registro de Alterações](changes/README.md)" in index
     assert "`docs/changes/`" in index
-    assert "armazenado no planejamento e descartado depois" in index
+    # Regras de Produto não tem documento persistente e não integra o índice
+    # (decisão humana de 2026-10-26).
+    assert "Regras de Produto" not in index
 
 
 @pytest.mark.unit

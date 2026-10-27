@@ -13,7 +13,6 @@ implementação.
 | [Regras de Negócio](specs/regras-negocio.md) | `docs/specs/regras-negocio.md` |
 | [Critérios de Aceite + Requisitos](specs/) | `docs/specs/` |
 | [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
-| Regras de Produto | armazenado no planejamento e descartado depois |
 | [ADR (Arquitetura)](adr/) | `docs/adr/` |
 | [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
 | [UPSTREAM.md (skills externas)](../harness-conf/skills/) | `harness-conf/skills/<skill>/UPSTREAM.md` |
