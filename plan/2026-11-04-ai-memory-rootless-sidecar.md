@@ -360,7 +360,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py`.
     - **Estimated scope:** M
 
-- [ ] **Task 7: Rollback do proxy e das redes**
+- [x] **Task 7: Rollback do proxy e das redes**
     - **Description:** Estender `rollback_ai_memory`: inspect
       `ai-memory-proxy`; se existir, stop + rm; remover
       `ai-memory-publish` somente quando o marker de ownership existir
@@ -368,14 +368,14 @@ Conventional Commits em PT-BR; commits atômicos por task.
       root observada pelos testes atuais). Ordem: proxy antes do
       ai-memory. Demais passos e preservação de dados inalterados.
     - **Acceptance criteria:**
-        - [ ] Rollback rootless remove proxy e as duas redes (quando
+        - [x] Rollback rootless remove proxy e as duas redes (quando
               owned) e preserva o volume.
-        - [ ] Rollback root (sem proxy, sem marker publish) não altera as
+        - [x] Rollback root (sem proxy, sem marker publish) não altera as
               contagens verificadas pelos testes atuais (stop == 1,
               rm == 1, network rm == 1); o inspect do proxy ausente é
               tolerado sem stop/rm adicionais (teste existente verde sem
               edição).
-        - [ ] Docker ausente: mensagem orienta reexecução, como hoje.
+        - [x] Docker ausente: mensagem orienta reexecução, como hoje.
     - **Verification:** alvo `-k ai_memory`; suíte completa.
     - **Dependencies:** Tasks 3, 5
     - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
@@ -1588,6 +1588,31 @@ Achado desta rodada:
 - [x] Achados: 3 (RV-1..RV-3), 0 bloqueantes, 0 médios
 - [x] Veredito: APTA; aguarda aprovação humana do pin (gate Task 2)
 
+### Evidências (eng-software) — Task 7 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 2. T7.1 rollback rootless remove proxy (stop + rm
+      antes do ai-memory) e as duas redes (publish só com marker de
+      ownership; internal owned), volume preservado, contagens stop == 2,
+      rm == 2, network rm == 2, ordem fixada por asserção; falhou antes
+      do código (RED: ['ai-memory'] sem o proxy). T7.3 caracterização
+      REV-R6 (Docker ausente orienta reexecução, sem stop/rm, estado do
+      container preservado); passou de imediato, pois caracteriza
+      comportamento produtivo já existente (o plano pedia cobertura,
+      não código novo)
+- [x] Testes totais: alvo `-k rollback` 5/5; arquivo
+      `tests/bootstrap/test_ai_memory_provision.py` 85 executados,
+      85 passaram (GREEN); guardiões T7.2 (`removes_runtime_but_
+      preserves_data`, `removes_the_recorded_internal_bridge_endpoint`)
+      verdes sem edição
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH via `fnm env` →
+      1126 passed, 1 skipped (plataforma), 7 failed = mesmas falhas de
+      ambiente do baseline (nenhuma nova)
+- [x] Fixture estendida de forma aditiva: handlers de stop/rm passam a
+      distinguir o alvo pelo nome (proxy vs. ai-memory)
+- [x] Pendência T3.5 (rollback da publish) cumprida nesta task
+- [x] Regressão incremental: sim
+- [x] Commit: 93c0b710
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -1612,6 +1637,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 4 concluída (0d941995) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 5 concluída (aa7c5f7e) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 6 concluída (3b4761a6) |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 7 concluída (93c0b710); T3.5 cumprida |
 
 ## Histórico
 
@@ -1724,3 +1750,10 @@ Achado desta rodada:
    só consulta a URL canônica; allowlist e repasse TCP guardados por
    teste estático. Phase 2 (Provisionamento rootless) avança para a
    Task 7 (rollback).
+- 2026-11-05: Task 7 concluída e commitada (93c0b710): rollback remove
+   proxy antes do ai-memory, publish network só com marker de ownership
+   e internal owned, volume preservado; contagens do modo root intactas
+   (guardião T7.2 sem edição); cobertura nova para Docker ausente
+   (caracterização REV-R6); pendência T3.5 cumprida. Phase 2 concluída;
+   segue Checkpoint Core (execução real na máquina com migração
+   validada pelo humano).
