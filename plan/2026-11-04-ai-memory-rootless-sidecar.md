@@ -189,19 +189,19 @@ Conventional Commits em PT-BR; commits atômicos por task.
 
 ### Phase 1: Foundation
 
-- [ ] **Task 1: Detecção do modo rootless do Docker**
+- [x] **Task 1: Detecção do modo rootless do Docker**
     - **Description:** Unificar `_require_docker_daemon` com a detecção de
       modo: `docker info --format '{{json .SecurityOptions}}'` retorna
       SecurityOptions; rootless quando contém `name=rootless`.
       SecurityOptions ausente, `null`, não-lista ou saída inválida/vazia
       levanta `AiMemoryProvisionError` acionável.
     - **Acceptance criteria:**
-        - [ ] SecurityOptions com `name=rootless` → modo rootless.
-        - [ ] SecurityOptions sem `rootless` → modo root (fluxo atual).
-        - [ ] SecurityOptions ausente, `null`, não-lista, saída inválida
+        - [x] SecurityOptions com `name=rootless` → modo rootless.
+        - [x] SecurityOptions sem `rootless` → modo root (fluxo atual).
+        - [x] SecurityOptions ausente, `null`, não-lista, saída inválida
               ou vazia aborta com mensagem acionável, sem provisionar
               nada.
-        - [ ] Nenhuma chamada Docker adicional por execução (mesma contagem
+        - [x] Nenhuma chamada Docker adicional por execução (mesma contagem
               de comandos na segunda execução; teste de idempotência
               existente continua verde sem edição).
     - **Verification:** `.venv/bin/pytest tests/bootstrap/test_ai_memory_provision.py`
@@ -220,6 +220,10 @@ Conventional Commits em PT-BR; commits atômicos por task.
       Obtenção do digest corrente de `alpine/socat` (linux/amd64 + índice
       OCI), revisão de segurança do conteúdo da imagem pelo agente `sec` e
       aprovação humana do pin antes de concluir a task.
+    - *Progresso (2026-11-04): digests obtidos e material do gate
+      arquivado em "## Perguntas (adicionais da Construção)"; parada no
+      gate conforme instrução do humano; código e teste de pins aguardam
+      revisão do `sec` + aprovação do pin.*
     - **Acceptance criteria:**
         - [ ] Digests fixados no código e testados por teste de pins novo.
         - [ ] Relatório do `sec` sobre a imagem arquivado no plano.
@@ -818,6 +822,44 @@ concluídas; gate humano do pin (Task 2) aprovado.
   comportamento aprovado no root); registrado como alternativa rejeitada
   na ADR-0013. Reabrir exige decisão humana.
 
+## Perguntas (adicionais da Construção)
+
+- **GATE da Task 2 (eng-software, 2026-11-04) — PENDENTE: revisão do
+  `sec` (SEC-R1) e aprovação humana do pin.** Digests correntes de
+  `alpine/socat:latest` obtidos da API oficial do Docker Hub em
+  2026-11-04 (nenhum pull, nenhum uso; manifest linux/amd64 revalidado
+  por digest):
+  - Índice OCI:
+    `sha256:466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed`
+  - Manifest linux/amd64:
+    `sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`
+  - Origem: Docker Hub `alpine/socat`, build da organização
+    `alpine-docker` (repositório GitHub
+    `alpine-docker/multi-arch-libs`, pasta `socat`), imagem criada em
+    2026-10-31, duas camadas (minirootfs alpine 3.24.3 x86_64 com
+    3.853.109 bytes + camada do pacote socat com 549.270 bytes), config
+    com `Entrypoint ["socat"]`, sem `Cmd`, sem `User` (root interno),
+    sem `ExposedPorts`, sem `Healthcheck`, sem labels.
+  - Dockerfile upstream conferido na data (`FROM alpine:latest`;
+    `RUN apk --upgrade --no-cache add socat`;
+    `ENTRYPOINT ["socat"]`), coerente com o history da imagem.
+  - Revisão exigida do `sec` antes da aprovação (roteiro SEC-R1):
+    (1) pull do digest linux/amd64 para inspeção local;
+    (2) versões de alpine (3.24.3) e socat dentro da imagem pinada
+    (`docker run --rm <pin> socat -h` ou equivalente) e checagem de
+    CVEs dessas versões na data;
+    (3) inventário de camadas (`docker history`);
+    (4) ausência de binários SUID/SGID no filesystem da imagem;
+    (5) root interno confirmado e aceito (proxy sem volumes);
+    (6) ausência de `EXPOSE`/`HEALTHCHECK` (já confirmada na config
+    pela coleta, reconfirmar no pull);
+    (7) constatação registrada de que a tag `latest` é reconstruída
+    semanalmente (o pin por digest neutraliza a flutuação).
+  - Fluxo pós-gate: relatório do `sec` arquivado neste plano → humano
+    aprova o pin (registro em Registros de trabalho) → constantes
+    `AI_MEMORY_PROXY_IMAGE_*` entram no código com o teste de pins
+    (T2.1) e a Task 2 fecha. Nada do proxy entra no código antes disso.
+
 ## Requisitos de Segurança (sec)
 
 Análise do desenho na fase PLANEJAMENTO (2026-11-04, agente `sec`,
@@ -1308,6 +1350,48 @@ Achado desta rodada:
       (registro é tarefa da Construção, Task 8); largura de linhas (1
       violação em registro do devflow ajustada mecanicamente)
 
+## Evidências de Testes — CONSTRUÇÃO
+
+### Evidências (eng-software) — Task 1 (2026-11-04, glm-5.3-flash)
+- [x] Testes novos: 4 funções (9 casos, com parametrize) criados; todos
+      falharam antes do código (RED: 9 failed, 31 passed no alvo)
+- [x] Testes totais: alvo `tests/bootstrap/test_ai_memory_provision.py`
+      com 40 executados, 40 passaram (GREEN)
+- [x] Análise estática: `.venv/bin/ruff check` nos dois arquivos → All
+      checks passed
+- [x] Regressão incremental: sim (alvo após cada passo; suíte completa
+      ao fim da task)
+- [x] Suíte completa: `.venv/bin/pytest -m all` → 1074 passed, 1 skipped
+      (plataforma declarada), 14 failed; as 14 falhas são pré-existentes
+      e de ambiente (npm, copilot CLI, binário codebase-memory,
+      playwright, docling, rede), idênticas no baseline confirmado via
+      `git stash` (mesmo conjunto sem as mudanças da task); nenhuma em
+      `tests/bootstrap/`
+- [x] Decisão recebida de quem o acionou: handoff aprovado com
+      REV-R1..R8; seguir as tasks na ordem das fases com TDD
+- [x] Commits: baseline do plano 29f71f5c; Task 1 a66b3b52
+
+### Evidências (eng-software) — Task 2 (2026-11-04, glm-5.3-flash) — PARADA NO GATE
+- [x] Digests obtidos da API oficial do Docker Hub (sem pull, sem uso;
+      manifest linux/amd64 revalidado por digest): índice OCI
+      `sha256:466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed`;
+      linux/amd64
+      `sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`
+- [x] Metadados coletados para o gate: imagem criada em 2026-10-31;
+      base alpine 3.24.3 (minirootfs x86_64); 2 camadas; config com
+      `Entrypoint ["socat"]`, sem `Cmd`/`User`/`ExposedPorts`/
+      `Healthcheck`/labels; Dockerfile upstream conferido
+      (`alpine-docker/multi-arch-libs`, pasta `socat`)
+- [x] Material do gate e roteiro SEC-R1 para o `sec` arquivados em
+      "## Perguntas (adicionais da Construção)"
+- [ ] Constantes e teste de pins (T2.1): bloqueados pelo gate (SEC-R1:
+      imagem não entra no código antes de revisão do `sec` + aprovação
+      humana)
+- [ ] Suíte completa: sem nova execução nesta etapa (nenhum código
+      produtivo alterado desde a Task 1)
+- [ ] Decisão recebida de quem o acionou: pendente (gate da Task 2:
+      revisão `sec` + aprovação humana do pin)
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -1323,6 +1407,8 @@ Achado desta rodada:
 | 2026-11-04 | REVISÃO DO PLANO | devflow | zai-coding-plan/glm-5.3 | 2ª revisão: rev (ses_e573f1c16ffeWjILDd0ZtP7ebV) |
 | 2026-11-04 | REVISÃO DO PLANO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: R1..R7 corrigidos; REV-R8 (baixo) |
 | 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Unidade: Construção, instância nova por troca de modelo; handoff: plano aprovado com REV-R1..R8; REV-R8 resolvido (proxy sem `--user`; validação exige `Config.User` ausente/vazio) |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 1 concluída (a66b3b52): detecção rootless via SecurityOptions; RED 9 falhas, GREEN 40/40 no alvo; suíte completa com 14 falhas pré-existentes de ambiente (idênticas no baseline) |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 parada no gate: digests do `alpine/socat` obtidos (índice 466c8a03..., amd64 f99efbac...); material do gate e roteiro SEC-R1 em "## Perguntas"; aguarda revisão do sec + aprovação humana |
 
 ## Histórico
 
@@ -1374,3 +1460,19 @@ Achado desta rodada:
   validação do proxy não define `Config.User` esperado. Veredicto:
   aprovado com melhorias opcionais. Ajuste mecânico: registro do devflow
   compactado para respeitar o limite de 120 colunas.
+- 2026-11-04: Construção iniciada (eng-software, zai-coding-plan/
+  glm-5.3-flash, instância nova por troca de modelo). REV-R8 resolvido
+  no plano: proxy sem `--user`, validação exige `Config.User` ausente ou
+  vazio (AD-12, Regras de Produto e Task 5 alinhados; plano commitado em
+  29f71f5c). Task 1 concluída e commitada (a66b3b52): detecção do modo
+  rootless via `docker info --format` com SecurityOptions, fixture
+  estendida de forma aditiva; suíte completa com 14 falhas pré-existentes
+  de ambiente confirmadas idênticas no baseline (sem relação com o
+  ciclo).
+- 2026-11-04: Task 2 parada no GATE HUMANO conforme instrução do
+  devflow: digests de `alpine/socat` obtidos da API do Docker Hub (índice
+  OCI 466c8a03..., linux/amd64 f99efbac..., imagem de 2026-10-31, base
+  alpine 3.24.3, sem User/EXPOSE/HEALTHCHECK) com material da revisão
+  SEC-R1 arquivado em "## Perguntas". Constantes e teste de pins não
+  entram no código antes da revisão do `sec` e da aprovação humana do
+  pin. Tasks 3 a 11 aguardam o destravamento do gate.
