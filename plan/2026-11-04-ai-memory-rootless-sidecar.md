@@ -245,7 +245,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
 
 ### Phase 2: Provisionamento rootless
 
-- [ ] **Task 3: Rede de publicação do proxy**
+- [x] **Task 3: Rede de publicação do proxy**
     - **Description:** `_ensure_publish_network`: criar `ai-memory-publish`
       (bridge, sem `--internal`) se ausente; se existente, validar
       `Internal == false` e exclusividade (somente `ai-memory-proxy`;
@@ -255,11 +255,13 @@ Conventional Commits em PT-BR; commits atômicos por task.
       aceitos na rede internal (o sidecar passa a residir lá). Rollback
       remove a rede quando o marker existe.
     - **Acceptance criteria:**
-        - [ ] Criação idempotente; segunda execução não recria.
-        - [ ] Rede existente sem isolamento `false` → erro acionável.
-        - [ ] Rede compartilhada com outro container → erro acionável
+        - [x] Criação idempotente; segunda execução não recria.
+        - [x] Rede existente sem isolamento `false` → erro acionável.
+        - [x] Rede compartilhada com outro container → erro acionável
               (padrão do teste da internal preservado).
-        - [ ] Marker gravado somente quando o bootstrap criou a rede.
+        - [x] Marker gravado somente quando o bootstrap criou a rede.
+    - *Progresso (2026-11-05): rollback da publish (T3.5) implementado
+      na Task 7, conforme dependência declarada (Tasks 3 e 5).*
     - **Verification:** alvo `-k ai_memory`; suíte completa.
     - **Dependencies:** Task 1
     - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
@@ -1482,6 +1484,22 @@ Achado desta rodada:
       2026-11-05; pin liberado
 - [x] Commit: 84d8d907
 
+### Evidências (eng-software) — Task 3 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 5 (T3.1, T3.2, T3.3, T3.4, T3.6) criados; todos
+      falharam antes do código (RED limpo: 5 failed, 41 passed; T3.5
+      rollback fica para a Task 7)
+- [x] Testes totais: alvo `tests/bootstrap/test_ai_memory_provision.py`
+      46 executados, 46 passaram (GREEN)
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH via `fnm env` →
+      1087 passed, 1 skipped (plataforma), 7 failed = mesmas falhas de
+      ambiente do baseline (nenhuma nova)
+- [x] Fixture estendida de forma aditiva: estado por rede
+      (publish_network_available/internal/container_names) e handlers de
+      inspect/create por nome de rede
+- [x] Regressão incremental: sim
+- [x] Commit: c057bd95
+
 ### Evidências (sec) — revisão SEC-R1 (2026-11-05)
 - [x] Roteiro manual (SEC-R1): 7 itens, 7 atendidos (CVE check manual
       por fontes oficiais; scanner local ausente — limitação RV-2)
@@ -1508,6 +1526,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | sec | zai-coding-plan/glm-5.3 | Revisão SEC-R1: imagem APTA (RV-1..RV-3 baixos); pin recomendado; aguarda humano |
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Gate da Task 2 aprovado: pin do `alpine/socat` liberado |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907); Construção retomada após o gate |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 3 concluída (c057bd95) |
 
 ## Histórico
 
@@ -1587,6 +1606,10 @@ Achado desta rodada:
   subconjunto estrito do baseline de 14 (nenhuma falha nova).
   Checkpoint da Foundation: suíte verde no critério do baseline e pin
   aprovado; Phase 2 liberada.
+- 2026-11-05: Task 3 concluída e commitada (c057bd95): rede
+  `ai-memory-publish` garantida só em rootless com validação de
+  isolamento, exclusividade do sidecar e marker de ownership; rede
+  internal aceita `ai-memory-proxy`; fixture com estado por rede.
 - 2026-11-05: revisão de segurança da imagem (sec, SEC-R1): veredito
   APTA. Digests validados localmente (índice OCI 466c8a03... aponta o
   linux/amd64 f99efbac...); pacotes = base alpine 3.24.3 corrigida
