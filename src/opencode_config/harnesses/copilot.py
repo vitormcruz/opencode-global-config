@@ -75,6 +75,7 @@ _HISTORICALLY_SYNCED_AGENTS = frozenset(
         "revisor-historia",
         "sec",
         "smart-planner",
+        "smart-planner-v2",
     }
 )
 _MODEL_ID = re.compile(
