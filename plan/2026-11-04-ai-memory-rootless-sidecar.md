@@ -211,7 +211,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py` (fixture estendida).
     - **Estimated scope:** S
 
-- [ ] **Task 2: Pins da imagem do proxy sidecar (gate humano)**
+- [x] **Task 2: Pins da imagem do proxy sidecar (gate humano)**
     - **Description:** Constantes `AI_MEMORY_PROXY_IMAGE_TAG`,
       `AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256`,
       `AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256` e `AI_MEMORY_PROXY_IMAGE`
@@ -220,10 +220,13 @@ Conventional Commits em PT-BR; commits atômicos por task.
       Obtenção do digest corrente de `alpine/socat` (linux/amd64 + índice
       OCI), revisão de segurança do conteúdo da imagem pelo agente `sec` e
       aprovação humana do pin antes de concluir a task.
-    - *Progresso (2026-11-04): digests obtidos e material do gate
-      arquivado em "## Perguntas (adicionais da Construção)"; parada no
-      gate conforme instrução do humano; código e teste de pins aguardam
-      revisão do `sec` + aprovação do pin.*
+    - **Acceptance criteria:**
+        - [x] Digests fixados no código e testados por teste de pins novo.
+        - [x] Relatório do `sec` sobre a imagem arquivado no plano.
+        - [x] Pin aprovado pelo humano (registrado em Registros de trabalho).
+    - *Progresso (2026-11-05): gate aprovado pelo humano (SEC-R1 APTA,
+      7/7 critérios; RV-1..RV-3 baixos); pin liberado; constantes e
+      teste de pins em código (84d8d907). Task concluída.*
     - **Acceptance criteria:**
         - [ ] Digests fixados no código e testados por teste de pins novo.
         - [ ] Relatório do `sec` sobre a imagem arquivado no plano.
@@ -824,8 +827,8 @@ concluídas; gate humano do pin (Task 2) aprovado.
 
 ## Perguntas (adicionais da Construção)
 
-- **GATE da Task 2 (eng-software, 2026-11-04) — PENDENTE: revisão do
-  `sec` (SEC-R1) e aprovação humana do pin.** Digests correntes de
+- **GATE da Task 2 (eng-software, 2026-11-04) — APROVADO pelo humano em
+  2026-11-05: gate destravado.** Digests correntes de
   `alpine/socat:latest` obtidos da API oficial do Docker Hub em
   2026-11-04 (nenhum pull, nenhum uso; manifest linux/amd64 revalidado
   por digest):
@@ -859,6 +862,16 @@ concluídas; gate humano do pin (Task 2) aprovado.
     aprova o pin (registro em Registros de trabalho) → constantes
     `AI_MEMORY_PROXY_IMAGE_*` entram no código com o teste de pins
     (T2.1) e a Task 2 fecha. Nada do proxy entra no código antes disso.
+  - **Update (sec, 2026-11-05):** revisão SEC-R1 executada e arquivada
+    em "## Requisitos de Segurança (sec)" (subseção "Revisão SEC-R1").
+    Veredito: APTA; pin recomendado linux/amd64 `f99efbac...` + índice
+    OCI `466c8a03...`, ambos validados localmente (pull + manifest
+    inspect). Gate permanece aberto até a aprovação humana do pin.
+  - **Update (eng-software, 2026-11-05):** gate APROVADO pelo humano na
+    data; pin liberado (linux/amd64 `f99efbac...` como referência de
+    uso + índice OCI `466c8a03...` como proveniência, digests completos
+    na subseção "Revisão SEC-R1"). Constantes `AI_MEMORY_PROXY_IMAGE_*`
+    e teste de pins (T2.1) entram no código, fechando a Task 2.
 
 ## Requisitos de Segurança (sec)
 
@@ -998,6 +1011,84 @@ high/critical novo além do gate já previsto na Task 2.
     fixo, hardening do AD-12 (`--cap-drop=ALL`, `no-new-privileges`,
     `--read-only` nos dois containers), egress do ai-memory ausente.
   - Severidade: **Baixa** (registro da divisão; tasks já previstas).
+
+### Revisão SEC-R1 — imagem `alpine/socat` (CONSTRUÇÃO, 2026-11-05)
+
+Executada pelo `sec` (zai-coding-plan/glm-5.3, skill
+`security-and-hardening`) sobre os digests coletados pelo eng-software.
+Inspeção local por pull; a imagem nunca rodou como serviço (container de
+inspeção criado sem start e removido; temporários apagados).
+
+**Veredito: APTA** ao uso como proxy do ciclo, condicionada à aprovação
+humana do pin (gate da Task 2). Nenhum achado bloqueante ou médio.
+
+Resultado por critério do roteiro:
+
+1. Pull e validação de digests: pulls bem-sucedidos pelas duas
+   referências; `docker manifest inspect` do índice OCI
+   `466c8a03...` confirma linux/amd64 = `f99efbac...` (entre 6
+   plataformas); manifest linux/amd64 com config `4d7c2416...` e
+   2 camadas (3.853.109 + 549.270 bytes), iguais ao material do gate.
+   Criada em 2026-10-31T03:05:01Z.
+2. Versões e CVEs (checagem manual; ver RV-2): alpine-release
+   3.24.3-r0; socat 1.8.1.3-r0; busybox 1.37.0-r31; musl 1.2.6-r3;
+   libssl3/libcrypto3 3.5.9-r0; zlib 1.3.2-r1;
+   ca-certificates-bundle 20261020-r0; apk-tools 3.0.8-r0. socat
+   1.8.1.3 não é afetado por CVE-2026-56123 (SOCKS5 heap overflow, fix
+   em 1.8.1.2) nem por CVE-2024-54661 (fix em 1.8.0.2). Base 3.24.3 é o
+   point release de segurança de 2026-10-21 (fixes musl
+   CVE-2026-107891, OpenSSL 3.5.9-r0 do advisory 2026-09-29, zlib
+   CVE-2026-85091, ca-certificates eMudhra); o build de 2026-10-31 com
+   `apk --upgrade` instalou exatamente essas versões corrigidas. Sem
+   PHP na imagem (o RCE crítico do point release não se aplica).
+3. Camadas: `docker history` com 4 passos (ADD minirootfs 3.24.3
+   x86_64; CMD sh da base; RUN apk --upgrade --no-cache add socat;
+   ENTRYPOINT ["socat"]), coerente com o Dockerfile upstream conferido
+   no gate.
+4. SUID/SGID: ausentes (varredura de permissões no filesystem exportado
+   via docker create sem start + docker export; 584 arquivos).
+5. Root interno: `Config.User` vazio confirmado no pull. Aceito: o
+   desenho aprovado (AD-12; resolução do REV-R8) roda o proxy sem
+   `--user` com cap-drop/no-new-privileges e o ai-memory rootless com
+   `--user 0` (mapeado ao uid real do usuário).
+6. `EXPOSE`/`HEALTHCHECK`: ausentes (reconfirmados no pull:
+   `ExposedPorts`, `Healthcheck`, `Labels` e `Cmd` nulos; `Env` só o
+   `PATH` padrão).
+7. Tag `latest` flutuante: constatado (build semanal por CI, imagem
+   "updated 5 days ago"); o pin duplo por digest neutraliza.
+
+Achados da revisão (achado · ação · severidade):
+
+- **RV-1 — Applets busybox de rede no filesystem (`nc`, `wget`,
+  `traceroute`, `nslookup`).** Uso indevido exige compromisso prévio do
+  processo e escape do comando fixo; superfície residual já tratada por
+  SEC-R2 (validação de Entrypoint/Cmd), SEC-R3 (egress residual) e
+  AD-12 (cap-drop/no-new-privileges).
+  - Ação: nenhuma ação nova. Severidade: **Baixa**.
+- **RV-2 — Sem scanner de vulnerabilidade local (trivy/grype/skopeo
+  ausentes na máquina).** CVE check feito por fontes oficiais na data
+  (socat CHANGES + security advisory 10 + NVD; post de release do
+  Alpine 3.24.3; Tenable para musl). A suíte automática de segurança do
+  repo (gitleaks/pip-audit/bandit) não cobre imagens Docker.
+  - Ação: registrar a limitação; em upgrades futuros do pin, usar
+    scanner se disponível, mantendo a checagem manual como fallback.
+    Severidade: **Baixa**.
+- **RV-3 — Estado do cache local após a inspeção.** A imagem permanece
+  no Docker local referenciada pelos dois digests (sem tag); container
+  de inspeção removido; temporários de /tmp apagados.
+  - Ação: nenhuma (o bootstrap usará o mesmo digest). Severidade:
+    **Baixa** (registro de estado).
+
+**Pin recomendado** (padrão do repo, análogo ao ai-memory):
+
+- Referência de uso (`AI_MEMORY_PROXY_IMAGE`):
+  `alpine/socat:latest@sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`
+  (manifest linux/amd64).
+- Constante de índice OCI (proveniência):
+  `sha256:466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed`.
+
+Ambos validados localmente em 2026-11-05; a relação
+índice→linux/amd64 verificada por manifest inspect.
 
 ### Roteiro manual de segurança (execução futura; não desta fase)
 
@@ -1371,26 +1462,31 @@ Achado desta rodada:
       REV-R1..R8; seguir as tasks na ordem das fases com TDD
 - [x] Commits: baseline do plano 29f71f5c; Task 1 a66b3b52
 
-### Evidências (eng-software) — Task 2 (2026-11-04, glm-5.3-flash) — PARADA NO GATE
-- [x] Digests obtidos da API oficial do Docker Hub (sem pull, sem uso;
-      manifest linux/amd64 revalidado por digest): índice OCI
-      `sha256:466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed`;
-      linux/amd64
-      `sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`
-- [x] Metadados coletados para o gate: imagem criada em 2026-10-31;
-      base alpine 3.24.3 (minirootfs x86_64); 2 camadas; config com
-      `Entrypoint ["socat"]`, sem `Cmd`/`User`/`ExposedPorts`/
-      `Healthcheck`/labels; Dockerfile upstream conferido
-      (`alpine-docker/multi-arch-libs`, pasta `socat`)
-- [x] Material do gate e roteiro SEC-R1 para o `sec` arquivados em
-      "## Perguntas (adicionais da Construção)"
-- [ ] Constantes e teste de pins (T2.1): bloqueados pelo gate (SEC-R1:
-      imagem não entra no código antes de revisão do `sec` + aprovação
-      humana)
-- [ ] Suíte completa: sem nova execução nesta etapa (nenhum código
-      produtivo alterado desde a Task 1)
-- [ ] Decisão recebida de quem o acionou: pendente (gate da Task 2:
-      revisão `sec` + aprovação humana do pin)
+### Evidências (eng-software) — Task 2 (2026-11-05, glm-5.3-flash)
+- [x] Gate: revisão SEC-R1 APTA (7/7 critérios; RV-1..RV-3 baixos) +
+      aprovação humana em 2026-11-05; pin liberado (amd64
+      `f99efbac...`, índice OCI `466c8a03...`)
+- [x] Testes novos: 1 (teste de pins do proxy) criado; falhou antes do
+      código (AttributeError, RED)
+- [x] Testes totais: alvo `-k "proxy and pins"` 1/1; arquivo
+      `tests/bootstrap/test_ai_memory_provision.py` 41/41
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH completo via
+      `fnm env` → 1082 passed, 1 skipped (plataforma), 7 failed =
+      subconjunto estrito das 14 falhas de ambiente do baseline
+      (nenhuma falha nova; copilot_cli, codebase-memory e plugins
+      passam com node no PATH)
+- [x] Nota mecânica: `-k` do pytest não aceita glob (`proxy.*pins`);
+      alvo do plano executado como `-k "proxy and pins"`
+- [x] Decisão recebida de quem o acionou: gate aprovado pelo humano em
+      2026-11-05; pin liberado
+- [x] Commit: 84d8d907
+
+### Evidências (sec) — revisão SEC-R1 (2026-11-05)
+- [x] Roteiro manual (SEC-R1): 7 itens, 7 atendidos (CVE check manual
+      por fontes oficiais; scanner local ausente — limitação RV-2)
+- [x] Achados: 3 (RV-1..RV-3), 0 bloqueantes, 0 médios
+- [x] Veredito: APTA; aguarda aprovação humana do pin (gate Task 2)
 
 ## Registros de trabalho
 
@@ -1409,6 +1505,9 @@ Achado desta rodada:
 | 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Unidade iniciada; REV-R8 resolvido |
 | 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 1 concluída (a66b3b52) |
 | 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 parada no gate do pin |
+| 2026-11-05 | CONSTRUÇÃO | sec | zai-coding-plan/glm-5.3 | Revisão SEC-R1: imagem APTA (RV-1..RV-3 baixos); pin recomendado; aguarda humano |
+| 2026-11-05 | CONSTRUÇÃO | humano | n/a | Gate da Task 2 aprovado: pin do `alpine/socat` liberado |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907); Construção retomada após o gate |
 
 ## Histórico
 
@@ -1476,3 +1575,24 @@ Achado desta rodada:
   SEC-R1 arquivado em "## Perguntas". Constantes e teste de pins não
   entram no código antes da revisão do `sec` e da aprovação humana do
   pin. Tasks 3 a 11 aguardam o destravamento do gate.
+- 2026-11-05: revisão SEC-R1 do `sec` arquivada no plano (imagem APTA,
+  7/7 critérios; achados RV-1..RV-3, todos baixos; pin validado
+  localmente por pull e manifest inspect). Construção retomada
+  (eng-software, glm-5.3-flash): gate APROVADO pelo humano em
+  2026-11-05, pin do `alpine/socat` liberado; constantes e teste de
+  pins entram no código e Tasks 3 a 11 seguem na ordem das fases.
+- 2026-11-05: Task 2 concluída e commitada (84d8d907): constantes
+  `AI_MEMORY_PROXY_IMAGE_*` com o pin aprovado e teste de pins novo;
+  suíte completa com PATH via `fnm env` mostra 7 falhas de ambiente,
+  subconjunto estrito do baseline de 14 (nenhuma falha nova).
+  Checkpoint da Foundation: suíte verde no critério do baseline e pin
+  aprovado; Phase 2 liberada.
+- 2026-11-05: revisão de segurança da imagem (sec, SEC-R1): veredito
+  APTA. Digests validados localmente (índice OCI 466c8a03... aponta o
+  linux/amd64 f99efbac...); pacotes = base alpine 3.24.3 corrigida
+  (point release de segurança 2026-10-21) + socat 1.8.1.3-r0 (não
+  afetado por CVE-2026-56123); zero SUID/SGID; sem EXPOSE/HEALTHCHECK;
+  root interno aceito pelo desenho aprovado (AD-12). Pin recomendado:
+  linux/amd64 `f99efbac...` como referência de uso + índice
+  `466c8a03...` como constante de proveniência. Limitação registrada:
+  sem scanner local (RV-2). Gate segue aberto até a aprovação humana.
