@@ -135,6 +135,13 @@ _PROXY_NOT_RUNNING_MESSAGE = (
     "O container ai-memory-proxy não está em execução. Consulte "
     "`docker logs ai-memory-proxy` antes de reexecutar o bootstrap."
 )
+_ROOTLESS_PROXY_BINDING_MISMATCH_MESSAGE = (
+    "O ai-memory-proxy não está publicando o MCP em "
+    f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT} conforme o desenho rootless "
+    "(é exigido o binding único de loopback). Preserve os dados em "
+    "~/.local/share/ai-memory, execute o rollback do ai-memory e "
+    "reexecute o bootstrap para recriar o proxy conforme."
+)
 _PORT_IN_USE_MESSAGE = (
     f"A porta {AI_MEMORY_HOST}:{AI_MEMORY_PORT} já está ocupada. "
     "Identifique o processo e libere a porta antes de reexecutar."
@@ -262,15 +269,21 @@ def provision_ai_memory(
                 _run_proxy(docker, context, execute, stream)
             else:
                 _validate_existing_proxy(proxy)
-            _verify_proxy_running(docker, context, execute, stream)
-        mcp_url = _resolve_mcp_url(container)
+            proxy = _verify_proxy_running(docker, context, execute, stream)
+            mcp_url = _resolve_rootless_mcp_url(proxy)
+        else:
+            mcp_url = _resolve_mcp_url(container)
         probe_endpoint = (
             _endpoint_is_reachable
             if endpoint_is_reachable is None
             else endpoint_is_reachable
         )
         endpoint_is_reachable_now = probe_endpoint(mcp_url)
-        if not endpoint_is_reachable_now and mcp_url == AI_MEMORY_MCP_URL:
+        if (
+            not endpoint_is_reachable_now
+            and not rootless
+            and mcp_url == AI_MEMORY_MCP_URL
+        ):
             bridge_url = _resolve_internal_bridge_mcp_url(container)
             if bridge_url != mcp_url:
                 mcp_url = bridge_url
@@ -856,13 +869,35 @@ def _verify_proxy_running(
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
-) -> None:
+) -> dict[str, object]:
     proxy = _inspect_proxy(docker, context, runner, output)
     if proxy is None:
         raise AiMemoryProvisionError(_PROXY_NOT_RUNNING_MESSAGE)
     state = proxy.get("State", {})
     if not isinstance(state, dict) or not state.get("Running"):
         raise AiMemoryProvisionError(_PROXY_NOT_RUNNING_MESSAGE)
+    return proxy
+
+
+def _resolve_rootless_mcp_url(proxy: dict[str, object]) -> str:
+    network_settings = proxy.get("NetworkSettings", {})
+    if not isinstance(network_settings, dict):
+        raise AiMemoryProvisionError(_ROOTLESS_PROXY_BINDING_MISMATCH_MESSAGE)
+    published_ports = network_settings.get("Ports", {})
+    bindings = (
+        published_ports.get(f"{AI_MEMORY_PORT}/tcp")
+        if isinstance(published_ports, dict)
+        else None
+    )
+    if (
+        not isinstance(bindings, list)
+        or len(bindings) != 1
+        or not isinstance(bindings[0], dict)
+        or bindings[0].get("HostIp") != AI_MEMORY_HOST
+        or bindings[0].get("HostPort") != str(AI_MEMORY_PORT)
+    ):
+        raise AiMemoryProvisionError(_ROOTLESS_PROXY_BINDING_MISMATCH_MESSAGE)
+    return AI_MEMORY_MCP_URL
 
 
 def _container_matches_rootless_policy(

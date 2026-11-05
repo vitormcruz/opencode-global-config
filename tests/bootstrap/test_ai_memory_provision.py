@@ -92,6 +92,7 @@ class FakeAiMemoryRunner:
         self.proxy_mounts: list[object] = []
         self.proxy_privileged = False
         self.proxy_internal_connected = False
+        self.proxy_effective_ports: dict[str, object] | None = None
         self.health_statuses = ["healthy"]
         self.health_status: str | None = None
         self.container_starts = True
@@ -331,6 +332,10 @@ class FakeAiMemoryRunner:
             if isinstance(self.proxy_port_bindings, dict)
             else None
         )
+        if self.proxy_effective_ports is not None:
+            proxy_ports_value = self.proxy_effective_ports
+        else:
+            proxy_ports_value = {"49374/tcp": proxy_ports}
         inspected = {
             "Config": configuration,
             "State": {"Running": self.proxy_running},
@@ -338,7 +343,7 @@ class FakeAiMemoryRunner:
             "Mounts": self.proxy_mounts,
             "NetworkSettings": {
                 "Networks": networks,
-                "Ports": {"49374/tcp": proxy_ports},
+                "Ports": proxy_ports_value,
             },
         }
         return self._result(arguments, 0, json.dumps(inspected))
@@ -1893,6 +1898,151 @@ def test_ai_memory_rootless_refuses_stopped_proxy_on_reuse(
         command[1:2] in (("stop",), ("rm",))
         for command in runner.commands[command_count:]
     )
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_mcp_url_comes_from_proxy_publication(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    assert result.mcp_url == ai_memory.AI_MEMORY_MCP_URL
+    assert runner.hook_environments[0]["AI_MEMORY_SERVER_URL"] == (
+        ai_memory.AI_MEMORY_MCP_URL.removesuffix("/mcp")
+    )
+    assert shared_ai_memory._mcp_url_marker(context.paths).is_file()
+    assert "bridge" not in result.message.lower()
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_unreachable_endpoint_disables_mcp_without_bridge_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+    probed: list[str] = []
+
+    def probe(url: str) -> bool:
+        probed.append(url)
+        return False
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        endpoint_is_reachable=probe,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert probed == [ai_memory.AI_MEMORY_MCP_URL]
+    assert "não está acessível" in result.message
+    assert not (
+        context.paths.data_dir
+        / "ai-memory"
+        / shared_ai_memory.AI_MEMORY_READY_MARKER
+    ).is_file()
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "effective_ports",
+    [
+        {"49374/tcp": None},
+        {"49374/tcp": [{"HostIp": "0.0.0.0", "HostPort": "49374"}]},
+        {
+            "49374/tcp": [
+                {"HostIp": "127.0.0.1", "HostPort": "49374"},
+                {"HostIp": "127.0.0.1", "HostPort": "49374"},
+            ]
+        },
+    ],
+)
+def test_ai_memory_refuses_rootless_proxy_without_loopback_binding(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    effective_ports: dict[str, object],
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    _configure_rootless_compliant_proxy(runner)
+    runner.proxy_effective_ports = effective_ports
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "rollback" in result.message.lower()
+    assert "reexecute" in result.message.lower()
+    assert runner.proxy_available
+    assert not any(
+        command[1:2] in (("stop",), ("rm",)) for command in runner.commands
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_allowlist_and_tcp_forward_unchanged() -> None:
+    expected_allowlist = (
+        "export AI_MEMORY_ALLOWED_HOSTS="
+        '"localhost,127.0.0.1,::1,host.docker.internal,$container_ip"'
+    )
+    assert expected_allowlist in ai_memory.AI_MEMORY_CONTAINER_START_SCRIPT
+    listen, forward = ai_memory.AI_MEMORY_PROXY_SOCAT_COMMAND
+    assert listen.startswith("TCP-LISTEN:49374")
+    assert forward == "TCP:ai-memory:49374"
 
 
 @pytest.mark.unit
