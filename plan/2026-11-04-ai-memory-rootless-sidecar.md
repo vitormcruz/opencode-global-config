@@ -486,7 +486,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
 | Imagem proxy | `alpine/socat` pinada por digest linux/amd64 + índice OCI; fixar na Task 2 | Idem |
 | Rede isolada | `ai-memory-internal`, bridge `--internal`; containers: `ai-memory` e `ai-memory-proxy` | Nenhuma |
 | Rede de publicação | `ai-memory-publish`, bridge sem `--internal`, exclusiva do proxy, com marker | Nenhuma |
-| Usuário do container | ai-memory com `--user 0` em rootless; proxy sem `--user` (opcionalidade `65534:65534` do AD-12 resolvida: não aplicada) | Root: sem `--user` |
+| Usuário do container | ai-memory com `--user 0` em rootless; proxy sem `--user` (ver AD-12) | Root: sem `--user` |
 | Modo de operação | Sidecar e `--user 0` apenas em rootless; root mantém o fluxo atual | Nenhuma |
 | Isolamento de egress | ai-memory sem rota de saída (rede internal); sem firewall manual | Nenhuma |
 | Segurança do proxy | Sem volumes, sem `--privileged`, publicação só loopback, repasse TCP | Nenhuma |
@@ -1406,9 +1406,9 @@ Achado desta rodada:
 | 2026-11-04 | REVISÃO DO PLANO | eng-software | zai-coding-plan/glm-5.3 | Correções REV-R1..R7 (ver seção do rev) |
 | 2026-11-04 | REVISÃO DO PLANO | devflow | zai-coding-plan/glm-5.3 | 2ª revisão: rev (ses_e573f1c16ffeWjILDd0ZtP7ebV) |
 | 2026-11-04 | REVISÃO DO PLANO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: R1..R7 corrigidos; REV-R8 (baixo) |
-| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Unidade: Construção, instância nova por troca de modelo; handoff: plano aprovado com REV-R1..R8; REV-R8 resolvido (proxy sem `--user`; validação exige `Config.User` ausente/vazio) |
-| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 1 concluída (a66b3b52): detecção rootless via SecurityOptions; RED 9 falhas, GREEN 40/40 no alvo; suíte completa com 14 falhas pré-existentes de ambiente (idênticas no baseline) |
-| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 parada no gate: digests do `alpine/socat` obtidos (índice 466c8a03..., amd64 f99efbac...); material do gate e roteiro SEC-R1 em "## Perguntas"; aguarda revisão do sec + aprovação humana |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Unidade iniciada; REV-R8 resolvido |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 1 concluída (a66b3b52) |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 parada no gate do pin |
 
 ## Histórico
 
