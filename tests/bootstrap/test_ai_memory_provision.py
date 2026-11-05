@@ -277,6 +277,21 @@ def test_ai_memory_upstream_release_pins_match_reviewed_artifacts() -> None:
 
 
 @pytest.mark.unit
+def test_ai_memory_proxy_release_pins_match_reviewed_artifacts() -> None:
+    assert ai_memory.AI_MEMORY_PROXY_IMAGE_TAG == "alpine/socat:latest"
+    assert ai_memory.AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256 == (
+        "466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed"
+    )
+    assert ai_memory.AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256 == (
+        "f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba"
+    )
+    assert ai_memory.AI_MEMORY_PROXY_IMAGE == (
+        "alpine/socat:latest@sha256:"
+        "f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba"
+    )
+
+
+@pytest.mark.unit
 def test_ai_memory_without_docker_warns_and_cleans_active_hooks(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
