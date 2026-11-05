@@ -376,6 +376,25 @@ def rollback_ai_memory(
         )
     else:
         try:
+            proxy = _inspect_proxy(docker, context, execute, output)
+        except AiMemoryProvisionError as error:
+            errors.append(str(error))
+            proxy = None
+        if proxy is not None:
+            if proxy.get("State", {}).get("Running"):
+                _run_cleanup_command(
+                    [docker, "stop", AI_MEMORY_PROXY_NAME],
+                    context,
+                    execute,
+                    errors,
+                )
+            _run_cleanup_command(
+                [docker, "rm", AI_MEMORY_PROXY_NAME],
+                context,
+                execute,
+                errors,
+            )
+        try:
             container = _inspect_container(docker, context, execute, output)
         except AiMemoryProvisionError as error:
             errors.append(str(error))
@@ -394,6 +413,19 @@ def rollback_ai_memory(
                 execute,
                 errors,
             )
+        if _publish_network_marker(context.paths).is_file():
+            existing_errors = len(errors)
+            _run_cleanup_command(
+                [docker, "network", "rm", AI_MEMORY_PUBLISH_NETWORK],
+                context,
+                execute,
+                errors,
+            )
+            if len(errors) == existing_errors:
+                try:
+                    _remove_publish_network_marker(context.paths)
+                except OSError as error:
+                    errors.append(str(error))
         if network_is_owned:
             existing_errors = len(errors)
             _run_cleanup_command(
@@ -1538,6 +1570,10 @@ def _write_publish_network_marker(paths: UserSpacePaths) -> None:
     marker = _publish_network_marker(paths)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text("created\n", encoding="utf-8")
+
+
+def _remove_publish_network_marker(paths: UserSpacePaths) -> None:
+    _publish_network_marker(paths).unlink(missing_ok=True)
 
 
 def _write_ready_marker(

@@ -228,13 +228,24 @@ class FakeAiMemoryRunner:
             self.container_running = True
             return self._result(arguments, 0)
         if docker_arguments[:1] == ("stop",):
-            self.container_running = False
+            target = docker_arguments[1] if len(docker_arguments) > 1 else ""
+            if target == ai_memory.AI_MEMORY_PROXY_NAME:
+                self.proxy_running = False
+            else:
+                self.container_running = False
             return self._result(arguments, 0)
         if docker_arguments[:1] == ("rm",):
-            self.container_available = False
-            self.network_container_names = [
-                name for name in self.network_container_names if name != "ai-memory"
-            ]
+            target = docker_arguments[1] if len(docker_arguments) > 1 else ""
+            if target == ai_memory.AI_MEMORY_PROXY_NAME:
+                self.proxy_available = False
+                self.proxy_running = False
+            else:
+                self.container_available = False
+                self.network_container_names = [
+                    name
+                    for name in self.network_container_names
+                    if name != "ai-memory"
+                ]
             return self._result(arguments, 0)
         if "install-hooks" in arguments:
             self.hook_environments.append(env)
@@ -2615,6 +2626,91 @@ def test_ai_memory_rollback_removes_the_recorded_internal_bridge_endpoint(
         "user-server": {"type": "http", "url": "http://localhost"}
     }
     assert data_directory.is_dir()
+
+
+@pytest.mark.unit
+def test_ai_memory_rollback_removes_proxy_and_networks_in_rootless(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.image_available = True
+    runner.network_available = True
+    runner.publish_network_available = True
+    runner.container_available = True
+    runner.container_running = True
+    runner.proxy_available = True
+    runner.proxy_running = True
+    data_directory = context.paths.data_dir / "ai-memory"
+    data_directory.mkdir(parents=True)
+    (data_directory / "memory.sqlite").write_text("preserved", encoding="utf-8")
+    marker = data_directory / shared_ai_memory.AI_MEMORY_READY_MARKER
+    marker.write_text(
+        json.dumps({"complete": True, "network_created": True}),
+        encoding="utf-8",
+    )
+    publish_marker = data_directory / ai_memory.AI_MEMORY_PUBLISH_NETWORK_MARKER
+    publish_marker.write_text("created\n", encoding="utf-8")
+    monkeypatch.setattr(
+        ai_memory.shutil, "which", lambda *_args, **_kwargs: "/usr/bin/docker"
+    )
+
+    result = ai_memory.rollback_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert not result.failed
+    stop_names = [command[2] for command in runner.commands if command[1:2] == ("stop",)]
+    assert stop_names == [
+        ai_memory.AI_MEMORY_PROXY_NAME,
+        ai_memory.AI_MEMORY_DATA_NAME,
+    ]
+    rm_names = [command[2] for command in runner.commands if command[1:2] == ("rm",)]
+    assert rm_names == [
+        ai_memory.AI_MEMORY_PROXY_NAME,
+        ai_memory.AI_MEMORY_DATA_NAME,
+    ]
+    network_rm_names = [
+        command[3] for command in runner.commands if command[1:3] == ("network", "rm")
+    ]
+    assert set(network_rm_names) == {
+        ai_memory.AI_MEMORY_PUBLISH_NETWORK,
+        ai_memory.AI_MEMORY_NETWORK,
+    }
+    assert not runner.proxy_available
+    assert not runner.container_available
+    assert not publish_marker.exists()
+    assert (data_directory / "memory.sqlite").read_text(encoding="utf-8") == "preserved"
+
+
+@pytest.mark.unit
+def test_ai_memory_rollback_without_docker_orientates_reexecution(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.container_available = True
+    runner.container_running = True
+    monkeypatch.setattr(ai_memory.shutil, "which", lambda *_args, **_kwargs: None)
+
+    result = ai_memory.rollback_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert result.failed
+    assert "docker ausente" in result.message.lower()
+    assert "reexecute" in result.message.lower()
+    assert not [command for command in runner.commands if command[1:2] in (("stop",), ("rm",))]
+    assert runner.container_available
+    assert runner.container_running
 
 
 @pytest.mark.parametrize("provisioned", [False, True])
