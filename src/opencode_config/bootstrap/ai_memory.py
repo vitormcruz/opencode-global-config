@@ -115,6 +115,30 @@ _ROOTLESS_CONTAINER_MISMATCH_MESSAGE = (
     "~/.local/share/ai-memory, execute o rollback do ai-memory e "
     "reexecute o bootstrap para recriar o container conforme."
 )
+AI_MEMORY_PROXY_LABEL = "opencode-config.ai-memory-proxy"
+AI_MEMORY_PROXY_SOCAT_COMMAND = (
+    "TCP-LISTEN:49374,fork,reuseaddr",
+    "TCP:ai-memory:49374",
+)
+_PROXY_EXPECTED_ENTRYPOINT = ("socat",)
+_ROOTLESS_PROXY_MISMATCH_MESSAGE = (
+    "O container ai-memory-proxy existente não atende ao desenho rootless: "
+    "são exigidos a imagem pinada, publicação única em "
+    f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT}, redes {AI_MEMORY_PUBLISH_NETWORK} e "
+    f"{AI_MEMORY_NETWORK}, sem volumes, sem --privileged, sem --user, label "
+    f"{AI_MEMORY_PROXY_LABEL}=managed, comando socat original e hardening "
+    "(--cap-drop=ALL, no-new-privileges, --read-only). Preserve os dados em "
+    "~/.local/share/ai-memory, execute o rollback do ai-memory e reexecute "
+    "o bootstrap para recriar o proxy conforme."
+)
+_PROXY_NOT_RUNNING_MESSAGE = (
+    "O container ai-memory-proxy não está em execução. Consulte "
+    "`docker logs ai-memory-proxy` antes de reexecutar o bootstrap."
+)
+_PORT_IN_USE_MESSAGE = (
+    f"A porta {AI_MEMORY_HOST}:{AI_MEMORY_PORT} já está ocupada. "
+    "Identifique o processo e libere a porta antes de reexecutar."
+)
 _DOWNLOAD_IDLE_TIMEOUT_SECONDS = 30
 _HTTP_PROBE_TIMEOUT_SECONDS = 1
 _NANOSECONDS_PER_SECOND = 1_000_000_000
@@ -192,14 +216,15 @@ def provision_ai_memory(
         ):
             _write_publish_network_marker(context.paths)
         container = _inspect_container(docker, context, execute, stream)
-        if container is None:
-            probe = _port_is_in_use if port_is_in_use is None else port_is_in_use
-            if probe(AI_MEMORY_HOST, AI_MEMORY_PORT):
-                raise AiMemoryProvisionError(
-                    f"A porta {AI_MEMORY_HOST}:{AI_MEMORY_PORT} já está ocupada. "
-                    "Identifique o processo e libere a porta antes de reexecutar."
-                )
-        else:
+        probe = _port_is_in_use if port_is_in_use is None else port_is_in_use
+        proxy: dict[str, object] | None = None
+        if rootless:
+            proxy = _inspect_proxy(docker, context, execute, stream)
+            if container is None or proxy is None:
+                _ensure_port_available(probe)
+        elif container is None:
+            _ensure_port_available(probe)
+        if container is not None:
             _validate_existing_container(
                 container,
                 ai_memory_data_directory(context.paths),
@@ -213,7 +238,7 @@ def provision_ai_memory(
         _secure_data_directory(data_directory, context.environment)
         _ensure_wrappers(context, fetcher)
         if container is None:
-            _ensure_image(docker, context, execute, stream)
+            _ensure_image(docker, AI_MEMORY_IMAGE, context, execute, stream)
             _run_server(docker, data_directory, context, execute, stream, rootless)
         else:
             state = container.get("State", {})
@@ -229,6 +254,15 @@ def provision_ai_memory(
                 )
         container = _verify_container_running(docker, context, execute, stream)
         _wait_for_container_health(docker, container, context, execute, stream)
+        if rootless:
+            if proxy is None:
+                _ensure_image(
+                    docker, AI_MEMORY_PROXY_IMAGE, context, execute, stream
+                )
+                _run_proxy(docker, context, execute, stream)
+            else:
+                _validate_existing_proxy(proxy)
+            _verify_proxy_running(docker, context, execute, stream)
         mcp_url = _resolve_mcp_url(container)
         probe_endpoint = (
             _endpoint_is_reachable
@@ -646,14 +680,15 @@ def _require_exclusive_network_containers(
         )
 
 
-def _inspect_container(
+def _inspect_named_container(
     docker: str,
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
+    name: str,
 ) -> dict[str, object] | None:
     inspected = _execute(
-        [docker, "inspect", "--format", "{{json .}}", AI_MEMORY_DATA_NAME],
+        [docker, "inspect", "--format", "{{json .}}", name],
         context,
         runner,
         output,
@@ -662,16 +697,172 @@ def _inspect_container(
         detail = f"{inspected.stderr} {inspected.stdout}".lower()
         if "not found" in detail or "no such" in detail:
             return None
-        _require_success(inspected, "Inspeção do container ai-memory")
+        _require_success(inspected, f"Inspeção do container {name}")
     try:
         result = json.loads(inspected.stdout)
     except json.JSONDecodeError as error:
         raise AiMemoryProvisionError(
-            "Docker retornou dados inválidos ao inspecionar ai-memory."
+            f"Docker retornou dados inválidos ao inspecionar {name}."
         ) from error
     if not isinstance(result, dict):
-        raise AiMemoryProvisionError("Docker retornou inspeção inválida de ai-memory.")
+        raise AiMemoryProvisionError(f"Docker retornou inspeção inválida de {name}.")
     return result
+
+
+def _inspect_container(
+    docker: str,
+    context: InstallContext,
+    runner: Runner,
+    output: TextIO | None,
+) -> dict[str, object] | None:
+    return _inspect_named_container(
+        docker,
+        context,
+        runner,
+        output,
+        AI_MEMORY_DATA_NAME,
+    )
+
+
+def _inspect_proxy(
+    docker: str,
+    context: InstallContext,
+    runner: Runner,
+    output: TextIO | None,
+) -> dict[str, object] | None:
+    return _inspect_named_container(
+        docker,
+        context,
+        runner,
+        output,
+        AI_MEMORY_PROXY_NAME,
+    )
+
+
+def _ensure_port_available(probe: PortProbe) -> None:
+    if probe(AI_MEMORY_HOST, AI_MEMORY_PORT):
+        raise AiMemoryProvisionError(_PORT_IN_USE_MESSAGE)
+
+
+def _proxy_matches_expected_policy(proxy: dict[str, object]) -> bool:
+    configuration = proxy.get("Config", {})
+    host_config = proxy.get("HostConfig", {})
+    if not isinstance(configuration, dict) or not isinstance(host_config, dict):
+        return False
+    if configuration.get("Image") != AI_MEMORY_PROXY_IMAGE:
+        return False
+    bindings = host_config.get("PortBindings", {})
+    if not isinstance(bindings, dict) or set(bindings) != {"49374/tcp"}:
+        return False
+    loopback_bindings = bindings.get("49374/tcp")
+    if not isinstance(loopback_bindings, list) or len(loopback_bindings) != 1:
+        return False
+    binding = loopback_bindings[0]
+    if (
+        not isinstance(binding, dict)
+        or binding.get("HostIp") != AI_MEMORY_HOST
+        or binding.get("HostPort") != str(AI_MEMORY_PORT)
+    ):
+        return False
+    if host_config.get("NetworkMode") != AI_MEMORY_PUBLISH_NETWORK:
+        return False
+    network_settings = proxy.get("NetworkSettings", {})
+    networks = (
+        network_settings.get("Networks", {})
+        if isinstance(network_settings, dict)
+        else {}
+    )
+    if not isinstance(networks, dict) or AI_MEMORY_NETWORK not in networks:
+        return False
+    if proxy.get("Mounts"):
+        return False
+    if host_config.get("Privileged"):
+        return False
+    user = configuration.get("User")
+    if user not in (None, ""):
+        return False
+    labels = configuration.get("Labels")
+    if (
+        not isinstance(labels, dict)
+        or labels.get(AI_MEMORY_PROXY_LABEL) != "managed"
+    ):
+        return False
+    if configuration.get("Entrypoint") != list(_PROXY_EXPECTED_ENTRYPOINT):
+        return False
+    if configuration.get("Cmd") != list(AI_MEMORY_PROXY_SOCAT_COMMAND):
+        return False
+    security_opt = host_config.get("SecurityOpt")
+    return (
+        host_config.get("CapDrop") == ["ALL"]
+        and isinstance(security_opt, list)
+        and any(
+            isinstance(item, str) and item.startswith("no-new-privileges")
+            for item in security_opt
+        )
+        and host_config.get("ReadonlyRootfs") is True
+    )
+
+
+def _validate_existing_proxy(proxy: dict[str, object]) -> None:
+    if not _proxy_matches_expected_policy(proxy):
+        raise AiMemoryProvisionError(_ROOTLESS_PROXY_MISMATCH_MESSAGE)
+
+
+def _run_proxy(
+    docker: str,
+    context: InstallContext,
+    runner: Runner,
+    output: TextIO | None,
+) -> None:
+    command = [
+        docker,
+        "run",
+        "--detach",
+        "--name",
+        AI_MEMORY_PROXY_NAME,
+        "--restart",
+        "unless-stopped",
+        "--cap-drop",
+        "ALL",
+        "--security-opt",
+        "no-new-privileges",
+        "--read-only",
+        "--publish",
+        f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT}:{AI_MEMORY_PORT}",
+        "--network",
+        AI_MEMORY_PUBLISH_NETWORK,
+        "--label",
+        f"{AI_MEMORY_PROXY_LABEL}=managed",
+        AI_MEMORY_PROXY_IMAGE,
+        *AI_MEMORY_PROXY_SOCAT_COMMAND,
+    ]
+    _require_success(
+        _execute(command, context, runner, output),
+        "Inicialização do container ai-memory-proxy",
+    )
+    _require_success(
+        _execute(
+            [docker, "network", "connect", AI_MEMORY_NETWORK, AI_MEMORY_PROXY_NAME],
+            context,
+            runner,
+            output,
+        ),
+        f"Conexão do {AI_MEMORY_PROXY_NAME} à rede internal {AI_MEMORY_NETWORK}",
+    )
+
+
+def _verify_proxy_running(
+    docker: str,
+    context: InstallContext,
+    runner: Runner,
+    output: TextIO | None,
+) -> None:
+    proxy = _inspect_proxy(docker, context, runner, output)
+    if proxy is None:
+        raise AiMemoryProvisionError(_PROXY_NOT_RUNNING_MESSAGE)
+    state = proxy.get("State", {})
+    if not isinstance(state, dict) or not state.get("Running"):
+        raise AiMemoryProvisionError(_PROXY_NOT_RUNNING_MESSAGE)
 
 
 def _container_matches_rootless_policy(
@@ -800,12 +991,13 @@ def _validate_existing_container(
 
 def _ensure_image(
     docker: str,
+    reference: str,
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
 ) -> None:
     inspected = _execute(
-        [docker, "image", "inspect", AI_MEMORY_IMAGE],
+        [docker, "image", "inspect", reference],
         context,
         runner,
         output,
@@ -813,8 +1005,8 @@ def _ensure_image(
     if inspected.succeeded:
         return
     _require_success(
-        _execute([docker, "pull", AI_MEMORY_IMAGE], context, runner, output),
-        f"Download da imagem {AI_MEMORY_IMAGE}",
+        _execute([docker, "pull", reference], context, runner, output),
+        f"Download da imagem {reference}",
     )
 
 

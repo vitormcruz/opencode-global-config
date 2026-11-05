@@ -69,6 +69,29 @@ class FakeAiMemoryRunner:
         self.container_security_opt: list[str] | None = None
         self.container_readonly_rootfs: bool | None = None
         self.container_labels: dict[str, str] | None = None
+        self.proxy_image_available = False
+        self.proxy_available = False
+        self.proxy_running = False
+        self.proxy_image = ai_memory.AI_MEMORY_PROXY_IMAGE
+        self.proxy_network_mode = ai_memory.AI_MEMORY_PUBLISH_NETWORK
+        self.proxy_port_bindings: dict[str, object] = {
+            "49374/tcp": [
+                {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "49374",
+                }
+            ]
+        }
+        self.proxy_user: str | None = None
+        self.proxy_cap_drop: list[str] | None = None
+        self.proxy_security_opt: list[str] | None = None
+        self.proxy_readonly_rootfs: bool | None = None
+        self.proxy_labels: dict[str, str] | None = None
+        self.proxy_entrypoint: list[str] | None = None
+        self.proxy_cmd: list[str] | None = None
+        self.proxy_mounts: list[object] = []
+        self.proxy_privileged = False
+        self.proxy_internal_connected = False
         self.health_statuses = ["healthy"]
         self.health_status: str | None = None
         self.container_starts = True
@@ -100,7 +123,11 @@ class FakeAiMemoryRunner:
                 return self._result(arguments, 0, self.security_options_json)
             return self._result(arguments, 0)
         if docker_arguments[:2] == ("image", "inspect"):
-            return self._result(arguments, 0 if self.image_available else 1)
+            reference = docker_arguments[2] if len(docker_arguments) > 2 else ""
+            available = (
+                self.proxy_image_available if "socat" in reference else self.image_available
+            )
+            return self._result(arguments, 0 if available else 1)
         if docker_arguments[:2] == ("network", "inspect"):
             if (
                 len(docker_arguments) > 4
@@ -134,8 +161,18 @@ class FakeAiMemoryRunner:
                 self.network_available = True
             return self._result(arguments, 0)
         if docker_arguments[:1] == ("pull",):
-            self.image_available = True
+            reference = docker_arguments[1] if len(docker_arguments) > 1 else ""
+            if "socat" in reference:
+                self.proxy_image_available = True
+            else:
+                self.image_available = True
             self.pull_count += 1
+            return self._result(arguments, 0)
+        if docker_arguments[:2] == ("network", "connect"):
+            if len(docker_arguments) > 3 and docker_arguments[3] == "ai-memory-proxy":
+                self.proxy_internal_connected = True
+                if "ai-memory-proxy" not in self.network_container_names:
+                    self.network_container_names.append("ai-memory-proxy")
             return self._result(arguments, 0)
         if docker_arguments[:3] == (
             "inspect",
@@ -155,8 +192,15 @@ class FakeAiMemoryRunner:
                 ),
             )
         if docker_arguments[:1] == ("inspect",):
+            if (
+                len(docker_arguments) > 3
+                and docker_arguments[3] == ai_memory.AI_MEMORY_PROXY_NAME
+            ):
+                return self._inspect_proxy_container(arguments)
             return self._inspect_container(arguments)
         if docker_arguments[:1] == ("run",):
+            if _run_flag_value(docker_arguments, "--name") == "ai-memory-proxy":
+                return self._run_proxy_container(docker_arguments, arguments)
             self.container_available = True
             self.container_running = self.container_starts
             self.container_host_policy = True
@@ -211,6 +255,93 @@ class FakeAiMemoryRunner:
             stdout=stdout,
             stderr="",
         )
+
+    def _run_proxy_container(
+        self,
+        docker_arguments: tuple[str, ...],
+        arguments: tuple[str, ...],
+    ) -> CommandResult:
+        self.proxy_available = True
+        self.proxy_running = self.container_starts
+        publish = _run_flag_value(docker_arguments, "--publish")
+        if publish is not None:
+            host_ip, host_port, _container_port = publish.split(":")
+            self.proxy_port_bindings = {
+                "49374/tcp": [{"HostIp": host_ip, "HostPort": host_port}]
+            }
+        else:
+            self.proxy_port_bindings = {}
+        network_flag = _run_flag_value(docker_arguments, "--network")
+        if network_flag is not None:
+            self.proxy_network_mode = network_flag
+        user_flag = _run_flag_value(docker_arguments, "--user")
+        self.proxy_user = user_flag
+        cap_drop_flag = _run_flag_value(docker_arguments, "--cap-drop")
+        if cap_drop_flag is not None:
+            self.proxy_cap_drop = [cap_drop_flag]
+        security_opt_flag = _run_flag_value(docker_arguments, "--security-opt")
+        if security_opt_flag is not None:
+            self.proxy_security_opt = [security_opt_flag]
+        self.proxy_readonly_rootfs = "--read-only" in docker_arguments
+        self.proxy_privileged = "--privileged" in docker_arguments
+        run_labels = _run_labels(docker_arguments)
+        if run_labels:
+            self.proxy_labels = run_labels
+        if ai_memory.AI_MEMORY_PROXY_IMAGE in docker_arguments:
+            image_index = docker_arguments.index(ai_memory.AI_MEMORY_PROXY_IMAGE)
+            self.proxy_cmd = list(docker_arguments[image_index + 1 :])
+        self.proxy_entrypoint = ["socat"]
+        self.proxy_mounts = []
+        return self._result(arguments, 0)
+
+    def _inspect_proxy_container(
+        self,
+        arguments: tuple[str, ...],
+    ) -> CommandResult:
+        if not self.proxy_available:
+            return self._result(arguments, 1, "container not found")
+        networks = {
+            ai_memory.AI_MEMORY_PUBLISH_NETWORK: {"IPAddress": "172.20.0.2"}
+        }
+        if self.proxy_internal_connected:
+            networks[ai_memory.AI_MEMORY_NETWORK] = {"IPAddress": "172.30.0.3"}
+        configuration: dict[str, object] = {
+            "Image": self.proxy_image,
+            "Labels": self.proxy_labels if self.proxy_labels is not None else {},
+        }
+        if self.proxy_user is not None:
+            configuration["User"] = self.proxy_user
+        if self.proxy_entrypoint is not None:
+            configuration["Entrypoint"] = self.proxy_entrypoint
+        if self.proxy_cmd is not None:
+            configuration["Cmd"] = self.proxy_cmd
+        host_config: dict[str, object] = {
+            "NetworkMode": self.proxy_network_mode,
+            "PortBindings": self.proxy_port_bindings,
+            "Privileged": self.proxy_privileged,
+        }
+        if self.proxy_cap_drop is not None:
+            host_config["CapDrop"] = self.proxy_cap_drop
+        if self.proxy_security_opt is not None:
+            host_config["SecurityOpt"] = self.proxy_security_opt
+        if self.proxy_readonly_rootfs is not None:
+            host_config["ReadonlyRootfs"] = self.proxy_readonly_rootfs
+        proxy_ports = (
+            self.proxy_port_bindings.get("49374/tcp")
+            if isinstance(self.proxy_port_bindings, dict)
+            else None
+        )
+        inspected = {
+            "Config": configuration,
+            "State": {"Running": self.proxy_running},
+            "HostConfig": host_config,
+            "Mounts": self.proxy_mounts,
+            "NetworkSettings": {
+                "Networks": networks,
+                "Ports": {"49374/tcp": proxy_ports},
+            },
+        }
+        return self._result(arguments, 0, json.dumps(inspected))
 
     def _inspect_container(self, arguments: tuple[str, ...]) -> CommandResult:
         if not self.container_available:
@@ -993,7 +1124,8 @@ def test_ai_memory_rootless_second_run_does_not_download_or_pull_again(
 
     assert first.provisioned and second.provisioned
     assert downloads == [ai_memory.AI_MEMORY_WRAPPER_URL]
-    assert runner.pull_count == 1
+    # Task 5: a primeira execução também puxa a imagem pinada do proxy.
+    assert runner.pull_count == 2
     assert any(
         command[1:] == ("info", "--format", "{{json .SecurityOptions}}")
         for command in second_run_commands
@@ -1245,9 +1377,14 @@ def test_ai_memory_rootless_run_uses_user_zero_sidecar_label_and_hardening(
     )
 
     assert result.provisioned
-    run_commands = [command for command in runner.commands if command[1:2] == ("run",)]
-    assert len(run_commands) == 1
-    docker_run = run_commands[0]
+    ai_memory_runs = [
+        command
+        for command in runner.commands
+        if command[1:2] == ("run",)
+        and _run_flag_value(command, "--name") == ai_memory.AI_MEMORY_DATA_NAME
+    ]
+    assert len(ai_memory_runs) == 1
+    docker_run = ai_memory_runs[0]
     assert "--publish" not in docker_run
     assert "--user" in docker_run
     assert docker_run[docker_run.index("--user") + 1] == "0"
@@ -1297,7 +1434,13 @@ def test_ai_memory_rootless_adopts_compliant_existing_container(
         command[1:3] == ("start", ai_memory.AI_MEMORY_DATA_NAME)
         for command in runner.commands
     )
-    assert not any(command[1:2] == ("run",) for command in runner.commands)
+    ai_memory_runs = [
+        command
+        for command in runner.commands
+        if command[1:2] == ("run",)
+        and _run_flag_value(command, "--name") == ai_memory.AI_MEMORY_DATA_NAME
+    ]
+    assert ai_memory_runs == []
     assert runner.container_available
 
 
@@ -1377,6 +1520,378 @@ def test_ai_memory_refuses_legacy_manual_container_in_rootless_mode(
     assert runner.container_available
     assert not any(
         command[1:2] in (("stop",), ("rm",)) for command in runner.commands
+    )
+
+
+def _configure_rootless_compliant_proxy(runner: FakeAiMemoryRunner) -> None:
+    _configure_rootless_compliant_container(runner)
+    runner.publish_network_available = True
+    runner.proxy_available = True
+    runner.proxy_running = True
+    runner.proxy_entrypoint = ["socat"]
+    runner.proxy_cmd = list(ai_memory.AI_MEMORY_PROXY_SOCAT_COMMAND)
+    runner.proxy_cap_drop = ["ALL"]
+    runner.proxy_security_opt = ["no-new-privileges"]
+    runner.proxy_readonly_rootfs = True
+    runner.proxy_labels = {ai_memory.AI_MEMORY_PROXY_LABEL: "managed"}
+    runner.proxy_internal_connected = True
+
+
+def _proxy_run_commands(runner: FakeAiMemoryRunner) -> list[tuple[str, ...]]:
+    return [
+        command
+        for command in runner.commands
+        if command[1:2] == ("run",)
+        and _run_flag_value(command, "--name") == ai_memory.AI_MEMORY_PROXY_NAME
+    ]
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_creates_proxy_with_loopback_publish_and_hardening(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    proxy_runs = _proxy_run_commands(runner)
+    assert len(proxy_runs) == 1
+    proxy_run = proxy_runs[0]
+    assert "--privileged" not in proxy_run
+    assert "--volume" not in proxy_run
+    assert "--user" not in proxy_run
+    assert "--restart" in proxy_run
+    assert proxy_run[proxy_run.index("--restart") + 1] == "unless-stopped"
+    assert "--cap-drop" in proxy_run
+    assert proxy_run[proxy_run.index("--cap-drop") + 1] == "ALL"
+    assert "--security-opt" in proxy_run
+    assert (
+        proxy_run[proxy_run.index("--security-opt") + 1] == "no-new-privileges"
+    )
+    assert "--read-only" in proxy_run
+    assert "--publish" in proxy_run
+    assert (
+        proxy_run[proxy_run.index("--publish") + 1] == "127.0.0.1:49374:49374"
+    )
+    assert "--network" in proxy_run
+    assert (
+        proxy_run[proxy_run.index("--network") + 1]
+        == ai_memory.AI_MEMORY_PUBLISH_NETWORK
+    )
+    assert (
+        f"{ai_memory.AI_MEMORY_PROXY_LABEL}=managed" in proxy_run
+    )
+    assert ai_memory.AI_MEMORY_PROXY_IMAGE in proxy_run
+    assert ai_memory.AI_MEMORY_PROXY_SOCAT_COMMAND[0] in proxy_run
+    assert ai_memory.AI_MEMORY_PROXY_SOCAT_COMMAND[1] in proxy_run
+    connect_commands = [
+        command
+        for command in runner.commands
+        if command[1:3] == ("network", "connect")
+    ]
+    assert [command[1:] for command in connect_commands] == [
+        (
+            "network",
+            "connect",
+            ai_memory.AI_MEMORY_NETWORK,
+            ai_memory.AI_MEMORY_PROXY_NAME,
+        )
+    ]
+    assert runner.commands.index(proxy_run) < runner.commands.index(
+        connect_commands[0]
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_reuses_compliant_proxy_without_recreation(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    def fetcher(_url: str, destination: Path) -> None:
+        destination.write_bytes(wrapper_bytes)
+
+    first = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+    pull_count_after_first = runner.pull_count
+    command_count = len(runner.commands)
+    second = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+    second_run_commands = runner.commands[command_count:]
+
+    assert first.provisioned and second.provisioned
+    assert pull_count_after_first == 2
+    assert runner.pull_count == pull_count_after_first
+    assert not any(command[1:2] == ("run",) for command in second_run_commands)
+    assert not any(command[1:2] == ("pull",) for command in second_run_commands)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "divergence",
+    [
+        {"proxy_image": "malicious/socat:latest"},
+        {
+            "proxy_port_bindings": {
+                "49374/tcp": [{"HostIp": "0.0.0.0", "HostPort": "49374"}]
+            }
+        },
+        {"proxy_port_bindings": {}},
+        {"proxy_network_mode": ai_memory.AI_MEMORY_NETWORK},
+        {"proxy_internal_connected": False},
+        {
+            "proxy_mounts": [
+                {
+                    "Type": "volume",
+                    "Source": "extra",
+                    "Destination": "/cache",
+                }
+            ]
+        },
+        {"proxy_privileged": True},
+        {"proxy_user": "65534"},
+        {"proxy_labels": {}},
+        {"proxy_cmd": ["TCP-LISTEN:9999,fork,reuseaddr", "TCP:evil:49374"]},
+        {"proxy_entrypoint": ["/bin/sh"]},
+        {"proxy_cap_drop": None},
+        {"proxy_security_opt": None},
+        {"proxy_readonly_rootfs": False},
+    ],
+)
+def test_ai_memory_refuses_rootless_proxy_diverging_from_expected_design(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    divergence: dict[str, object],
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    _configure_rootless_compliant_proxy(runner)
+    for attribute, value in divergence.items():
+        setattr(runner, attribute, value)
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "rollback" in result.message.lower()
+    assert "reexecute" in result.message.lower()
+    assert runner.proxy_available
+    assert not any(
+        command[1:2] in (("stop",), ("rm",)) for command in runner.commands
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_root_mode_never_touches_proxy(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    assert all(
+        ai_memory.AI_MEMORY_PROXY_NAME not in " ".join(command)
+        for command in runner.commands
+    )
+    assert _proxy_run_commands(runner) == []
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_pulls_proxy_by_pinned_digest(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    pull_commands = [
+        command for command in runner.commands if command[1:2] == ("pull",)
+    ]
+    assert len(pull_commands) == 2
+    assert all("@sha256:" in " ".join(command) for command in pull_commands)
+    assert any(
+        ai_memory.AI_MEMORY_PROXY_IMAGE in command for command in pull_commands
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_occupied_port_aborts_before_proxy_creation(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    _configure_rootless_compliant_container(runner)
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        port_is_in_use=lambda _host, _port: True,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "já está ocupada" in result.message
+    assert not _proxy_run_commands(runner)
+    assert not any(command[1:2] == ("run",) for command in runner.commands)
+    assert not runner.proxy_available
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_refuses_stopped_proxy_on_reuse(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    def fetcher(_url: str, destination: Path) -> None:
+        destination.write_bytes(wrapper_bytes)
+
+    first = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+    assert first.provisioned
+    runner.proxy_running = False
+    command_count = len(runner.commands)
+
+    second = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert not second.provisioned
+    assert "não está em execução" in second.message
+    assert not any(
+        command[1:2] in (("stop",), ("rm",))
+        for command in runner.commands[command_count:]
     )
 
 
