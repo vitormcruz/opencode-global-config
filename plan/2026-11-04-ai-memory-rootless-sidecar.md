@@ -268,7 +268,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py`.
     - **Estimated scope:** M
 
-- [ ] **Task 4: Container ai-memory em rootless (`--user 0`, sem publish)**
+- [x] **Task 4: Container ai-memory em rootless (`--user 0`, sem publish)**
     - **Description:** Em rootless, o `docker run` do ai-memory inclui
       `--user 0`, omite `--publish`, usa label de política
       `opencode-config.ai-memory-host-policy=sidecar` e aplica o
@@ -280,18 +280,18 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `SecurityOpt` com `no-new-privileges`, `ReadonlyRootfs == true`).
       Modo root inalterado (com publish e label `bridge-ip`, sem flags).
     - **Acceptance criteria:**
-        - [ ] Run rootless contém `--user 0`, não contém `--publish`,
+        - [x] Run rootless contém `--user 0`, não contém `--publish`,
               aplica label `sidecar` e as três flags de hardening do
               AD-12.
-        - [ ] Container existente conforme esperado (incluindo hardening)
+        - [x] Container existente conforme esperado (incluindo hardening)
               é adotado (start se parado), sem recriação.
-        - [ ] Container existente sem o hardening do AD-12 é rejeitado
+        - [x] Container existente sem o hardening do AD-12 é rejeitado
               com erro acionável orientando rollback + reexecução; sem
               destruir o container.
-        - [ ] Container manual atual (label `bridge-ip` + publish
+        - [x] Container manual atual (label `bridge-ip` + publish
               solicitado) é rejeitado com orientação de rollback +
               reexecução; dados preservados.
-        - [ ] Run em root permanece byte a byte o atual (teste existente
+        - [x] Run em root permanece byte a byte o atual (teste existente
               de restrição do container continua verde sem edição).
     - **Verification:** alvo `-k ai_memory`; suíte completa.
     - **Dependencies:** Task 1
@@ -1500,6 +1500,30 @@ Achado desta rodada:
 - [x] Regressão incremental: sim
 - [x] Commit: c057bd95
 
+### Evidências (eng-software) — Task 4 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 4 funções (11 casos) criados: T4.1 run rootless
+      (--user 0, sem --publish, label sidecar, hardening AD-12), T4.2
+      adoção de container conforme parado (start, sem recriação), T4.3
+      rejeição parametrizada de 8 divergências (user ausente/errado,
+      CapDrop ausente/parcial, SecurityOpt ausente/sem
+      no-new-privileges, ReadonlyRootfs false, label sidecar ausente),
+      T4.4 rejeição do container manual legacy; todos falharam antes do
+      código (RED limpo: 11 failed, 46 passed)
+- [x] Testes totais: alvo `tests/bootstrap/test_ai_memory_provision.py`
+      57 executados, 57 passaram (GREEN); guardião T4.5
+      (`downloads_verified_wrapper_and_restricts_container`) verde sem
+      edição
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH via `fnm env` →
+      1098 passed, 1 skipped (plataforma), 7 failed = mesmas falhas de
+      ambiente do baseline (nenhuma nova)
+- [x] Fixture estendida de forma aditiva: o handler de `run` reflete as
+      flags do comando no estado do container (publish, user, CapDrop,
+      SecurityOpt, read-only, labels), como o Docker real; novos campos
+      com defaults preservam o comportamento root dos testes existentes
+- [x] Regressão incremental: sim
+- [x] Commit: 0d941995
+
 ### Evidências (sec) — revisão SEC-R1 (2026-11-05)
 - [x] Roteiro manual (SEC-R1): 7 itens, 7 atendidos (CVE check manual
       por fontes oficiais; scanner local ausente — limitação RV-2)
@@ -1527,6 +1551,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Gate da Task 2 aprovado: pin do `alpine/socat` liberado |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 3 concluída (c057bd95) |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 4 concluída (0d941995) |
 
 ## Histórico
 
@@ -1617,5 +1642,11 @@ Achado desta rodada:
   afetado por CVE-2026-56123); zero SUID/SGID; sem EXPOSE/HEALTHCHECK;
   root interno aceito pelo desenho aprovado (AD-12). Pin recomendado:
   linux/amd64 `f99efbac...` como referência de uso + índice
-  `466c8a03...` como constante de proveniência. Limitação registrada:
-  sem scanner local (RV-2). Gate segue aberto até a aprovação humana.
+   `466c8a03...` como constante de proveniência. Limitação registrada:
+   sem scanner local (RV-2). Gate segue aberto até a aprovação humana.
+- 2026-11-05: Task 4 concluída e commitada (0d941995): container
+   ai-memory em rootless com `--user 0`, sem publish, label `sidecar` e
+   hardening AD-12; validação rootless de container existente exige a
+   política completa e rejeita divergência com rollback + reexecução sem
+   destruir o container; modo root preservado byte a byte; fixture do
+   fake agora reflete as flags do `run` no inspect, como o Docker real.
