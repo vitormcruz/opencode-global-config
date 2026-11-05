@@ -1,0 +1,1376 @@
+# Implementation Plan: ai-memory em Docker rootless com proxy sidecar
+
+Status: CONSTRUÇÃO
+
+## Escopo
+
+Adaptar o provisionamento do serviço ai-memory no bootstrap deste repo para
+funcionar em Docker rootless usando um proxy sidecar: um segundo container
+conectado à rede isolada do ai-memory e a uma rede com publicação, que publica
+a porta no localhost do host e repassa as conexões ao ai-memory. O isolamento
+de rede do ai-memory (rede internal, sem saída para internet) deve ser
+preservado. Evolução funcional: exige testes automatizados (regra do repo).
+
+Origem: conversa com o humano em 2026-11-04. O humano aprovou explicitamente o
+caminho "manter rootless e adaptar o repo com proxy sidecar".
+
+Fora de escopo: migrar para Docker com root; mudar outros componentes do
+bootstrap que não o provisionamento do ai-memory.
+
+## Verificação das Diretrizes e Regras de Produto
+
+Executada em 2026-11-04 pelo curador-produto (instância ses_e57a04e9cffearP0OCp29dyx3s,
+modelo inherit). Veredito: ADEQUADO. Especificação do Produto (docs/README.md),
+Testes por Especialidade (docs/testes-por-especialidade.md) e Instruções por
+Agente íntegras; links válidos.
+
+Nota do curador: docs/adr/0008-ai-memory-bootstrap-mcp.md cobre o desenho atual
+do ai-memory e deve ser citada ou supersededa neste ciclo quando a decisão de
+rede mudar.
+
+## Decisões tomadas (humano)
+
+- D1: Manter Docker rootless na máquina (WSL Ubuntu 24.04, docker 29.9.3,
+  driver gvisor-tap-vsock). Não migrar para Docker com root.
+- D2: Isolamento de rede do ai-memory é requisito: rede internal, sem saída
+  para internet, garantia nativa do Docker, sem firewall manual. O humano
+  rejeitou explicitamente a alternativa de rede normal por perder essa
+  garantia.
+- D3: Proxy sidecar como porta de entrada: segundo container conectado à rede
+  isolada e a uma rede com publicação; publica a porta no localhost e repassa
+  ao ai-memory. Recomendação oficial dos mantenedores (moby/moby Discussion
+  #53256).
+- D4: Evolução de código no repo com testes automatizados.
+
+## Contexto técnico essencial (achados empíricos e pesquisa)
+
+- Docker não publica portas de container conectado somente a rede --internal:
+  o publicação é feita pela rede do gateway padrão, que rede internal não tem.
+  Comportamento esperado e antigo (moby/moby Discussion #53256;
+  docker/compose#6534 de 2019), não regressão do Docker 29.
+- Em Docker com root no Linux, o host alcança container em rede internal
+  direto pelo IP (política bridge-ip do repo, fallback do desenho atual).
+- Em Docker rootless com gvisor-tap-vsock (WSL), o host não tem rota para a
+  bridge interna: política bridge-ip não tem caminho.
+- Segurança relevante: portas publicadas em 127.0.0.1 restritas ao host desde
+  o Docker 28 (correção moby#45610). O ai-memory não exige autenticação por
+  padrão; publicar só no loopback é a postura atual.
+- Barreira adicional do rootless: mapeamento de uid. Processo do container
+  rodando com user interno não mapeado falha em locks e no owner check do
+  libgit2 (wiki). Mitigação manual aplicada na máquina: container recriado com
+  --user 0 (root interno = uid real do usuário; owner check passa; diretório
+  de dados volta a 0700 do usuário). O design novo deve tratar isso.
+
+## Estado atual do ambiente (desvios manuais a normalizar)
+
+- Container ai-memory rodando healthy com --user 0 (recriado manualmente;
+  comando do bootstrap + --user 0), digest pinado
+  5ce8700b2d0a5243370a544c805f86c32d19aaca2251ecae32d66c09d221ef6e.
+- Porta 49374 não publicada (rede internal): MCP ai-memory desabilitado no
+  opencode.json pelo bootstrap (filtragem).
+- Dados em ~/.local/share/ai-memory com dono e permissões 0700 restaurados;
+  dois arquivos órfãos de uid reatribuídos ao usuário.
+- Docker rootless no WSL; DOCKER em ~/bin (adicionado ao ~/.bashrc).
+
+## Architecture Decisions
+
+Decisões de design da fase PLANEJAMENTO (2026-11-04, eng-software). Todas
+respeitam D1-D4 e preservam o comportamento atual no Docker com root.
+
+- **AD-1: Detecção do modo rootless via `docker info`.** O provisionamento
+  unifica a checagem de daemon e a detecção de modo em uma única chamada
+  `docker info --format '{{json .SecurityOptions}}'`; modo rootless é
+  detectado pela presença de `name=rootless`. SecurityOptions ausente,
+  `null`, não-lista ou saída inválida é erro acionável (nunca adivinha o
+  modo). Nenhuma chamada extra por execução: a contagem de comandos
+  observada pelos testes de idempotência não muda.
+- **AD-2: Sidecar e `--user 0` somente em rootless.** No Docker com root o
+  fluxo permanece exatamente o atual (publicação direta `127.0.0.1:49374`
+  com fallback bridge-ip). Uniformizar (sidecar também no root) mudaria
+  comportamento aprovado e ficou registrado como alternativa rejeitada na
+  ADR nova; exigiria decisão humana prévia.
+- **AD-3: Imagem do proxy: `alpine/socat` pinada por digest.** Repasse TCP
+  puro (`TCP-LISTEN:49374,fork,reuseaddr TCP:ai-memory:49374`), sem
+  inspeção de HTTP, superfície mínima. Segue o padrão do repo: tag +
+  digest linux/amd64 + digest do índice OCI fixados no código, teste de
+  pins análogo ao do ai-memory. Nginx foi rejeitado: proxy HTTP completo
+  é superfície e configuração maiores para uma necessidade de repasse
+  TCP. O digest exato é insumo da construção: revisão de segurança
+  (agente `sec`) e aprovação humana do pin, como ocorreu com o ai-memory
+  em 2026-09-27 (Task 2 contém o gate).
+- **AD-4: Segunda rede user-defined não internal, dedicada ao proxy.** Nova
+  rede `ai-memory-publish` (bridge, com gateway) para o lado público do
+  proxy; exclusividade verificada (somente `ai-memory-proxy`) e ownership
+  marcada em `.bootstrap-publish-network-created`, replicando o padrão da
+  rede internal. O proxy é criado com `--network ai-memory-publish` +
+  `--publish 127.0.0.1:49374:49374` (gateway presente desde o run, a
+  publicação ativa imediatamente) e depois conectado à `ai-memory-internal`
+  (`docker network connect`), onde alcança o ai-memory por DNS. Conectar o
+  proxy à bridge default `docker0` foi rejeitado: sem exclusividade
+  verificável e sem ownership para o rollback.
+- **AD-5: Lifecycle gerenciado dos dois containers.** O proxy
+  (`ai-memory-proxy`) recebe `--restart unless-stopped`, label
+  `opencode-config.ai-memory-proxy=managed`, sem volumes, sem
+  `--privileged` e o hardening obrigatório do AD-12. Provisionamento
+  rootless: (1) redes ensure; (2) validar ai-memory existente ou criar
+  com `--user 0`, sem `--publish`, label de política `sidecar` e
+  hardening do AD-12; (3) healthcheck do ai-memory; (4) validar proxy
+  existente (imagem pinada, publicação só loopback, redes `publish` +
+  `internal`, sem mounts, sem privileged, `Entrypoint`/`Cmd` conforme
+  SEC-R2, hardening do AD-12) ou criar + conectar; (5) verificar
+  Running; (6) resolver endpoint pela publicação do PROXY; (7) probe
+  HTTP; (8) hooks e marcadores, como hoje. Container existente
+  divergente (ai-memory ou proxy) não é adotado nem destruído: erro
+  acionável orientando rollback + reexecução (postura atual preservada).
+- **AD-6: `--user 0` no ai-memory somente em rootless.** Em rootless, uid 0
+  do container mapeia para o uid real do usuário no host: resolve locks e
+  owner check do libgit2 e mantém o diretório de dados com dono/permissão
+  do usuário (0700). No root, nada muda (sem `--user`). Aplica-se junto
+  com o hardening do AD-12.
+- **AD-7: Endpoint em rootless volta a ser a URL canônica.** A resolução
+  inspeciona a publicação efetiva do proxy (`127.0.0.1:49374`) e devolve
+  `http://127.0.0.1:49374/mcp`. Sem fallback bridge-ip em rootless (não
+  existe rota host→bridge); probe falho desabilita o MCP com erro
+  acionável. Adapters e hooks não mudam: consumiam a URL canônica ou a de
+  bridge do modo root, que continua intacta.
+- **AD-8: Validação do estado existente normaliza o desvio manual.** O
+  container manual atual (label `bridge-ip`, `--publish` solicitado,
+  `--user 0`) não passa na validação rootless nova (exige label `sidecar`,
+  sem PortBindings, `Config.User == "0"`): caminho de migração documentado
+  é `--rollback-ai-memory` (preserva dados) + reexecução do bootstrap,
+  que recria ai-memory, proxy e redes no desenho novo.
+- **AD-9: Rollback remove o estado novo.** Passos adicionais: remover
+  `ai-memory-proxy` (inspect antes; tolerante à ausência, para não alterar
+  a contagem de comandos do modo root) e a rede `ai-memory-publish`
+  (somente com marker de ownership). Imagens não são removidas (como hoje).
+  Dados preservados.
+- **AD-10: ADR-0013 supersede a ADR-0008.** ADR nova
+  (`docs/adr/0013-ai-memory-rootless-sidecar.md`) concentra a decisão
+  vigente: reafirma pins/marcador/adapters herdados da 0008, registra a
+  bifurcação root/rootless, sidecar, `--user 0`, redes, rollback e as
+  alternativas rejeitadas; asserções executáveis obrigatórias
+  (`Adr0013Fixture.groovy` + registro no `build.gradle`). A ADR-0008
+  recebe Status "Superseded por ADR-0013" mantendo texto e asserções (as
+  checagens A8-01..03 continuam verdadeiras: pins, marcador e adapters
+  permanecem no código). Spec de segurança ganha SEC-22 (proxy sidecar)
+  com tabela e fixture. Diagramas C4 regenerados (regra da Especificação
+  do Produto ao superseder ADR).
+- **AD-11: Testes estendem sem alterar asserções existentes.** O modo root
+  permanece o default do `FakeAiMemoryRunner` (não rootless), então as
+  funções de teste existentes continuam válidas sem edição; a fixture é
+  estendida de forma aditiva para responder `docker info --format
+  '{{json .SecurityOptions}}'` com SecurityOptions rootful por padrão,
+  simular rootless, segunda rede e proxy. Novos testes cobrem o modo
+  rootless; teste novo (não edição) cobre SEC-22 e a fixture da ADR-0013.
+- **AD-12: Hardening rootless obrigatório (P-SEC1, decidida pelo humano em
+  2026-11-04).** Os DOIS containers do desenho rootless (ai-memory e
+  proxy) são criados com `--cap-drop=ALL`, `--security-opt
+  no-new-privileges` e `--read-only`. Volumes montados graváveis seguem
+  graváveis (o bind `/data` do ai-memory mantém escrita). Exceção mínima
+  (ex.: `--tmpfs` para diretório de trabalho do socat) somente se o
+  runtime reclamar, validada no Checkpoint Core e registrada no plano.
+  A validação de container existente passa a exigir `CapDrop == ["ALL"]`,
+  `SecurityOpt` contendo `no-new-privileges` e `ReadonlyRootfs == true`.
+  O `--user 65534:65534` do proxy ficou a critério técnico do executor
+  dentro do desenho aprovado, com a escolha registrada em Registros de
+  trabalho. Escolha registrada (Construção, 2026-11-04, REV-R8): o proxy
+  é criado sem `--user` (padrão da imagem, postura aceita na SEC-R1) e a
+  validação do proxy existente exige `Config.User` ausente ou vazio.
+  No modo root nenhuma flag é aplicada (guardiões intactos);
+  restrições são por container e contornáveis com `--cap-add` pontual em
+  MCPs futuros, conforme contexto da decisão.
+
+## Task List
+
+Decomposição conforme a skill planning-and-task-breakdown. Verificação por
+task: `.venv/bin/pytest -m all` (suíte completa do ambiente corrente,
+obrigatória no fim de cada task) mais o alvo específico para iteração.
+Conventional Commits em PT-BR; commits atômicos por task.
+
+### Phase 1: Foundation
+
+- [ ] **Task 1: Detecção do modo rootless do Docker**
+    - **Description:** Unificar `_require_docker_daemon` com a detecção de
+      modo: `docker info --format '{{json .SecurityOptions}}'` retorna
+      SecurityOptions; rootless quando contém `name=rootless`.
+      SecurityOptions ausente, `null`, não-lista ou saída inválida/vazia
+      levanta `AiMemoryProvisionError` acionável.
+    - **Acceptance criteria:**
+        - [ ] SecurityOptions com `name=rootless` → modo rootless.
+        - [ ] SecurityOptions sem `rootless` → modo root (fluxo atual).
+        - [ ] SecurityOptions ausente, `null`, não-lista, saída inválida
+              ou vazia aborta com mensagem acionável, sem provisionar
+              nada.
+        - [ ] Nenhuma chamada Docker adicional por execução (mesma contagem
+              de comandos na segunda execução; teste de idempotência
+              existente continua verde sem edição).
+    - **Verification:** `.venv/bin/pytest tests/bootstrap/test_ai_memory_provision.py`
+      (novos + existentes) e suíte completa.
+    - **Dependencies:** None
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py` (fixture estendida).
+    - **Estimated scope:** S
+
+- [ ] **Task 2: Pins da imagem do proxy sidecar (gate humano)**
+    - **Description:** Constantes `AI_MEMORY_PROXY_IMAGE_TAG`,
+      `AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256`,
+      `AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256` e `AI_MEMORY_PROXY_IMAGE`
+      no padrão do ai-memory, com teste de pins análogo a
+      `test_ai_memory_upstream_release_pins_match_reviewed_artifacts`.
+      Obtenção do digest corrente de `alpine/socat` (linux/amd64 + índice
+      OCI), revisão de segurança do conteúdo da imagem pelo agente `sec` e
+      aprovação humana do pin antes de concluir a task.
+    - **Acceptance criteria:**
+        - [ ] Digests fixados no código e testados por teste de pins novo.
+        - [ ] Relatório do `sec` sobre a imagem arquivado no plano.
+        - [ ] Pin aprovado pelo humano (registrado em Registros de trabalho).
+    - **Verification:** alvo `-k "proxy.*pins or pins.*proxy"`; suíte
+      completa.
+    - **Dependencies:** None (insumo externo: digest + revisão + aprovação)
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** S
+
+### Checkpoint: Foundation
+- [ ] Suíte completa verde (`-m all`).
+- [ ] Pin do proxy aprovado pelo humano antes de avançar (Task 5 usa a
+      imagem).
+
+### Phase 2: Provisionamento rootless
+
+- [ ] **Task 3: Rede de publicação do proxy**
+    - **Description:** `_ensure_publish_network`: criar `ai-memory-publish`
+      (bridge, sem `--internal`) se ausente; se existente, validar
+      `Internal == false` e exclusividade (somente `ai-memory-proxy`;
+      mesmo padrão de `_require_exclusive_network_containers`). Marker
+      `.bootstrap-publish-network-created` no diretório de dados para
+      ownership. Permitir `ai-memory-proxy` também na lista de nomes
+      aceitos na rede internal (o sidecar passa a residir lá). Rollback
+      remove a rede quando o marker existe.
+    - **Acceptance criteria:**
+        - [ ] Criação idempotente; segunda execução não recria.
+        - [ ] Rede existente sem isolamento `false` → erro acionável.
+        - [ ] Rede compartilhada com outro container → erro acionável
+              (padrão do teste da internal preservado).
+        - [ ] Marker gravado somente quando o bootstrap criou a rede.
+    - **Verification:** alvo `-k ai_memory`; suíte completa.
+    - **Dependencies:** Task 1
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** M
+
+- [ ] **Task 4: Container ai-memory em rootless (`--user 0`, sem publish)**
+    - **Description:** Em rootless, o `docker run` do ai-memory inclui
+      `--user 0`, omite `--publish`, usa label de política
+      `opencode-config.ai-memory-host-policy=sidecar` e aplica o
+      hardening do AD-12 (`--cap-drop=ALL`, `--security-opt
+      no-new-privileges`, `--read-only`; o bind `/data` segue gravável).
+      Validação de container existente rootless: imagem pinada, sem
+      PortBindings, mount único `/data`, rede internal, `Config.User ==
+      "0"`, label `sidecar` e hardening do AD-12 (`CapDrop == ["ALL"]`,
+      `SecurityOpt` com `no-new-privileges`, `ReadonlyRootfs == true`).
+      Modo root inalterado (com publish e label `bridge-ip`, sem flags).
+    - **Acceptance criteria:**
+        - [ ] Run rootless contém `--user 0`, não contém `--publish`,
+              aplica label `sidecar` e as três flags de hardening do
+              AD-12.
+        - [ ] Container existente conforme esperado (incluindo hardening)
+              é adotado (start se parado), sem recriação.
+        - [ ] Container existente sem o hardening do AD-12 é rejeitado
+              com erro acionável orientando rollback + reexecução; sem
+              destruir o container.
+        - [ ] Container manual atual (label `bridge-ip` + publish
+              solicitado) é rejeitado com orientação de rollback +
+              reexecução; dados preservados.
+        - [ ] Run em root permanece byte a byte o atual (teste existente
+              de restrição do container continua verde sem edição).
+    - **Verification:** alvo `-k ai_memory`; suíte completa.
+    - **Dependencies:** Task 1
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** M
+
+- [ ] **Task 5: Container proxy sidecar**
+    - **Description:** `_ensure_proxy` (somente rootless): validar proxy
+      existente (imagem pinada, PortBindings exatamente
+      `127.0.0.1:49374:49374`, NetworkMode `ai-memory-publish`,
+      conectado também à `ai-memory-internal`, sem Mounts, sem
+      Privileged, sem `--user` (`Config.User` ausente ou vazio;
+      decisão REV-R8), label managed, `Entrypoint`/`Cmd` conforme
+      SEC-R2 e hardening do AD-12) ou criar: `docker run --detach --name
+      ai-memory-proxy --restart unless-stopped --cap-drop=ALL
+      --security-opt no-new-privileges --read-only --publish
+      127.0.0.1:49374:49374 --network ai-memory-publish --label
+      opencode-config.ai-memory-proxy=managed AI_MEMORY_PROXY_IMAGE
+      TCP-LISTEN:49374,fork,reuseaddr TCP:ai-memory:49374` seguido de
+      `docker network connect ai-memory-internal ai-memory-proxy`.
+      `_ensure_image` reutilizado para o pull. Em rootless, o probe de
+      porta ocupada roda antes de criar QUALQUER container, inclusive o
+      proxy (cenário ai-memory conforme + proxy ausente + porta ocupada
+      aborta antes do `docker run`, com a mensagem acionável atual).
+      Verificar Running após criar.
+    - **Acceptance criteria:**
+        - [ ] Proxy criado com publicação apenas em loopback, nas duas
+              redes (ordem: publish primeiro, connect depois) e com as
+              três flags de hardening do AD-12.
+        - [ ] Proxy ausente é criado; proxy conforme (incluindo
+              hardening e `Entrypoint`/`Cmd`) é reutilizado sem recriar
+              (idempotente, sem pull adicional).
+        - [ ] Proxy divergente (imagem, publish fora do loopback, rede
+              errada, mount, privileged, comando alterado, hardening
+              ausente) → erro acionável orientando rollback; container
+              não é destruído.
+        - [ ] Em rootless, porta `127.0.0.1:49374` ocupada com proxy
+              ausente aborta antes do `docker run` do proxy.
+        - [ ] Nada disto executa em modo root.
+    - **Verification:** alvo `-k ai_memory`; suíte completa.
+    - **Dependencies:** Tasks 1, 2, 3
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** M
+
+- [ ] **Task 6: Endpoint MCP via proxy**
+    - **Description:** Em rootless, resolver a URL MCP pela publicação
+      efetiva do proxy (inspect do `ai-memory-proxy`: binding único
+      `127.0.0.1:49374` → `AI_MEMORY_MCP_URL`; binding ausente ou
+      divergente → erro). Probe HTTP existente valida o caminho completo
+      host→proxy→ai-memory antes de habilitar MCP. Sem fallback bridge-ip
+      em rootless. Modo root mantém resolução e fallback atuais.
+    - **Acceptance criteria:**
+        - [ ] Rootless com proxy publicado → `mcp_url == AI_MEMORY_MCP_URL`;
+              hooks recebem `AI_MEMORY_SERVER_URL` sem `/mcp`.
+        - [ ] Probe inacessível em rootless → MCP desabilitado, marcador
+              ausente, mensagem acionável (padrão do teste existente).
+        - [ ] Allowlist `AI_MEMORY_ALLOWED_HOSTS` inalterada cobre o
+              cenário (Host header preservado pelo repasse TCP).
+        - [ ] Modo root: fallback bridge-ip continua funcionando (testes
+              existentes verdes sem edição).
+    - **Verification:** alvo `-k ai_memory`; suíte completa.
+    - **Dependencies:** Task 5
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** M
+
+- [ ] **Task 7: Rollback do proxy e das redes**
+    - **Description:** Estender `rollback_ai_memory`: inspect
+      `ai-memory-proxy`; se existir, stop + rm; remover
+      `ai-memory-publish` somente quando o marker de ownership existir
+      (tolerante à ausência, preservando a contagem de comandos do modo
+      root observada pelos testes atuais). Ordem: proxy antes do
+      ai-memory. Demais passos e preservação de dados inalterados.
+    - **Acceptance criteria:**
+        - [ ] Rollback rootless remove proxy e as duas redes (quando
+              owned) e preserva o volume.
+        - [ ] Rollback root (sem proxy, sem marker publish) não altera as
+              contagens verificadas pelos testes atuais (stop == 1,
+              rm == 1, network rm == 1); o inspect do proxy ausente é
+              tolerado sem stop/rm adicionais (teste existente verde sem
+              edição).
+        - [ ] Docker ausente: mensagem orienta reexecução, como hoje.
+    - **Verification:** alvo `-k ai_memory`; suíte completa.
+    - **Dependencies:** Tasks 3, 5
+    - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
+      `tests/bootstrap/test_ai_memory_provision.py`.
+    - **Estimated scope:** S
+
+### Checkpoint: Core
+- [ ] Suíte completa verde; ruff sem violações.
+- [ ] Bootstrap executado na máquina (WSL rootless): migração real do
+      estado manual (rollback + bootstrap) validada com o humano antes
+      das tasks de documentação.
+- [ ] Hardening do AD-12 confirmado nos DOIS containers em máquina real
+      (inspect: CapDrop ALL, no-new-privileges, ReadonlyRootfs; `/data`
+      gravável). Se o runtime reclamar de `--read-only`, abrir exceção
+      mínima (ex.: tmpfs), registrar a decisão aqui e revalidar.
+
+### Phase 3: Documentação e especificação
+
+- [ ] **Task 8: ADR-0013 supersed a ADR-0008**
+    - **Description:** Criar `docs/adr/0013-ai-memory-rootless-sidecar.md`
+      (Contexto | Decisão | Consequências | Alternativas consideradas |
+      Asserções executáveis) consolidando AD-1..AD-12, referenciando a
+      ADR-0008. Criar `src/test/groovy/Adr0013Fixture.groovy` com
+      asserções A13-01 (sidecar e redes: run do proxy, publicação só
+      loopback, `--user 0`, redes exclusivas, hardening do AD-12),
+      A13-02 (resolução do endpoint e rollback) no padrão da
+      Adr0008Fixture; registrar na lista `seguranca` do `build.gradle`
+      (par da Adr0008Fixture, conforme PA-1/REV-R2). ADR-0008: Status
+      "Superseded por ADR-0013" com nota. Teste pytest novo valida
+      presença da ADR-0013, fixture e registro (sem editar o teste que
+      cobre a 0008).
+    - **Acceptance criteria:**
+        - [ ] ADR-0013 com asserções executáveis; fixture registrada na
+              lista `seguranca` e veredito pass.
+        - [ ] ADR-0008 marcada superseded; asserções A8-01..03 continuam
+              pass (pins/marcador/adapters permanecem válidos).
+        - [ ] Artefato autocontido: nenhum identificador interno do plano
+              (D1..D4, AD-x, tasks) aparece na ADR.
+    - **Verification:** alvo `-k "adr"`; suíte Concordion da
+      especialidade segurança (lista `seguranca`, fase de testes do
+      ciclo); suíte completa.
+    - **Dependencies:** Tasks 1-7
+    - **Files likely touched:** `docs/adr/0013-*.md` (novo),
+      `docs/adr/0008-*.md` (status), `src/test/groovy/Adr0013Fixture.groovy`
+      (novo), `build.gradle`,
+      `tests/bootstrap/test_ai_memory_provision.py` (teste novo).
+    - **Estimated scope:** M
+
+- [ ] **Task 9: SEC-22 na spec de segurança**
+    - **Description:** Nova seção em `docs/specs/Seguranca.md`: SEC-22
+      (proxy sidecar rootless) com tabela de valores vindos do código
+      (imagem pinada, publicação `127.0.0.1:49374`, redes exclusivas,
+      sem volumes/privileged, `--user 0`, hardening do AD-12
+      (`--cap-drop=ALL`, `no-new-privileges`, `--read-only`), comando
+      socat fixo, sem egress do ai-memory) e método `verificarSec22` na
+      `SegurancaFixture.groovy`, incluindo o veredito agregado. Teste
+      pytest novo valida a tabela com valores do código (padrão de
+      `test_ai_memory_security_spec_tables_use_bootstrap_values`),
+      sem editar os testes existentes.
+    - **Acceptance criteria:**
+        - [ ] Tabela SEC-22 presente com veredito pass e valores casados
+              com as constantes do código.
+        - [ ] Veredito agregado da spec inclui SEC-22.
+        - [ ] Testes pytest de spec existentes permanecem verdes sem
+              edição; teste novo cobre SEC-22.
+    - **Verification:** alvo `-k "security_spec"`; suíte Concordion
+      (suítes de especialidade, na fase de testes); suíte completa.
+    - **Dependencies:** Task 8
+    - **Files likely touched:** `docs/specs/Seguranca.md`,
+      `src/test/groovy/SegurancaFixture.groovy`,
+      `tests/bootstrap/test_ai_memory_provision.py` (teste novo).
+    - **Estimated scope:** S
+
+- [ ] **Task 10: Regenerar diagramas C4**
+    - **Description:** Regenerar `docs/adr/diagrama-c4-l1.md`, `l2`, `l3`
+      a partir dos ADRs (regra da Especificação do Produto ao superseder
+      ADR): incluir o proxy sidecar e as duas redes no L2/L3 conforme o
+      gate de julgamento do L3. Artefato gerado, sem edição manual.
+    - **Acceptance criteria:**
+        - [ ] Blocos Mermaid válidos e atualizados com o desenho vigente.
+        - [ ] L3 aplica o gate de seleção (não lista todo o código).
+    - **Verification:** inspeção do diff + testes estruturais existentes
+      de docs; suíte completa.
+    - **Dependencies:** Task 8
+    - **Files likely touched:** `docs/adr/diagrama-c4-l1.md`,
+      `docs/adr/diagrama-c4-l2.md`, `docs/adr/diagrama-c4-l3.md`.
+    - **Estimated scope:** S
+
+- [ ] **Task 11: Revisão da seção de dependências do README**
+    - **Description:** Verificar se a seção de dependências do `README.md`
+      precisa mencionar a imagem do proxy (pull automático pelo bootstrap;
+      nenhuma ação user-space nova esperada). Ajustar somente se houver
+      conteúdo de instalação afetado.
+    - **Acceptance criteria:**
+        - [ ] Seção de dependências fiel ao comportamento novo (ou
+              confirmação registrada de que nada muda).
+    - **Verification:** leitura da seção; suíte completa se houver edição.
+    - **Dependencies:** Task 5
+    - **Files likely touched:** `README.md` (se aplicável).
+    - **Estimated scope:** XS
+
+### Checkpoint: Docs
+- [ ] Suíte completa verde; specs Concordion pass nas suítes de
+      especialidade (fase de testes do ciclo).
+- [ ] Revisão do plano/construção concluída antes dos testes finais.
+
+## Regras de Produto
+
+| Regra | Descrição | Exceções |
+|---|---|---|
+| Porta MCP | 49374, publicada somente em `127.0.0.1` (direta no root; via proxy no rootless) | Nenhuma |
+| Imagem ai-memory | Pin por digest linux/amd64 `5ce8700b...` aprovado em 2026-09-27 | Upgrade exige decisão humana |
+| Imagem proxy | `alpine/socat` pinada por digest linux/amd64 + índice OCI; fixar na Task 2 | Idem |
+| Rede isolada | `ai-memory-internal`, bridge `--internal`; containers: `ai-memory` e `ai-memory-proxy` | Nenhuma |
+| Rede de publicação | `ai-memory-publish`, bridge sem `--internal`, exclusiva do proxy, com marker | Nenhuma |
+| Usuário do container | ai-memory com `--user 0` em rootless; proxy sem `--user` (opcionalidade `65534:65534` do AD-12 resolvida: não aplicada) | Root: sem `--user` |
+| Modo de operação | Sidecar e `--user 0` apenas em rootless; root mantém o fluxo atual | Nenhuma |
+| Isolamento de egress | ai-memory sem rota de saída (rede internal); sem firewall manual | Nenhuma |
+| Segurança do proxy | Sem volumes, sem `--privileged`, publicação só loopback, repasse TCP | Nenhuma |
+| Hardening rootless | `--cap-drop=ALL`, `no-new-privileges`, `--read-only` (P-SEC1) | Tmpfs mínima (AD-12) |
+| Dados | `~/.local/share/ai-memory` 0700 no POSIX; rollback preserva o volume | Nenhuma |
+| Endpoint MCP | `http://127.0.0.1:49374/mcp`; bridge-ip só no root sem publicação | Nenhuma |
+
+## Risks and Mitigations
+
+- **Digest de `alpine/socat` muda upstream ou imagem vulnerável** (supply
+  chain): pin por digest, revisão do `sec` e aprovação humana na Task 2;
+  upgrade exige decisão explícita.
+- **`docker network connect` à rede internal falha após o run do proxy**
+  (publicação sem funcional): verificação de Running, resolução da URL
+  pelo inspect do proxy e probe HTTP end-to-end; falha desabilita o MCP
+  com erro acionável.
+- **Proxy órfão ou divergente bloqueia o bootstrap** (usuário sem MCP):
+  validação rejeita orientando rollback + reexecução; o proxy é efêmero e
+  o rollback o recria.
+- **Container manual atual rejeitado pela validação nova** (fricção na
+  primeira execução): migração documentada (rollback + bootstrap, dados
+  preservados); validação na máquina real no Checkpoint Core.
+- **Bifurcação root/rootless duplica código e testes** (manutenção maior):
+  runner de teste default root; uniformizar ficou como alternativa
+  rejeitada na ADR (exigiria decisão humana).
+- **Permissões dos dados divergem sem `--user 0`** (locks/libgit2 falham,
+  já observado): `--user 0` obrigatório em rootless e validado em
+  container existente (`Config.User == "0"`).
+- **Rede `ai-memory-publish` preexistente de mesmo nome** (bootstrap
+  aborta): erro acionável instruindo verificação e remoção, padrão atual
+  da rede internal.
+
+## Plano de Testes (qa)
+
+Elaborado em 2026-11-04 pelo qa (fase PLANEJAMENTO,
+zai-coding-plan/glm-5.3). Fontes: Task List e AD-1..AD-12 deste plano, Regras
+de Produto, `docs/testes-por-especialidade.md`, Requisitos de Segurança
+(sec, SEC-R1..R10) e suíte existente em
+`tests/bootstrap/test_ai_memory_provision.py` (fixture `FakeAiMemoryRunner`).
+Princípio norteador (AD-11, tests-as-spec): novos testes entram por adição;
+nenhum teste existente é editado; a fixture fake só ganha capacidades.
+
+### Premissas de ambiente
+
+- P-A: suíte local e final no WSL Ubuntu 24.04, executável pytest da `.venv`
+  do checkout (`.venv/bin/pytest`); nunca Python global.
+- P-B: testes automatizados do provisionamento são unit com runner fake; a
+  fixture autouse `prevent_real_docker_processes` proíbe Docker real. Docker
+  rootless local (29.9.3) é premissa apenas dos roteiros manuais M1..M5.
+- P-C: asserções Concordion exigem JDK e Gradle em user-space (suítes de
+  especialidade backend e segurança); pip-audit exige rede (retry interno de
+  três tentativas; esgotado = bloqueante).
+- P-D: ferramenta ausente em suíte de especialidade vira finding bloqueante
+  com instrução de instalação; teste novo não usa `skip`.
+- P-E: modo root real do Docker não existe nesta máquina (rootless apenas);
+  o comportamento do modo root é garantido por unit tests com fake runner
+  (guardiões), não por validação manual real.
+
+### Cenários automatizados por task
+
+Arquivo alvo único: `tests/bootstrap/test_ai_memory_provision.py`, marker
+`unit`, mesma fixture estendida de forma aditiva (simulação de rootless,
+segunda rede e proxy). "Guardião" = teste atual que deve permanecer verde sem
+edição, protegendo a spec do modo root.
+
+**Task 1 — detecção do modo rootless**
+
+- T1.1 (novo): SecurityOptions com `name=rootless` → modo rootless assumido;
+  provisionamento segue o desenho sidecar (run do ai-memory sem `--publish`).
+- T1.2 (novo): SecurityOptions sem `rootless` → modo root; run com
+  `--publish 127.0.0.1:49374:49374` e label `bridge-ip` (fluxo atual).
+- T1.3 (novo): SecurityOptions ausente, `null`, não-lista ou saída
+  vazia/JSON inválido do `docker info` → `AiMemoryProvisionError`
+  acionável; nenhum comando de provisionamento emitido (sem `network
+  create`, sem `run`).
+- T1.4 (novo + guardião): idempotência — teste atual
+  `test_ai_memory_second_run_does_not_download_or_pull_again` verde sem
+  edição em root (contagem `+6` preservada); novo análogo em rootless com
+  contagem de comandos estável entre execuções.
+
+**Task 2 — pins da imagem do proxy**
+
+- T2.1 (novo): constantes `AI_MEMORY_PROXY_IMAGE_TAG`,
+  `AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256`,
+  `AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256` e `AI_MEMORY_PROXY_IMAGE` casam
+  com os digests revisados, análogo a
+  `test_ai_memory_upstream_release_pins_match_reviewed_artifacts`.
+- Gate documental (não automatizável): revisão da imagem arquivada neste
+  plano conforme os critérios mínimos da SEC-R1 (Requisitos de Segurança)
+  e aprovação humana do pin em Registros de trabalho (Task 2).
+
+**Task 3 — rede de publicação**
+
+- T3.1 (novo): `ai-memory-publish` ausente é criada (bridge, sem
+  `--internal`) com marker `.bootstrap-publish-network-created`; segunda
+  execução não emite novo `network create`.
+- T3.2 (novo): rede preexistente com `Internal != false` → erro acionável
+  antes de provisionar.
+- T3.3 (novo): rede compartilhada com outro container → erro acionável
+  (padrão do teste da rede internal preservado).
+- T3.4 (novo): marker gravado somente quando o bootstrap criou a rede.
+- T3.5 (novo): rollback remove `ai-memory-publish` somente com marker.
+- T3.6 (novo): rede internal aceita `ai-memory` e `ai-memory-proxy` na
+  lista de containers exclusivos (o sidecar passa a residir lá).
+
+**Task 4 — container ai-memory em rootless**
+
+- T4.1 (novo): run rootless contém `--user 0`, não contém `--publish`,
+  aplica label `opencode-config.ai-memory-host-policy=sidecar` e as três
+  flags de hardening do AD-12 (`--cap-drop=ALL`, `--security-opt
+  no-new-privileges`, `--read-only`).
+- T4.2 (novo): container existente conforme (imagem pinada, sem
+  PortBindings, `Config.User == "0"`, label `sidecar`, rede internal, mount
+  único `/data`, `CapDrop == ["ALL"]`, `SecurityOpt` com
+  `no-new-privileges`, `ReadonlyRootfs == true`) é adotado; start se
+  parado; sem recriação.
+- T4.3 (novo): container existente rootless com `Config.User != "0"` ou
+  sem o hardening do AD-12 → erro acionável (validação de AD-6/AD-12),
+  sem destruir o container.
+- T4.4 (novo): container manual atual (label `bridge-ip` com publish
+  solicitado) rejeitado com orientação de rollback + reexecução; volume
+  preservado (dados intocados).
+- T4.5 (guardião): run em root permanece igual —
+  `test_ai_memory_provision_downloads_verified_wrapper_and_restricts_container`
+  verde sem edição.
+
+**Task 5 — container proxy sidecar**
+
+- T5.1 (novo): proxy ausente é criado com `--publish
+  127.0.0.1:49374:49374`, `--network ai-memory-publish`, `--restart
+  unless-stopped`, label `managed`, imagem pinada, hardening do AD-12
+  (`--cap-drop=ALL`, `--security-opt no-new-privileges`, `--read-only`) e
+  comando socat `TCP-LISTEN:49374,fork,reuseaddr TCP:ai-memory:49374`;
+  `docker network connect ai-memory-internal ai-memory-proxy` ocorre após o
+  run (ordem verificada); sem `--privileged`, sem volumes.
+- T5.2 (novo): proxy conforme é reutilizado: sem novo run, sem pull
+  adicional (`pull_count` estável), Running verificado; "conforme"
+  inclui `Entrypoint`/`Cmd` idênticos ao repasse esperado (SEC-R2), o
+  hardening do AD-12 (`CapDrop`, `SecurityOpt`, `ReadonlyRootfs`) e
+  `Config.User` ausente ou vazio (proxy sem `--user`, REV-R8).
+- T5.3 (novo): proxy divergente (imagem não pinada, publish fora do
+  loopback, rede errada, mount, privileged, `--user` aplicado, comando
+  alterado com `Entrypoint`/`Cmd` diferente do repasse esperado —
+  SEC-R2 — ou hardening ausente) → erro acionável orientando rollback;
+  sem stop/rm do container.
+- T5.4 (novo): modo root não emite nenhum comando de proxy (nenhum
+  argumento `ai-memory-proxy` em `runner.commands`).
+- T5.5 (novo): pull do proxy passa por `_ensure_image` com a referência
+  pinada (nenhuma referência de tag flutuante).
+- T5.6 (novo): rootless com ai-memory conforme, proxy ausente e porta
+  `127.0.0.1:49374` ocupada → aborto acionável ANTES do `docker run` do
+  proxy (REV-R7); nenhum container criado.
+
+**Task 6 — endpoint MCP via proxy**
+
+- T6.1 (novo): rootless com proxy publicado → `mcp_url ==
+  AI_MEMORY_MCP_URL` (`http://127.0.0.1:49374/mcp`); hooks recebem
+  `AI_MEMORY_SERVER_URL` sem `/mcp`; marker de URL gravado.
+- T6.2 (novo): probe inacessível em rootless → MCP desabilitado, ready
+  marker ausente, mensagem acionável; nenhuma URL de bridge sondada (sem
+  fallback bridge-ip em rootless).
+- T6.3 (novo): binding ausente ou divergente no inspect do proxy → erro
+  acionável.
+- T6.4 (novo): allowlist `AI_MEMORY_ALLOWED_HOSTS` inalterada (valor casado
+  com a constante do script de start; repasse TCP preserva o Host header);
+  também casada na tabela SEC-22 (T9.1).
+- T6.5 (guardião): modo root mantém resolução e fallback bridge-ip —
+  `test_ai_memory_uses_internal_bridge_url_when_docker_does_not_publish_loopback`
+  e
+  `test_ai_memory_falls_back_to_bridge_when_reported_loopback_is_unreachable`
+  verdes sem edição.
+
+**Task 7 — rollback do proxy e das redes**
+
+- T7.1 (novo): rollback rootless remove proxy (stop + rm antes do
+  ai-memory), redes publish (com marker) e internal; volume preservado.
+- T7.2 (guardião): rollback root não altera as contagens verificadas
+  pelos testes atuais —
+  `test_ai_memory_rollback_removes_runtime_but_preserves_data` verde sem
+  edição (contagens stop == 1, rm == 1, network rm == 1); o inspect do
+  proxy ausente é tolerado sem comandos adicionais (REV-R3).
+- T7.3 (novo): Docker ausente no rollback → mensagem orienta
+  reexecução, como hoje; teste de caracterização novo, incondicional
+  (não existe cobertura atual — REV-R6).
+
+**Task 8 — ADR-0013**
+
+- T8.1 (novo, pytest): `docs/adr/0013-*.md` existe com seção "Asserções
+  executáveis"; `Adr0013Fixture.groovy` existe e registrada no
+  `build.gradle`; ADR-0008 com status superseded.
+- T8.2 (novo, pytest): artefato autocontido — nenhum identificador interno
+  do plano (D1..D4, AD-x, "Task ") na ADR-0013.
+- T8.3 (Concordion): A13-01 e A13-02 `pass` na suíte segurança (lista
+  `seguranca` do `build.gradle`, par da Adr0008Fixture — REV-R2).
+- T8.4 (guardião): teste atual da ADR-0008/spec de segurança
+  (`test_ai_memory_security_spec_and_adr_declare_executable_assertions`)
+  verde sem edição (glob `0008-*.md` continua único).
+
+**Task 9 — SEC-22**
+
+- T9.1 (novo, pytest): seção SEC-22 em `docs/specs/Seguranca.md` com tabela
+  de valores casados com constantes do código (imagem pinada do proxy, bind
+  `127.0.0.1:49374`, redes exclusivas, sem volumes/privileged, `--user 0`,
+  hardening do AD-12, comando socat fixo, sem egress do ai-memory),
+  veredito `pass`, link `[Executar SEC-22]`, método `verificarSec22` na
+  `SegurancaFixture.groovy` e veredito agregado incluindo SEC-22.
+- T9.2 (guardião):
+  `test_ai_memory_security_spec_tables_use_bootstrap_values` verde sem
+  edição (as listas atuais SEC-01..SEC-11 + SEC-21 permanecem intocadas;
+  SEC-22 é coberto só pelo teste novo).
+- T9.3 (Concordion): SEC-22 `pass` na suíte segurança.
+
+**Task 10 — diagramas C4**: sem teste automatizado novo; verificação por
+inspeção do diff (M6) + suíte completa (testes estruturais existentes de
+docs, ex. índice de `diagrama-c4-l1.md` em `tests/scaffold/test_mapa_produto.py`).
+
+**Task 11 — README**: sem teste novo; verificação por leitura (M8); suíte
+completa se houver edição.
+
+Resumo quantitativo: 30 testes unit novos em pytest (T7.3 incondicional e
+T5.6 novo incluídos — REV-R6/R7), 3 asserções Concordion novas (A13-01,
+A13-02, SEC-22), 7 guardiões existentes que devem permanecer verdes sem
+edição e 8 roteiros manuais (abaixo).
+
+### Distribuição nas suítes de especialidade
+
+- backend (`testes-produto/backend`): suíte pytest `-m all` do ambiente
+  corrente (inclui os 30 unit novos), ruff, shellcheck, PSScriptAnalyzer,
+  cobertura total ≥ 70% e Concordion backend (BackendFixture + fixtures ADR
+  da lista backend). Premissa P-C.
+- segurança (`testes-produto/seguranca`): gitleaks, pip-audit (nenhuma
+  dependência Python nova prevista neste ciclo), bandit e Concordion
+  segurança (SegurancaFixture com SEC-22, Adr0008Fixture A8-01..03 e
+  Adr0013Fixture A13-01..02, registrada na lista `seguranca` — REV-R2).
+- Agregador `testes-produto`: **sem mudança neste ciclo**. A spec
+  `docs/testes-por-especialidade.md` não muda e nenhum script de
+  `testes-produto/` é alterado: testes pytest novos entram via `-m all` e
+  fixtures novas via Gradle `-PproductSpecialty` (registro no
+  `build.gradle`), caminhos que as suítes já executam. Consequência: a
+  suíte meta (`testes-produto/tests/`) não roda neste ciclo (ela só roda
+  quando os scripts mudam).
+
+### Testes manuais (fase Testes, além das suítes automáticas)
+
+Roteiros na máquina real (WSL rootless). Pré-condição: Construção e Revisão
+concluídas; gate humano do pin (Task 2) aprovado.
+
+- M1 Migração real do estado manual: `--rollback-ai-memory` + reexecução do
+  bootstrap. Esperado: ai-memory recriado com `--user 0`, label `sidecar`,
+  sem publish e com hardening do AD-12 (CapDrop ALL,
+  no-new-privileges, ReadonlyRootfs; `/data` gravável); `ai-memory-proxy`
+  running com publish `127.0.0.1:49374:49374` nas redes
+  `ai-memory-publish` + `ai-memory-internal`, também com hardening do
+  AD-12; redes exclusivas; dados de `~/.local/share/ai-memory`
+  preservados com dono/permissão 0700 do usuário.
+- M2 End-to-end do MCP: probe HTTP `GET http://127.0.0.1:49374/mcp`
+  (resposta 405 aceita como vivo, padrão do probe atual); MCP habilitado no
+  `opencode.json` com a URL canônica; wrapper `ai-memory` funcional.
+- M3 Verificações de segurança em máquina real: pertencem ao roteiro
+  manual de segurança do agente `sec` (Requisitos de Segurança, seção
+  "Roteiro manual de segurança", itens 2 e 3: egress ausente, listener
+  só no loopback, container na bridge default sem acesso, listener
+  residual pós-rollback). O qa não as duplica; a verificação automática
+  de segurança entra via suíte `testes-produto/seguranca`.
+- M4 Idempotência real: segunda execução do bootstrap não recria containers
+  nem redes (`docker ps` / `docker network ls` estáveis; sem pull).
+- M5 Rollback real rootless (funcional): remove proxy e redes owned,
+  preserva dados, não deixa serviço publicado (a checagem formal de
+  listener residual é do roteiro do `sec`); reexecutar o bootstrap em
+  seguida para deixar o ambiente provisionado (estado final funcional).
+- M6 Inspeção dos diagramas C4 (Task 10): blocos Mermaid renderizam; L2/L3
+  com proxy e duas redes; L3 respeita o gate de seleção.
+- M7 Checklist documental: revisão da imagem `alpine/socat` arquivada
+  neste plano conforme critérios SEC-R1 e aprovação humana do pin
+  registrada (gate Task 2).
+- M8 README (Task 11): seção de dependências fiel ao comportamento novo (ou
+  registro de que nada muda).
+
+### Critérios de aceite da execução final (conjunto acumulado do ciclo)
+
+- CA-1 Suíte local completa verde no ambiente corrente:
+  `.venv/bin/pytest -m all` sem falhas; apenas skips de plataforma
+  declarados (`requires_posix`/`requires_windows`); nenhum `skip` novo.
+- CA-2 Os 30 unit novos presentes e verdes; os 7 guardiões verdes sem
+  edição (diff das FUNÇÕES DE TESTE existentes vazio; a extensão da
+  `FakeAiMemoryRunner` é aditiva — ela passa a responder `docker info
+  --format '{{json .SecurityOptions}}'` com SecurityOptions rootful por
+  padrão e a simular rootless/proxy — AD-11/tests-as-spec, REV-R4).
+- CA-3 Suíte backend sem violações de ruff, shellcheck e PSScriptAnalyzer;
+  cobertura total ≥ 70%.
+- CA-4 Concordion backend `pass` (BackendFixture + fixtures ADR da lista
+  backend; a Adr0013Fixture NÃO pertence a esta lista — REV-R2).
+- CA-5 Suíte segurança: gitleaks sem segredos; pip-audit e bandit sem
+  achados high/critical; Concordion segurança `pass` com SEC-22 `pass`,
+  veredito agregado `pass`, Adr0008Fixture A8-01..03 `pass` e
+  Adr0013Fixture A13-01..02 `pass` (lista `seguranca` — REV-R2).
+- CA-6 Agregador `testes-produto`: exit 0, `status: pass`, nenhum finding
+  bloqueante; scripts das suítes e da spec de especialidade sem mudança no
+  ciclo.
+- CA-7 Roteiros manuais M1..M6 executados com resultado conforme esperado;
+  M7 e M8 completos; evidências registradas em
+  `## Evidências de Testes — Testes` deste plano.
+- CA-8 Estado final da máquina: provisionado e funcional (MCP ai-memory
+  ativo via proxy; dados preservados).
+
+### Pontos de atenção para a Construção
+
+(Sem mudança de premissa, escopo, comportamento ou risco deste plano.)
+
+- PA-1 (RESOLVIDO em 2026-11-04, REV-R2): especialidade da
+  `Adr0013Fixture` definida como `seguranca` no `build.gradle`
+  (`specialtyFixtures`), par da `Adr0008Fixture`, conforme a Especificação
+  do Produto (spec executável na suíte da sua especialidade). Task 8,
+  T8.3, CA-4, CA-5 e "Distribuição nas suítes" alinhados.
+- PA-2 Modo root real: sem Docker com root nesta máquina (premissa P-E); a
+  garantia do modo root fica nos guardiões unit com fake runner. Validação
+  manual real em máquina com Docker root fica fora deste ciclo.
+- PA-3 (atualizado, P-SEC1 DECIDIDA — REV-R1): o hardening rootless é
+  requisito obrigatório, não condicional. As três flags (`--cap-drop=ALL`,
+  `--security-opt no-new-privileges`, `--read-only`) estão consolidadas no
+  AD-12 e incorporadas às Tasks 4/5, aos cenários T4.1..T4.3/T5.1..T5.3,
+  à tabela SEC-22, ao roteiro M1 e ao Checkpoint Core (exceção tmpfs
+  mínima somente se o runtime reclamar, com registro). Guardiões do modo
+  root não são afetados (flags somente em rootless).
+
+## Open Questions
+
+- Digests de `alpine/socat` (linux/amd64 e índice OCI): a obter, revisar
+  (`sec`) e aprovar (humano) na Task 2. Gate bloqueante da Phase 2; não
+  bloqueia o planejamento.
+- Uniformizar sidecar também no modo root (remover a bifurcação e o
+  fallback bridge-ip): fora deste ciclo por restrição explícita (mudaria
+  comportamento aprovado no root); registrado como alternativa rejeitada
+  na ADR-0013. Reabrir exige decisão humana.
+
+## Requisitos de Segurança (sec)
+
+Análise do desenho na fase PLANEJAMENTO (2026-11-04, agente `sec`,
+zai-coding-plan/glm-5.3, skill `security-and-hardening`). Formato:
+achado · ação · severidade (Baixa/Média/Bloqueante). Nenhum achado
+high/critical novo além do gate já previsto na Task 2.
+
+### Achados
+
+- **SEC-R1 — Supply chain da imagem `alpine/socat` (gate da Task 2).**
+  Imagem comunitária (organização `alpine-docker`, não docker-library),
+  construída semanalmente por CI a partir de `alpine` latest: a tag
+  `latest` é reconstruída por mudanças do socat E da base. Dockerfile
+  upstream: `FROM alpine; RUN apk --no-cache add socat; ENTRYPOINT
+  ["socat"]` — sem `USER` (processo roda como root interno) e sem
+  `HEALTHCHECK`. O pin duplo por digest (AD-3) neutraliza a flutuação;
+  a revisão obrigatória precisa de critérios mínimos definidos.
+  - Ação: na Task 2, arquivar no plano a revisão com: Dockerfile de
+    build verificado (repositório `alpine-docker/multi-arch-libs`,
+    pasta `socat`), versões de alpine e socat da imagem pinada,
+    inventário de camadas (`docker history`), confirmação de ausência
+    de binários SUID/SGID, root interno confirmado e aceito (proxy sem
+    volumes), ausência de `EXPOSE`/`HEALTHCHECK` e checagem de CVEs das
+    versões na data. Upgrade exige decisão humana, como no ai-memory.
+  - Severidade: **Bloqueante** (sem revisão arquivada + aprovação
+    humana, a imagem não entra no código; é o gate já previsto).
+
+- **SEC-R2 — Validação do proxy existente não confere o comando.**
+  AD-5/Task 5 validam imagem pinada, publicação, redes, mounts,
+  privileged e label, mas não comparam `Config.Entrypoint`/`Config.Cmd`
+  com o repasse esperado (`TCP-LISTEN:49374,fork,reuseaddr
+  TCP:ai-memory:49374`): um container com a mesma imagem e comando
+  alterado (outro destino, `EXEC` de shell, captura de payload) seria
+  adotado silenciosamente.
+  - Ação: estender a validação do proxy em rootless para exigir
+    `Entrypoint`/`Cmd` idênticos aos do desenho; teste novo cobre a
+    rejeição de proxy divergente.
+  - Severidade: **Média**.
+
+- **SEC-R3 — Egress da rede `ai-memory-publish` é risco residual.**
+  A rede de publicação precisa de gateway (publicação não funciona em
+  rede `--internal`), logo o proxy tem rota de saída. O socat do
+  desenho não inicia conexões externas (só DNS do Docker e conexão ao
+  ai-memory); o abuso exige compromisso prévio do processo (repasse TCP
+  puro, sem parsing de protocolo).
+  - Ação: registrar na ADR-0013 e na tabela SEC-22 o egress da publish
+    como risco residual topológico; mitigação existente: imagem pinada
+    + comando fixo + validação SEC-R2; hardening aprovado na P-SEC1
+    (AD-12) reduz o dano de um processo comprometido (sem capabilities,
+    sem escalonamento, filesystem imutável). [Atualizado na propagação
+    da P-SEC1 decidida.]
+  - Severidade: **Baixa**.
+
+- **SEC-R4 — Publicação restrita ao loopback confirmada.** O desenho
+  publica `127.0.0.1:49374` somente no proxy e proíbe publicação no
+  ai-memory (Task 4: sem PortBindings; Task 6: binding único loopback).
+  Docker 28+ restringe binds loopback ao host (moby#45610); em rootless
+  o listener nasce no netns do usuário e só processos do mesmo usuário
+  acessam.
+  - Ação: manter as exigências como estão; o roteiro manual confere o
+    listener na máquina real; valores entram na tabela SEC-22.
+  - Severidade: **Baixa** (confirmação do desenho).
+
+- **SEC-R5 — Acesso por outros containers locais é topológico.**
+  Container conectado à `ai-memory-internal` alcança o serviço direto;
+  conectado à `ai-memory-publish` alcança via proxy; ambos sem
+  autenticação. Docker isola bridges distintas entre si por padrão
+  (default bridge não alcança redes user-defined); a exposição depende
+  de alguém conectar terceiro a essas redes.
+  - Ação: manter a exclusividade verificada nas duas redes a cada
+    execução (internal: `ai-memory` + `ai-memory-proxy`; publish:
+    somente `ai-memory-proxy`); SEC-22 documenta que a proteção contra
+    containers locais é topológica, não criptográfica.
+  - Severidade: **Baixa**.
+
+- **SEC-R6 — ALLOWED_HOSTS segue suficiente e não é autenticação.**
+  O repasse TCP preserva o Host header (cliente no host envia
+  `127.0.0.1:49374`; a allowlist contém `127.0.0.1`). No desenho novo o
+  ai-memory fica só na internal: `hostname -i` devolve um único IP, que
+  entra na allowlist do start script. A allowlist continua sendo
+  validação de Host header, forjável por quem já está na rede.
+  - Ação: manter a allowlist inalterada (Task 6 correto); não incluir o
+    nome `ai-memory` na allowlist; documentar em SEC-22 que o controle
+    real é a topologia de rede.
+  - Severidade: **Baixa**.
+
+- **SEC-R7 — Ausência de autenticação: postura mantida.** O ai-memory
+  não exige autenticação; no novo desenho o consumidor continua sendo
+  apenas o mesmo usuário do host (loopback + netns rootless + redes
+  exclusivas). O sidecar não amplia a superfície além do modo root
+  atual; autenticação exigiria mudança upstream (fora de escopo).
+  - Ação: manter a postura aceita da ADR-0008; a ADR-0013 registra o
+    risco aceito e o gatilho de reabertura (serviço compartilhado ou
+    multiusuário).
+  - Severidade: **Baixa** (aceitação registrada).
+
+- **SEC-R8 — `--user 0` no ai-memory rootless é trade-off consciente.**
+  Em rootless, arquivos do host do usuário aparecem como root dentro do
+  namespace do daemon: uid 0 interno é a única forma de o processo ser
+  dono dos dados do bind mount sem root no host. Alternativas:
+  chown para uid do range subuid é inviável em user-space (usuário sem
+  CAP_CHOWN); named volume mudaria o layout de dados aprovado e a
+  story de backup/rollback. Dentro do namespace o processo tem caps de
+  root confinadas ao container; sem egress, sem código não pinado e
+  com dados 0700.
+  - Ação: manter AD-6 com validação `Config.User == "0"` (previsto na
+    Task 4); a ADR-0013 documenta o trade-off e as alternativas
+    rejeitadas; hardening da P-SEC1 aplicado conforme AD-12.
+    [Atualizado na propagação da P-SEC1 decidida.]
+  - Severidade: **Média** (trade-off a documentar; sem correção
+    obrigatória).
+
+- **SEC-R9 — Normalização do estado manual e rollback seguros.** A
+  migração (rollback + reexecução, AD-8/AD-9) preserva dados e remove o
+  proxy antes do serviço. O container manual atual não tem publicação
+  efetiva (rede internal em rootless não publica): não há janela de
+  exposição na migração. O rollback novo remove a publish somente com
+  marker de ownership.
+  - Ação: incluir no Checkpoint Core a verificação pós-migração (ver
+    roteiro manual abaixo): listener só em `127.0.0.1:49374`, proxy sem
+    mounts/privileged e com comando conforme, egress do ai-memory
+    ausente, dados 0700 do usuário, exclusividade das redes e ausência
+    de listener residual pós-rollback.
+  - Severidade: **Baixa**.
+
+- **SEC-R10 — Divisão da suíte de segurança neste ciclo.** Ganham
+  verificação automática nova: teste de pins do proxy (Task 2), testes
+  do provisionamento rootless incluíndo SEC-R2 (Tasks 3-7), tabela
+  SEC-22 na spec Concordion casada com as constantes do código (Task 9)
+  e fixtures A13-01/02 (Task 8). gitleaks/pip-audit/bandit não cobrem
+  imagem Docker e seguem sem mudança. Roteiro manual fica com a revisão
+  da imagem (SEC-R1) e as verificações de máquina real (SEC-R9).
+  - Ação: tabela SEC-22 mínima: imagem do proxy com os dois digests,
+    publicação exclusivamente `127.0.0.1:49374`, redes exclusivas, sem
+    volumes/privileged, `--user 0` rootless no ai-memory, comando socat
+    fixo, hardening do AD-12 (`--cap-drop=ALL`, `no-new-privileges`,
+    `--read-only` nos dois containers), egress do ai-memory ausente.
+  - Severidade: **Baixa** (registro da divisão; tasks já previstas).
+
+### Roteiro manual de segurança (execução futura; não desta fase)
+
+1. Task 2 (Construção): revisão da imagem pinada pelos critérios da
+   SEC-R1, arquivamento no plano e aprovação humana do pin.
+2. Checkpoint Core (máquina real, pós-migração): listener apenas em
+   `127.0.0.1:49374` (sem outros bindings); inspect dos DOIS containers
+   sem mounts indevidos, sem privileged, `CapDrop == ["ALL"]`,
+   `SecurityOpt` com `no-new-privileges`, `ReadonlyRootfs == true`
+   (hardening do AD-12), `Entrypoint`/`Cmd` do proxy conforme;
+   tentativa de conexão externa dentro do ai-memory falha (egress
+   ausente); dados 0700 com dono do usuário; exclusividade das
+   duas redes.
+3. Fase de testes: container na bridge default não alcança o serviço;
+   rollback não deixa listener residual e preserva os dados.
+
+### Impacto nas tasks
+
+[Atualizado na propagação da P-SEC1 decidida — REV-R1.]
+
+- Task 2: critérios mínimos da revisão definidos (SEC-R1); gate
+  inalterado.
+- Task 5: validar `Entrypoint`/`Cmd` do proxy (SEC-R2); aplicar as três
+  flags de hardening aprovadas (P-SEC1/AD-12) no run e na validação do
+  proxy e do ai-memory.
+- Task 8 (ADR-0013): documentar trade-off `--user 0` e alternativas
+  (SEC-R8), egress da publish (SEC-R3), autenticação ausente como risco
+  aceito (SEC-R7) e o hardening rootless obrigatório (AD-12).
+- Task 9 (SEC-22): valores mínimos da tabela (SEC-R10, SEC-R2,
+  SEC-R4..R6), incluindo o hardening do AD-12.
+- Checkpoint Core: itens de verificação pós-migração (SEC-R9) e
+  confirmação do hardening em máquina real, com exceção tmpfs mínima
+  somente se o runtime reclamar (P-SEC1).
+
+## Mapa de modelos por fase (acordado com o humano em 2026-11-04)
+
+- Planejamento (todas as instâncias da fase): glm-5.3 (zai-coding-plan/glm-5.3)
+- Execução (Construção): glm-5.3 flash (zai-coding-plan/glm-5.3-flash)
+- Testes: glm-5.3 flash (zai-coding-plan/glm-5.3-flash)
+- Revisão (Revisão do Plano e Revisão da Construção): glm-5.3 (zai-coding-plan/glm-5.3)
+
+## Perguntas
+
+- **P-SEC1 (sec, 2026-11-04) — DECIDIDA pelo humano em 2026-11-04: aplicar.**
+  Aplicar as três restrições de hardening aos DOIS containers do desenho
+  rootless (proxy e ai-memory): `--cap-drop=ALL`, `--security-opt
+  no-new-privileges` e `--read-only` (volumes montados graváveis seguem
+  graváveis; abrir exceção mínima, ex.: tmpfs, se o runtime reclamar no
+  Checkpoint Core). Opcional `--user 65534:65534` do proxy fica a critério
+  técnico do executor dentro do desenho aprovado. Contexto da decisão: o
+  humano pediu detalhamento de capabilities e avaliou impacto em MCPs
+  futuros; restrições são por container, contornáveis com `--cap-add`
+  pontual.
+
+## Revisão do Plano (rev)
+
+Revisão integrativa da fase REVISÃO DO PLANO (2026-11-04, agente `rev`,
+zai-coding-plan/glm-5.3, skill `code-review-and-quality`). Fontes: este
+plano; insumos originais do humano (D1-D4 e P-SEC1 decidida);
+`docs/README.md`; `docs/testes-por-especialidade.md`;
+`docs/adr/0008-ai-memory-bootstrap-mcp.md`; `AGENTS.md`;
+`src/opencode_config/bootstrap/ai_memory.py`;
+`tests/bootstrap/test_ai_memory_provision.py`; `build.gradle`;
+`src/test/groovy/SegurancaFixture.groovy`;
+`tests/product_tests/test_concordion_spec_infra.py`.
+
+### Achados
+
+Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
+
+- **REV-R1 — Desvio de decisão humana: P-SEC1 decidida não propagada.**
+  A decisão "aplicar `--cap-drop=ALL`, `--security-opt no-new-privileges`
+  e `--read-only` nos DOIS containers rootless" está registrada apenas na
+  seção Perguntas. Tasks 4 e 5 (description e acceptance criteria), AD-5,
+  AD-6, Regras de Produto, cenários T4.1..T4.4 e T5.1..T5.3, tabela mínima
+  da SEC-22 (SEC-R10), roteiro M1 e Checkpoint Core seguem no estado
+  pré-decisão; PA-3 ("pergunta pendente", "se for aprovado"), o "Impacto
+  nas tasks" do sec ("se P-SEC1 for aprovada") e SEC-R3/SEC-R8
+  ("dependente de decisão") contradizem a decisão tomada. Executando as
+  tasks ao pé da letra, a Construção entrega os dois containers sem as
+  restrições aprovadas pelo humano.
+  - Ação: atualizar o plano antes da Construção (eng-software): incorporar
+    as três flags aos comandos `docker run` rootless e às validações de
+    container existente (CapDrop/SecurityOpt/ReadonlyRootfs) do ai-memory e
+    do proxy; estender T4.x/T5.x, Regras de Produto (linha de hardening
+    rootless), tabela SEC-22, M1 e Checkpoint Core; reescrever PA-3 e
+    Impacto como requisito obrigatório em rootless (guardiões do modo root
+    intactos, flags somente em rootless).
+  - Severidade: **Bloqueante**.
+
+- **REV-R2 — Especialidade da `Adr0013Fixture` indecisa no plano.**
+  A Verification da Task 8 diz "suíte backend", mas a `Adr0008Fixture` roda
+  hoje na lista `seguranca` do `build.gradle` (confirmado) e a
+  Especificação do Produto exige spec executável na suíte da sua
+  especialidade; T8.3 e PA-1 remetem à escolha e a CA-4 ("Concordion
+  backend pass, incluindo a Adr0013Fixture") fica não verificável se o
+  registro for em `seguranca`, como o próprio PA-1 recomenda.
+  - Ação: definir a especialidade no plano (recomendado: `seguranca`, par
+    da 0008, conforme PA-1) e alinhar Task 8, T8.3, CA-4 e "Distribuição
+    nas suítes"; dúvida de domínio vai ao humano.
+  - Severidade: **Média**.
+
+- **REV-R3 — Contradição textual no rollback do modo root.**
+  T7.2 e CA-2 dizem que o rollback root "emite exatamente os comandos
+  atuais", mas AD-9 acrescenta inspect do `ai-memory-proxy` (tolerante à
+  ausência) que passa a ser emitido também no root; o guardião real conta
+  apenas stop == 1, rm == 1 e network rm == 1 (confirmado no teste) e
+  permanece verde.
+  - Ação: reformular T7.2/CA-2 para "não altera as contagens verificadas
+    pelos testes atuais" (ajuste textual no plano).
+  - Severidade: **Baixa**.
+
+- **REV-R4 — Ambiguidade do CA-2 sobre a extensão da fixture.**
+  CA-2 exige "diff dos testes existentes vazio" e, no mesmo parágrafo,
+  "extensão da `FakeAiMemoryRunner` apenas aditiva"; a fixture vive no
+  mesmo arquivo e hoje só responde `docker info` sem `--format` (stdout
+  vazio). Sem extensão da fixture para o formato novo, T1.3 (saída vazia
+  aborta) derruba todos os provisionamentos fake após a Task 1.
+  - Ação: esclarecer no CA-2/AD-11 que funções de teste existentes ficam
+    sem edição e que a fixture é estendida para responder `docker info
+    --format '{{json .SecurityOptions}}'` com SecurityOptions rootful por
+    padrão (extensão aditiva, não edição de teste).
+  - Severidade: **Baixa**.
+
+- **REV-R5 — Zona cinzenta no parse do `docker info`.**
+  T1.1/T1.3 não definem o tratamento de `docker info --format` retornando
+  `null` ou valor não-lista: JSON válido que não é vazio nem inválido,
+  contra o princípio do AD-1 ("nunca adivinha o modo").
+  - Ação: definir na Task 1 que SecurityOptions ausente, `null` ou
+    não-lista também aborta com erro acionável.
+  - Severidade: **Baixa**.
+
+- **REV-R6 — T7.3 condicional com condição já resolvida.**
+  T7.3 é condicional ("apenas se não houver cobertura atual"), mas não
+  existe teste atual de rollback com Docker ausente (apenas dois testes de
+  rollback, ambos com runner); o teste novo é necessário e o resumo
+  quantitativo (28 unit; 31 cenários) fica subestimado (29/32).
+  - Ação: tornar T7.3 incondicional e corrigir as contagens no resumo do
+    qa e nas Evidências.
+  - Severidade: **Baixa**.
+
+- **REV-R7 — Probe de porta não cobre a criação do proxy.**
+  Task 5: "probe de porta ocupada acontece antes de criar qualquer
+  container (semântica atual preservada)" é ambíguo. No código, o probe
+  roda somente quando o container ai-memory não existe; no desenho novo o
+  publicador da porta é o proxy. Cenário "ai-memory conforme + proxy
+  ausente + porta 49374 ocupada" não passa pelo probe e falha apenas no
+  `docker run` do proxy, com erro menos acionável.
+  - Ação: especificar na Task 5 que em rootless o probe também roda antes
+    de criar o proxy.
+  - Severidade: **Baixa**.
+
+### Itens verificados sem achado
+
+- Fidelidade a D1-D4 e ao fora de escopo: modo root intocado (AD-2, T4.5,
+  T5.4, T6.5, T7.2 como guardiões); nenhum outro componente do bootstrap
+  alterado.
+- Guardiões citados existem (8/8 em `tests/bootstrap/test_ai_memory_
+  provision.py`); contagem `+6` do teste de idempotência e contagens de
+  rollback (stop/rm/network rm) confirmadas no código.
+- ADR-0013 é a próxima numeração (última existente: 0012); supersede segue
+  a regra da Especificação do Produto (ADRs nunca deletados); regeneração
+  dos diagramas C4 prevista (regra) na Task 10; `tests/scaffold/
+  test_mapa_produto.py` referencia `adr/diagrama-c4-l1.md`.
+- `tests/product_tests/test_concordion_spec_infra.py` descobre ADRs
+  dinamicamente: o registro da `Adr0013Fixture` no `build.gradle` (Task 8)
+  é obrigatório para o guardião existente, sem edição de teste; a fixture
+  nova precisa de `executarVerificacoes()`/`getVeredito` (padrão da Task 8).
+- `SegurancaFixture.groovy` confirma o padrão `verificarSecNN` + agregado
+  (`executarVerificacoesAiMemory` com Sec01..Sec11 e Sec21): viável para a
+  SEC-22; a lista fixa do teste de tabelas (SEC-01..11 + SEC-21) não é
+  afetada pela adição de SEC-22.
+- Riscos técnicos do desenho endereçados na seção Risks (digest/gate,
+  connect pós-run, proxy órfão, migração do estado manual, bifurcação
+  root/rootless, `--user 0`, rede preexistente) e coerentes com o código
+  atual (markers de ownership, ordem `_require_docker_daemon` → rede →
+  validação → run, validação de container existente).
+- Regras do repo: `.venv/bin/pytest -m all` por task (markers ADR-0005);
+  sem `skip` (P-D); testes novos espelham `tests/bootstrap/`; Conventional
+  Commits PT-BR; README de dependências (Task 11); Concordion nas suítes
+  de especialidade; agregador `testes-produto` sem mudança justificada
+  (nenhum script da suíte muda; suíte meta não roda).
+
+### Veredicto (primeira rodada)
+
+[ ] Aprovado sem ressalvas
+[ ] Aprovado com melhorias opcionais
+[x] Bloqueado — resolver REV-R1 (propagação da P-SEC1 decidida) antes de
+    prosseguir para a Construção; REV-R2 recomendado na mesma atualização.
+
+### Correções aplicadas (eng-software, 2026-11-04)
+
+- [x] REV-R1 — CORRIGIDO: P-SEC1 propagada como requisito obrigatório no
+      novo AD-12 e remissões em AD-5/AD-6; Tasks 4/5 (comandos e
+      validações com as três flags e `Entrypoint`/`Cmd`); T4.1..T4.3,
+      T5.1..T5.3 e T5.6; Regras de Produto (linha "Hardening rootless");
+      tabela mínima da SEC-22 (SEC-R10) e Task 9/T9.1; Task 8 (A13-01
+      inclui hardening); roteiro M1; Checkpoint Core (confirmação em
+      máquina real e exceção tmpfs mínima registrável); PA-3 e "Impacto
+      nas tasks" reescritos como obrigatórios; condicionais de SEC-R3 e
+      SEC-R8 atualizadas com nota; roteiro manual do sec item 2 passou a
+      conferir CapDrop/SecurityOpt/ReadonlyRootfs nos dois containers.
+- [x] REV-R2 — CORRIGIDO: `Adr0013Fixture` definida na lista `seguranca`
+      do `build.gradle` (par da Adr0008Fixture, recomendação do qa);
+      Task 8 (description/AC/Verification), T8.3, CA-4 (backend sem a
+      fixture), CA-5 (segurança com A13-01..02) e "Distribuição nas
+      suítes" alinhados; PA-1 marcado resolvido.
+- [x] REV-R3 — CORRIGIDO: Task 7 (AC) e T7.2 reformulados para "não
+      altera as contagens verificadas pelos testes atuais (stop == 1,
+      rm == 1, network rm == 1); inspect do proxy ausente é tolerado".
+- [x] REV-R4 — CORRIGIDO: AD-11 e CA-2 esclarecem que o diff vazio vale
+      para as funções de teste existentes e que a `FakeAiMemoryRunner`
+      é estendida aditivamente para responder `docker info --format`
+      com SecurityOptions rootful por padrão.
+- [x] REV-R5 — CORRIGIDO: AD-1, Task 1 (description/AC) e T1.3 definem
+      que SecurityOptions ausente, `null`, não-lista ou saída
+      inválida/vazia aborta com erro acionável.
+- [x] REV-R6 — CORRIGIDO: T7.3 tornado incondicional; resumo
+      quantitativo e Evidências (qa) atualizados (30 unit, 33 cenários).
+- [x] REV-R7 — CORRIGIDO: Task 5 (description/AC) e novo T5.6 especificam
+      o probe de porta antes do `docker run` do proxy em rootless
+      (cenário ai-memory conforme + proxy ausente + porta ocupada).
+
+### Segunda rodada (rev, 2026-11-04)
+
+Mesma metodologia e fontes da primeira rodada; plano relido por completo
+após as correções; código, `build.gradle` e suítes reconfirmados sem
+mudança desde a primeira rodada. Verificação ponto a ponto:
+
+- [x] REV-R1 — correção efetiva (não apenas marcação): AD-12 novo
+      consolida as três flags nos dois containers rootless, a validação
+      de existente (`CapDrop == ["ALL"]`, `SecurityOpt` com
+      `no-new-privileges`, `ReadonlyRootfs == true`) e a exceção tmpfs
+      com registro; AD-5/AD-6 remetem ao AD-12; Tasks 4/5 trazem as
+      flags nos comandos, validações e critérios; T4.1..T4.3 e
+      T5.1..T5.3 assinalam hardening; T5.6 cobre o probe; linha
+      "Hardening rootless" nas Regras de Produto; SEC-22 (Task 9/T9.1/
+      SEC-R10) inclui hardening; M1 e Checkpoint Core verificam em
+      máquina real; PA-3 e "Impacto nas tasks" obrigatórios; SEC-R3 e
+      SEC-R8 com nota de atualização; roteiro manual do sec (item 2)
+      inspeciona os DOIS containers. Nenhum condicional de P-SEC1 restou
+      no corpo do plano.
+- [x] REV-R2 — efetiva: `seguranca` definida na Task 8
+      (description/AC/Verification), T8.3, CA-4 (backend explicitamente
+      sem a fixture), CA-5 (A13-01..02 na segurança), PA-1 resolvido e
+      "Distribuição nas suítes" coerentes entre si.
+- [x] REV-R3 — efetiva: Task 7 (AC) e T7.2 reformulados para "não altera
+      as contagens verificadas pelos testes atuais" com inspect do proxy
+      tolerado sem stop/rm adicionais.
+- [x] REV-R4 — efetiva: CA-2 restringe o diff vazio às funções de teste
+      e AD-11 define a extensão aditiva da fixture (formato novo com
+      SecurityOptions rootful por padrão).
+- [x] REV-R5 — efetiva: AD-1, Task 1 (description/AC) e T1.3 cobrem
+      SecurityOptions ausente, `null`, não-lista, inválido e vazio.
+- [x] REV-R6 — efetiva: T7.3 incondicional; contagens recontadas e
+      consistentes (30 unit = 4+1+6+4+6+4+2+2+1; +3 Concordion = 33;
+      7 guardiões; 8 roteiros manuais) no resumo e nas Evidências (qa).
+- [x] REV-R7 — efetiva: Task 5 (description/AC) e T5.6 especificam o
+      probe antes do `docker run` do proxy em rootless.
+
+Achado desta rodada:
+
+- **REV-R8 — Opcionalidade do `--user` do proxy não refletida na Regra
+  de Produto nem na validação.** A linha "Usuário do container" manda
+  "proxy sem `--user`" sem exceção correspondente, mas o AD-12 e a
+  P-SEC1 decidida autorizam `--user 65534:65534` "a critério técnico do
+  executor, com a escolha registrada em Registros de trabalho": executor
+  que aplicar a opção viola formalmente a tabela. A validação de proxy
+  existente (Task 5/T5.2) tampouco define o `Config.User` esperado, de
+  modo que a escolha do executor não é verificada em container já
+  criado.
+  - Ação: eng-software alinha a linha "Usuário do container" (exceção
+    registrando a opcionalidade do AD-12) e define na Task 5 se a
+    validação exige `Config.User` (fixo ou aceitando as duas opções);
+    escolha efetiva registrada em Registros de trabalho na Construção.
+  - Severidade: **Baixa**.
+
+### Veredicto (segunda rodada)
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com melhorias opcionais — REV-R1..R7 efetivamente
+    corrigidos; REV-R8 (Baixa) pode ser ajustado no início da
+    Construção, sem bloquear o avanço.
+
+### Correção REV-R8 aplicada (eng-software, Construção, 2026-11-04)
+
+- [x] REV-R8 — resolvido: escolha técnica registrada (proxy criado sem
+      `--user`, padrão da imagem, postura aceita na SEC-R1; validação
+      do proxy existente exige `Config.User` ausente ou vazio).
+      Alinhados AD-12, linha "Usuário do container" das Regras de
+      Produto, Task 5 (descrição) e cenários T5.2/T5.3. Registro em
+      Registros de trabalho.
+
+## Evidências de Testes — PLANEJAMENTO
+
+### Evidências (sec) — análise e correção
+- [x] Requisitos analisados: 10 achados (SEC-R1..R10); 1 bloqueante
+      (gate da Task 2), 2 médios (SEC-R2, SEC-R8), 7 baixos
+- [ ] Correções aplicadas: 0 (fase de planejamento; sem código)
+
+### Evidências (qa)
+- [x] Plano de testes: 33 cenários automatizados novos planejados (30 unit
+      pytest + 3 asserções Concordion; T7.3 incondicional e T5.6 novo
+      incluídos — REV-R6/R7), 7 guardiões existentes e roteiros
+      manuais M1..M8 (M3 delegado ao roteiro do sec), na seção
+      "Plano de Testes (qa)" deste plano
+- [ ] Testes executados: 0 nesta fase (planejamento não executa suítes)
+- [ ] Cobertura: não medida nesta fase; delta verificado na execução final
+- [ ] Cenários não cobertos: modo root real do Docker (máquina só tem
+      rootless; garantido por guardiões unit — premissa P-E / PA-2)
+
+## Evidências de Testes — REVISÃO DO PLANO
+
+### Evidências (rev)
+- [x] Artefato lido: `plan/2026-11-04-ai-memory-rootless-sidecar.md`
+      (completo, 975 linhas na leitura)
+- [x] Plano ou insumos originais recebidos consultados: sim (D1-D4 e
+      P-SEC1 decidida do briefing; `docs/README.md`;
+      `docs/testes-por-especialidade.md`; ADR-0008; `AGENTS.md`;
+      `src/opencode_config/bootstrap/ai_memory.py`)
+- [x] Checklist integrativo: 10 dimensões verificadas (consistência interna
+      ADs × tasks × sec × qa; fidelidade D1-D4 e fora de escopo; cobertura
+      de testes por evolução funcional; docs × Especificação do Produto;
+      aderência ao código real; riscos técnicos; regras do repo; critérios
+      de aceite verificáveis; contradições/lacunas; escopo total)
+- [x] Achados encontrados: 7 total, 1 bloqueante, 1 médio, 5 baixos
+- [x] Verificações pontuais: guardiões e contagens em
+      `tests/bootstrap/test_ai_memory_provision.py` (`+6`, stop/rm/network
+      rm); `specialtyFixtures` do `build.gradle` (Adr0008Fixture em
+      `seguranca`); parâmetro dinâmico de ADRs em
+      `tests/product_tests/test_concordion_spec_infra.py`; agregado da
+      `SegurancaFixture.groovy`; numeração de ADRs (última: 0012);
+      inexistência de teste de rollback sem Docker (T7.3); menção das
+      flags de hardening restrita à seção Perguntas
+
+### Evidências (rev — segunda rodada)
+- [x] Artefato relido por completo:
+      `plan/2026-11-04-ai-memory-rootless-sidecar.md` (1272 linhas,
+      pós-correções)
+- [x] Insumos originais reconsultados: sim (D1-D4 e P-SEC1 decidida;
+      fontes da primeira rodada)
+- [x] Checklist integrativo reaplicado: 10 dimensões, com foco na
+      verificação das correções REV-R1..R7 e em inconsistências novas
+      (contagens, dependências, condicionais remanescentes)
+- [x] Achados desta rodada: 1 (Baixa) — REV-R8; R1..R7 verificados
+      efetivos
+- [x] Verificações pontuais: contagem 30 unit/33 cenários conferida
+      cenário a cenário; ausência de condicionais de P-SEC1 no corpo do
+      plano (busca textual); `build.gradle` ainda sem `Adr0013Fixture`
+      (registro é tarefa da Construção, Task 8); largura de linhas (1
+      violação em registro do devflow ajustada mecanicamente)
+
+## Registros de trabalho
+
+| Data | Fase | Executor | Modelo | Ação |
+|------|------|----------|--------|------|
+| 2026-11-04 | Inicialização | curador-produto | inherit | Diretrizes: ADEQUADO (ses_e57a04e9cffearP0OCp29dyx3s) |
+| 2026-11-04 | Inicialização | devflow | zai-coding-plan/glm-5.3 | Escopo confirmado pelo humano; criação deste plano |
+| 2026-11-04 | Revisão do Plano | devflow | zai-coding-plan/glm-5.3 | Roteou REV-R1..R7 ao eng-software |
+| 2026-11-04 | PLANEJAMENTO | eng-software | zai-coding-plan/glm-5.3 | AD-1..AD-11, tasks, riscos e open questions |
+| 2026-11-04 | PLANEJAMENTO | qa | zai-coding-plan/glm-5.3 | Plano de testes: 31 novos + 8 manuais; PA-1..PA-3 |
+| 2026-11-04 | PLANEJAMENTO | sec | zai-coding-plan/glm-5.3 | Segurança SEC-R1..R10; roteiro manual; P-SEC1 pendente |
+| 2026-11-04 | REVISÃO DO PLANO | rev | zai-coding-plan/glm-5.3 | Revisão: 7 achados (REV-R1..R7); veredicto bloqueado |
+| 2026-11-04 | REVISÃO DO PLANO | eng-software | zai-coding-plan/glm-5.3 | Correções REV-R1..R7 (ver seção do rev) |
+| 2026-11-04 | REVISÃO DO PLANO | devflow | zai-coding-plan/glm-5.3 | 2ª revisão: rev (ses_e573f1c16ffeWjILDd0ZtP7ebV) |
+| 2026-11-04 | REVISÃO DO PLANO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: R1..R7 corrigidos; REV-R8 (baixo) |
+| 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Unidade: Construção, instância nova por troca de modelo; handoff: plano aprovado com REV-R1..R8; REV-R8 resolvido (proxy sem `--user`; validação exige `Config.User` ausente/vazio) |
+
+## Histórico
+
+- 2026-11-04: plano criado com escopo, verificação das diretrizes, decisões
+  D1 a D4 e contexto técnico.
+- 2026-11-04: fase PLANEJAMENTO concluída pelo eng-software. Decisões-chave:
+  sidecar `alpine/socat` pinado por digest com gate humano (Task 2); sidecar
+  e `--user 0` somente em rootless (root inalterado); rede dedicada
+  `ai-memory-publish` não internal; endpoint volta à URL canônica; rollback
+  remove proxy e redes; ADR-0013 supersede a 0008; testes estendem por
+  adição sem editar asserções existentes.
+- 2026-11-04: análise de segurança do sec: 10 achados (SEC-R1..R10) com
+  impacto nas tasks 2, 5, 8, 9 e Checkpoint Core; roteiro manual gravado;
+  P-SEC1 (hardening aditivo dos containers rootless) pendente de decisão
+  humana.
+- 2026-11-04: plano de testes (qa) persistido na seção "Plano de Testes
+  (qa)". Novos testes concentrados em
+  `tests/bootstrap/test_ai_memory_provision.py` (unit, fake rootless)
+  mais fixtures Concordion A13-01/A13-02 e SEC-22; nenhum teste existente
+  editado (AD-11); suítes de especialidade e agregador `testes-produto`
+  sem mudança neste ciclo; roteiro manual de segurança delegado ao sec
+  (M3); pontos de atenção PA-1 (especialidade da Adr0013Fixture), PA-2
+  (modo root real) e PA-3 (dependência de P-SEC1).
+- 2026-11-04: revisão do plano (rev): 7 achados (REV-R1..R7). Bloqueante
+  REV-R1: P-SEC1 decidida pelo humano (três restrições de hardening nos
+  dois containers rootless) não propagada para tasks 4/5, ADs, Regras de
+  Produto, cenários T4/T5, SEC-22, M1 e Checkpoint Core; PA-3 e Impacto
+  seguem condicionais. Média REV-R2: especialidade da Adr0013Fixture
+  indecisa entre Task 8 (backend) e PA-1/CA-4 (seguranca). Veredicto:
+  bloqueado até a atualização do plano.
+- 2026-11-04: devflow routeou os achados REV-R1..R7 ao eng-software,
+  reutilizando a sessão de planejamento
+  (ses_e579b8dc4ffeWWXu7bG8wQLiF3) para propagar a P-SEC1 decidida e
+  corrigir os demais achados; segunda revisão automática do rev agendada
+  após o bloqueante corrigido.
+- 2026-11-04: correções REV-R1..R7 aplicadas pelo eng-software (seção
+  "Correções aplicadas" da revisão). Destaques: novo AD-12 consolida o
+  hardening rootless obrigatório (P-SEC1) com exceção tmpfs mínima
+  registrável no Checkpoint Core; Adr0013Fixture fixada na lista
+  `seguranca`; T7.3 incondicional e T5.6 novo (contagens: 30 unit, 33
+  cenários). Plano pronto para a segunda revisão automática do rev.
+- 2026-11-04: segunda rodada da revisão do plano (rev): REV-R1..R7
+  verificados como efetivamente corrigidos (P-SEC1 propagada como AD-12
+  obrigatório em tasks/ADs/Regras de Produto/cenários/SEC-22/M1/
+  Checkpoint Core; Adr0013Fixture fixada em `seguranca`; T7.3
+  incondicional e T5.6 novo, contagens 30 unit/33 cenários confirmadas).
+  Um achado remanescente (REV-R8, Baixa): a Regra de Produto "proxy sem
+  `--user`" contradiz a opcionalidade `65534:65534` do AD-12/P-SEC1 e a
+  validação do proxy não define `Config.User` esperado. Veredicto:
+  aprovado com melhorias opcionais. Ajuste mecânico: registro do devflow
+  compactado para respeitar o limite de 120 colunas.
