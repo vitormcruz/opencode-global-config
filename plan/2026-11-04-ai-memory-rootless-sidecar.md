@@ -1525,7 +1525,7 @@ Achado desta rodada:
 | 2026-11-04 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 parada no gate do pin |
 | 2026-11-05 | CONSTRUÇÃO | sec | zai-coding-plan/glm-5.3 | Revisão SEC-R1: APTA (RV-1..RV-3 baixos); aguarda humano |
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Gate da Task 2 aprovado: pin do `alpine/socat` liberado |
-| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907); Construção retomada após o gate |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 3 concluída (c057bd95) |
 
 ## Histórico
