@@ -56,6 +56,19 @@ class FakeAiMemoryRunner:
         self.container_available = False
         self.container_running = False
         self.container_host_policy = False
+        self.container_port_bindings: dict[str, object] = {
+            "49374/tcp": [
+                {
+                    "HostIp": "127.0.0.1",
+                    "HostPort": "49374",
+                }
+            ]
+        }
+        self.container_user: str | None = None
+        self.container_cap_drop: list[str] | None = None
+        self.container_security_opt: list[str] | None = None
+        self.container_readonly_rootfs: bool | None = None
+        self.container_labels: dict[str, str] | None = None
         self.health_statuses = ["healthy"]
         self.health_status: str | None = None
         self.container_starts = True
@@ -147,6 +160,22 @@ class FakeAiMemoryRunner:
             self.container_available = True
             self.container_running = self.container_starts
             self.container_host_policy = True
+            if "--publish" not in docker_arguments:
+                self.container_port_bindings = {}
+            user_flag = _run_flag_value(docker_arguments, "--user")
+            if user_flag is not None:
+                self.container_user = user_flag
+            cap_drop_flag = _run_flag_value(docker_arguments, "--cap-drop")
+            if cap_drop_flag is not None:
+                self.container_cap_drop = [cap_drop_flag]
+            security_opt_flag = _run_flag_value(docker_arguments, "--security-opt")
+            if security_opt_flag is not None:
+                self.container_security_opt = [security_opt_flag]
+            if "--read-only" in docker_arguments:
+                self.container_readonly_rootfs = True
+            run_labels = _run_labels(docker_arguments)
+            if run_labels:
+                self.container_labels = run_labels
             if "ai-memory" not in self.network_container_names:
                 self.network_container_names.append("ai-memory")
             return self._result(arguments, 0)
@@ -187,21 +216,36 @@ class FakeAiMemoryRunner:
         if not self.container_available:
             return self._result(arguments, 1, "container not found")
         source = str(self.home / ".local" / "share" / "ai-memory")
-        inspected = {
-            "Config": {
-                "Image": self.container_image,
-                "Labels": (
-                    {"opencode-config.ai-memory-host-policy": "bridge-ip"}
-                    if self.container_host_policy
-                    else {}
-                ),
-                "Healthcheck": {
-                    "Interval": 30_000_000_000,
-                    "Timeout": 5_000_000_000,
-                    "StartPeriod": 5_000_000_000,
-                    "Retries": 3,
-                },
+        if self.container_labels is not None:
+            labels = self.container_labels
+        elif self.container_host_policy:
+            labels = {"opencode-config.ai-memory-host-policy": "bridge-ip"}
+        else:
+            labels = {}
+        configuration: dict[str, object] = {
+            "Image": self.container_image,
+            "Labels": labels,
+            "Healthcheck": {
+                "Interval": 30_000_000_000,
+                "Timeout": 5_000_000_000,
+                "StartPeriod": 5_000_000_000,
+                "Retries": 3,
             },
+        }
+        if self.container_user is not None:
+            configuration["User"] = self.container_user
+        host_config: dict[str, object] = {
+            "NetworkMode": ai_memory.AI_MEMORY_NETWORK,
+            "PortBindings": self.container_port_bindings,
+        }
+        if self.container_cap_drop is not None:
+            host_config["CapDrop"] = self.container_cap_drop
+        if self.container_security_opt is not None:
+            host_config["SecurityOpt"] = self.container_security_opt
+        if self.container_readonly_rootfs is not None:
+            host_config["ReadonlyRootfs"] = self.container_readonly_rootfs
+        inspected = {
+            "Config": configuration,
             "State": {
                 "Running": self.container_running,
                 "Health": {
@@ -210,17 +254,7 @@ class FakeAiMemoryRunner:
                     else self.health_status or "healthy"
                 },
             },
-            "HostConfig": {
-                "NetworkMode": ai_memory.AI_MEMORY_NETWORK,
-                "PortBindings": {
-                    "49374/tcp": [
-                        {
-                            "HostIp": "127.0.0.1",
-                            "HostPort": "49374",
-                        }
-                    ]
-                },
-            },
+            "HostConfig": host_config,
             "Mounts": [
                 {
                     "Type": "bind",
@@ -240,6 +274,26 @@ class FakeAiMemoryRunner:
             },
         }
         return self._result(arguments, 0, json.dumps(inspected))
+
+
+def _run_flag_value(arguments: tuple[str, ...], flag: str) -> str | None:
+    if flag not in arguments:
+        return None
+    index = arguments.index(flag)
+    if index + 1 >= len(arguments):
+        return None
+    return arguments[index + 1]
+
+
+def _run_labels(arguments: tuple[str, ...]) -> dict[str, str]:
+    labels: dict[str, str] = {}
+    for index, argument in enumerate(arguments):
+        if argument != "--label" or index + 1 >= len(arguments):
+            continue
+        key, separator, value = arguments[index + 1].partition("=")
+        if separator:
+            labels[key] = value
+    return labels
 
 
 @pytest.fixture(autouse=True)
@@ -1144,6 +1198,185 @@ def test_ai_memory_accepts_proxy_container_on_internal_network(
     assert not any(
         "compartilhada" in command_text
         for command_text in (" ".join(command) for command in runner.commands)
+    )
+
+
+def _configure_rootless_compliant_container(runner: FakeAiMemoryRunner) -> None:
+    runner.network_available = True
+    runner.container_available = True
+    runner.container_running = True
+    runner.container_port_bindings = {}
+    runner.container_user = "0"
+    runner.container_labels = {
+        "opencode-config.ai-memory": "managed",
+        "opencode-config.ai-memory-host-policy": "sidecar",
+    }
+    runner.container_cap_drop = ["ALL"]
+    runner.container_security_opt = ["no-new-privileges"]
+    runner.container_readonly_rootfs = True
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_run_uses_user_zero_sidecar_label_and_hardening(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    run_commands = [command for command in runner.commands if command[1:2] == ("run",)]
+    assert len(run_commands) == 1
+    docker_run = run_commands[0]
+    assert "--publish" not in docker_run
+    assert "--user" in docker_run
+    assert docker_run[docker_run.index("--user") + 1] == "0"
+    assert "--cap-drop" in docker_run
+    assert docker_run[docker_run.index("--cap-drop") + 1] == "ALL"
+    assert "--security-opt" in docker_run
+    assert (
+        docker_run[docker_run.index("--security-opt") + 1] == "no-new-privileges"
+    )
+    assert "--read-only" in docker_run
+    assert f"{ai_memory.AI_MEMORY_HOST_POLICY_LABEL}=sidecar" in docker_run
+    assert f"{ai_memory.AI_MEMORY_HOST_POLICY_LABEL}=bridge-ip" not in docker_run
+    assert ai_memory.AI_MEMORY_NETWORK in docker_run
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_adopts_compliant_existing_container(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    _configure_rootless_compliant_container(runner)
+    runner.container_running = False
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    assert any(
+        command[1:3] == ("start", ai_memory.AI_MEMORY_DATA_NAME)
+        for command in runner.commands
+    )
+    assert not any(command[1:2] == ("run",) for command in runner.commands)
+    assert runner.container_available
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "divergence",
+    [
+        {"container_user": "65534"},
+        {"container_user": None},
+        {"container_cap_drop": None},
+        {"container_cap_drop": ["NET_BIND_SERVICE"]},
+        {"container_security_opt": None},
+        {"container_security_opt": ["seccomp=unconfined"]},
+        {"container_readonly_rootfs": False},
+        {"container_labels": {}},
+    ],
+)
+def test_ai_memory_refuses_rootless_container_without_required_hardening(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    divergence: dict[str, object],
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    _configure_rootless_compliant_container(runner)
+    for attribute, value in divergence.items():
+        setattr(runner, attribute, value)
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "rollback" in result.message.lower()
+    assert "reexecute" in result.message.lower()
+    assert runner.container_available
+    assert not any(
+        command[1:2] in (("stop",), ("rm",)) for command in runner.commands
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_refuses_legacy_manual_container_in_rootless_mode(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    runner.network_available = True
+    runner.container_available = True
+    runner.container_running = True
+    runner.container_host_policy = True
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "rollback" in result.message.lower()
+    assert "reexecute" in result.message.lower()
+    assert runner.container_available
+    assert not any(
+        command[1:2] in (("stop",), ("rm",)) for command in runner.commands
     )
 
 

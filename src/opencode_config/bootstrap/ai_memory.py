@@ -106,6 +106,15 @@ _SECURITY_OPTIONS_INVALID_MESSAGE = (
     "verifique a instalação do Docker em user-space e reexecute o "
     "bootstrap."
 )
+_ROOTLESS_CONTAINER_MISMATCH_MESSAGE = (
+    "O container ai-memory existente não atende ao modo rootless: são "
+    "exigidos ausência de publicação de portas, usuário 0, label "
+    f"{AI_MEMORY_HOST_POLICY_LABEL}=sidecar, volume único /data, rede "
+    f"{AI_MEMORY_NETWORK} internal e hardening (--cap-drop=ALL, "
+    "no-new-privileges, --read-only). Preserve os dados em "
+    "~/.local/share/ai-memory, execute o rollback do ai-memory e "
+    "reexecute o bootstrap para recriar o container conforme."
+)
 _DOWNLOAD_IDLE_TIMEOUT_SECONDS = 30
 _HTTP_PROBE_TIMEOUT_SECONDS = 1
 _NANOSECONDS_PER_SECOND = 1_000_000_000
@@ -198,13 +207,14 @@ def provision_ai_memory(
                 context,
                 execute,
                 stream,
+                rootless,
             )
 
         _secure_data_directory(data_directory, context.environment)
         _ensure_wrappers(context, fetcher)
         if container is None:
             _ensure_image(docker, context, execute, stream)
-            _run_server(docker, data_directory, context, execute, stream)
+            _run_server(docker, data_directory, context, execute, stream, rootless)
         else:
             state = container.get("State", {})
             if isinstance(state, dict) and not state.get("Running"):
@@ -664,6 +674,34 @@ def _inspect_container(
     return result
 
 
+def _container_matches_rootless_policy(
+    configuration: object,
+    host_config: object,
+    bindings: object,
+    network_mode: object,
+    has_data_mount: bool,
+) -> bool:
+    if not isinstance(configuration, dict) or not isinstance(host_config, dict):
+        return False
+    labels = configuration.get("Labels")
+    security_opt = host_config.get("SecurityOpt")
+    return (
+        not bindings
+        and network_mode == AI_MEMORY_NETWORK
+        and has_data_mount
+        and configuration.get("User") == "0"
+        and isinstance(labels, dict)
+        and labels.get(AI_MEMORY_HOST_POLICY_LABEL) == "sidecar"
+        and host_config.get("CapDrop") == ["ALL"]
+        and isinstance(security_opt, list)
+        and any(
+            isinstance(item, str) and item.startswith("no-new-privileges")
+            for item in security_opt
+        )
+        and host_config.get("ReadonlyRootfs") is True
+    )
+
+
 def _validate_existing_container(
     container: dict[str, object],
     data_directory: Path,
@@ -671,6 +709,7 @@ def _validate_existing_container(
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
+    rootless: bool,
 ) -> None:
     configuration = container.get("Config", {})
     host_config = container.get("HostConfig", {})
@@ -715,25 +754,35 @@ def _validate_existing_container(
         host_config.get("NetworkMode") if isinstance(host_config, dict) else None
     )
 
-    if not (
-        has_loopback_binding and has_data_mount and network_mode == AI_MEMORY_NETWORK
-    ):
-        raise AiMemoryProvisionError(
-            "O container ai-memory existente não atende ao bind loopback, "
-            "volume ou rede internal exigidos. Preserve os dados, faça backup "
-            "do container e siga o caminho de upgrade documentado antes de reexecutar."
-        )
+    if rootless:
+        if not _container_matches_rootless_policy(
+            configuration,
+            host_config,
+            bindings,
+            network_mode,
+            has_data_mount,
+        ):
+            raise AiMemoryProvisionError(_ROOTLESS_CONTAINER_MISMATCH_MESSAGE)
+    else:
+        if not (
+            has_loopback_binding and has_data_mount and network_mode == AI_MEMORY_NETWORK
+        ):
+            raise AiMemoryProvisionError(
+                "O container ai-memory existente não atende ao bind loopback, "
+                "volume ou rede internal exigidos. Preserve os dados, faça backup "
+                "do container e siga o caminho de upgrade documentado antes de reexecutar."
+            )
 
-    labels = configuration.get("Labels")
-    if (
-        not isinstance(labels, dict)
-        or labels.get(AI_MEMORY_HOST_POLICY_LABEL) != "bridge-ip"
-    ):
-        raise AiMemoryProvisionError(
-            "O container ai-memory existente não tem a política de Host da bridge. "
-            "Preserve o volume; execute o rollback do ai-memory e reexecute o bootstrap "
-            "para recriar o container com a allowlist restrita."
-        )
+        labels = configuration.get("Labels")
+        if (
+            not isinstance(labels, dict)
+            or labels.get(AI_MEMORY_HOST_POLICY_LABEL) != "bridge-ip"
+        ):
+            raise AiMemoryProvisionError(
+                "O container ai-memory existente não tem a política de Host da bridge. "
+                "Preserve o volume; execute o rollback do ai-memory e reexecute o bootstrap "
+                "para recriar o container com a allowlist restrita."
+            )
 
     network = _execute(
         [docker, "network", "inspect", "--format", "{{.Internal}}", AI_MEMORY_NETWORK],
@@ -775,7 +824,9 @@ def _run_server(
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
+    rootless: bool,
 ) -> None:
+    host_policy_value = "sidecar" if rootless else "bridge-ip"
     command = [
         docker,
         "run",
@@ -784,8 +835,23 @@ def _run_server(
         AI_MEMORY_DATA_NAME,
         "--restart",
         "unless-stopped",
-        "--publish",
-        f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT}:{AI_MEMORY_PORT}",
+    ]
+    if rootless:
+        command += [
+            "--user",
+            "0",
+            "--cap-drop",
+            "ALL",
+            "--security-opt",
+            "no-new-privileges",
+            "--read-only",
+        ]
+    else:
+        command += [
+            "--publish",
+            f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT}:{AI_MEMORY_PORT}",
+        ]
+    command += [
         "--network",
         AI_MEMORY_NETWORK,
         "--volume",
@@ -793,7 +859,7 @@ def _run_server(
         "--label",
         "opencode-config.ai-memory=managed",
         "--label",
-        f"{AI_MEMORY_HOST_POLICY_LABEL}=bridge-ip",
+        f"{AI_MEMORY_HOST_POLICY_LABEL}={host_policy_value}",
         "--entrypoint",
         "/bin/sh",
         AI_MEMORY_IMAGE,
