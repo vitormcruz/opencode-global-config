@@ -299,7 +299,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py`.
     - **Estimated scope:** M
 
-- [ ] **Task 5: Container proxy sidecar**
+- [x] **Task 5: Container proxy sidecar**
     - **Description:** `_ensure_proxy` (somente rootless): validar proxy
       existente (imagem pinada, PortBindings exatamente
       `127.0.0.1:49374:49374`, NetworkMode `ai-memory-publish`,
@@ -319,19 +319,19 @@ Conventional Commits em PT-BR; commits atômicos por task.
       aborta antes do `docker run`, com a mensagem acionável atual).
       Verificar Running após criar.
     - **Acceptance criteria:**
-        - [ ] Proxy criado com publicação apenas em loopback, nas duas
+        - [x] Proxy criado com publicação apenas em loopback, nas duas
               redes (ordem: publish primeiro, connect depois) e com as
               três flags de hardening do AD-12.
-        - [ ] Proxy ausente é criado; proxy conforme (incluindo
+        - [x] Proxy ausente é criado; proxy conforme (incluindo
               hardening e `Entrypoint`/`Cmd`) é reutilizado sem recriar
               (idempotente, sem pull adicional).
-        - [ ] Proxy divergente (imagem, publish fora do loopback, rede
+        - [x] Proxy divergente (imagem, publish fora do loopback, rede
               errada, mount, privileged, comando alterado, hardening
               ausente) → erro acionável orientando rollback; container
               não é destruído.
-        - [ ] Em rootless, porta `127.0.0.1:49374` ocupada com proxy
+        - [x] Em rootless, porta `127.0.0.1:49374` ocupada com proxy
               ausente aborta antes do `docker run` do proxy.
-        - [ ] Nada disto executa em modo root.
+        - [x] Nada disto executa em modo root.
     - **Verification:** alvo `-k ai_memory`; suíte completa.
     - **Dependencies:** Tasks 1, 2, 3
     - **Files likely touched:** `src/opencode_config/bootstrap/ai_memory.py`,
@@ -1524,6 +1524,40 @@ Achado desta rodada:
 - [x] Regressão incremental: sim
 - [x] Commit: 0d941995
 
+### Evidências (eng-software) — Task 5 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 6 funções do plano (20 casos) + 1 de verificação
+      Running: T5.1 criação (loopback, duas redes na ordem run→connect,
+      hardening, sem volume/privileged/user), T5.2 reutilização
+      idempotente (pull estável 2, sem run/pull na segunda execução),
+      T5.3 rejeição parametrizada de 14 divergências (imagem, publish
+      fora do loopback/ausente, rede errada, sem internal, mount,
+      privileged, user, label, Cmd, Entrypoint, CapDrop, SecurityOpt,
+      ReadonlyRootfs; SEC-R2), T5.4 root sem comandos de proxy
+      (guardião, já verde no RED por ser propriedade negativa),
+      T5.5 pulls pelo digest pinado (nenhuma tag flutuante), T5.6 porta
+      ocupada aborta antes do run do proxy (REV-R7), T5.7 proxy parado
+      na reutilização aborta acionavelmente; RED: 19 failed, 1 passed
+      (T5.4 guardião)
+- [x] Testes totais: alvo `tests/bootstrap/test_ai_memory_provision.py`
+      77 executados, 77 passaram (GREEN)
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH via `fnm env` →
+      1118 passed, 1 skipped (plataforma), 7 failed = mesmas falhas de
+      ambiente do baseline (nenhuma nova)
+- [x] Mudança de spec propagada (tests-as-spec, regra 4): T1.4
+      (`rootless_second_run...`) pull_count 1 → 2, pois a Task 5
+      aprovada introduz o pull do proxy por `_ensure_image`; a intenção
+      do teste (segunda execução sem pull novo) permanece intacta.
+      T4.1/T4.2 (testes da própria Construção) passam a filtrar o run
+      do ai-memory, pois o fluxo passa a emitir também o run do proxy.
+- [x] Fixture estendida de forma aditiva: estado próprio do proxy
+      (imagem, bindings, user, hardening, labels, Entrypoint/Cmd,
+      mounts, privileged, rede internal), handlers de image inspect/pull
+      por referência, run por `--name`, `network connect` e inspect
+      completo por nome
+- [x] Regressão incremental: sim
+- [x] Commit: aa7c5f7e
+
 ### Evidências (sec) — revisão SEC-R1 (2026-11-05)
 - [x] Roteiro manual (SEC-R1): 7 itens, 7 atendidos (CVE check manual
       por fontes oficiais; scanner local ausente — limitação RV-2)
@@ -1552,6 +1586,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 2 concluída (84d8d907) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 3 concluída (c057bd95) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 4 concluída (0d941995) |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 5 concluída (aa7c5f7e) |
 
 ## Histórico
 
@@ -1650,3 +1685,10 @@ Achado desta rodada:
    política completa e rejeita divergência com rollback + reexecução sem
    destruir o container; modo root preservado byte a byte; fixture do
    fake agora reflete as flags do `run` no inspect, como o Docker real.
+- 2026-11-05: Task 5 concluída e commitada (aa7c5f7e): proxy sidecar
+   `ai-memory-proxy` gerenciado só em rootless, com validação completa
+   do existente (SEC-R2 inclui Entrypoint/Cmd do repasse socat) ou
+   criação + connect na ordem run→connect; pull do proxy pelo digest
+   pinado; probe de porta antecipado em rootless (REV-R7); modo root sem
+   nenhum comando de proxy. Alteração de spec registrada: T1.4
+   pull_count 1→2 (pull do proxy aprovado nesta task).
