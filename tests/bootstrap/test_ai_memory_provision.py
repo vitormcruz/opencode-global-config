@@ -50,6 +50,9 @@ class FakeAiMemoryRunner:
         self.image_available = False
         self.network_available = False
         self.network_container_names: list[str] = []
+        self.publish_network_available = False
+        self.publish_network_internal = "false"
+        self.publish_network_container_names: list[str] = []
         self.container_available = False
         self.container_running = False
         self.container_host_policy = False
@@ -86,23 +89,36 @@ class FakeAiMemoryRunner:
         if docker_arguments[:2] == ("image", "inspect"):
             return self._result(arguments, 0 if self.image_available else 1)
         if docker_arguments[:2] == ("network", "inspect"):
+            if (
+                len(docker_arguments) > 4
+                and docker_arguments[4] == "ai-memory-publish"
+            ):
+                available = self.publish_network_available
+                internal_flag = self.publish_network_internal
+                container_names = self.publish_network_container_names
+            else:
+                available = self.network_available
+                internal_flag = "true"
+                container_names = self.network_container_names
             network_containers = {
                 str(index): {"Name": name}
-                for index, name in enumerate(self.network_container_names)
+                for index, name in enumerate(container_names)
             }
-            inspect = (
-                f"true|{json.dumps(network_containers)}"
-                if len(docker_arguments) > 3
+            combined_format = (
+                len(docker_arguments) > 3
                 and docker_arguments[3] == "{{.Internal}}|{{json .Containers}}"
-                else "true"
             )
-            return self._result(
-                arguments,
-                0 if self.network_available else 1,
-                inspect,
+            inspect = (
+                f"{internal_flag}|{json.dumps(network_containers)}"
+                if combined_format
+                else internal_flag
             )
+            return self._result(arguments, 0 if available else 1, inspect)
         if docker_arguments[:2] == ("network", "create"):
-            self.network_available = True
+            if "ai-memory-publish" in docker_arguments:
+                self.publish_network_available = True
+            else:
+                self.network_available = True
             return self._result(arguments, 0)
         if docker_arguments[:1] == ("pull",):
             self.image_available = True
@@ -932,6 +948,202 @@ def test_ai_memory_rootless_second_run_does_not_download_or_pull_again(
     assert not any(command[1:2] == ("run",) for command in second_run_commands)
     assert not any(
         command[1:3] == ("network", "create") for command in second_run_commands
+    )
+
+
+_ROOTLESS_SECURITY_OPTIONS_JSON = (
+    '["name=rootless", "name=seccomp,profile=builtin"]'
+)
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_creates_publish_network_with_marker(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+    marker = (
+        context.paths.data_dir
+        / "ai-memory"
+        / ai_memory.AI_MEMORY_PUBLISH_NETWORK_MARKER
+    )
+
+    def fetcher(_url: str, destination: Path) -> None:
+        destination.write_bytes(wrapper_bytes)
+
+    first = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        output=StringIO(),
+    )
+    command_count = len(runner.commands)
+    second = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        output=StringIO(),
+    )
+    creates_after_first = [
+        command
+        for command in runner.commands[command_count:]
+        if command[1:3] == ("network", "create")
+    ]
+
+    assert first.provisioned and second.provisioned
+    create_commands = [
+        command
+        for command in runner.commands
+        if command[1:3] == ("network", "create")
+        and ai_memory.AI_MEMORY_PUBLISH_NETWORK in command
+    ]
+    assert len(create_commands) == 1
+    assert "--internal" not in create_commands[0]
+    assert marker.is_file()
+    assert creates_after_first == []
+
+
+@pytest.mark.unit
+def test_ai_memory_publish_network_marker_requires_bootstrap_creation(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    runner.publish_network_available = True
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+    marker = (
+        context.paths.data_dir
+        / "ai-memory"
+        / ai_memory.AI_MEMORY_PUBLISH_NETWORK_MARKER
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    assert not marker.is_file()
+
+
+@pytest.mark.unit
+def test_ai_memory_refuses_publish_network_with_internal_isolation(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    runner.publish_network_available = True
+    runner.publish_network_internal = "true"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert ai_memory.AI_MEMORY_PUBLISH_NETWORK in result.message
+    assert "reexecute" in result.message.lower()
+    assert not runner.container_available
+
+
+@pytest.mark.unit
+def test_ai_memory_refuses_publish_network_shared_with_another_container(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    runner.publish_network_available = True
+    runner.publish_network_container_names = ["other-service"]
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert ai_memory.AI_MEMORY_PUBLISH_NETWORK in result.message
+    assert "outro container" in result.message
+    assert not runner.container_available
+
+
+@pytest.mark.unit
+def test_ai_memory_accepts_proxy_container_on_internal_network(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.network_available = True
+    runner.container_available = True
+    runner.container_running = True
+    runner.container_host_policy = True
+    runner.network_container_names = ["ai-memory", "ai-memory-proxy"]
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        output=StringIO(),
+    )
+
+    assert result.provisioned
+    assert not any(
+        "compartilhada" in command_text
+        for command_text in (" ".join(command) for command in runner.commands)
     )
 
 

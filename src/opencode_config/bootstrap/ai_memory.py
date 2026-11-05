@@ -62,6 +62,8 @@ AI_MEMORY_PROXY_IMAGE = (
     f"{AI_MEMORY_PROXY_IMAGE_TAG}@sha256:{AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256}"
 )
 AI_MEMORY_NETWORK = "ai-memory-internal"
+AI_MEMORY_PROXY_NAME = "ai-memory-proxy"
+AI_MEMORY_PUBLISH_NETWORK = "ai-memory-publish"
 AI_MEMORY_HOST = "127.0.0.1"
 AI_MEMORY_PORT = 49374
 AI_MEMORY_HOST_POLICY_LABEL = "opencode-config.ai-memory-host-policy"
@@ -74,6 +76,7 @@ AI_MEMORY_CONTAINER_START_SCRIPT = (
     'exec /usr/local/bin/ai-memory "$@"'
 )
 AI_MEMORY_NETWORK_MARKER = ".bootstrap-network-created"
+AI_MEMORY_PUBLISH_NETWORK_MARKER = ".bootstrap-publish-network-created"
 AI_MEMORY_WRAPPER_VERSION = "v2.4.1"
 AI_MEMORY_WRAPPER_URL = (
     "https://github.com/akitaonrails/ai-memory/releases/download/"
@@ -161,7 +164,7 @@ def provision_ai_memory(
 
     execute = run_streaming_command if runner is None else runner
     try:
-        _require_docker_daemon(docker, context, execute, stream)
+        rootless = _require_docker_daemon(docker, context, execute, stream)
         data_directory = ai_memory_data_directory(context.paths)
         network_created_now = _ensure_container_network(
             docker,
@@ -172,6 +175,13 @@ def provision_ai_memory(
         if network_created_now:
             _write_network_marker(context.paths)
         network_is_owned = network_was_created or network_created_now
+        if rootless and _ensure_publish_network(
+            docker,
+            context,
+            execute,
+            stream,
+        ):
+            _write_publish_network_marker(context.paths)
         container = _inspect_container(docker, context, execute, stream)
         if container is None:
             probe = _port_is_in_use if port_is_in_use is None else port_is_in_use
@@ -515,7 +525,10 @@ def _ensure_container_network(
                 f"A rede {AI_MEMORY_NETWORK} existe sem isolamento internal. "
                 "Remova-a após verificar seus usuários e reexecute o bootstrap."
             )
-        _require_exclusive_network_containers(container_json)
+        _require_exclusive_network_containers(
+            container_json,
+            protected_names=(AI_MEMORY_DATA_NAME, AI_MEMORY_PROXY_NAME),
+        )
         return False
 
     created = _execute(
@@ -536,6 +549,57 @@ def _ensure_container_network(
     return True
 
 
+def _ensure_publish_network(
+    docker: str,
+    context: InstallContext,
+    runner: Runner,
+    output: TextIO | None,
+) -> bool:
+    inspected = _execute(
+        [
+            docker,
+            "network",
+            "inspect",
+            "--format",
+            "{{.Internal}}|{{json .Containers}}",
+            AI_MEMORY_PUBLISH_NETWORK,
+        ],
+        context,
+        runner,
+        output,
+    )
+    if inspected.succeeded:
+        internal_flag, containers = _parse_network_inspection(inspected.stdout)
+        if internal_flag.lower() == "true":
+            raise AiMemoryProvisionError(
+                f"A rede {AI_MEMORY_PUBLISH_NETWORK} existe como internal; "
+                "a publicação do proxy exige rede com gateway. Remova-a após "
+                "verificar seus usuários e reexecute o bootstrap."
+            )
+        _require_exclusive_network_containers(
+            containers,
+            network_name=AI_MEMORY_PUBLISH_NETWORK,
+            protected_names=(AI_MEMORY_PROXY_NAME,),
+        )
+        return False
+
+    created = _execute(
+        [
+            docker,
+            "network",
+            "create",
+            "--driver",
+            "bridge",
+            AI_MEMORY_PUBLISH_NETWORK,
+        ],
+        context,
+        runner,
+        output,
+    )
+    _require_success(created, "Criação da rede de publicação ai-memory")
+    return True
+
+
 def _parse_network_inspection(output: str) -> tuple[str, object]:
     try:
         internal_flag, containers_json = output.strip().split("|", maxsplit=1)
@@ -547,23 +611,27 @@ def _parse_network_inspection(output: str) -> tuple[str, object]:
     return internal_flag, containers
 
 
-def _require_exclusive_network_containers(containers: object) -> None:
+def _require_exclusive_network_containers(
+    containers: object,
+    network_name: str = AI_MEMORY_NETWORK,
+    protected_names: tuple[str, ...] = (AI_MEMORY_DATA_NAME,),
+) -> None:
     if not isinstance(containers, dict):
         raise AiMemoryProvisionError(
-            f"A rede {AI_MEMORY_NETWORK} não retornou a lista de containers."
+            f"A rede {network_name} não retornou a lista de containers."
         )
     names: list[str] = []
     for container in containers.values():
         name = container.get("Name") if isinstance(container, dict) else None
         if not isinstance(name, str) or not name:
             raise AiMemoryProvisionError(
-                f"A rede {AI_MEMORY_NETWORK} contém um container não identificável."
+                f"A rede {network_name} contém um container não identificável."
             )
         names.append(name)
-    other_containers = [name for name in names if name != AI_MEMORY_DATA_NAME]
+    other_containers = [name for name in names if name not in protected_names]
     if other_containers:
         raise AiMemoryProvisionError(
-            f"A rede {AI_MEMORY_NETWORK} está compartilhada com outro container: "
+            f"A rede {network_name} está compartilhada com outro container: "
             f"{', '.join(other_containers)}. Remova-o da rede antes de reexecutar."
         )
 
@@ -1167,6 +1235,16 @@ def _write_network_marker(paths: UserSpacePaths) -> None:
 
 def _remove_network_marker(paths: UserSpacePaths) -> None:
     _network_marker(paths).unlink(missing_ok=True)
+
+
+def _publish_network_marker(paths: UserSpacePaths) -> Path:
+    return ai_memory_data_directory(paths) / AI_MEMORY_PUBLISH_NETWORK_MARKER
+
+
+def _write_publish_network_marker(paths: UserSpacePaths) -> None:
+    marker = _publish_network_marker(paths)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text("created\n", encoding="utf-8")
 
 
 def _write_ready_marker(
