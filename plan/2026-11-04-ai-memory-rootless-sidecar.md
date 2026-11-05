@@ -338,7 +338,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py`.
     - **Estimated scope:** M
 
-- [ ] **Task 6: Endpoint MCP via proxy**
+- [x] **Task 6: Endpoint MCP via proxy**
     - **Description:** Em rootless, resolver a URL MCP pela publicação
       efetiva do proxy (inspect do `ai-memory-proxy`: binding único
       `127.0.0.1:49374` → `AI_MEMORY_MCP_URL`; binding ausente ou
@@ -346,13 +346,13 @@ Conventional Commits em PT-BR; commits atômicos por task.
       host→proxy→ai-memory antes de habilitar MCP. Sem fallback bridge-ip
       em rootless. Modo root mantém resolução e fallback atuais.
     - **Acceptance criteria:**
-        - [ ] Rootless com proxy publicado → `mcp_url == AI_MEMORY_MCP_URL`;
+        - [x] Rootless com proxy publicado → `mcp_url == AI_MEMORY_MCP_URL`;
               hooks recebem `AI_MEMORY_SERVER_URL` sem `/mcp`.
-        - [ ] Probe inacessível em rootless → MCP desabilitado, marcador
+        - [x] Probe inacessível em rootless → MCP desabilitado, marcador
               ausente, mensagem acionável (padrão do teste existente).
-        - [ ] Allowlist `AI_MEMORY_ALLOWED_HOSTS` inalterada cobre o
+        - [x] Allowlist `AI_MEMORY_ALLOWED_HOSTS` inalterada cobre o
               cenário (Host header preservado pelo repasse TCP).
-        - [ ] Modo root: fallback bridge-ip continua funcionando (testes
+        - [x] Modo root: fallback bridge-ip continua funcionando (testes
               existentes verdes sem edição).
     - **Verification:** alvo `-k ai_memory`; suíte completa.
     - **Dependencies:** Task 5
@@ -1558,6 +1558,30 @@ Achado desta rodada:
 - [x] Regressão incremental: sim
 - [x] Commit: aa7c5f7e
 
+### Evidências (eng-software) — Task 6 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 4 funções (6 casos): T6.1 mcp_url canônica via
+      publicação do proxy + hooks com AI_MEMORY_SERVER_URL sem /mcp +
+      marker de URL gravado + sem menção a bridge, T6.2 probe inacessível
+      em rootless desabilita MCP sondando SOMENTE a URL canônica (sem
+      fallback bridge), T6.3 rejeição parametrizada de binding ausente/
+      divergente/múltiplo no inspect do proxy (erro com rollback +
+      reexecução, sem destruir), T6.4 guardião estático da allowlist do
+      script e do repasse TCP puro (já verde no RED); RED: 5 failed,
+      1 passed (T6.4 guardião)
+- [x] Testes totais: alvo `tests/bootstrap/test_ai_memory_provision.py`
+      83 executados, 83 passaram (GREEN); guardiões T6.5 do modo root
+      (`uses_internal_bridge_url`, `falls_back_to_bridge`) verdes sem
+      edição
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: `.venv/bin/pytest -m all` com PATH via `fnm env` →
+      1124 passed, 1 skipped (plataforma), 7 failed = mesmas falhas de
+      ambiente do baseline (nenhuma nova)
+- [x] `_verify_proxy_running` passa a devolver o inspect do proxy para
+      a resolução da URL; fixture ganha `proxy_effective_ports`
+      (publicação efetiva desacoplada do PortBindings)
+- [x] Regressão incremental: sim
+- [x] Commit: 3b4761a6
+
 ### Evidências (sec) — revisão SEC-R1 (2026-11-05)
 - [x] Roteiro manual (SEC-R1): 7 itens, 7 atendidos (CVE check manual
       por fontes oficiais; scanner local ausente — limitação RV-2)
@@ -1587,6 +1611,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 3 concluída (c057bd95) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 4 concluída (0d941995) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 5 concluída (aa7c5f7e) |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 6 concluída (3b4761a6) |
 
 ## Histórico
 
@@ -1692,3 +1717,10 @@ Achado desta rodada:
    pinado; probe de porta antecipado em rootless (REV-R7); modo root sem
    nenhum comando de proxy. Alteração de spec registrada: T1.4
    pull_count 1→2 (pull do proxy aprovado nesta task).
+- 2026-11-05: Task 6 concluída e commitada (3b4761a6): em rootless a
+   URL MCP vem da publicação efetiva do proxy (binding único loopback →
+   URL canônica; divergente/ausente/múltiplo → erro com rollback +
+   reexecução); fallback bridge-ip restrito ao root; probe em rootless
+   só consulta a URL canônica; allowlist e repasse TCP guardados por
+   teste estático. Phase 2 (Provisionamento rootless) avança para a
+   Task 7 (rollback).
