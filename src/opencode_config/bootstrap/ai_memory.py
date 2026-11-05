@@ -86,6 +86,13 @@ AI_MEMORY_COMMAND_TIMEOUT_SECONDS = 1800
 # Docker pull emits layer progress. Two idle minutes allow registry pauses;
 # the existing installer ceiling bounds the total without hiding progress.
 AI_MEMORY_COMMAND_IDLE_TIMEOUT_SECONDS = 120
+_ROOTLESS_SECURITY_OPTION = "name=rootless"
+_SECURITY_OPTIONS_INVALID_MESSAGE = (
+    "Docker não retornou SecurityOptions válidos em `docker info`. "
+    "Sem eles o bootstrap não distingue Docker rootless do modo root; "
+    "verifique a instalação do Docker em user-space e reexecute o "
+    "bootstrap."
+)
 _DOWNLOAD_IDLE_TIMEOUT_SECONDS = 30
 _HTTP_PROBE_TIMEOUT_SECONDS = 1
 _NANOSECONDS_PER_SECOND = 1_000_000_000
@@ -450,12 +457,32 @@ def _require_docker_daemon(
     context: InstallContext,
     runner: Runner,
     output: TextIO | None,
-) -> None:
-    result = _execute([docker, "info"], context, runner, output)
+) -> bool:
+    result = _execute(
+        [docker, "info", "--format", "{{json .SecurityOptions}}"],
+        context,
+        runner,
+        output,
+    )
     _require_success(
         result,
         "Docker indisponível. Inicie o runtime em user-space e reexecute",
     )
+    return _detect_rootless_mode(result.stdout)
+
+
+def _detect_rootless_mode(security_options_output: str) -> bool:
+    try:
+        security_options = json.loads(security_options_output)
+    except json.JSONDecodeError as error:
+        raise AiMemoryProvisionError(_SECURITY_OPTIONS_INVALID_MESSAGE) from error
+    if (
+        not isinstance(security_options, list)
+        or not security_options
+        or any(not isinstance(option, str) for option in security_options)
+    ):
+        raise AiMemoryProvisionError(_SECURITY_OPTIONS_INVALID_MESSAGE)
+    return _ROOTLESS_SECURITY_OPTION in security_options
 
 
 def _ensure_container_network(

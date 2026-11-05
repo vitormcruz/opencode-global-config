@@ -61,6 +61,11 @@ class FakeAiMemoryRunner:
         self.plugin_content = "generated plugin"
         self.pull_count = 0
         self.hook_environments: list[dict[str, str]] = []
+        # SecurityOptions rootful por padrão; testes do modo rootless
+        # substituem o valor.
+        self.security_options_json = (
+            '["name=apparmor", "name=cgroupns", "name=seccomp,profile=builtin"]'
+        )
 
     def __call__(
         self,
@@ -74,7 +79,9 @@ class FakeAiMemoryRunner:
         self.commands.append(arguments)
         docker_arguments = arguments[1:]
 
-        if docker_arguments == ("info",):
+        if docker_arguments[:1] == ("info",):
+            if len(docker_arguments) > 2 and docker_arguments[1] == "--format":
+                return self._result(arguments, 0, self.security_options_json)
             return self._result(arguments, 0)
         if docker_arguments[:2] == ("image", "inspect"):
             return self._result(arguments, 0 if self.image_available else 1)
@@ -774,6 +781,143 @@ def test_ai_memory_second_run_does_not_download_or_pull_again(
     assert runner.pull_count == 1
     assert len(runner.commands) == command_count + 6
     assert sum("install-hooks" in command for command in runner.commands) == 2
+
+
+@pytest.mark.unit
+def test_ai_memory_detects_rootless_mode_from_security_options(
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = (
+        '["name=rootless", "name=seccomp,profile=builtin"]'
+    )
+
+    rootless = ai_memory._require_docker_daemon(
+        "/usr/bin/docker",
+        context,
+        runner,
+        StringIO(),
+    )
+
+    assert rootless is True
+    assert [command[1:] for command in runner.commands] == [
+        ("info", "--format", "{{json .SecurityOptions}}")
+    ]
+
+
+@pytest.mark.unit
+def test_ai_memory_treats_rootful_security_options_as_root_mode(
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+
+    rootless = ai_memory._require_docker_daemon(
+        "/usr/bin/docker",
+        context,
+        runner,
+        StringIO(),
+    )
+
+    assert rootless is False
+    assert [command[1:] for command in runner.commands] == [
+        ("info", "--format", "{{json .SecurityOptions}}")
+    ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "security_options_json",
+    ["", "null", "not-json", "42", "{}", "[]"],
+)
+def test_ai_memory_aborts_when_security_options_are_invalid(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    security_options_json: str,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = security_options_json
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+
+    result = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        output=StringIO(),
+    )
+
+    assert not result.provisioned
+    assert "SecurityOptions" in result.message
+    assert not any(
+        command[1:2] == ("pull",) or command[1:2] == ("run",)
+        for command in runner.commands
+    )
+    assert not any(
+        command[1:3] == ("network", "create") for command in runner.commands
+    )
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_second_run_does_not_download_or_pull_again(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = (
+        '["name=rootless", "name=seccomp,profile=builtin"]'
+    )
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+    downloads: list[str] = []
+
+    def fetcher(url: str, destination: Path) -> None:
+        downloads.append(url)
+        destination.write_bytes(wrapper_bytes)
+
+    first = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+    command_count = len(runner.commands)
+    second = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+    second_run_commands = runner.commands[command_count:]
+
+    assert first.provisioned and second.provisioned
+    assert downloads == [ai_memory.AI_MEMORY_WRAPPER_URL]
+    assert runner.pull_count == 1
+    assert any(
+        command[1:] == ("info", "--format", "{{json .SecurityOptions}}")
+        for command in second_run_commands
+    )
+    assert not any(command[1:2] == ("pull",) for command in second_run_commands)
+    assert not any(command[1:2] == ("run",) for command in second_run_commands)
+    assert not any(
+        command[1:3] == ("network", "create") for command in second_run_commands
+    )
 
 
 @pytest.mark.unit
