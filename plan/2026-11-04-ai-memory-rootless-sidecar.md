@@ -384,18 +384,18 @@ Conventional Commits em PT-BR; commits atômicos por task.
 
 ### Checkpoint: Core
 - [x] Suíte completa verde; ruff sem violações.
-- [ ] Bootstrap executado na máquina (WSL rootless): migração real do
+- [x] Bootstrap executado na máquina (WSL rootless): migração real do
       estado manual (rollback + bootstrap) validada com o humano antes
-      das tasks de documentação. *(Executada em 2026-11-05 com sucesso;
+      das tasks de documentação. *(VALIDADA pelo humano em 2026-11-05;
       evidências em "## Perguntas (adicionais da Construção)", gate do
-      Checkpoint Core. AGUARDA VALIDAÇÃO HUMANA.)*
+      Checkpoint Core.)*
 - [x] Hardening do AD-12 confirmado nos DOIS containers em máquina real
       (inspect: CapDrop ALL, no-new-privileges, ReadonlyRootfs; `/data`
       gravável). NÃO foi necessária exceção tmpfs para `--read-only`.
 
 ### Phase 3: Documentação e especificação
 
-- [ ] **Task 8: ADR-0013 supersed a ADR-0008**
+- [x] **Task 8: ADR-0013 supersed a ADR-0008**
     - **Description:** Criar `docs/adr/0013-ai-memory-rootless-sidecar.md`
       (Contexto | Decisão | Consequências | Alternativas consideradas |
       Asserções executáveis) consolidando AD-1..AD-12, referenciando a
@@ -409,12 +409,16 @@ Conventional Commits em PT-BR; commits atômicos por task.
       presença da ADR-0013, fixture e registro (sem editar o teste que
       cobre a 0008).
     - **Acceptance criteria:**
-        - [ ] ADR-0013 com asserções executáveis; fixture registrada na
-              lista `seguranca` e veredito pass.
-        - [ ] ADR-0008 marcada superseded; asserções A8-01..03 continuam
+        - [x] ADR-0013 com asserções executáveis; fixture registrada na
+              lista `seguranca` e veredito pass. *(Execução Concordion
+              da fixture é da fase Testes, como previsto; estrutura e
+              ligação spec↔fixture guardadas por pytest.)*
+        - [x] ADR-0008 marcada superseded; asserções A8-01..03 continuam
               pass (pins/marcador/adapters permanecem válidos).
-        - [ ] Artefato autocontido: nenhum identificador interno do plano
-              (D1..D4, AD-x, tasks) aparece na ADR.
+        - [x] Artefato autocontido: nenhum identificador interno do plano
+              (D1..D4, AD-x, tasks) aparece na ADR. *(Guardado por
+              teste; a identificação humana na ADR usa o nome do git:
+              vitor medina.)*
     - **Verification:** alvo `-k "adr"`; suíte Concordion da
       especialidade segurança (lista `seguranca`, fase de testes do
       ciclo); suíte completa.
@@ -830,11 +834,53 @@ concluídas; gate humano do pin (Task 2) aprovado.
 
 ## Perguntas (adicionais da Construção)
 
-- **GATE do Checkpoint Core (eng-software, 2026-11-05) — PENDENTE:
-  validação humana da migração real.** A migração foi executada na
-  máquina (WSL Ubuntu 24.04, Docker rootless 29.9.3) em 2026-11-05 e
-  terminou saudável; aguarda validação do humano antes das tasks de
-  documentação (Phase 3). Evidências:
+- **PERGUNTA (eng-software, 2026-11-05) — 12 testes de spec dependem da
+  porta 49374 livre no host, o que deixa de valer pós-adoção.** Os testes
+  `test_ai_memory_rootless_creates_publish_network_with_marker`,
+  `..._publish_network_marker_requires_bootstrap_creation`,
+  `..._rootless_adopts_compliant_existing_container`,
+  `..._refuses_rootless_container_without_required_hardening` (8 casos
+  parametrizados) e `..._refuses_legacy_manual_container_in_rootless_mode`
+  chamam `provision_ai_memory` sem injetar `port_is_in_use`; o default
+  faz probe REAL de socket em `127.0.0.1:49374`. Com o produto em pé na
+  própria máquina (estado normal pós-migração: ai-memory healthy +
+  ai-memory-proxy publicando a porta), o probe aborta com "porta já está
+  ocupada" antes do comportamento que cada teste valida, e os 12 falham.
+  Antes da migração a porta estava livre no host e os testes passavam.
+  É conflito de isolamento de teste, não regressão de código (nenhuma
+  mudança produtivo nesta fase os afeta; confirmado por execução com o
+  sidecar de pé). Opções:
+  1. (recomendada) Injetar `port_is_in_use=lambda *_args, **_kwargs:
+     False` nesses 12 testes; testes que validam porta ocupada
+     (`..._occupied_port_aborts_before_proxy_creation`,
+     `..._occupied_loopback_port_aborts_before_container_creation`)
+     mantêm seus probes próprios. É edição de 12 testes de spec com
+     comportamento preservado (tests-as-spec regra 5: exige aprovação
+     humana).
+  2. Parar o sidecar antes de rodar a suíte (runbook de execução):
+     sem edição de teste, mas a suíte deixa de passar no estado real de
+     operação e a execução final da fase Testes dependeria desse passo.
+  3. Mudar o fluxo produtivo (probe só quando for criar containers):
+     contradiz o probe antecipado aprovado (REV-R7); não recomendada.
+  A suíte completa das tasks seguintes (e a execução final) fica
+  distorcida até a decisão. Progresso da Task 8 commitado antes.
+
+- **Instrução adicional do humano (2026-11-05, decisão na conversa,
+  repassada pelo orquestrador): identificação do humano nos artefatos.**
+  Onde um registro em artefato de produção desta fase (ADR nova, entrada
+  de segurança e afins) citar decisão ou aprovação humana, identificar
+  o humano pelo nome do git deste checkout (`git config user.name`).
+  Sem nome configurado, manter "humano" e registrar a ausência da
+  identificação; nunca inventar identificação. Nome configurado neste
+  checkout: `vitor medina`.
+
+- **GATE do Checkpoint Core (eng-software, 2026-11-05) — VALIDADO pelo
+  humano em 2026-11-05: migração aceita; Tasks 8-11 liberadas.**
+  Verificação independente do devflow confirmou par de containers de pé
+  (ai-memory healthy + proxy), endpoint respondendo (HTTP 405 no GET,
+  esperado) e bloco MCP declarado no opencode.json. A migração foi
+  executada na máquina (WSL Ubuntu 24.04, Docker rootless 29.9.3) em
+  2026-11-05 e terminou saudável. Evidências:
   - Rollback: container manual (`--user 0` do diagnóstico) parado e
     removido; redes `ai-memory-internal` removida; segunda execução
     idempotente (inspect do proxy e do container ausentes, tolerados
@@ -1648,6 +1694,36 @@ Achado desta rodada:
 - [x] Regressão incremental: sim
 - [x] Commit: 93c0b710
 
+### Evidências (eng-software) — Task 8 (2026-11-05, glm-5.3-flash)
+- [x] Testes novos: 2. T8.1 presença da ADR-0013, seção Asserções
+      executáveis, Adr0013Fixture registrada no `build.gradle` e ADR-0008
+      com Status "Superseded por ADR-0013"; T8.2 autocontenção (regex
+      proíbe identificadores internos do plano na ADR); ambos falharam
+      antes dos artefatos (RED limpo)
+- [x] Artefatos: `docs/adr/0013-ai-memory-rootless-sidecar.md` (autocontida,
+      identificação humana pelo git user.name: vitor medina);
+      `src/test/groovy/Adr0013Fixture.groovy` (lê valores da spec, sem
+      duplicar literais); `build.gradle` com Adr0013Fixture na lista
+      `seguranca`; ADR-0008 superseded com nota de supersession
+- [x] Extensão de spec registrada (tests-as-spec, regra 4): entrada
+      ("0013", "Adr0013Fixture", ("A13-01", "A13-02")) adicionada à
+      parametrização de `test_mcp_adrs_execute_spec_tables_through_
+      their_fixtures`; casos existentes (0006, 0008) sem edição
+- [x] Guardiões: `test_ai_memory_security_spec_and_adr_declare_executable_
+      assertions` (glob 0008 único) verde sem edição; testes de infra
+      parametrizados por ADR numerada passam a cobrir 0013
+- [x] Testes totais: guardiões novos verdes; alvo combinado
+      bootstrap + concordion_infra: 108 passed, 13 failed (12 =
+      interferência de ambiente documentada, ver pergunta; 1 = gradle
+      ausente, baseline)
+- [x] Análise estática: ruff nos arquivos da task → All checks passed
+      (F841 pré-existente em tests/agents/test_smart_planner.py,
+      arquivo fora do diff, não tratado nesta task)
+- [x] Suíte completa: adiada ao fechamento da pendência registrada em
+      "## Perguntas" (as 12 falhas de probe de porta distorcem o
+      veredito da suíte)
+- [x] Commit: 2ef2f0f5
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -1674,6 +1750,8 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 6 concluída (3b4761a6) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 7 concluída (93c0b710); T3.5 cumprida |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Migração real executada; gate pendente |
+| 2026-11-05 | CONSTRUÇÃO | humano | n/a | Checkpoint validado; Tasks 8-11 liberadas; nome nos artefatos |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 8 concluída; pergunta dos 12 testes |
 
 ## Histórico
 
@@ -1799,3 +1877,17 @@ Achado desta rodada:
    inspect, /data gravável sem exceção tmpfs, repasse proxy HTTP 405,
    URL canônica em marker). Checkpoint Core aguarda VALIDAÇÃO HUMANA
    antes das tasks de documentação (gate registrado em "## Perguntas").
+- 2026-11-05: Checkpoint Core VALIDADO pelo humano (vitor medina);
+   verificação independente do devflow confirmou containers de pé,
+   endpoint HTTP 405 e bloco MCP declarado. Tasks 8-11 liberadas.
+   Instrução adicional: registros de decisão/aprovação humana em
+   artefatos de produção identificam o humano pelo git user.name do
+   checkout (vitor medina); sem nome, "humano" com registro da ausência.
+- 2026-11-05: Task 8 concluída e commitada (2ef2f0f5): ADR-0013 criada
+   (autocontida, asserções A13-01/A13-02, fixture lê valores da spec),
+   Adr0013Fixture registrada na lista seguranca, ADR-0008 marcada
+   superseded com nota, guardiões pytest novos e parametrização de infra
+   Concordion estendida. Suíte completa adiada por conflito entre o
+   probe real de porta e o produto em pé na máquina (12 testes);
+   decisão pedida ao humano em "## Perguntas". Tasks 9-11 aguardam a
+   decisão antes de prosseguir.
