@@ -89,6 +89,7 @@ def specialtyFixtures = [
         'SegurancaFixture',
         'Adr0006Fixture',
         'Adr0008Fixture',
+        'Adr0013Fixture',
     ],
 ]
 

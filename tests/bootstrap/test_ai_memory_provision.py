@@ -2348,6 +2348,46 @@ def test_ai_memory_security_spec_and_adr_declare_executable_assertions(
     assert "Adr0008Fixture" in build
 
 
+@pytest.mark.unit
+def test_ai_memory_rootless_sidecar_adr_declares_executable_assertions(
+    repo_root: Path,
+) -> None:
+    adr_paths = list((repo_root / "docs" / "adr").glob("0013-*.md"))
+    assert len(adr_paths) == 1
+    adr = adr_paths[0].read_text(encoding="utf-8")
+    assert "Asserções executáveis" in adr
+    assert "executarVerificacoes()" in adr
+    fixture = repo_root / "src" / "test" / "groovy" / "Adr0013Fixture.groovy"
+    assert fixture.is_file()
+    build = (repo_root / "build.gradle").read_text(encoding="utf-8")
+    assert "Adr0013Fixture" in build
+    adr0008_paths = list((repo_root / "docs" / "adr").glob("0008-*.md"))
+    assert len(adr0008_paths) == 1
+    adr0008 = adr0008_paths[0].read_text(encoding="utf-8")
+    assert "- **Status:** Superseded por ADR-0013" in adr0008
+
+
+@pytest.mark.unit
+def test_ai_memory_rootless_sidecar_adr_is_self_contained(
+    repo_root: Path,
+) -> None:
+    adr_paths = list((repo_root / "docs" / "adr").glob("0013-*.md"))
+    assert len(adr_paths) == 1
+    adr = adr_paths[0].read_text(encoding="utf-8")
+    identificadores_internos = [
+        r"\bAD-\d+",
+        r"\bD[1-4]\b",
+        r"\bTask\b",
+        r"\bT\d+\.\d+\b",
+        r"\bSEC-R\d+",
+        r"\bREV-R\d+",
+        r"\bP-SEC\d+\b",
+        r"\bPA-\d+\b",
+    ]
+    for pattern in identificadores_internos:
+        assert re.search(pattern, adr) is None, pattern
+
+
 def _read_security_spec_table(repo_root: Path, requirement: str) -> dict[str, str]:
     spec = (repo_root / "docs" / "specs" / "Seguranca.md").read_text(encoding="utf-8")
     section = re.search(

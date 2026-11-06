@@ -1,8 +1,14 @@
 # ADR-0008: Provisionamento ai-memory e declaração condicional de MCP
 
-- **Status:** Aceita
+- **Status:** Superseded por ADR-0013
 - **Data:** 2026-09-27
 - **Escopo:** bootstrap, adapters OpenCode e Copilot CLI, configuração e testes
+
+> Nota de supersession (2026-11-05): a execução em Docker rootless com proxy
+> sidecar, hardening dos containers e rollback estendido está descrita na
+> [ADR-0013](0013-ai-memory-rootless-sidecar.md). Os pins do ai-memory, o
+> marcador de prontidão e o comportamento condicional dos adapters descritos
+> aqui continuam válidos e permanecem cobertos pelas asserções desta ADR.
 
 ## Contexto
 

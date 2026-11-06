@@ -159,6 +159,7 @@ def _adr_table_literals(spec: str) -> list[str]:
     [
         ("0006", "Adr0006Fixture", ("MCP-01",)),
         ("0008", "Adr0008Fixture", ("A8-01", "A8-02", "A8-03")),
+        ("0013", "Adr0013Fixture", ("A13-01", "A13-02")),
     ],
 )
 def test_mcp_adrs_execute_spec_tables_through_their_fixtures(
