@@ -383,14 +383,15 @@ Conventional Commits em PT-BR; commits atômicos por task.
     - **Estimated scope:** S
 
 ### Checkpoint: Core
-- [ ] Suíte completa verde; ruff sem violações.
+- [x] Suíte completa verde; ruff sem violações.
 - [ ] Bootstrap executado na máquina (WSL rootless): migração real do
       estado manual (rollback + bootstrap) validada com o humano antes
-      das tasks de documentação.
-- [ ] Hardening do AD-12 confirmado nos DOIS containers em máquina real
+      das tasks de documentação. *(Executada em 2026-11-05 com sucesso;
+      evidências em "## Perguntas (adicionais da Construção)", gate do
+      Checkpoint Core. AGUARDA VALIDAÇÃO HUMANA.)*
+- [x] Hardening do AD-12 confirmado nos DOIS containers em máquina real
       (inspect: CapDrop ALL, no-new-privileges, ReadonlyRootfs; `/data`
-      gravável). Se o runtime reclamar de `--read-only`, abrir exceção
-      mínima (ex.: tmpfs), registrar a decisão aqui e revalidar.
+      gravável). NÃO foi necessária exceção tmpfs para `--read-only`.
 
 ### Phase 3: Documentação e especificação
 
@@ -828,6 +829,40 @@ concluídas; gate humano do pin (Task 2) aprovado.
   na ADR-0013. Reabrir exige decisão humana.
 
 ## Perguntas (adicionais da Construção)
+
+- **GATE do Checkpoint Core (eng-software, 2026-11-05) — PENDENTE:
+  validação humana da migração real.** A migração foi executada na
+  máquina (WSL Ubuntu 24.04, Docker rootless 29.9.3) em 2026-11-05 e
+  terminou saudável; aguarda validação do humano antes das tasks de
+  documentação (Phase 3). Evidências:
+  - Rollback: container manual (`--user 0` do diagnóstico) parado e
+    removido; redes `ai-memory-internal` removida; segunda execução
+    idempotente (inspect do proxy e do container ausentes, tolerados
+    sem comandos adicionais, REV-R3); "Dados preservados em
+    /home/vitor/.local/share/ai-memory"; db intacto (memory.sqlite +
+    shm + wal).
+  - Bootstrap reexecutado (`configurar-repo.sh --yes`): MCP ai-memory
+    declarado no opencode.json e no copilot mcp-config.json; dados
+    preservados.
+  - Hardening AD-12 nos DOIS containers (inspect real):
+    - `ai-memory`: User=0, CapDrop=["ALL"],
+      SecurityOpt=["no-new-privileges"], ReadonlyRootfs=true,
+      NetworkMode=ai-memory-internal sem bindings, labels managed +
+      host-policy sidecar.
+    - `ai-memory-proxy`: imagem
+      `alpine/socat@sha256:f99efbac...eeba` (pin do gate), User vazio
+      (padrão da imagem, REV-R8), CapDrop=["ALL"],
+      SecurityOpt=["no-new-privileges"], ReadonlyRootfs=true, binding
+      único 127.0.0.1:49374, Cmd socat esperado.
+  - `/data` gravável com rootfs read-only (bind RW): teste executado
+    dentro do container (touch/rm) OK; NÃO foi necessária exceção tmpfs.
+  - Repasse host→proxy→ai-memory: GET http://127.0.0.1:49374/mcp →
+    HTTP 405 (resposta do servidor MCP; caminho completo funcional).
+  - Markers: `.bootstrap-publish-network-created` e
+    `.bootstrap-provisioned` em ~/.local/share/ai-memory;
+    `.bootstrap-mcp-url` em ~/.local/state/ai-memory com
+    `http://127.0.0.1:49374/mcp`.
+  - Containers `Up` e `ai-memory` healthy após ~1 minuto da criação.
 
 - **GATE da Task 2 (eng-software, 2026-11-04) — APROVADO pelo humano em
   2026-11-05: gate destravado.** Digests correntes de
@@ -1638,6 +1673,7 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 5 concluída (aa7c5f7e) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 6 concluída (3b4761a6) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 7 concluída (93c0b710); T3.5 cumprida |
+| 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Migração real executada; gate pendente |
 
 ## Histórico
 
@@ -1757,3 +1793,9 @@ Achado desta rodada:
    (caracterização REV-R6); pendência T3.5 cumprida. Phase 2 concluída;
    segue Checkpoint Core (execução real na máquina com migração
    validada pelo humano).
+- 2026-11-05: migração real executada na máquina (rollback + bootstrap):
+   container manual removido com dados preservados; provisionamento
+   rootless completo (dois containers com hardening AD-12 confirmado por
+   inspect, /data gravável sem exceção tmpfs, repasse proxy HTTP 405,
+   URL canônica em marker). Checkpoint Core aguarda VALIDAÇÃO HUMANA
+   antes das tasks de documentação (gate registrado em "## Perguntas").
