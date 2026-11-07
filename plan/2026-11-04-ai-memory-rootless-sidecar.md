@@ -1,6 +1,6 @@
 # Implementation Plan: ai-memory em Docker rootless com proxy sidecar
 
-Status: CONSTRUÇÃO — correção de falhas da execução final de testes (jspawnhelper)
+Status: TESTES — segunda execução final do agregador (ambiente reparado)
 
 ## Escopo
 
@@ -830,6 +830,19 @@ concluídas; gate humano do pin (Task 2) aprovado.
 
 ## Perguntas (adicionais da Construção)
 
+- **NOTA de escopo para validação humana (eng-software, 2026-11-07):**
+  além dos DOIS desalinhos aprovados (vitor medina), a validação local
+  descobriu um TERCEIRO desalinho da mesma família na
+  SegurancaFixture: SEC-06 exigia a substring
+  `docker, "pull", AI_MEMORY_IMAGE`, que deixou de existir quando o
+  pull foi parametrizado em `_ensure_image` na Task 5 (ponto de uso
+  passa a ser `docker, "pull", reference`, com a chamada mantendo a
+  constante AI_MEMORY_IMAGE). Sem a correção, a 3ª execução falharia
+  de novo no agregador. Foi corrigida pelo MESMO princípio aprovado
+  (referência no ponto de uso; o valor da spec continua garantido pela
+  tabela SEC-06 e pela constante AI_MEMORY_IMAGE do código), no commit
+  ed8ba5a6. Reverter é uma edição de uma linha, se o humano discordar.
+
 - **PERGUNTA (eng-software, 2026-11-05) — 12 testes de spec dependem da
   porta 49374 livre no host, o que deixa de valer pós-adoção. — DECIDIDA
   pelo humano (vitor medina) em 2026-11-05: OPÇÃO 1 aprovada.** Edição
@@ -1634,6 +1647,82 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
     REVC-3 é decisão de conteúdo de spec (curador-produto). Nenhum
     achado impede a fase de Testes.
 
+### Segunda rodada (rev, 2026-11-07) — correções das falhas de ambiente
+
+Escopo: diffs `0e576fd0..HEAD` (fixes e7e1a504 e 38cd2713 + docs do
+plano). As duas causas de ambiente da execução final de testes voltaram à
+correção; esta rodada revisa exatamente os dois fixes.
+
+- **Verificação pontual REVC-R8 (pendente): CONFIRMADA.** O ajuste textual
+  acordado para o início da Construção está aplicado (commit 29f71f5c): o
+  AD-12 preserva a opcionalidade do `--user 65534:65534` ("a critério
+  técnico do executor, com a escolha registrada em Registros de
+  trabalho"), registra a escolha REV-R8 (proxy criado sem `--user`) e a
+  T5.2 define o `Config.User` esperado ("ausente ou vazio"). Sem
+  contradição com a P-SEC1; validação em máquina real (M3) confirmou
+  `Config.User` vazio.
+- Fix e7e1a504 (jspawnhelper): fiel à causa raiz. 4 testes novos cobrem
+  extração replicando os bits de execução declarados pelo tar, reparo
+  idempotente de instalação existente, detector e bootstrap reinstalando;
+  RED registrado antes do código (3 failed + 1 ImportError). A extração
+  não inventa `+x` (aplica apenas `member.mode & 0o111` quando o tar
+  declara); branch zipfile e symlinks inalterados; o detector ignora
+  Windows e layout sem jspawnhelper; a marcação de ERROR só altera
+  detecção java PRESENT.
+- Fix 38cd2713 (bootstrap-path acumulativo): fiel à causa raiz. Teste novo
+  cobre 3 ferramentas no mesmo profile sem perda de entrada e o guardião
+  de idempotência preexistente segue verde; PATH do processo e Windows
+  inalterados; `marked_block_content` lê bloco multilinha e vazio
+  corretamente; bloco antigo de linha única migra automaticamente (o
+  regex casa o formato antigo); `update_marked_block` substitui bloco
+  multilinha com o pattern MULTILINE|DOTALL já existente.
+- Evidências reais conferidas e re-verificadas em máquina por esta
+  revisão: `~/.local/share/jdk/lib/jspawnhelper` em 0755; bloco
+  `bootstrap-path` do `~/.bashrc` com as cinco entradas; `bash -ic`
+  resolve pwsh 7.4.6, gitleaks 8.24.2, java 21.0.6 e Gradle 8.10.2; alvo
+  dos testes novos re-executado (18 passed).
+- Sem regressão: suíte completa registrada 1138 passed + 7 failed do
+  baseline de ambiente (nenhuma nova), no último fix.
+
+### Achados (segunda rodada)
+
+- **REVC-5 — Descrição "sem reordenar" imprecisa no caso de re-execução.**
+  `ensure_path_entry` filtra a entrada existente e a re-anexa no fim:
+  quando a ferramenta re-executada está no meio do bloco, ela é movida
+  para o fim (ganhando precedência no PATH do shell, já que a última
+  linha prevalece). Comportamento estável e funcional a partir da segunda
+  execução, mas a frase "acrescenta a nova apenas quando ausente, sem
+  reordenar" (commit, plano e comentário do código) não descreve esse
+  caso, e não há teste dedicado a ele.
+  - Ação: eng-software ajusta o texto na próxima edição desses arquivos;
+    teste dedicado é opcional.
+  - Severidade: **Baixa**.
+
+- **REVC-6 — Campo Status do cabeçalho do plano defasado.** O Status
+  menciona apenas a correção do jspawnhelper; a segunda correção
+  (bootstrap-path acumulativo) também está concluída, validada e
+  revisada, e o campo segue no gerúndio de correção em andamento.
+  - Ação: devflow/eng-software atualiza o Status ao devolver o ciclo à
+    fase de Testes (reexecução do agregador e do Concordion pelo qa).
+  - Severidade: **Baixa**.
+
+- **REVC-7 — Linhas acima de 120 colunas em evidência colada.** O commit
+  0d262d51 colou três mensagens de ferramenta (findings do agregador) no
+  plano com 342 a 1519 colunas, violando a regra de geração de arquivos
+  MD do repo (limite de 120 colunas por linha).
+  - Ação: eng-software requebra as três linhas (conteúdo colado vira
+    bloco indentado multilinha), preservando o texto do finding.
+  - Severidade: **Baixa**.
+
+### Veredicto (Revisão da Construção — segunda rodada)
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com melhorias opcionais — 3 achados Baixa (REVC-5, REVC-6,
+    REVC-7), nenhum médio nem bloqueante; os dois fixes são fiéis às
+    causas raiz, com TDD, sem efeitos colaterais identificados, e as
+    evidências reais conferem (re-verificadas nesta revisão). A etapa de
+    correção pode ser encerrada; ciclo retorna à fase de Testes.
+
 ## Evidências de Testes — PLANEJAMENTO
 
 ### Evidências (sec) — análise e correção
@@ -1991,6 +2080,28 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
       de autocontenção da ADR-0013; largura de linhas dos artefatos
       editados
 
+### Evidências (rev — segunda rodada, 2026-11-07)
+- [x] Artefato lido: `plan/2026-11-04-ai-memory-rootless-sidecar.md`
+      (Escopo, AD-12, Task 5, Revisão da Construção, Evidências,
+      Registros de trabalho, Histórico) + diffs `git show e7e1a504
+      38cd2713` e `git log 0e576fd0..HEAD`
+- [x] Plano ou insumos originais recebidos consultados: sim (P-SEC1/AD-12,
+      T5.2, verificação pontual REVC-R8 acordada)
+- [x] Checklist integrativo: 8 dimensões verificadas (fidelidade TDD dos
+      dois fixes; efeitos colaterais do parser de bloco multilinha e da
+      extração de tar; cobertura de testes ↔ causa raiz; evidências
+      reais ↔ máquina; sem regressão ↔ baseline; REVC-R8 ↔
+      AD-12/P-SEC1; documentação do plano ↔ código)
+- [x] Achados encontrados: 3 total, 0 bloqueantes, 0 médios (REVC-5,
+      REVC-6, REVC-7, todos Baixa)
+- [x] Verificações pontuais executadas: `stat` do jspawnhelper e do
+      bin/java (0755); bloco `bootstrap-path` do `~/.bashrc` (5
+      entradas); `bash -ic` resolvendo pwsh 7.4.6, gitleaks 8.24.2,
+      java 21.0.6 e Gradle 8.10.2; `.venv/bin/pytest` alvo dos fixes
+      (14 + 4 passed); `git log -S` do texto da REV-R8 no AD-12
+      (commit 29f71f5c); `awk` de largura de linhas (3 linhas > 120
+      colunas vindas do commit 0d262d51)
+
 ## Evidências de Testes — TESTES
 
 Executor: qa, 2026-11-07, modelo zai-coding-plan/glm-5.3-flash. Avaliação do
@@ -2132,11 +2243,13 @@ roteamento do devflow.
   `./scripts/bootstrap_repo/configurar-repo.sh --yes` com exit 0
   (log `/tmp/opencode/m4/bootstrap-run.log`): sem recriação, sem restart,
   sem pull; log mostra só inspects e validações.
-- M5 Rollback real rootless (funcional): PENDENTE, não executado. Roteiro
-  destrutivo (remove containers e redes owned e re-provisiona); conflita
-  com a restrição operacional desta execução (produto de pé é estado
-  normal, proibido remover/recriar containers). Decisão sobre como executar
-  M5 devolvida ao devflow.
+- M5 Rollback real rootless (funcional): APROVADO pelo sec (2026-11-07,
+  janela destrutiva autorizada pelo humano; evidências em
+  "Evidências (sec) — M5"). Rollback removeu proxy antes do servidor,
+  as redes owned e o listener (verificação acoplada: nenhum residual),
+  preservou os dados (458/854 páginas e 737 sessões iguais ao
+  baseline); re-provisionamento exit 0, par de pé com hardening AD-12
+  intacto e bridge default bloqueada no teste ativo. Downtime ≈ 3min47s.
 - M6 Inspeção dos diagramas C4: APROVADO. `docs/diagrams/`: l1, l2 e l3
   com exatamente um fence Mermaid cada; L1 cita o proxy sidecar e a frase
   da correção REVC-4 ("URL pelo loopback; fallback bridge só no root");
@@ -2215,6 +2328,58 @@ não é sensível.
 
 Veredito M3: APROVADO, com as duas pendências acopladas ao M5
 devidamente registradas.
+
+### Evidências (sec) — M5: rollback real rootless + verificações acopladas (2026-11-07, glm-5.3)
+
+Janela destrutiva autorizada pelo humano em 2026-11-07 (roteiro
+encaminhado pelo devflow ao sec). Logs completos:
+`/tmp/opencode/m5-rollback.log` e `/tmp/opencode/m5-bootstrap.log`.
+
+Sequência e janela (timestamps UTC):
+
+- 17:46:36 baseline: servidor 2.4.1 de pé via proxy; 458 páginas
+  (854 versões), 737 sessões, 35.458 observações.
+- 17:47:08→17:47:13 rollback (`.venv/bin/opencode-bootstrap
+  --rollback-ai-memory`) exit 0; o log mostra proxy inspecionado antes
+  do servidor (ee2f3c99 → 3d957a0b), redes owned removidas com markers
+  respeitados, "Rollback concluído; o volume de dados foi preservado."
+  e `opencode.json` filtrado (MCP desprovisionado).
+- 17:47:25 JANELA: `ss -tlnp | grep 49374` vazio e conexão a
+  127.0.0.1:49374 recusada → **verificação acoplada (b) listener
+  residual: AUSENTE**; `docker ps -a` vazio; redes só bridge/host/none;
+  dados 0700 vitor(1000) intactos (db, hook-spool, logs).
+- 17:47:41→17:51:02 re-provisionamento
+  (`./scripts/bootstrap_repo/configurar-repo.sh --yes`) exit 0;
+  servidor novo `a1ed1c38` healthy às 17:50:54; proxy novo `4ec360c6`
+  às 17:50:59 (run com `--cap-drop ALL --security-opt no-new-privileges
+  --read-only`, publish `127.0.0.1:49374:49374`, imagem pinada
+  f99efbac, connect à internal); hooks reinstalados; MCP reabilitado.
+  Downtime total ≈ 3min47s (acima da estimativa de 1-2 min; inclui a
+  sincronização completa dos harnesses pelo bootstrap).
+- 17:51:26 estado final: par de pé (healthy); listener só em
+  127.0.0.1:49374 (rootlesskit); probe `GET /mcp` → HTTP 405; redes
+  exclusivas (internal true: {ai-memory, ai-memory-proxy}; publish
+  false: {ai-memory-proxy}); hardening AD-12 intacto nos dois
+  (CapDrop ALL, no-new-privileges, ReadonlyRootfs, Privileged false;
+  servidor `User=0`); `ai-memory status`: 458 páginas (854), 737
+  sessões, 35.462 observações — páginas/sessões idênticas ao baseline
+  (observações +4 pelo uso da sessão; nenhuma perda).
+- **Verificação acoplada (a) teste ativo da bridge default: BLOQUEADO
+  conforme esperado.** Container efêmero `--rm --network bridge`
+  (imagem socat já local): `wget` para `http://172.17.0.1:49374`
+  (gateway da default) → GATEWAY_EXIT=1, "Connection refused"
+  (listener somente no loopback do netns do usuário); `wget` para
+  `http://172.18.0.2:49374` (servidor na internal) → INTERNAL_EXIT=1
+  (isolamento inter-bridge). Primeira tentativa com `${PIPESTATUS}`
+  falhou por sintaxe bash em busybox ash; refeita com `$?` (POSIX),
+  sem impacto no veredito.
+
+Achados: nenhum (0 bloqueantes, 0 médios, 0 baixos).
+
+Veredito M5: APROVADO. Estado final: par `ai-memory` +
+`ai-memory-proxy` de pé, dados preservados, postura de segurança
+intacta. Com M3 e M5 concluídos, todos os itens do roteiro manual de
+segurança do sec (itens 1 a 3) estão executados e aprovados.
 
 ### Verificação dos cenários automatizados do ciclo
 
@@ -2334,6 +2499,144 @@ devidamente registradas.
       completo.
 - [x] Commits: 38cd2713 (código), docs do plano (commit próprio)
 
+### Evidências (eng-software) — correção das fixtures Concordion da lista seguranca (2026-11-07, glm-5.3-flash)
+
+- [x] Decisão humana (vitor medina, aprovada em conversa e repassada
+      pelo orquestrador): nos PONTOS DE USO a fixture exige a
+      REFERÊNCIA à constante (mantendo as constanteContem que validam o
+      valor da spec) e as checagens de PROSA contra o README usam
+      comparação com espaços colapsados; checagens contra CÓDIGO seguem
+      exatas.
+- [x] Adr0013Fixture (501c9174): A13-01 exigia o literal
+      `"ai-memory-proxy"` em `_run_proxy` e no teste de criação, e
+      A13-02 exigia a URL MCP literal no bootstrap; o código usa
+      AI_MEMORY_PROXY_NAME e AI_MEMORY_MCP_URL. Pontos de uso agora
+      exigem as referências; socat e detecção rootless alinhados ao
+      mesmo princípio (constanteContem das partes + uso de
+      AI_MEMORY_PROXY_SOCAT_COMMAND e _ROOTLESS_SECURITY_OPTION).
+- [x] SegurancaFixture (ed8ba5a6): novo `contémNormalizado` (colapsa
+      `\s+` dos dois lados, semântica de texto renderizado) aplicado às
+      checagens de prosa contra o README da SEC-21 e SEC-22 (a frase
+      "sem rota de saída padrão" quebra por word-wrap de 120 colunas);
+      checagens contra código seguem exatas.
+- [x] TERCEIRO desalinho da mesma família, descoberto na validação
+      local desta correção e corrigido no MESMO princípio aprovado:
+      SEC-06 exigia a substring `docker, "pull", AI_MEMORY_IMAGE`, que
+      deixou de existir quando o pull foi parametrizado em
+      `_ensure_image` (Task 5); agora exige `docker, "pull", reference`
+      no ponto de uso e a chamada `_ensure_image(docker,
+      AI_MEMORY_IMAGE` com a constante. Sem essa correção a 3ª
+      execução falharia no agregador. Registrada em "## Perguntas
+      (adicionais da Construção)" para validação humana.
+- [x] Validação local (RED→GREEN): gradle `test
+      -PproductSpecialty=seguranca` antes das correções reproduziu a
+      reprovação (Adr0013Fixture FAILED + SegurancaFixture FAILED,
+      Adr0006/0008 passam); depois das correções, `gradle clean test`
+      BUILD SUCCESSFUL: Seguranca 15 sucessos/0 falhas (inclui SEC-22 e
+      agregados), Adr0013 3/0 (A13-01, A13-02, veredito), Adr0006 2/0,
+      Adr0008 4/0. Meta suíte `pytest testes-produto/tests` 5 passed.
+      Instrumentação temporária (println) confirmou
+      getVereditoSec22=pass na execução Concordion real; removida antes
+      do commit.
+- [x] Commits: 501c9174 (Adr0013Fixture), ed8ba5a6 (SegurancaFixture)
+
+### Segunda execução final do agregador (qa, 2026-11-07, glm-5.3-flash)
+
+Executor: qa, 2026-11-07, modelo zai-coding-plan/glm-5.3-flash. HEAD
+c3b34640 (fixes e7e1a504 jspawnhelper e 38cd2713 bootstrap-path aplicados
+e revisados; segunda rodada da Revisão da Construção aprovada).
+
+- Ambiente verificado antes da execução (PATH montado com `bash -ic`,
+  conforme nota do eng-software): pwsh 7.4.6, gitleaks 8.24.2,
+  gradle 8.10.2, java/javac 21.0.6, `lib/jspawnhelper` e `bin/javac` com
+  `+x` (reinstalação real de 2026-11-07 09:29), node v22.23.4 via fnm,
+  Docker 29.9.3. Produto de pé (ai-memory healthy + ai-memory-proxy,
+  Up 14h), sem intervenção.
+- Comando: `.venv/bin/python testes-produto` via shell interativo
+  (stdout JSON em `/tmp/opencode/agregador-final2.stdout.json`; stderr em
+  `/tmp/opencode/agregador-final2.stderr.log`).
+- Resultado: exit 1, `status: "fail"`, 3 findings bloqueantes:
+  1. pytest: 6 failed, 1139 passed, 1 skipped, 31 deselected; cobertura
+     TOTAL 86% (86.32%, ≥ 70%). Log completo fiel em
+     `/tmp/opencode/pytest-final2.log` (o JSON do agregador trunca a
+     mensagem; suíte re-executada isoladamente para captura integral).
+  2. concordion: `Adr0013Fixture` ConcordionAssertionError.
+  3. concordion: `SegurancaFixture` ConcordionAssertionError.
+- FAILED de pytest (os 6): browser_test, doc_extract, svgtoimage x3 e
+  web_research, exatamente os do baseline de ambiente. A 7ª da primeira
+  execução (`test_render_adr_specs_task_derives_every_numbered_adr_spec`)
+  destravou e PASSA (gradle/JDK reparados). Falha de teste nova do ciclo:
+  nenhuma.
+- Concordion backend: executou pela primeira vez no ciclo e PASSOU
+  (nenhum finding da lista backend no agregador).
+- Detalhamento das falhas Concordion da lista `seguranca` (causas
+  registradas para roteamento; qa não corrige; fonte: HTMLs de saída em
+  `/tmp/concordion/` e `build/reports/tests/test/classes/`):
+  - `Adr0013Fixture`: `vereditoA1301`, `vereditoA1302` e `veredito`
+    avaliaram `fail` (Successes: 0, Failures: 3). Condições falsas
+    isoladas por replicação fiel da lógica da fixture em Python
+    (`/tmp/opencode/diag_adr0013.py`):
+    - A13-01a: `_run_proxy` não contém o literal `"ai-memory-proxy"`
+      (o código usa a constante `AI_MEMORY_PROXY_NAME = "ai-memory-proxy"`,
+      `ai_memory.py` linha 65; o run usa `--name AI_MEMORY_PROXY_NAME`).
+    - A13-01b: o teste
+      `test_ai_memory_rootless_creates_proxy_with_loopback_publish_and_hardening`
+      não contém o literal `ai-memory-proxy` (usa a constante).
+    - A13-02: o bootstrap não contém o literal
+      `http://127.0.0.1:49374/mcp` (usa `AI_MEMORY_MCP_URL`, importada de
+      `src/opencode_config/lib/ai_memory.py` e usada nas linhas
+      285/296/938/1332/1681).
+  - `SegurancaFixture`: veredito SEC-22 `fail`; veredito agregado e
+    veredito da spec `fail` por consequência (SEC-01..SEC-11 e SEC-21
+    passam: 10 sucessos). Condição falsa única: `contém('README.md',
+    'sem rota de saída padrão')`; o README (linhas 113-114) tem
+    "sem rota de saída\npadrão" (quebra de linha) e a checagem exige
+    substring contígua.
+  - Padrão comum: as fixtures exigem literais/formato exato sobre valores
+    que o código mantém como constantes equivalentes; o comportamento em
+    si está validado (alvo bootstrap 89 casos verde e suíte completa com
+    só falhas de baseline). Não é falha funcional detectada: é divergência
+    entre o formato esperado pelas fixtures Concordion e o estilo do
+    código/docs. Correção (fixture, tabela da spec ou README) é decisão
+    de conteúdo de spec: roteamento do devflow (eng-software e/ou
+    curador-produto).
+- Comparação com a primeira execução final:
+  - findings 5 → 3; pwsh e gitleaks destravados (PSScriptAnalyzer e
+    gitleaks sem finding na 2ª execução).
+  - daemon do gradle destravado: Concordion backend e seguranca executam;
+    backend passa; seguranca revela as falhas de conteúdo acima (primeira
+    execução real do Concordion seguranca no ciclo).
+  - pytest 7 → 6 failed (nenhuma nova do ciclo; 1133 → 1139 passed pelos
+    testes novos dos fixes); cobertura 86.27% → 86.32%.
+- Veredito por critério de aceite (2ª execução, substitui a leitura
+  anterior):
+  - CA-1 Suíte local verde: NAO ATENDIDO. 6 failed, todas do baseline de
+    ambiente; nenhuma falha nova do ciclo; 1139 passed; 1 skipped
+    declarado.
+  - CA-2 30 unit novos + 7 guardiões: ATENDIDO. Alvo bootstrap verde
+    dentro da suíte completa (1139 passed, inclui os 89 casos do alvo).
+  - CA-3 backend sem violações; cobertura ≥ 70%: ATENDIDO. Ruff,
+    shellcheck e PSScriptAnalyzer sem finding; cobertura 86.32%.
+  - CA-4 Concordion backend pass: ATENDIDO. Executou sem finding.
+  - CA-5 segurança pass: NAO ATENDIDO. Gitleaks, pip-audit e bandit sem
+    finding; Concordion seguranca falhou (Adr0013Fixture A13-01/A13-02 e
+    SegurancaFixture SEC-22, causas acima).
+  - CA-6 agregador exit 0; scripts sem mudança: NAO ATENDIDO no agregador
+    (exit 1 com 3 findings); a parte "scripts sem mudança" segue
+    atendida (`git diff` vazio nos scripts de suíte).
+  - CA-7 Roteiros manuais M1..M8: PARCIAL. M1, M2, M4, M6, M7 e M8
+    aprovados (1ª execução); M3 APROVADO pelo sec em 2026-11-07;
+    M5 PENDENTE DE DECISÃO HUMANA: roteiro destrutivo (rollback remove
+    containers/redes e re-provisiona), conflita com a restrição operacional
+    de manter o produto de pé; não executado, decisão em aberto com o
+    devflow/humano.
+  - CA-8 Estado final provisionado e funcional: ATENDIDO. Produto de pé
+    durante toda a fase; MCP ativo via proxy; dados preservados (0700).
+- Regra das execuções finais: esta segunda execução FALHOU (agregador
+  exit 1). Uma terceira execução exige decisão humana prévia; cabe ao
+  devflow apresentar a situação ao humano (corrigir as divergências de
+  fixture/spec e re-executar, ou outra intervenção).
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -2372,9 +2675,13 @@ devidamente registradas.
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | curador-produto | zai-coding-plan/glm-5.3 | REVC-3 corrigido (tabela SEC-22) |
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-3 validado; commit 0e576fd0 |
 | 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | Agregador fail; 6 roteiros OK; M3/M5 pendentes |
+| 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | 2ª execução: agregador fail (3 bloqueantes); M5 pendente |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | jspawnhelper corrigido; reparo real validado |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | bootstrap-path acumulativo; reparo validado |
+| 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Fixtures seguranca; Concordion verde local |
 | 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M3 executado: APROVADO; 2 itens acoplados ao M5 |
+| 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M5 executado (janela autorizada pelo humano): APROVADO; acopladas (a) e (b) aprovadas; serviço de pé |
+| 2026-11-07 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: REVC-5/6/7 Baixa; REVC-R8 confirmada |
 
 ## Histórico
 
@@ -2610,3 +2917,65 @@ devidamente registradas.
    suíte completa 1138 passed com as 7 falhas de ambiente do baseline.
    Reparo real: bootstrap reexecutado, bloco lista as cinco entradas e
    shell novo resolve pwsh, gitleaks, java e gradle.
+- 2026-11-07: segunda rodada da Revisão da Construção (rev): os dois fixes
+   de falha de ambiente (e7e1a504 jspawnhelper; 38cd2713 bloco
+   bootstrap-path acumulativo) são fiéis às causas raiz, com TDD e sem
+   efeitos colaterais; verificação pontual REVC-R8 confirmada (ajuste
+   aplicado no commit 29f71f5c, sem contradição com a P-SEC1; T5.2 define
+   o `Config.User` esperado); evidências reais re-verificadas em máquina
+   (jspawnhelper 0755, bloco com cinco entradas, `bash -ic` resolvendo as
+   ferramentas). 3 achados Baixa: REVC-5 (descrição "sem reordenar"
+   imprecisa no caso de re-execução de entrada intermediária), REVC-6
+   (campo Status do plano defasado) e REVC-7 (três linhas acima de 120
+    colunas coladas pelo commit 0d262d51). Aprovado com melhorias
+    opcionais; ciclo retorna à fase de Testes.
+- 2026-11-07: segunda execução final da fase TESTES (qa, glm-5.3-flash,
+    HEAD c3b34640), com o ambiente reparado. Agregador: fail com 3
+    findings bloqueantes (evoluiu de 5). PSScriptAnalyzer e gitleaks
+    destravados (pwsh e gitleaks presentes); gradle daemon destravado:
+    Concordion backend executou pela primeira vez no ciclo e PASSOU;
+    pytest evoluiu para 6 failed (todas do baseline de ambiente; a falha
+    de concordion_infra destravou com o JDK reparado), 1139 passed,
+    cobertura 86.32%. NOVO BLOQUEIO revelado pelo Concordion seguranca
+    (primeira execução real): Adr0013Fixture reprova A13-01 e A13-02 e
+    SegurancaFixture reprova SEC-22 (vereditos agregados falham por
+    consequência; SEC-01..SEC-11 e SEC-21 passam). Causas registradas
+    pelo qa (replicação fiel das condições das fixtures): a Adr0013Fixture
+    exige literais que o código mantém como constantes equivalentes
+    (`"ai-memory-proxy"` vs `AI_MEMORY_PROXY_NAME`; URL canônica literal
+    vs `AI_MEMORY_MCP_URL` importada) e a SegurancaFixture exige no README
+    a substring contígua "sem rota de saída padrão", que está quebrada de
+    linha (README linhas 113-114). Comportamento validado pelos 89 casos
+    pytest do alvo: não é falha funcional detectada; correção de fixture/
+    spec/README é decisão de conteúdo de spec para o devflow rotear.
+    Veredicto atualizado: CA-2, CA-3, CA-4 e CA-8 atendidos; CA-1 e CA-6
+    não atendidos (baseline de ambiente e exit 1 do agregador); CA-5 não
+    atendido (Concordion seguranca); CA-7 parcial com M5 PENDENTE DE
+    DECISÃO HUMANA (rollback destrutivo, conflito operacional registrado).
+     Segunda execução final FALHOU: terceira execução exige decisão humana
+     prévia (regra do ciclo). Nada corrigido pela fase de Testes.
+- 2026-11-07: M5 (rollback real rootless) executado pelo sec na janela
+   destrutiva autorizada pelo humano: APROVADO, sem achados. Rollback
+   removeu proxy antes do servidor, as redes owned e o listener
+   (verificação acoplada do sec: nenhum residual na 49374), preservou
+   os dados (458/854 páginas e 737 sessões iguais ao baseline);
+   re-provisionamento exit 0 com par de pé, hardening AD-12 intacto,
+   publish só em 127.0.0.1:49374, probe HTTP 405; teste ativo da
+   bridge default bloqueado nos dois alvos (gateway e IP da internal).
+   Downtime ≈ 3min47s. Update de veredito: CA-7 passa a ATENDIDO
+   (M1..M8 todos executados com resultado conforme esperado; demais
+   itens do veredito da segunda execução inalterados, decisão sobre as
+   correções de fixture A13/SEC-22 segue com o devflow/humano).
+- 2026-11-07: correção das fixtures Concordion da lista seguranca,
+   desalinhos da 2ª execução final, conforme aprovado pelo humano
+   (vitor medina): Adr0013Fixture (501c9174) passa a exigir referência
+   às constantes nos pontos de uso (AI_MEMORY_PROXY_NAME,
+   AI_MEMORY_MCP_URL, socat e detecção rootless), mantendo as
+   constanteContem; SegurancaFixture (ed8ba5a6) ganha contémNormalizado
+   para prosa do README (SEC-21/SEC-22, word-wrap de 120 colunas) e o
+   alinhamento do pull de SEC-06 (terceiro desalinho da mesma família,
+   descoberto na validação local; nota de escopo em "## Perguntas").
+   Validação local: gradle seguranca reproduziu a reprovação antes e
+   BUILD SUCCESSFUL depois (Seguranca 15/0, Adr0013 3/0, Adr0006 2/0,
+   Adr0008 4/0 com clean); meta suíte testes-produto/tests 5 passed.
+   Agregador não executado: 3ª execução final é do qa.
