@@ -24,7 +24,7 @@ C4Context
     Rel(repo, dependencias, "Detecta e provisiona em user-space")
     Rel(opencode, ai_memory, "Consulta MCP quando o provisionamento termina")
     Rel(copilot, ai_memory, "Consulta MCP quando o provisionamento termina")
-    Rel(repo, ai_memory, "Provisiona container e proxy sidecar em redes exclusivas; URL MCP sempre pelo loopback")
+    Rel(repo, ai_memory, "Provisiona ai-memory e proxy; URL pelo loopback; fallback bridge só no root")
     Rel(repo, upstreams, "Detecta diferenças sem aplicar conteúdo")
     Rel(repo, humano, "Apresenta diferenças para decisão")
 ```
