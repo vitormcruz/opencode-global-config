@@ -217,9 +217,9 @@ class Adr0013Fixture {
                 'AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256',
                 digestIndice,
             ) && socatPartes.every { parte ->
-                codigoBootstrap.contains("\"${parte}\"")
+                constanteContem(BOOTSTRAP, 'AI_MEMORY_PROXY_SOCAT_COMMAND', parte)
             } && trechoProxy.contains('"--publish"') &&
-            trechoProxy.contains("\"${proxyNome}\"") &&
+            trechoProxy.contains('AI_MEMORY_PROXY_NAME') &&
             trechoPoliticaProxy.contains('binding.get("HostIp") != AI_MEMORY_HOST') &&
             trechoPoliticaProxy.contains(
                 'binding.get("HostPort") != str(AI_MEMORY_PORT)',
@@ -230,12 +230,15 @@ class Adr0013Fixture {
             trechoServidor.contains("\"${valorHostPolicy}\" if rootless") &&
             constanteContem(BOOTSTRAP, 'AI_MEMORY_PROXY_LABEL', labelProxy) &&
             trechoProxy.contains("=${valorLabelProxy}\"") &&
-            codigoBootstrap.contains("\"${deteccaoRootless}\"") &&
+            constanteContem(BOOTSTRAP, '_ROOTLESS_SECURITY_OPTION', deteccaoRootless) &&
+            trechoDaFuncao(BOOTSTRAP, '_detect_rootless_mode')
+                .contains('_ROOTLESS_SECURITY_OPTION') &&
             hardeningPresente(trechoServidor, quedaCapacidades, opcaoSeguranca, rootfsLeitura) &&
             hardeningPresente(trechoProxy, quedaCapacidades, opcaoSeguranca, rootfsLeitura) &&
             parPresente(trechoProxy, 'network', 'connect') &&
             pinsTestados &&
-            trechoDoTeste(PROVISION_TEST, testeCriacao).contains(proxyNome)
+            trechoDoTeste(PROVISION_TEST, testeCriacao)
+                .contains('AI_MEMORY_PROXY_NAME')
             ? 'pass'
             : 'fail'
     }
@@ -272,7 +275,7 @@ class Adr0013Fixture {
 
         def codigoBootstrap = lerArquivo(BOOTSTRAP)
         def blocoRollback = trechoDoTeste(PROVISION_TEST, testeRollback)
-        return codigoBootstrap.contains("${url}") &&
+        return codigoBootstrap.contains('AI_MEMORY_MCP_URL') &&
             constanteContem(SHARED_AI_MEMORY, 'AI_MEMORY_MCP_URL', url) &&
             codigoBootstrap.contains("def ${resolucao}(") &&
             codigoBootstrap.contains("def ${validacaoProxy}(") &&
