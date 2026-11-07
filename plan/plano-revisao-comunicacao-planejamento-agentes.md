@@ -1693,6 +1693,44 @@ fechamento.
      contexto que falta) e decay (em conversa longa/volumosa, mensagem
      que depende de estado antigo precisa reapresentá-lo em uma
      linha).
+
+  **Pacote APROVADO (m0309-m0312; item 3 refinado em m0311)** —
+  especificação literal da aplicação:
+  a. `git rm harness-conf/agents/smart-planner-rev-flash.md
+     harness-conf/agents/smart-planner-rev-glm53.md`.
+  b. `revisor-comunicacao.md`: remover qualquer menção a
+     experimental/experimento (description e corpo, se houver);
+     confirmar que segue sem `model` (herança).
+  c. `AGENTS.base.md`, Comunicação, nova subseção `### Revisor de
+     pré-envio` imediatamente após `### Ferramenta de pergunta`:
+     "Antes de enviar ao humano mensagem decisória longa, com várias
+     decisões ou frentes, ou que comenta conteúdo de arquivo interno,
+     convoque o subagente `revisor-comunicacao` para avaliar o
+     rascunho. Passe o rascunho, o objetivo da mensagem e a última
+     fala do humano; aplique o veredito com no máximo uma reescrita,
+     sem nova rodada. Mensagem curta vai direto. Detalhes na skill
+     `question-orchestration`, quando carregada."
+  d. `AGENTS.base.md`, Conversa sobre plano, bullet novo: "Presuma
+     que o humano só conhece o que foi trocado nesta conversa: ele não
+     lê arquivos, planos nem contexto interno do agente, e não
+     acompanha o trabalho entre sessões."
+  e. `AGENTS.base.md`, Concisão, bullet novo (junto às regras de
+     retomada): "Memória decai: em conversa longa ou com muita
+     informação acumulada, o humano perde o começo. Ao mudar de
+     assunto, retomar após pausa, ou abrir novo bloco de decisão,
+     reapresente em uma linha o estado: decisões fechadas e o ponto
+     corrente."
+  f. `revisor-comunicacao.md`, checklist, dois itens após o item
+     Volume: "Presunção de conhecimento: a mensagem pressupõe que o
+     humano lembra de algo que não foi dito nesta conversa (arquivo,
+     sessão anterior, decisão antiga) sem reapresentá-lo → aponte e
+     inclua a linha de contexto que falta." e "Contexto decai: em
+     conversa longa ou com muita informação acumulada, mensagem que
+     depende de estado antigo precisa reapresentar esse estado em uma
+     linha antes de usá-lo."
+  Verificação: suíte completa; 120 colunas; commit com os 4 arquivos
+  (2 remoções + 2 edições); depois revisão independente, sincronização
+  da instalação oficial e push sob confirmação.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
