@@ -1645,8 +1645,54 @@ fechamento.
   se o revisor for mantido, junto da pendência cosmética anterior);
   warning do plugin quota segue em frente própria. Instalação oficial
   sincronizada na sequência (AGENTS.md global regenerado com a
-  subseção "Ferramenta de pergunta"); push autorizado pelo humano
+  subseção   "Ferramenta de pergunta"); push autorizado pelo humano
   (m0296) incluiu plano + ajuste.
+
+  **Veredito do experimento e decisões de adoção (m0306,
+  2026-10-24)**: o humano declarou o experimento BEM-SUCEDIDO e
+  adotou a técnica do revisor de pré-envio como permanente. Decisões:
+  (1) revisor sempre com o MESMO modelo do agente que pergunta
+  (herança do spawn, sem model fixo); o modelo do revisor faz pouca
+  diferença desde que não seja muito fraco. (2) Integrar o revisor ao
+  projeto de maneira geral: todos os agentes que usam a skill de
+  planejamento/comunicação com o humano, não só os wrappers de teste.
+  (3) Problemas remanescentes registrados como motivação da próxima
+  rodada: o agente assume que o humano está por dentro de toda a
+  conversa e de arquivos que ele não vê; após algum tempo o agente
+  esquece de contextualizar; humano perde informação antiga em
+  conversas longas (decay por tempo e volume). Evidência citada:
+  sessão "Configuración de repositorio" (humano teve que avisar que o
+  agente escrevia muito). Regras a adicionar: presunção de
+  conhecimento (humano só sabe o que está na conversa; nada de
+  arquivos do agente) e validação por tempo/volume acumulado
+  (recontextualização periódica). Próxima fase após esta rodada:
+  estratégias adicionais de comunicação a partir deste feedback.
+
+  **Pacote de integração do revisor (proposto, aguarda aprovação)**:
+  a. Remover os wrappers de teste `smart-planner-rev-flash.md` e
+     `smart-planner-rev-glm53.md` (git rm; cumpriram a função de A/B;
+     com herança de modelo, perdem a razão de existir).
+  b. Revisor permanente: description sem "EXPERIMENTAL"/"remova ao
+     fim"; sem model no frontmatter (herança); corpo e checklist
+     mantidos.
+  c. Gatilho generalizado: a skill `question-orchestration` continua
+     a fonte única (qualquer agente que a carrega já está coberto);
+     apontamentos existentes em smart-planner e devflow permanecem.
+  d. `AGENTS.base.md`, Conversa sobre plano, bullet novo: "Presuma
+     que o humano só conhece o que foi trocado nesta conversa: ele não
+     lê arquivos, planos nem contexto interno do agente, e não
+     acompanha o trabalho entre sessões."
+  e. `AGENTS.base.md`, Concisão, bullet novo: "Memória decai: em
+     conversa longa ou com muita informação acumulada, o humano perde
+     o começo. Ao mudar de assunto, retomar após pausa, ou abrir novo
+     bloco de decisão, reapresente em uma linha o estado: decisões
+     fechadas e o ponto corrente."
+  f. Revisor, checklist, dois itens novos: presunção de conhecimento
+     (mensagem pressupõe que o humano lembra algo não dito na
+     conversa sem reapresentá-lo → apontar, incluindo a linha de
+     contexto que falta) e decay (em conversa longa/volumosa, mensagem
+     que depende de estado antigo precisa reapresentá-lo em uma
+     linha).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
