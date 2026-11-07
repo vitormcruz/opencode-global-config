@@ -209,12 +209,16 @@ continua dentro da bridge privada.
 ### SEC-22: Proxy sidecar rootless (origem: [requisitos de E10][origem-sec])
 
 Em rootless, a publicação da porta fica em um proxy socat dedicado, com
-imagem pinada, hardening próprio e repasse TCP puro para a rede interna;
-nenhum volume é montado no proxy.
+imagem pinada nos dois digests, hardening próprio e repasse TCP puro para a
+rede interna; nenhum volume é montado no proxy. O servidor ai-memory roda
+sem publicação, com `--user 0` e o mesmo hardening do proxy. Os valores do
+servidor e do pin também são verificados pela
+[ADR-0013](../adr/0013-ai-memory-rootless-sidecar.md) (A13-01).
 
 | Entrada | Resultado esperado |
 |---|---|
 | Imagem do proxy | `alpine/socat:latest@sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba` |
+| Digest do índice OCI do proxy | `466c8a0383e16463fabdb7df01008292fb78d07da60224a46cb5d3142ce122ed` |
 | Publicação do proxy | `127.0.0.1:49374:49374` |
 | Rede de publicação | `ai-memory-publish` |
 | Rede interna | `ai-memory-internal` |
@@ -224,6 +228,10 @@ nenhum volume é montado no proxy.
 | Isolamento do rootfs | `--read-only` |
 | Volumes do proxy | `sem volume` |
 | Privileged | `false` |
+| Usuário do servidor em rootless | `0` |
+| CapDrop do servidor | `ALL` |
+| SecurityOpt do servidor | `no-new-privileges` |
+| Isolamento do rootfs do servidor | `--read-only` |
 | Egress do ai-memory | `sem rota de saída padrão` |
 | Veredito | [pass](- "?=vereditoSec22") |
 
