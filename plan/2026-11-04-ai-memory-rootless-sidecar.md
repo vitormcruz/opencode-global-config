@@ -2118,10 +2118,11 @@ roteamento do devflow.
   enabled: true}` (URL canônica). Wrapper `ai-memory --version` = 3.3.3;
   `ai-memory status` funcional via proxy (server 2.4.1, 434 páginas,
   db ok; warning de versão maior é informativo).
-- M3 Verificações de segurança em máquina real: PENDENTE (slot do sec).
-  Roteiro de segurança do agente `sec` (itens 2 e 3 dos Requisitos de
-  Segurança), executado pelo sec em instância própria na sequência; o qa
-  não o duplica (plano, seção M3).
+- M3 Verificações de segurança em máquina real: APROVADO pelo sec
+  (2026-11-07; evidências em "Evidências (sec) — M3"). Todas as
+  verificações executáveis nesta fase passaram; listener residual
+  pós-rollback e teste ativo da bridge default ficam acoplados ao M5
+  (decisão devflow), conforme detalhado na subseção do sec.
 - M4 Idempotência real: APROVADO. Estado antes/depois capturado
   (`/tmp/opencode/m4/antes.txt`; diff vazio): mesmos IDs de container
   (ai-memory 3d957a0bdc02, proxy ee2f3c99c685), mesmos Created
@@ -2150,6 +2151,70 @@ roteamento do devflow.
   internal sem rota de saída; publish só `127.0.0.1:49374`; fallback
   bridge só no modo root; rollback preserva o volume; marcador
   `.bootstrap-mcp-url` em `~/.local/state/ai-memory`.
+
+### Evidências (sec) — M3: Verificações de segurança em máquina real (2026-11-07, glm-5.3)
+
+Roteiro do sec (itens 2 e 3 da seção "Roteiro manual de segurança"),
+executado por inspeção somente leitura: nenhum container criado,
+removido ou reiniciado; `docker exec` usado apenas para as provas de
+egress dentro do próprio ai-memory.
+
+Resultado por verificação:
+
+- Listener no host: APROVADO. `ss -tlnp` mostra somente
+  `127.0.0.1:49374` (rootlesskit, pid 357); nenhum bind em `0.0.0.0`
+  ou `[::]`. Probe `GET /mcp` do host → HTTP 405 (vivo, padrão).
+- Proxy (`docker inspect ai-memory-proxy`): APROVADO.
+  - Imagem pinada exata:
+    `alpine/socat:latest@sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`
+    (SEC-R1).
+  - SEC-R2 em máquina real: `Entrypoint ["socat"]`,
+    `Cmd ["TCP-LISTEN:49374,fork,reuseaddr","TCP:ai-memory:49374"]` —
+    repasse exato do desenho.
+  - AD-12/P-SEC1: `Privileged=false`, `CapAdd=null`,
+    `CapDrop=["ALL"]`, `SecurityOpt=["no-new-privileges"]`,
+    `ReadonlyRootfs=true`, `Tmpfs=null`, `Mounts=[]`.
+  - Usuário: `Config.User` vazio (resolução do REV-R8).
+  - Publicação: somente `127.0.0.1:49374:49374` (solicitada e efetiva).
+  - Redes: `ai-memory-publish` (NetworkMode) + `ai-memory-internal`;
+    `RestartPolicy=unless-stopped`; Running.
+- Servidor (`docker inspect ai-memory`): APROVADO.
+  - Imagem pinada exata
+    `akitaonrails/ai-memory:latest@sha256:5ce8700b2d0a5243370a544c805f86c32d19aaca2251ecae32d66c09d221ef6e`
+    (ADR-0008).
+  - `User="0"` (rootless), `PortBindings={}` (sem publicação),
+    `NetworkMode=ai-memory-internal`, Networks só internal.
+  - AD-12/P-SEC1: `CapDrop=["ALL"]`, `no-new-privileges`,
+    `ReadonlyRootfs=true` com bind único `/data` (rw) do diretório do
+    usuário.
+  - Labels `managed`/`sidecar`; Running; Health=healthy.
+- Redes: APROVADO. `ai-memory-internal` com `Internal=true` e
+  exatamente `{ai-memory, ai-memory-proxy}`; `ai-memory-publish` com
+  `Internal=false` e exatamente `{ai-memory-proxy}`; markers de
+  ownership presentes.
+- Egress do ai-memory ausente: APROVADO. `/proc/net/route` dentro do
+  container mostra somente a subnet da bridge (172.18.0.0/16), sem
+  rota default; DNS externo bloqueado (`getent hosts example.com`
+  falha); DNS interno da rede funciona (`ai-memory` → 172.18.0.2).
+- Dados: APROVADO. `~/.local/share/ai-memory` modo 0700, dono
+  vitor(1000).
+- Bridge default sem acesso ao serviço: PARCIAL (topológico). A bridge
+  default está vazia (nenhum container) e o isolamento inter-bridge é
+  garantia nativa do Docker; o teste ativo (subir container de teste)
+  exige criar container, proibido nesta fase. Fica acoplado ao M5.
+- Listener residual pós-rollback: PENDENTE, acoplado ao M5 (rollback é
+  destrutivo, decisão do devflow); verificação pertence a este roteiro
+  e será executada na janela do M5.
+
+Achados: nenhum novo (0 bloqueantes, 0 médios, 0 baixos).
+
+Observação informativa (M3-OBS, sem ação): markers de ownership
+`.bootstrap-network-created`/`.bootstrap-publish-network-created` com
+modo 0644; o diretório pai é 0700 do usuário e o conteúdo ("created")
+não é sensível.
+
+Veredito M3: APROVADO, com as duas pendências acopladas ao M5
+devidamente registradas.
 
 ### Verificação dos cenários automatizados do ciclo
 
@@ -2230,6 +2295,45 @@ roteamento do devflow.
       `jshell 21.0.6` carrega.
 - [x] Commit: e7e1a504
 
+### Evidências (eng-software) — bloco bootstrap-path acumulativo (2026-11-07, glm-5.3-flash)
+
+- [x] Causa raiz confirmada (bug pré-existente, fora do escopo sidecar,
+      bloqueia o agregador): `ensure_path_entry` persistia o caminho no
+      profile via `update_marked_block` com UMA linha `export PATH`;
+      cada instalação portátil (pwsh, gitleaks, java, gradle) sobrescrevia
+      o bloco inteiro e só a última ferramenta do run sobrevivia.
+      Windows não é afetado (persistência via registro do usuário,
+      que acumula).
+- [x] Fenômeno explicado: este bug é a causa do sumiço recorrente de
+      binários portáteis já observado no ciclo — shell novo não
+      resolvia as ferramentas apagadas, o detector as via ausentes e
+      o bootstrap reinstalava do zero (download completo), repetindo o
+      ciclo. Foi a origem das ausências de pwsh e gitleaks nos
+      findings do qa no agregador. Evidência real do estado quebrado:
+      bloco do `~/.bashrc` continha só `gradle/bin`; `bash` novo não
+      resolvia pwsh nem gitleaks.
+- [x] Correção (TDD, RED→GREEN): o bloco `bootstrap-path` acumula —
+      preserva as entradas existentes na ordem de inserção, acrescenta
+      a nova apenas quando ausente (mesma regra de comparação do PATH
+      do processo), idempotente, sem reordenar; PATH do processo
+      inalterado; Windows inalterado. Nova `marked_block_content` em
+      `lib/config.py` lê o bloco sem os marcadores. Teste novo cobre
+      três ferramentas no mesmo profile (acúmulo + idempotência +
+      estabilidade).
+- [x] Testes: alvo 2/2 (novo + guardião de idempotência existente);
+      installers + shared_lib 57/57; bootstrap + lib 261 passed;
+      suíte completa `.venv/bin/pytest -m all` 1138 passed, 7 failed
+      de ambiente (baseline), nenhuma nova; ruff limpo.
+- [x] Verificação real: bootstrap reexecutado; bloco do `~/.bashrc`
+      passou a listar as cinco entradas (fnm node, ~/.local/bin, pwsh,
+      gitleaks, gradle/bin); shell novo resolve pwsh (PowerShell
+      7.4.6), gitleaks (8.24.2), java e gradle. Observação: `bash -lc`
+      não lê o bloco porque o `.bashrc` do Ubuntu retorna cedo em
+      shells não interativos (guard clause em `$-`); a verificação
+      fiel do shell do usuário usa `bash -ic`, que lê o bloco
+      completo.
+- [x] Commits: 38cd2713 (código), docs do plano (commit próprio)
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -2269,6 +2373,8 @@ roteamento do devflow.
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-3 validado; commit 0e576fd0 |
 | 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | Agregador fail; 6 roteiros OK; M3/M5 pendentes |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | jspawnhelper corrigido; reparo real validado |
+| 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | bootstrap-path acumulativo; reparo validado |
+| 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M3 executado: APROVADO; 2 itens acoplados ao M5 |
 
 ## Histórico
 
@@ -2483,3 +2589,24 @@ roteamento do devflow.
    máquina: bootstrap detectou, reinstalou, jspawnhelper 0755 e fork
    de JVM via ProcessBuilder/jshell com sucesso (fork-ok). Agregador
    e Concordion voltam à execução do qa.
+- 2026-11-07: M3 (verificações de segurança em máquina real) executado
+   pelo sec: veredicto APROVADO, nenhum achado novo. Containers e redes
+   conformes ao desenho: pins exatos (socat f99efbac..., ai-memory
+   5ce8700b...), Entrypoint/Cmd do proxy idênticos ao repasse previsto
+   (SEC-R2 confirmada em máquina real), hardening AD-12 completo nos
+   dois containers (CapDrop ALL, no-new-privileges, read-only, /data
+   gravável no servidor), publish somente 127.0.0.1:49374, egress do
+   servidor ausente (sem rota default; DNS externo bloqueado), dados
+   0700 do usuário, redes exclusivas com markers. Duas verificações
+   acopladas ao M5: teste ativo da bridge default (exige criar
+   container) e listener residual pós-rollback (exige rollback).
+- 2026-11-07: segunda correção de falha de ambiente da execução final,
+   pelo eng-software (38cd2713): o bloco marcado bootstrap-path do
+   profile sobrescrevia as entradas a cada ferramenta portátil (só a
+   última sobrevivia), explicando o fenômeno do sumiço recorrente de
+   binários (pwsh e gitleaks ausentes no agregador, reinstalações do
+   zero). O bloco agora acumula entradas (ordem de inserção, sem
+   duplicar), com novo leitor marked_block_content. TDD (RED→GREEN),
+   suíte completa 1138 passed com as 7 falhas de ambiente do baseline.
+   Reparo real: bootstrap reexecutado, bloco lista as cinco entradas e
+   shell novo resolve pwsh, gitleaks, java e gradle.
