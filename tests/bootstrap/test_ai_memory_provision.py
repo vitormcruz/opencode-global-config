@@ -53,6 +53,8 @@ class FakeAiMemoryRunner:
         self.publish_network_available = False
         self.publish_network_internal = "false"
         self.publish_network_container_names: list[str] = []
+        self.network_inspect_stdout: str | None = None
+        self.publish_network_inspect_stdout: str | None = None
         self.container_available = False
         self.container_running = False
         self.container_host_policy = False
@@ -130,10 +132,22 @@ class FakeAiMemoryRunner:
             )
             return self._result(arguments, 0 if available else 1)
         if docker_arguments[:2] == ("network", "inspect"):
-            if (
+            is_publish = (
                 len(docker_arguments) > 4
                 and docker_arguments[4] == "ai-memory-publish"
-            ):
+            )
+            override = (
+                self.publish_network_inspect_stdout
+                if is_publish
+                else self.network_inspect_stdout
+            )
+            combined_format = (
+                len(docker_arguments) > 3
+                and docker_arguments[3] == "{{.Internal}}|{{json .Containers}}"
+            )
+            if override is not None and combined_format:
+                return self._result(arguments, 0, override)
+            if is_publish:
                 available = self.publish_network_available
                 internal_flag = self.publish_network_internal
                 container_names = self.publish_network_container_names
@@ -145,10 +159,6 @@ class FakeAiMemoryRunner:
                 str(index): {"Name": name}
                 for index, name in enumerate(container_names)
             }
-            combined_format = (
-                len(docker_arguments) > 3
-                and docker_arguments[3] == "{{.Internal}}|{{json .Containers}}"
-            )
             inspect = (
                 f"{internal_flag}|{json.dumps(network_containers)}"
                 if combined_format
@@ -1312,6 +1322,57 @@ def test_ai_memory_refuses_publish_network_shared_with_another_container(
     assert ai_memory.AI_MEMORY_PUBLISH_NETWORK in result.message
     assert "outro container" in result.message
     assert not runner.container_available
+
+
+@pytest.mark.unit
+def test_ai_memory_invalid_network_inspection_names_the_network(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    context = make_context(tmp_path / "home")
+    runner = FakeAiMemoryRunner(context.paths.home)
+    runner.security_options_json = _ROOTLESS_SECURITY_OPTIONS_JSON
+    runner.image_available = True
+    runner.publish_network_inspect_stdout = "publish-inspection-not-parseable"
+    wrapper_bytes = b"verified wrapper bytes"
+    monkeypatch.setattr(
+        ai_memory.shutil,
+        "which",
+        lambda *_args, **_kwargs: "/usr/bin/docker",
+    )
+    monkeypatch.setattr(
+        ai_memory,
+        "AI_MEMORY_WRAPPER_SHA256",
+        sha256(wrapper_bytes).hexdigest(),
+    )
+
+    def fetcher(_url: str, destination: Path) -> None:
+        destination.write_bytes(wrapper_bytes)
+
+    publish_failure = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    runner.publish_network_inspect_stdout = None
+    runner.network_available = True
+    runner.publish_network_available = True
+    runner.network_inspect_stdout = "internal-inspection-not-parseable"
+    internal_failure = ai_memory.provision_ai_memory(
+        context,
+        runner=runner,
+        fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
+        output=StringIO(),
+    )
+
+    assert not publish_failure.provisioned
+    assert ai_memory.AI_MEMORY_PUBLISH_NETWORK in publish_failure.message
+    assert not internal_failure.provisioned
+    assert ai_memory.AI_MEMORY_NETWORK in internal_failure.message
 
 
 @pytest.mark.unit

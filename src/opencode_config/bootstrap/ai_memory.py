@@ -658,7 +658,10 @@ def _ensure_publish_network(
         output,
     )
     if inspected.succeeded:
-        internal_flag, containers = _parse_network_inspection(inspected.stdout)
+        internal_flag, containers = _parse_network_inspection(
+            inspected.stdout,
+            network_name=AI_MEMORY_PUBLISH_NETWORK,
+        )
         if internal_flag.lower() == "true":
             raise AiMemoryProvisionError(
                 f"A rede {AI_MEMORY_PUBLISH_NETWORK} existe como internal; "
@@ -689,13 +692,16 @@ def _ensure_publish_network(
     return True
 
 
-def _parse_network_inspection(output: str) -> tuple[str, object]:
+def _parse_network_inspection(
+    output: str,
+    network_name: str = AI_MEMORY_NETWORK,
+) -> tuple[str, object]:
     try:
         internal_flag, containers_json = output.strip().split("|", maxsplit=1)
         containers = json.loads(containers_json)
     except (ValueError, json.JSONDecodeError) as error:
         raise AiMemoryProvisionError(
-            f"Inspeção da rede {AI_MEMORY_NETWORK} retornou dados inválidos."
+            f"Inspeção da rede {network_name} retornou dados inválidos."
         ) from error
     return internal_flag, containers
 
