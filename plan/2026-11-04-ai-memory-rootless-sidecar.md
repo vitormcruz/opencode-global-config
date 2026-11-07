@@ -429,7 +429,7 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py` (teste novo).
     - **Estimated scope:** M
 
-- [ ] **Task 9: SEC-22 na spec de segurança**
+- [x] **Task 9: SEC-22 na spec de segurança**
     - **Description:** Nova seção em `docs/specs/Seguranca.md`: SEC-22
       (proxy sidecar rootless) com tabela de valores vindos do código
       (imagem pinada, publicação `127.0.0.1:49374`, redes exclusivas,
@@ -441,10 +441,10 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `test_ai_memory_security_spec_tables_use_bootstrap_values`),
       sem editar os testes existentes.
     - **Acceptance criteria:**
-        - [ ] Tabela SEC-22 presente com veredito pass e valores casados
+        - [x] Tabela SEC-22 presente com veredito pass e valores casados
               com as constantes do código.
-        - [ ] Veredito agregado da spec inclui SEC-22.
-        - [ ] Testes pytest de spec existentes permanecem verdes sem
+        - [x] Veredito agregado da spec inclui SEC-22.
+        - [x] Testes pytest de spec existentes permanecem verdes sem
               edição; teste novo cobre SEC-22.
     - **Verification:** alvo `-k "security_spec"`; suíte Concordion
       (suítes de especialidade, na fase de testes); suíte completa.
@@ -454,14 +454,14 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `tests/bootstrap/test_ai_memory_provision.py` (teste novo).
     - **Estimated scope:** S
 
-- [ ] **Task 10: Regenerar diagramas C4**
+- [x] **Task 10: Regenerar diagramas C4**
     - **Description:** Regenerar `docs/adr/diagrama-c4-l1.md`, `l2`, `l3`
       a partir dos ADRs (regra da Especificação do Produto ao superseder
       ADR): incluir o proxy sidecar e as duas redes no L2/L3 conforme o
       gate de julgamento do L3. Artefato gerado, sem edição manual.
     - **Acceptance criteria:**
-        - [ ] Blocos Mermaid válidos e atualizados com o desenho vigente.
-        - [ ] L3 aplica o gate de seleção (não lista todo o código).
+        - [x] Blocos Mermaid válidos e atualizados com o desenho vigente.
+        - [x] L3 aplica o gate de seleção (não lista todo o código).
     - **Verification:** inspeção do diff + testes estruturais existentes
       de docs; suíte completa.
     - **Dependencies:** Task 8
@@ -469,13 +469,13 @@ Conventional Commits em PT-BR; commits atômicos por task.
       `docs/adr/diagrama-c4-l2.md`, `docs/adr/diagrama-c4-l3.md`.
     - **Estimated scope:** S
 
-- [ ] **Task 11: Revisão da seção de dependências do README**
+- [x] **Task 11: Revisão da seção de dependências do README**
     - **Description:** Verificar se a seção de dependências do `README.md`
       precisa mencionar a imagem do proxy (pull automático pelo bootstrap;
       nenhuma ação user-space nova esperada). Ajustar somente se houver
       conteúdo de instalação afetado.
     - **Acceptance criteria:**
-        - [ ] Seção de dependências fiel ao comportamento novo (ou
+        - [x] Seção de dependências fiel ao comportamento novo (ou
               confirmação registrada de que nada muda).
     - **Verification:** leitura da seção; suíte completa se houver edição.
     - **Dependencies:** Task 5
@@ -1701,6 +1701,75 @@ Achado desta rodada:
 - [x] Regressão incremental: sim
 - [x] Commit: 93c0b710
 
+### Evidências (eng-software) — correção dos 12 testes (2026-11-06)
+- [x] Decisão humana (Opção 1, vitor medina, 2026-11-05) aplicada:
+      `port_is_in_use=lambda _host, _port: False` (padrão do arquivo)
+      injetado nas 6 chamadas de `provision_ai_memory` dos 5 testes
+      listados (12 casos com parametrize); testes de porta ocupada
+      mantêm probes próprios
+- [x] Alvo com o produto em pé: 12 passed, 0 failed (antes: 12 failed)
+- [x] Suíte completa: 1131 passed, 1 skipped, 7 failed = baseline de
+      ambiente (nenhuma nova)
+- [x] Mudança de spec editada com aprovação humana (tests-as-spec,
+      regra 5); registro em "## Perguntas (adicionais da Construção)"
+- [x] Commits: af5a1472 (teste), 14456525 (docs)
+
+### Evidências (eng-software) — Task 9 (2026-11-06, glm-5.3-flash)
+- [x] Testes novos: 1 (`test_ai_memory_security_spec_sec22_table_
+      uses_proxy_values`): tabela SEC-22 com veredito pass, link
+      [Executar SEC-22], 8 entradas casadas com constantes/literais do
+      código (imagem pinada composta, publicação loopback, duas redes,
+      comando socat, CapDrop, SecurityOpt, read-only) e
+      `verificarSec22()` presente no agregado
+      `executarVerificacoesAiMemory` da fixture; RED confirmado
+      (1 failed), GREEN 1/1
+- [x] Testes totais: `-k security_spec` 3/3 (existentes verdes sem
+      edição); arquivo 88 executados, 88 passaram
+- [x] Análise estática: ruff → All checks passed
+- [x] Suíte completa: 1132 passed, 1 skipped, 7 failed = baseline
+      (nenhuma nova)
+- [x] Fixture Groovy: `verificarSec22` lê TODOS os valores da tabela
+      (spec-executavel: fixture não codifica valor à parte), valida
+      pin por partes (@sha256, TAG, f-string de composição) + teste de
+      pins do provision, publicação por recomposição host:porta:porta +
+      política de binding, hardening, trechos de sem-volume/privileged
+      da política e egress pelo README (padrão SEC-21)
+- [x] Regressão incremental: sim
+- [x] Commit: 50046ec0 (execução Concordion `seguranca` é da fase
+      de Testes)
+
+### Evidências (eng-software) — Task 10 (2026-11-06, glm-5.3-flash)
+- [x] Diagramas C4 L1/L2/L3 regenerados (regra da Especificação do
+      Produto ao superseder ADR): par ai-memory + proxy socat nas redes
+      publish e internal, URL MCP pela publicação do proxy, fallback
+      bridge restrito ao root; L1 menciona ADRs 0001–0013 com nota de
+      supersession; gate de seleção do L3 preservado (nenhum componente
+      repetido/padronizado adicionado)
+- [x] Mudança documental sem impacto comportamental (skill TDD: skip
+      para docs estáticos); testes estruturais existentes de docs:
+      `tests/scaffold/test_mapa_produto.py` 34/34
+- [x] Inspeção do diff: só os 3 diagramas; linhas ≤120 (3 corrigidas)
+- [x] Suíte completa: 1132 passed, 7 failed = baseline (nenhuma nova;
+      rodada antes do encurtamento mecânico de 4 linhas de docs, sem
+      mudança de conteúdo testável)
+- [x] Commit: f23ada7e
+
+### Evidências (eng-software) — Task 11 (2026-11-06, glm-5.3-flash)
+- [x] README atualizado na seção ai-memory: proxy socat com imagem
+      pinada puxada automaticamente em rootless (sem ação user-space
+      nova), container sem publicação direta nas redes exclusivas,
+      fallback bridge restrito ao root; rollback remove proxy e as duas
+      redes; tabela de dependências sem mudança de pré-requisitos
+      (confirmação registrada)
+- [x] Frases guardadas pelas fixtures de segurança preservadas (volume,
+      marcadores, "dado sensível", comando de rollback, "sem rota de
+      saída padrão")
+- [x] Linha pré-existente da tabela com 201 colunas reescrita para ≤120
+      (correção mecânica, conteúdo mantido; registro nesta evidência)
+- [x] Suíte completa: 1132 passed, 1 skipped, 7 failed = baseline
+      (nenhuma nova); arquivo de provision 88/88
+- [x] Commit: 629cfd81
+
 ### Evidências (eng-software) — Task 8 (2026-11-05, glm-5.3-flash)
 - [x] Testes novos: 2. T8.1 presença da ADR-0013, seção Asserções
       executáveis, Adr0013Fixture registrada no `build.gradle` e ADR-0008
@@ -1758,9 +1827,12 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 7 concluída (93c0b710); T3.5 cumprida |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Migração real executada; gate pendente |
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Opção 1 da pergunta dos 12 testes aprovada (probe isolado) |
-| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Correção dos 12 testes aplicada (af5a1472) |
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Checkpoint validado; Tasks 8-11 liberadas; nome nos artefatos |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 8 concluída; pergunta dos 12 testes |
+| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Correção dos 12 testes aplicada (af5a1472) |
+| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 9 concluída (50046ec0) |
+| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 10 concluída (f23ada7e) |
+| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 11 concluída; Construção completa |
 
 ## Histórico
 
@@ -1891,6 +1963,17 @@ Achado desta rodada:
    (af5a1472); testes de porta ocupada mantêm probes próprios. Alvo com
    o produto em pé: 12 passed. Suíte completa: 1131 passed, 7 failed de
    ambiente (baseline), nenhuma nova. Tasks 9-11 destravadas.
+- 2026-11-06: Tasks 9-11 concluídas e a Construção chegou ao fim.
+   Task 9 (50046ec0): SEC-22 na spec de segurança com fixture lendo
+   todos os valores da tabela e veredito agregado incluído. Task 10
+   (f23ada7e): diagramas C4 L1-L3 regenerados com o par ai-memory +
+   proxy socat e as redes exclusivas. Task 11 (629cfd81): README fiel
+   ao desenho rootless (pull automático do proxy, sem ação user-space
+   nova; rollback remove proxy e duas redes). Suíte completa final:
+   1132 passed, 7 failed de ambiente (baseline), nenhuma nova.
+   Pendências para a fase de Testes (não são desta fase): suítes
+   Concordion por especialidade (listas `seguranca` com A13-01/A13-02 e
+   SEC-22), agregador testes-produto e revisão do ciclo.
 - 2026-11-05: Checkpoint Core VALIDADO pelo humano (vitor medina);
    verificação independente do devflow confirmou containers de pé,
    endpoint HTTP 405 e bloco MCP declarado. Tasks 8-11 liberadas.
