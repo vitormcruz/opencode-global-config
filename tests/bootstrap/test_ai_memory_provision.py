@@ -2528,6 +2528,45 @@ def test_ai_memory_security_spec_tables_use_bootstrap_values(
 
 
 @pytest.mark.unit
+def test_ai_memory_security_spec_sec22_table_uses_proxy_values(
+    repo_root: Path,
+) -> None:
+    security_spec = (repo_root / "docs" / "specs" / "Seguranca.md").read_text(
+        encoding="utf-8"
+    )
+    tabela = _read_security_spec_table(repo_root, "SEC-22")
+    assert tabela.get("Veredito") == "pass"
+    assert '[Executar SEC-22](- "verificarSec22()")' in security_spec
+
+    valores_atuais = {
+        ("SEC-22", "Imagem do proxy"): ai_memory.AI_MEMORY_PROXY_IMAGE,
+        ("SEC-22", "Publicação do proxy"): (
+            f"{ai_memory.AI_MEMORY_HOST}:{ai_memory.AI_MEMORY_PORT}:"
+            f"{ai_memory.AI_MEMORY_PORT}"
+        ),
+        ("SEC-22", "Rede de publicação"): ai_memory.AI_MEMORY_PUBLISH_NETWORK,
+        ("SEC-22", "Rede interna"): ai_memory.AI_MEMORY_NETWORK,
+        ("SEC-22", "Comando socat"): " ".join(ai_memory.AI_MEMORY_PROXY_SOCAT_COMMAND),
+        ("SEC-22", "CapDrop do proxy"): "ALL",
+        ("SEC-22", "SecurityOpt do proxy"): "no-new-privileges",
+        ("SEC-22", "Isolamento do rootfs"): "--read-only",
+    }
+    for (_requirement, entrada), valor_atual in valores_atuais.items():
+        assert tabela[entrada] == valor_atual, entrada
+
+    fixture = repo_root / "src" / "test" / "groovy" / "SegurancaFixture.groovy"
+    fixture_source = fixture.read_text(encoding="utf-8")
+    assert "verificarSec22()" in fixture_source
+    agregado = re.search(
+        r"String executarVerificacoesAiMemory\(\) \{.*?\n    \}",
+        fixture_source,
+        re.DOTALL,
+    )
+    assert agregado is not None
+    assert "verificarSec22()" in agregado.group(0)
+
+
+@pytest.mark.unit
 def test_ai_memory_rollback_removes_runtime_but_preserves_data(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

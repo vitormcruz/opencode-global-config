@@ -704,12 +704,76 @@ class SegurancaFixture {
 
     String getVereditoSec21() { verificarSec21() }
 
+    String verificarSec22() {
+        def imagem = valorEsperado('SEC-22', 'Imagem do proxy')
+        def publicação = valorEsperado('SEC-22', 'Publicação do proxy')
+        def redePublish = valorEsperado('SEC-22', 'Rede de publicação')
+        def redeInterna = valorEsperado('SEC-22', 'Rede interna')
+        def comando = valorEsperado('SEC-22', 'Comando socat')
+        def capDrop = valorEsperado('SEC-22', 'CapDrop do proxy')
+        def securityOpt = valorEsperado('SEC-22', 'SecurityOpt do proxy')
+        def readOnly = valorEsperado('SEC-22', 'Isolamento do rootfs')
+        def rota = valorEsperado('SEC-22', 'Egress do ai-memory')
+        def imagemPin = imagem.isEmpty() ? [] : imagem.split('@sha256:')
+        def bindPartes = publicação.isEmpty() ? [] : publicação.split(':')
+        def partesComando = comando.isEmpty()
+            ? []
+            : comando.split(' ').collect { trecho -> "\"${trecho}\"" }
+        def pinOk = imagemPin.length == 2 && contém(
+            BOOTSTRAP,
+            "AI_MEMORY_PROXY_IMAGE_TAG = \"${imagemPin[0]}\"",
+            "\"${imagemPin[1]}\"",
+            'f"{AI_MEMORY_PROXY_IMAGE_TAG}@sha256:{AI_MEMORY_PROXY_IMAGE_LINUX_AMD64_SHA256}"',
+        ) && contém(
+            PROVISION_TEST,
+            'test_ai_memory_proxy_release_pins_match_reviewed_artifacts',
+        )
+        def publicaçãoOk = bindPartes.length == 3 && contém(
+            BOOTSTRAP,
+            "AI_MEMORY_HOST = \"${bindPartes[0]}\"",
+            "AI_MEMORY_PORT = ${bindPartes[1]}",
+            'f"{AI_MEMORY_HOST}:{AI_MEMORY_PORT}:{AI_MEMORY_PORT}"',
+            'binding.get("HostIp") != AI_MEMORY_HOST',
+            'binding.get("HostPort") != str(AI_MEMORY_PORT)',
+        )
+        resultado(
+            tabelaCompleta(
+                'SEC-22',
+                'Imagem do proxy',
+                'Publicação do proxy',
+                'Rede de publicação',
+                'Rede interna',
+                'Comando socat',
+                'CapDrop do proxy',
+                'SecurityOpt do proxy',
+                'Isolamento do rootfs',
+                'Volumes do proxy',
+                'Privileged',
+                'Egress do ai-memory',
+            ) && pinOk && publicaçãoOk && contém(
+                BOOTSTRAP,
+                "AI_MEMORY_PUBLISH_NETWORK = \"${redePublish}\"",
+                "AI_MEMORY_NETWORK = \"${redeInterna}\"",
+            ) && partesComando.every { trecho -> contém(BOOTSTRAP, trecho) } && contém(
+                BOOTSTRAP,
+                "\"${capDrop}\"",
+                "\"${securityOpt}\"",
+                "\"${readOnly}\"",
+                'proxy.get("Mounts")',
+                'host_config.get("Privileged")',
+            ) && contém('README.md', rota),
+        )
+    }
+
+    String getVereditoSec22() { verificarSec22() }
+
     String executarVerificacoesAiMemory() {
         def verificações = [
             verificarSec01(), verificarSec02(), verificarSec03(),
             verificarSec04(), verificarSec05(), verificarSec06(),
             verificarSec07(), verificarSec08(), verificarSec09(),
             verificarSec10(), verificarSec11(), verificarSec21(),
+            verificarSec22(),
         ]
         verificações.every { it == 'pass' } ? 'pass' : 'fail'
     }
