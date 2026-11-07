@@ -1601,8 +1601,28 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
 - [x] REVC-4 — CORRIGIDO: frase do diagrama C4 L1 ajustada para
       "Provisiona ai-memory e proxy; URL pelo loopback; fallback bridge
       só no root" (commit 9cf3bec9).
-- REVC-3 — em tratamento pelo curador-produto (instância própria;
-      fora do escopo desta correção).
+- [x] REVC-3 — CORRIGIDO (curador-produto, 2026-11-06): tabela SEC-22 em
+      `docs/specs/Seguranca.md` ampliada ao mínimo da SEC-R10 com cinco
+      entradas novas: "Digest do índice OCI do proxy" (hex completo
+      `466c8a...`, igual à constante `AI_MEMORY_PROXY_IMAGE_MANIFEST_SHA256`),
+      "Usuário do servidor em rootless" (`0`), "CapDrop do servidor" (`ALL`),
+      "SecurityOpt do servidor" (`no-new-privileges`) e "Isolamento do rootfs
+      do servidor" (`--read-only`); parágrafo da seção registra que servidor
+      e pin também são verificados pela ADR-0013 (A13-01). Valores idênticos
+      aos da tabela A13-01 e ao código (`_run_server` rootless); fixture
+      Groovy e teste pytest da SEC-22 sem edição (chaves exigidas
+      preservadas; leitura dinâmica da tabela tolera as entradas novas).
+      Concordion (gradle) e pytest não executados nesta correção (bash
+      restrito ao papel do curador): execução fica com o eng-software no
+      commit e na fase de Testes.
+      VALIDAÇÃO (eng-software, 2026-11-06): pytest `-k "security_spec or
+      sec22"` 3/3; alvo bootstrap + concordion_infra 122 passed com a
+      única falha de ambiente do baseline; suíte completa 1133 passed,
+      7 failed de ambiente (nenhuma nova); diff revisado (só a spec;
+      valores casam com as constantes e o `_run_server` rootless).
+      gradle ausente no ambiente (só Java 21): execução Concordion da
+      lista `seguranca` permanece para a fase de Testes. Commit
+      0e576fd0.
 
 ### Veredicto (Revisão da Construção)
 
@@ -2006,6 +2026,8 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
 | 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 11 concluída; Construção completa |
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 4 achados baixos (REVC-1..4) |
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-1, 2 e 4 corrigidos |
+| 2026-11-06 | REVISÃO DA CONSTRUÇÃO | curador-produto | zai-coding-plan/glm-5.3 | REVC-3 corrigido (tabela SEC-22) |
+| 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-3 validado; commit 0e576fd0 |
 
 ## Histórico
 
@@ -2180,3 +2202,17 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
    nenhuma nova). REVC-4 (docs, 9cf3bec9): L1 ajustado para
    "URL pelo loopback; fallback bridge só no root". REVC-3 segue com o
    curador-produto (tabela SEC-22 intocada por esta correção).
+- 2026-11-06: REVC-3 corrigido pelo curador-produto: tabela SEC-22 da spec
+   de segurança ampliada ao mínimo da SEC-R10 (digest do índice OCI do
+   proxy, `--user 0` e hardening do servidor rootless), com valores
+   idênticos aos da A13-01 e do código e remissão na seção à ADR-0013;
+   fixture Groovy e teste pytest da SEC-22 sem edição (chaves exigidas
+   preservadas; entradas novas toleradas pela leitura dinâmica da
+   tabela). Execução Concordion e pytest fica com o eng-software no
+   commit e na fase de Testes. Correções REVC-1..REVC-4 concluídas.
+- 2026-11-06: validação do REVC-3 pelo eng-software e commit da edição
+   (0e576fd0): pytest de security_spec/sec22 verde, guardiões
+   bootstrap + concordion_infra sem falhas novas, suíte completa 1133
+   passed com as 7 falhas de ambiente do baseline; gradle ausente no
+   ambiente, Concordion da lista `seguranca` permanece para a fase de
+   Testes. Revisão da Construção encerrada com os 4 achados corrigidos.
