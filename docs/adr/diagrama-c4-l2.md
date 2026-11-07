@@ -21,8 +21,8 @@ C4Container
     System_Ext(opencode_runtime, "OpenCode", "Harness consumidor do MCP ai-memory")
     System_Ext(copilot_runtime, "Copilot CLI", "Harness consumidor do MCP ai-memory")
     System_Ext(dependencias, "Dependências locais", "CLIs e runtimes do registro do bootstrap")
-    System_Ext(docker, "Docker Engine", "Runtime local do container ai-memory (Engine nativo ou dentro do WSL; sem Docker Desktop)")
-    System_Ext(ai_memory, "ai-memory MCP", "Servidor na rede internal; loopback publicado ou IPv4 privado da bridge")
+    System_Ext(docker, "Docker Engine rootless", "Runtime do par ai-memory + proxy socat (sem Docker Desktop)")
+    System_Ext(ai_memory, "ai-memory MCP", "Container na rede internal, publicado no loopback pelo proxy")
     System_Ext(upstreams, "Repositórios upstream", "Fontes Git de conteúdo externo não confiável")
 
     Rel(humano, entrypoints, "Executa")
@@ -31,8 +31,8 @@ C4Container
     Rel(pacote, opencode_destino, "Cria links, cópias sincronizadas ou config local com endpoint MCP")
     Rel(pacote, copilot_destino, "Sincroniza cópia e referências por perfil")
     Rel(pacote, dependencias, "Detecta e instala")
-    Rel(pacote, docker, "Provisiona wrapper, rede internal e container")
-    Rel(opencode_runtime, ai_memory, "Consulta MCP após provisionamento")
-    Rel(copilot_runtime, ai_memory, "Consulta MCP após provisionamento")
+    Rel(pacote, docker, "Provisiona wrapper, redes publish e internal, container ai-memory e proxy sidecar")
+    Rel(opencode_runtime, ai_memory, "Consulta MCP após provisionamento, via loopback do proxy")
+    Rel(copilot_runtime, ai_memory, "Consulta MCP após provisionamento, via loopback do proxy")
     Rel(pacote, upstreams, "Clona temporariamente para comparar commits")
 ```
