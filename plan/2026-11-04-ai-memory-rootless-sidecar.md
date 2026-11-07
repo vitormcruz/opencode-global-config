@@ -1,6 +1,6 @@
 # Implementation Plan: ai-memory em Docker rootless com proxy sidecar
 
-Status: CONSTRUÇÃO
+Status: REVISÃO DA CONSTRUÇÃO
 
 ## Escopo
 
@@ -227,10 +227,6 @@ Conventional Commits em PT-BR; commits atômicos por task.
     - *Progresso (2026-11-05): gate aprovado pelo humano (SEC-R1 APTA,
       7/7 critérios; RV-1..RV-3 baixos); pin liberado; constantes e
       teste de pins em código (84d8d907). Task concluída.*
-    - **Acceptance criteria:**
-        - [ ] Digests fixados no código e testados por teste de pins novo.
-        - [ ] Relatório do `sec` sobre a imagem arquivado no plano.
-        - [ ] Pin aprovado pelo humano (registrado em Registros de trabalho).
     - **Verification:** alvo `-k "proxy.*pins or pins.*proxy"`; suíte
       completa.
     - **Dependencies:** None (insumo externo: digest + revisão + aprovação)
@@ -1472,6 +1468,152 @@ Achado desta rodada:
       Produto, Task 5 (descrição) e cenários T5.2/T5.3. Registro em
       Registros de trabalho.
 
+## Revisão da Construção (rev)
+
+Revisão integrativa da fase REVISÃO DA CONSTRUÇÃO (2026-11-06, agente
+`rev`, zai-coding-plan/glm-5.3, skill `code-review-and-quality`).
+Fontes: este plano (completo, 1990 linhas); commits da construção
+a66b3b52..24ea5ae5 e diffs correspondentes;
+`src/opencode_config/bootstrap/ai_memory.py` (1858 linhas);
+`tests/bootstrap/test_ai_memory_provision.py` (3022 linhas);
+`docs/adr/0013-ai-memory-rootless-sidecar.md`;
+`docs/adr/0008-ai-memory-bootstrap-mcp.md`; `docs/specs/Seguranca.md`;
+`src/test/groovy/Adr0013Fixture.groovy`;
+`src/test/groovy/SegurancaFixture.groovy`; `build.gradle`; diagramas C4
+L1-L3; `README.md`; `tests/product_tests/test_concordion_spec_infra.py`;
+containers reais via `docker inspect` (somente leitura).
+
+### Achados
+
+Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
+
+- **REVC-1 — Duplicação editorial na Task 2 do plano.** O bloco
+  "Acceptance criteria" da Task 2 aparece duas vezes: o primeiro
+  marcado `[x]` e, após o Progresso que declara a task concluída, um
+  segundo com as três caixas desmarcadas `[ ]`. A leitura do estado da
+  task fica ambígua (simula pendência em aberto).
+  - Ação: eng-software remove o bloco residual desmarcado.
+  - Severidade: **Baixa**.
+
+- **REVC-2 — Mensagem de erro cita rede errada na inspeção da publish.**
+  `_parse_network_inspection` reporta sempre `ai-memory-internal` ao
+  falhar o parse do `docker network inspect`, inclusive quando chamada
+  por `_ensure_publish_network` (rede `ai-memory-publish`): diagnóstico
+  enganoso em falha real de inspeção da rede de publicação.
+  - Ação: eng-software parametriza o nome da rede na mensagem (impacto
+    somente textual; sem efeito comportamental).
+  - Severidade: **Baixa**.
+
+- **REVC-3 — Tabela SEC-22 abaixo do conteúdo mínimo definido.** A
+  SEC-R10 e a Task 9 definiram como mínimo da tabela: `--user 0`
+  rootless do servidor, hardening "nos dois containers" e a imagem "com
+  os dois digests". A tabela entregue cobre hardening e publicação
+  apenas do proxy, e traz só o digest linux/amd64 composto na imagem; o
+  `--user 0` e o digest do índice OCI ficaram cobertos somente pela
+  A13-01, que roda na mesma lista `seguranca` da suíte Concordion. A
+  proteção de spec existe; a rastreabilidade SEC-22 ↔ requisito ficou
+  parcial.
+  - Ação: curador-produto decide com eng-software: acrescentar à tabela
+    SEC-22 (`--user 0` do servidor, digest do índice OCI, hardening do
+    servidor) ou registrar na spec que esses valores são cobertos pela
+    A13-01.
+  - Severidade: **Baixa**.
+
+- **REVC-4 — Frase do diagrama L1 imprecisa para o modo root.** O L1
+  diz "URL MCP sempre pelo loopback"; no modo root sem publicação
+  efetiva a URL vem do IPv4 da bridge (fallback), como o próprio L3 e o
+  README descrevem corretamente.
+  - Ação: eng-software ajusta a frase do L1 (ex.: "URL MCP pelo
+    loopback; fallback de bridge apenas no modo root").
+  - Severidade: **Baixa**.
+
+### Itens verificados sem achado
+
+- Aderência AD-1..AD-12 e D1-D4: detecção rootless por SecurityOptions
+  em chamada única com aborto em ausente/`null`/não-lista/vazia/
+  inválida; modo root preservado (run sem flags novas, com `--publish`
+  e label `bridge-ip`; fallback bridge intacto e guardado por
+  `not rootless`); pins do proxy no código idênticos ao gate aprovado
+  (`f99efbac...`/`466c8a03...`); publish network bridge sem
+  `--internal`, exclusiva do proxy, com marker de ownership; lifecycle
+  na ordem do AD-5 com validação completa de existentes (não adota e
+  não destrói; erro acionável orienta rollback + reexecução);
+  `--user 0` somente no servidor rootless; endpoint rootless resolvido
+  pela publicação efetiva do proxy sem fallback de bridge; rollback
+  proxy → servidor, publish removida só com marker, contagens do modo
+  root intactas (guardiões verdes).
+- P-SEC1/AD-12 nos DOIS containers: run com `--cap-drop ALL`,
+  `--security-opt no-new-privileges`, `--read-only`; validação de
+  existente exige `CapDrop == ["ALL"]`, `SecurityOpt` com
+  `no-new-privileges` e `ReadonlyRootfs == true`. Confirmado em máquina
+  real por `docker inspect` desta revisão (ambos os containers; `/data`
+  gravável; sem exceção tmpfs), redes exclusivas (internal =
+  {ai-memory, ai-memory-proxy}; publish = {ai-memory-proxy}) e binding
+  único `127.0.0.1:49374` apenas no proxy.
+- SEC-R1..R10 atendidos: R1 gate arquivado + aprovação humana + pins em
+  código com teste próprio; R2 `Entrypoint`/`Cmd` validados na adoção
+  do proxy (código e T5.3); R3/R7/R8 documentados na ADR-0013 (egress
+  residual da publish, autenticação ausente como risco aceito com
+  gatilho, trade-off `--user 0` com alternativas rejeitadas); R4/R5
+  confirmados em código e em máquina real; R6 allowlist inalterada
+  (guardião T6.4); R9 migração real validada no Checkpoint Core pelo
+  humano; R10 suíte dividida conforme previsto (ver REVC-3).
+- Testes: 88/88 verdes com o produto em pé (`.venv/bin/pytest` no
+  arquivo, executado por esta revisão em 2026-11-06); 33 funções de
+  teste novas (30 previstas; cobertura acima do mínimo); nenhuma
+  função de teste antiga alterada (comparação AST a66b3b52^ ↔ HEAD; a
+  edição dos 12 testes afetou somente testes novos do ciclo e
+  corresponde exatamente à Opção 1 aprovada: 6 chamadas em 5 funções,
+  commit af5a1472; testes de porta ocupada mantêm probes próprios);
+  fixture `FakeAiMemoryRunner` estendida de forma aditiva com defaults
+  preservando o comportamento root; ruff sem violações nos dois
+  arquivos.
+- Documentação: ADR-0013 autocontida (busca textual sem D1..D4, AD-x,
+  "Task", REV-R, SEC-R, P-SEC1), com asserções A13-01/A13-02 casadas
+  com o código; ADR-0008 marcada superseded com nota preservando
+  texto e asserções; `Adr0013Fixture` registrada na lista `seguranca`
+  do `build.gradle` (par da Adr0008Fixture, conforme PA-1/REV-R2);
+  parametrização de infra Concordion estendida aditivamente (casos
+  0006/0008 sem edição); SEC-22 na spec com `verificarSec22` lendo
+  todos os valores da tabela e veredito agregado incluindo a nova
+  verificação; diagramas C4 L1-L3 regenerados com o desenho vigente (L3
+  preserva o gate de seleção); README fiel (pull automático do proxy
+  sem ação user-space nova; rollback atualizado); largura de linhas
+  ≤120 colunas em todos os artefatos editados.
+- Identificação humana nos artefatos de produção: "vitor medina" na
+  ADR-0013 (aprovações de pin e de hardening), conforme instrução
+  registrada em "Perguntas (adicionais da Construção)".
+
+### Correções dos achados (eng-software, 2026-11-06)
+
+- [x] REVC-1 — CORRIGIDO: bloco "Acceptance criteria" residual
+      desmarcado da Task 2 removido do plano; o AC marcado e o
+      Progresso da task permanecem únicos (ajuste textual, sem commit
+      próprio).
+- [x] REVC-2 — CORRIGIDO: `_parse_network_inspection` recebe
+      `network_name` como parâmetro (default `ai-memory-network`);
+      `_ensure_publish_network` passa `ai-memory-publish` e
+      `_ensure_container_network` mantém `ai-memory-internal`. Teste
+      novo força inspeção inválida nas DUAS redes e valida a rede
+      citada na mensagem (RED confirmou o bug na publish; GREEN 89/89
+      no arquivo; suíte completa 1133 passed, 7 failed de ambiente,
+      nenhuma nova). Commit ee6f7333.
+- [x] REVC-4 — CORRIGIDO: frase do diagrama C4 L1 ajustada para
+      "Provisiona ai-memory e proxy; URL pelo loopback; fallback bridge
+      só no root" (commit 9cf3bec9).
+- REVC-3 — em tratamento pelo curador-produto (instância própria;
+      fora do escopo desta correção).
+
+### Veredicto (Revisão da Construção)
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com ressalvas — 4 achados Baixa (REVC-1..REVC-4), nenhum
+    médio nem bloqueante; a construção é fiel ao plano aprovado
+    (AD-1..AD-12, P-SEC1, Regras de Produto, critérios de aceite das
+    11 tasks). REVC-1, REVC-2 e REVC-4 são ajustes do eng-software;
+    REVC-3 é decisão de conteúdo de spec (curador-produto). Nenhum
+    achado impede a fase de Testes.
+
 ## Evidências de Testes — PLANEJAMENTO
 
 ### Evidências (sec) — análise e correção
@@ -1800,6 +1942,35 @@ Achado desta rodada:
       veredito da suíte)
 - [x] Commit: 2ef2f0f5
 
+## Evidências de Testes — REVISÃO DA CONSTRUÇÃO
+
+### Evidências (rev)
+- [x] Artefato lido: `plan/2026-11-04-ai-memory-rootless-sidecar.md`
+      (completo, 1990 linhas) + diffs dos commits da construção
+      (a66b3b52..24ea5ae5)
+- [x] Plano ou insumos originais recebidos consultados: sim (D1-D4,
+      P-SEC1 decidida, AD-1..AD-12, SEC-R1..R10, plano de testes do
+      qa, decisão humana dos 12 testes)
+- [x] Checklist integrativo: 10 dimensões verificadas (consistência
+      código ↔ plano; P-SEC1 nos dois containers em código e máquina
+      real; segurança SEC-R1..R10; cobertura de testes ↔ requisitos;
+      guardiões sem edição; docs ↔ Especificação do Produto e
+      Especificação de spec; ADR/supersession/SEC-22/C4/README;
+      aderência ao plano; cobertura total do escopo; contradições e
+      lacunas)
+- [x] Achados encontrados: 4 total, 0 bloqueantes, 0 médios
+      (REVC-1..REVC-4, todos Baixa)
+- [x] Verificações pontuais executadas: `.venv/bin/pytest
+      tests/bootstrap/test_ai_memory_provision.py` (88 passed com o
+      produto em pé); `.venv/bin/ruff check` nos dois arquivos (All
+      checks passed); comparação AST das funções de teste
+      a66b3b52^ ↔ HEAD (nenhuma função antiga alterada); `git show
+      af5a1472` (edição dos 12 = Opção 1 aprovada, 6 inserções em 5
+      funções); `docker inspect` dos dois containers e das duas redes
+      (hardening, binding único loopback, exclusividade); busca textual
+      de autocontenção da ADR-0013; largura de linhas dos artefatos
+      editados
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -1833,6 +2004,8 @@ Achado desta rodada:
 | 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 9 concluída (50046ec0) |
 | 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 10 concluída (f23ada7e) |
 | 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 11 concluída; Construção completa |
+| 2026-11-06 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 4 achados baixos (REVC-1..4) |
+| 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-1, 2 e 4 corrigidos |
 
 ## Histórico
 
@@ -1981,10 +2154,29 @@ Achado desta rodada:
    artefatos de produção identificam o humano pelo git user.name do
    checkout (vitor medina); sem nome, "humano" com registro da ausência.
 - 2026-11-05: Task 8 concluída e commitada (2ef2f0f5): ADR-0013 criada
-   (autocontida, asserções A13-01/A13-02, fixture lê valores da spec),
-   Adr0013Fixture registrada na lista seguranca, ADR-0008 marcada
-   superseded com nota, guardiões pytest novos e parametrização de infra
-   Concordion estendida. Suíte completa adiada por conflito entre o
-   probe real de porta e o produto em pé na máquina (12 testes);
-   decisão pedida ao humano em "## Perguntas". Tasks 9-11 aguardam a
-   decisão antes de prosseguir.
+    (autocontida, asserções A13-01/A13-02, fixture lê valores da spec),
+    Adr0013Fixture registrada na lista seguranca, ADR-0008 marcada
+    superseded com nota, guardiões pytest novos e parametrização de infra
+    Concordion estendida. Suíte completa adiada por conflito entre o
+    probe real de porta e o produto em pé na máquina (12 testes);
+    decisão pedida ao humano em "## Perguntas". Tasks 9-11 aguardam a
+    decisão antes de prosseguir.
+- 2026-11-06: revisão da construção (rev): construção fiel ao plano
+    aprovado (AD-1..AD-12, P-SEC1 confirmada nos dois containers em
+    código e em máquina real, SEC-R1..R10, guardiões sem edição,
+    edição dos 12 testes restrita à decisão humana, documentação
+    autocontida e coerente). 4 achados Baixa: REVC-1 duplicata do bloco
+    de critérios da Task 2 no plano; REVC-2 mensagem de erro cita rede
+    errada no parse do inspect da publish; REVC-3 tabela SEC-22 abaixo
+    do mínimo da SEC-R10 (`--user 0` e digest do índice OCI cobertos
+    só na A13-01); REVC-4 frase do L1 imprecisa sobre o fallback do
+    modo root. Veredicto: aprovado com ressalvas; nenhum achado impede
+    a fase de Testes.
+- 2026-11-06: REVC-1, REVC-2 e REVC-4 corrigidos pelo eng-software.
+   REVC-1 (plano): duplicata do AC da Task 2 removida. REVC-2 (código,
+   ee6f7333): nome da rede parametrizado na mensagem de inspeção
+   inválida, com teste novo que valida as duas redes (RED comprovou o
+   bug na publish; suíte completa 1133 passed, 7 failed de ambiente,
+   nenhuma nova). REVC-4 (docs, 9cf3bec9): L1 ajustado para
+   "URL pelo loopback; fallback bridge só no root". REVC-3 segue com o
+   curador-produto (tabela SEC-22 intocada por esta correção).
