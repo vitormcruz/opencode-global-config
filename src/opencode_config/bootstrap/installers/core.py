@@ -399,6 +399,13 @@ def _extract_archive(archive: Path, destination: Path) -> None:
                     raise InstallerError(f"Falha ao extrair: {member.name}")
                 with input_file, target.open("wb") as output:
                     shutil.copyfileobj(input_file, output)
+                # O JDK depende de todos os executaveis declarados no tar
+                # (bin/*, lib/jspawnhelper); a copia com "wb" os grava com a
+                # umask, entao repete exatamente os bits de execucao que o
+                # proprio tar declara, sem inventar +x.
+                executable_bits = member.mode & 0o111
+                if executable_bits:
+                    target.chmod(target.stat().st_mode | executable_bits)
         return
 
     raise InstallerError(f"Formato de arquivo nao suportado: {archive.name}")
@@ -591,6 +598,22 @@ def _find_file(root: Path, names: Iterable[str]) -> Path:
 def _make_executable(path: Path) -> None:
     if os.name != "nt":
         path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
+
+
+def jdk_installation_is_broken(java_home: Path) -> bool:
+    """Detecta instalacao do JDK user-space sem execucao no jspawnhelper.
+
+    Sem esse bit, todo fork de JVM falha (gradle spawnando workers,
+    javac com forks); o binario ``java`` roda e mascara a quebra.
+    Instalacao ausente ou layout sem ``lib/jspawnhelper`` nao e quebra.
+    """
+
+    if os.name == "nt":
+        return False
+    jspawn_helper = java_home / "lib" / "jspawnhelper"
+    if not jspawn_helper.is_file():
+        return False
+    return not (jspawn_helper.stat().st_mode & 0o111)
 
 
 def _execute(

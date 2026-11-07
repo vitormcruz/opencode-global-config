@@ -51,6 +51,7 @@ from .core import (
     install_shellcheck,
     is_pytest_cov_ready,
     is_pytest_environment_ready,
+    jdk_installation_is_broken,
     SHELLCHECK_VERSION,
 )
 
@@ -105,5 +106,6 @@ __all__ = [
     "install_shellcheck",
     "is_pytest_cov_ready",
     "is_pytest_environment_ready",
+    "jdk_installation_is_broken",
     "SHELLCHECK_VERSION",
 ]

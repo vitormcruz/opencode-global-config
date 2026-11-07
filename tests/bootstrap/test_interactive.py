@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from platform_requirements import requires_posix
+
 from opencode_config.bootstrap.detect import (
     DependencyDetection,
     DependencySpec,
@@ -70,6 +72,51 @@ def make_context(
         profile_path=tmp_path / ".profile",
         current_environment=current_environment,
     )
+
+
+@requires_posix
+@pytest.mark.unit
+def test_bootstrap_reinstalls_broken_jdk_installation(tmp_path: Path) -> None:
+    context = make_context(tmp_path)
+    java_home = context.paths.data_dir / "jdk"
+    (java_home / "bin").mkdir(parents=True)
+    (java_home / "lib").mkdir()
+    java_executable = java_home / "bin" / "java"
+    java_executable.write_text("#!/bin/sh\n", encoding="utf-8")
+    os.chmod(java_executable, 0o755)
+    broken_jspawn_helper = java_home / "lib" / "jspawnhelper"
+    broken_jspawn_helper.write_bytes(b"\x7fELF")
+    os.chmod(broken_jspawn_helper, 0o644)
+    detections = (
+        make_detection(
+            "java",
+            required=True,
+            status=DependencyStatus.PRESENT,
+            path=java_executable,
+        ),
+    )
+    selected: list[str] = []
+
+    def installer(
+        names,
+        _context: InstallContext,
+    ) -> tuple[InstallResult, ...]:
+        selected.extend(names)
+        return tuple(
+            InstallResult(name=name, success=True, changed=True)
+            for name in names
+        )
+
+    run_bootstrap(
+        context=context,
+        detections=detections,
+        assume_yes=True,
+        input_stream=StringIO(),
+        output=StringIO(),
+        installer=installer,
+    )
+
+    assert "java" in selected
 
 
 @pytest.mark.unit

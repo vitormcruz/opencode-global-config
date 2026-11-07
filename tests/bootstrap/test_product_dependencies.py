@@ -284,6 +284,126 @@ def test_extract_archive_rejects_symlink_escape(tmp_path, monkeypatch) -> None:
         _extract_archive(archive, destination)
 
 
+@requires_posix
+@pytest.mark.unit
+def test_extract_archive_replicates_executable_bits_declared_by_the_tarball(
+    tmp_path,
+) -> None:
+    import io
+    import tarfile
+
+    from opencode_config.bootstrap.installers.core import _extract_archive
+
+    payload = tmp_path / "jdk.tar.gz"
+    with tarfile.open(payload, "w:gz") as output:
+        bin_dir = tarfile.TarInfo("jdk-21.0.6+7/bin")
+        bin_dir.type = tarfile.DIRTYPE
+        output.addfile(bin_dir)
+        lib_dir = tarfile.TarInfo("jdk-21.0.6+7/lib")
+        lib_dir.type = tarfile.DIRTYPE
+        output.addfile(lib_dir)
+        java = tarfile.TarInfo("jdk-21.0.6+7/bin/java")
+        java.mode = 0o755
+        java.size = len(b"#!/bin/sh\n")
+        output.addfile(java, io.BytesIO(b"#!/bin/sh\n"))
+        jspawn_helper = tarfile.TarInfo("jdk-21.0.6+7/lib/jspawnhelper")
+        jspawn_helper.mode = 0o755
+        jspawn_helper.size = len(b"\x7fELF")
+        output.addfile(jspawn_helper, io.BytesIO(b"\x7fELF"))
+        notice = tarfile.TarInfo("jdk-21.0.6+7/NOTICE")
+        notice.mode = 0o644
+        notice.size = len(b"notice")
+        output.addfile(notice, io.BytesIO(b"notice"))
+    destination = tmp_path / "extracted"
+
+    _extract_archive(payload, destination)
+
+    java_path = destination / "jdk-21.0.6+7" / "bin" / "java"
+    jspawn_path = destination / "jdk-21.0.6+7" / "lib" / "jspawnhelper"
+    notice_path = destination / "jdk-21.0.6+7" / "NOTICE"
+    assert java_path.stat().st_mode & 0o111 == 0o111
+    assert jspawn_path.stat().st_mode & 0o111 == 0o111
+    assert notice_path.stat().st_mode & 0o111 == 0
+
+
+@requires_posix
+@pytest.mark.unit
+def test_install_java_repairs_broken_existing_installation_executables(
+    tmp_path,
+) -> None:
+    import io
+    import os
+    import tarfile
+    from hashlib import sha256
+
+    payload = tmp_path / "jdk.tar.gz"
+    with tarfile.open(payload, "w:gz") as output:
+        bin_dir = tarfile.TarInfo("jdk-21.0.6+7/bin")
+        bin_dir.type = tarfile.DIRTYPE
+        output.addfile(bin_dir)
+        lib_dir = tarfile.TarInfo("jdk-21.0.6+7/lib")
+        lib_dir.type = tarfile.DIRTYPE
+        output.addfile(lib_dir)
+        java = tarfile.TarInfo("jdk-21.0.6+7/bin/java")
+        java.mode = 0o755
+        java.size = len(b"#!/bin/sh\n")
+        output.addfile(java, io.BytesIO(b"#!/bin/sh\n"))
+        jspawn_helper = tarfile.TarInfo("jdk-21.0.6+7/lib/jspawnhelper")
+        jspawn_helper.mode = 0o755
+        jspawn_helper.size = len(b"\x7fELF")
+        output.addfile(jspawn_helper, io.BytesIO(b"\x7fELF"))
+    context = make_context(tmp_path)
+    java_home = context.paths.data_dir / "jdk"
+    (java_home / "bin").mkdir(parents=True)
+    (java_home / "lib").mkdir()
+    (java_home / "bin" / "java").write_text("#!/bin/sh\n", encoding="utf-8")
+    broken_jspawn_helper = java_home / "lib" / "jspawnhelper"
+    broken_jspawn_helper.write_bytes(b"\x7fELF")
+    os.chmod(broken_jspawn_helper, 0o644)
+
+    result = install_java(
+        context,
+        url=f"file://{payload}",
+        expected_sha256=sha256(payload.read_bytes()).hexdigest(),
+        fetcher=lambda _url, destination: destination.write_bytes(
+            payload.read_bytes()
+        ),
+    )
+
+    assert result.success
+    installed_jspawn_helper = java_home / "lib" / "jspawnhelper"
+    assert installed_jspawn_helper.is_file()
+    assert installed_jspawn_helper.stat().st_mode & 0o111 == 0o111
+    assert (java_home / "bin" / "java").stat().st_mode & 0o111 == 0o111
+
+
+@pytest.mark.unit
+def test_jdk_installation_is_broken_detects_missing_exec_bit(tmp_path) -> None:
+    import os
+
+    from opencode_config.bootstrap.installers.core import (
+        jdk_installation_is_broken,
+    )
+
+    java_home = tmp_path / "jdk"
+    (java_home / "bin").mkdir(parents=True)
+    (java_home / "lib").mkdir()
+    (java_home / "bin" / "java").write_text("#!/bin/sh\n", encoding="utf-8")
+    jspawn_helper = java_home / "lib" / "jspawnhelper"
+    jspawn_helper.write_bytes(b"\x7fELF")
+
+    os.chmod(jspawn_helper, 0o644)
+    assert jdk_installation_is_broken(java_home)
+
+    os.chmod(jspawn_helper, 0o755)
+    assert not jdk_installation_is_broken(java_home)
+
+    (java_home / "lib" / "jspawnhelper").unlink()
+    assert not jdk_installation_is_broken(java_home)
+
+    assert not jdk_installation_is_broken(tmp_path / "sem-jdk")
+
+
 def build_jdk_tarball(destination) -> None:
     import io
     import tarfile

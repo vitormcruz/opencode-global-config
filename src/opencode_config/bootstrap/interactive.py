@@ -17,6 +17,7 @@ from .installers import (
     install_dependencies,
     is_pytest_cov_ready,
     is_pytest_environment_ready,
+    jdk_installation_is_broken,
 )
 
 
@@ -252,6 +253,40 @@ def _ensure_pytest_cov_detection(
     )
 
 
+def _ensure_java_integrity_detection(
+    detections: Sequence[DependencyDetection],
+    context: InstallContext,
+) -> tuple[DependencyDetection, ...]:
+    """Marca a detecção java como quebrada quando o jspawnhelper é 0644.
+
+    O ``java`` roda sem fork e mascara a instalação quebrada; sem essa
+    verificação o bootstrap pula a reinstalação e todo fork da JVM
+    (gradle, javac) falha. Só valida a instalação user-space gerenciada
+    pelo bootstrap (``~/.local/share/jdk``).
+    """
+
+    if context.environment is EnvironmentKind.WINDOWS:
+        return tuple(detections)
+    if not any(detection.name == "java" for detection in detections):
+        return tuple(detections)
+    if not jdk_installation_is_broken(context.paths.data_dir / "jdk"):
+        return tuple(detections)
+    return tuple(
+        replace(
+            detection,
+            status=DependencyStatus.ERROR,
+            error=(
+                "Instalação do JDK quebrada: lib/jspawnhelper sem bit de "
+                "execução; o bootstrap reinstalará o JDK."
+            ),
+        )
+        if detection.name == "java"
+        and detection.status is DependencyStatus.PRESENT
+        else detection
+        for detection in detections
+    )
+
+
 def run_bootstrap(    *,
     context: InstallContext | None = None,
     repo_root: Path | None = None,
@@ -286,6 +321,7 @@ def run_bootstrap(    *,
     )
     found = _ensure_pytest_detection(found, active_context)
     found = _ensure_pytest_cov_detection(found, active_context)
+    found = _ensure_java_integrity_detection(found, active_context)
     if not quiet:
         output.write(render_detection_table(found))
 
