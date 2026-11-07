@@ -106,11 +106,17 @@ O bootstrap provisiona o ai-memory em user-space quando Docker está
 disponível. O wrapper POSIX vem da release `v2.4.1` do GitHub e passa por
 validação SHA-256 fixada no código. O container usa a imagem
 `akitaonrails/ai-memory:latest@sha256:5ce8700b2d0a5243370a544c805f86c32d19aaca2251ecae32d66c09d221ef6e`.
-O container solicita publicação em `127.0.0.1:49374` e
-usa uma rede Docker `internal`, sem rota de saída padrão. Se o Docker não
-materializar a publicação nessa rede, o bootstrap usa o IPv4 privado do
-container na bridge internal, após validar a conectividade do host. Esse
-fallback não abre uma porta nas interfaces do host.
+Em Docker rootless, o bootstrap também provisiona um proxy sidecar socat com
+a imagem pinada
+`alpine/socat:latest@sha256:f99efbac7d08cb97dc98c5b336fac195c58da9b2804eeec2d4a841365411eeba`,
+puxada automaticamente pelo bootstrap, sem ação user-space nova.
+O container do ai-memory usa uma rede Docker `internal`, sem rota de saída
+padrão e sem publicação direta; o proxy socat publica `127.0.0.1:49374` e
+repassa o TCP para o container, que fica em uma segunda rede exclusiva.
+No modo root, o container publica em `127.0.0.1:49374` e, se o Docker não
+materializar a publicação, o bootstrap usa o IPv4 privado do container na
+bridge internal, após validar a conectividade do host. Esse fallback não
+abre uma porta nas interfaces do host e não existe em rootless.
 O container permite o próprio IPv4 na `AI_MEMORY_ALLOWED_HOSTS`. O bootstrap
 valida uma resposta HTTP do endpoint MCP antes de habilitar as declarações.
 
@@ -167,8 +173,8 @@ Para reverter a integração, execute:
 opencode-bootstrap --rollback-ai-memory
 ```
 
-O rollback para e remove o container e a rede internal criada pelo bootstrap.
-O rollback faz backup e remove hooks e wrappers gerenciados, remove declarações
+O rollback para e remove o proxy sidecar, o container e as redes criadas pelo
+bootstrap (publish e internal). O rollback faz backup e remove hooks e wrappers gerenciados, remove declarações
 MCP e restaura o backup de `opencode.jsonc`. O rollback preserva
 `~/.local/share/ai-memory/`. A remoção do volume é uma ação separada do usuário.
 
@@ -238,7 +244,7 @@ user-space conforme a seleção interativa ou `--yes`:
 | `libgomp.so.1` | pacote Debian fixado, extraido no cache | nao aplicavel |
 | entry points do repo | `pipx install --editable .` | igual ao Linux |
 | Copilot CLI | npm com prefixo user-space | npm com prefixo user-space |
-| ai-memory | Docker Engine rootless; no WSL, Docker Engine rootless na distro | sem `docker` no PATH do Windows, não provisiona e não usa o Docker do WSL; para usá-lo, rode o bootstrap dentro do WSL |
+| ai-memory | Docker Engine rootless | sem `docker` no Windows: não usa o Docker do WSL; provisione dentro do WSL |
 | ruff | `pipx install ruff` | `pipx install ruff` |
 | shellcheck | `pipx install shellcheck-py` | release oficial no cache user-space |
 | pwsh | arquivo portatil em user-space | arquivo zip em user-space |
