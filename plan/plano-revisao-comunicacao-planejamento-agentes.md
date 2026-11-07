@@ -1731,6 +1731,25 @@ fechamento.
   Verificação: suíte completa; 120 colunas; commit com os 4 arquivos
   (2 remoções + 2 edições); depois revisão independente, sincronização
   da instalação oficial e push sob confirmação.
+
+  **Resultado do pacote (2026-10-24)**: aplicado no commit `c070296`
+  (executor `ses_e48812694ffeuckt9NZCVUlbA7`; 4 arquivos, +29/-76).
+  Suíte do ambiente corrente: 1139 passed, 1 skipped, 31 deselected,
+  6 failed PRÉ-EXISTENTES de dependências externas (playwright/
+  chromium, docling, crwl), provadas no baseline via stash pelo
+  executor; a branch recebeu dezenas de commits da sessão paralela
+  (framework novo, ai-memory rootless) antes do pacote, o que cresceu
+  a suíte de 1034 para 1177 testes coletados. Revisão independente
+  (rev `ses_e48789316ffeS0hK0f7y8U7yIl`): APROVADO SEM RESSALVAS —
+  fidelidade literal a-f, higiene da remoção (zero referências vivas
+  aos wrappers fora de plan/), não-regressão, suíte no baseline
+  declarado (nenhuma falha em tests/agents/). Achados cosméticos
+  FYI: itens 3-4 da checklist sem negrito (mesma pendência de padrão
+  já registrada); bullet "Presuma..." sobrepõe parcialmente o
+  "Traduza sempre" como reforço deliberado. Instalação oficial
+  sincronizada na sequência (subseção Revisor de pré-envio e bullets
+  novos no AGENTS.md global). Push pendente de confirmação (o push
+  incluiria também os commits da sessão paralela ainda não enviados).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
