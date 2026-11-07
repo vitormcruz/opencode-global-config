@@ -54,6 +54,17 @@ def update_marked_block(path: Path, name: str, content: str) -> None:
         _write(Path(path), updated)
 
 
+def marked_block_content(path: Path, name: str) -> str:
+    """Devolve o conteudo atual do bloco marcado, sem os marcadores."""
+
+    existing = _read(Path(path))
+    match = _block_pattern(name).search(existing)
+    if match is None:
+        return ""
+    lines = match.group(0).splitlines()
+    return "\n".join(lines[1:-1])
+
+
 def remove_marked_block(path: Path, name: str) -> bool:
     """Remove bloco marcado e informa se havia uma instancia para remover."""
 

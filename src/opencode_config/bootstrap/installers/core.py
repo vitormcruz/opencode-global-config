@@ -3,6 +3,7 @@
 import hashlib
 import io
 import os
+import re
 import shutil
 import stat
 import sys
@@ -15,7 +16,7 @@ from collections.abc import Callable, Iterable, Mapping, MutableMapping, Sequenc
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from opencode_config.lib.config import update_marked_block
+from opencode_config.lib.config import marked_block_content, update_marked_block
 from opencode_config.lib.environment import EnvironmentKind
 from opencode_config.lib.paths import UserSpacePaths
 from opencode_config.lib.process import CommandResult, run_command
@@ -310,7 +311,24 @@ def ensure_path_entry(
     if environment_kind is EnvironmentKind.WINDOWS:
         content = f'$env:Path = "{target};$env:Path"'
     else:
-        content = f'export PATH="{target}:$PATH"'
+        # O bloco e compartilhado por todas as ferramentas portateis:
+        # sobrescrever com uma unica linha apagaria as entradas das
+        # demais e as faria "sumir" do PATH no shell novo. O bloco
+        # acumula, mantendo a ordem de insercao e sem duplicar.
+        existing_entries = re.findall(
+            r'^export PATH="([^"]+):\$PATH"$',
+            marked_block_content(profile_path, "bootstrap-path"),
+            flags=re.MULTILINE,
+        )
+        ordered_entries = [
+            entry
+            for entry in existing_entries
+            if not _same_path(entry, target, environment_kind)
+        ]
+        ordered_entries.append(target)
+        content = "\n".join(
+            f'export PATH="{entry}:$PATH"' for entry in ordered_entries
+        )
     update_marked_block(profile_path, "bootstrap-path", content)
 
 

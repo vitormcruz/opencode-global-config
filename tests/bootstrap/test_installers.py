@@ -100,6 +100,44 @@ def test_ensure_path_entry_is_idempotent_for_profile_and_process(
 
 
 @pytest.mark.unit
+def test_ensure_path_entry_accumulates_profile_entries_across_tools(
+    tmp_path: Path,
+) -> None:
+    import re
+
+    profile = tmp_path / ".profile"
+    environment = {"PATH": "/usr/bin"}
+
+    ensure_path_entry(
+        Path("/tmp/opencode-config-test-pwsh"),
+        environment_kind=EnvironmentKind.LINUX,
+        profile_path=profile,
+        environ=environment,
+    )
+    ensure_path_entry(
+        Path("/tmp/opencode-config-test-gitleaks"),
+        environment_kind=EnvironmentKind.LINUX,
+        profile_path=profile,
+        environ=environment,
+    )
+    ensure_path_entry(
+        Path("/tmp/opencode-config-test-java"),
+        environment_kind=EnvironmentKind.LINUX,
+        profile_path=profile,
+        environ=environment,
+    )
+
+    content = profile.read_text(encoding="utf-8")
+    entries = re.findall(r'export PATH="([^"]+):\$PATH"', content)
+    assert entries == [
+        "/tmp/opencode-config-test-pwsh",
+        "/tmp/opencode-config-test-gitleaks",
+        "/tmp/opencode-config-test-java",
+    ]
+    assert content.count("opencode-config:bootstrap-path") == 2
+
+
+@pytest.mark.unit
 def test_ensure_path_entry_preserves_linux_case_sensitive_paths(
     tmp_path: Path,
 ) -> None:
