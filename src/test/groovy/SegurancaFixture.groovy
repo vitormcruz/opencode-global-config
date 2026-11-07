@@ -30,6 +30,18 @@ class SegurancaFixture {
         }
     }
 
+    /** Casar prosa renderizada: colapsa espaços/quebras de linha dos dois lados. */
+    private boolean contémNormalizado(String relativo, String... trechos) {
+        def conteúdo = lerArquivo(relativo)
+        if (conteúdo.isEmpty()) {
+            return false
+        }
+        def textoPlano = conteúdo.replaceAll(/\s+/, ' ')
+        return trechos.every { trecho ->
+            !trecho.isEmpty() && textoPlano.contains(trecho.replaceAll(/\s+/, ' '))
+        }
+    }
+
     private String textoDaSecao(String secId) {
         def spec = lerArquivo(SPEC)
         def início = spec.indexOf("### ${secId}")
@@ -425,7 +437,8 @@ class SegurancaFixture {
                 ) && contém(
                     BOOTSTRAP,
                     'AI_MEMORY_WRAPPER_SHA256',
-                    'docker, "pull", AI_MEMORY_IMAGE',
+                    'docker, "pull", reference',
+                    '_ensure_image(docker, AI_MEMORY_IMAGE',
                 ),
         )
     }
@@ -693,7 +706,7 @@ class SegurancaFixture {
                 "AI_MEMORY_NETWORK = \"${rede}\"",
                 "\"${flagInternal}\"",
                 "if internal_flag.lower() != \"${estadoInternal}\"",
-            ) && contém('README.md', rota) && contém(
+            ) && contémNormalizado('README.md', rota) && contém(
                 PROVISION_TEST,
                 'test_ai_memory_provision_downloads_verified_wrapper_and_restricts_container',
                 'network", "create',
@@ -761,7 +774,7 @@ class SegurancaFixture {
                 "\"${readOnly}\"",
                 'proxy.get("Mounts")',
                 'host_config.get("Privileged")',
-            ) && contém('README.md', rota),
+            ) && contémNormalizado('README.md', rota),
         )
     }
 
