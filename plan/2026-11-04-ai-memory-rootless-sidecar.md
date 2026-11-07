@@ -1,6 +1,6 @@
 # Implementation Plan: ai-memory em Docker rootless com proxy sidecar
 
-Status: REVISÃO DA CONSTRUÇÃO
+Status: CONSTRUÇÃO — correção de falhas da execução final de testes (jspawnhelper)
 
 ## Escopo
 
@@ -1991,6 +1991,245 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
       de autocontenção da ADR-0013; largura de linhas dos artefatos
       editados
 
+## Evidências de Testes — TESTES
+
+Executor: qa, 2026-11-07, modelo zai-coding-plan/glm-5.3-flash. Avaliação do
+conjunto acumulado do ciclo em HEAD 79722c6b (31 commits desde o baseline
+29f71f5c). Ambiente: WSL Ubuntu 24.04, Docker rootless 29.9.3, produto de pé
+durante toda a fase (ai-memory healthy + ai-memory-proxy, StartedAt
+2026-11-06T23:12:42Z, sem restart). PATH/JAVA_HOME/fnm exportados conforme
+briefing do devflow. Esta fase não corrige falhas: achados registrados para
+roteamento do devflow.
+
+### Evidências (qa) — agregador testes-produto
+
+- Comando: `.venv/bin/python testes-produto`, conforme a spec
+  `docs/testes-por-especialidade.md`. Saída JSON completa (saída única,
+  quebra de linha apenas para caber no artefato):
+
+```json
+{
+  "status": "fail",
+  "findings": [
+    {
+      "severity": "bloqueante",
+      "tool": "pytest",
+      "message": "end.py 77 4 95% 19, 61, 285-287 src/opencode_config/product_tests/concordion.py 83 11 87% 44, 59-60, 108, 116, 137, 156, 179, 195-196, 204 src/opencode_config/product_tests/interface.py 71 9 87% 29, 31, 52, 81, 92-93, 96, 103, 114 src/opencode_config/product_tests/process.py 72 6 92% 108-111, 119, 161 src/opencode_config/product_tests/runner.py 32 1 97% 18 src/opencode_config/product_tests/security.py 134 21 84% 25, 29-30, 45, 55, 62, 66, 69, 103, 108, 131, 159, 171, 188, 208, 211-212, 225, 243, 297-299 testes-produto/__main__.py 10 10 0% 3-18 ------------------------------------------------------------------------------------ TOTAL 4677 642 86% Required test coverage of 70% reached. Total coverage: 86.27% =========================== short test summary info ============================ FAILED tests/cli/test_browser_test.py::test_browser_test_runs_real_playwright_script FAILED tests/cli/test_doc_extract.py::test_doc_extract_with_empty_pdf_returns_failure FAILED tests/cli/test_svgtoimage.py::test_svgtoimage_generates_png_with_correct_dimensions FAILED tests/cli/test_svgtoimage.py::test_svgtoimage_returns_markdown_path - ... FAILED tests/cli/test_svgtoimage.py::test_svgtoimage_output_is_valid_json - j... FAILED tests/product_tests/test_concordion_spec_infra.py::test_render_adr_specs_task_derives_every_numbered_adr_spec FAILED tests/skills/test_web_research.py::test_published_crwl_examples_execute = 7 failed, 1133 passed, 1 skipped, 31 deselected, 1 warning in 161.12s (0:02:41) ="
+    },
+    {
+      "severity": "bloqueante",
+      "tool": "PSScriptAnalyzer",
+      "message": "pwsh ausente; instale PowerShell Core em user-space"
+    },
+    {
+      "severity": "bloqueante",
+      "tool": "gradle",
+      "message": "FAILURE: Build failed with an exception. * What went wrong: A problem occurred starting process 'Gradle build daemon' * Try: > Run with --stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. > Run with --scan to get full insights. > Get more help at https://help.gradle.org."
+    },
+    {
+      "severity": "bloqueante",
+      "tool": "gitleaks",
+      "message": "ferramenta ausente; instale em user-space"
+    },
+    {
+      "severity": "bloqueante",
+      "tool": "gradle",
+      "message": "FAILURE: Build failed with an exception. * What went wrong: A problem occurred starting process 'Gradle build daemon' * Try: > Run with --stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. > Run with --scan to get full insights. > Get more help at https://help.gradle.org."
+    }
+  ]
+}
+```
+
+- Resultado: exit 1, `status: "fail"`, 5 findings bloqueantes:
+  1. pytest: `7 failed, 1133 passed, 1 skipped, 31 deselected, 1 warning in
+     161.12s`; cobertura TOTAL 86% (86.27%, ≥ 70%).
+  2. PSScriptAnalyzer: `pwsh ausente; instale PowerShell Core em
+     user-space`.
+  3. gradle backend: Concordion backend com
+     `A problem occurred starting process 'Gradle build daemon'`.
+  4. gitleaks: `ferramenta ausente; instale em user-space`.
+  5. gradle seguranca: Concordion segurança com a mesma falha do daemon.
+- FAILED de pytest (os 7, nomes completos):
+  `tests/cli/test_browser_test.py::test_browser_test_runs_real_playwright_script`,
+  `tests/cli/test_doc_extract.py::test_doc_extract_with_empty_pdf_returns_failure`,
+  `tests/cli/test_svgtoimage.py::test_svgtoimage_generates_png_with_correct_dimensions`,
+  `tests/cli/test_svgtoimage.py::test_svgtoimage_returns_markdown_path`,
+  `tests/cli/test_svgtoimage.py::test_svgtoimage_output_is_valid_json`,
+  `tests/product_tests/test_concordion_spec_infra.py::test_render_adr_specs_task_derives_every_numbered_adr_spec`,
+  `tests/skills/test_web_research.py::test_published_crwl_examples_execute`.
+- Diagnóstico por finding (hipóteses de causa registradas; qa não corrige):
+  - pytest (finding 1): as 7 falhas são as mesmas do baseline de ambiente
+    do ciclo (playwright/Chromium em browser_test e svgtoimage, docling em
+    doc_extract, rede externa em web_research, gradle em concordion_infra).
+    Contagem coerente com o Histórico (1131 → 1132 → 1133 passed conforme
+    testes novos entraram; 7 failed estável desde a Task 2). Falha de teste
+    NOVA do ciclo: nenhuma. Confirmado por execução isolada de
+    `test_render_adr_specs_task_derives_every_numbered_adr_spec`
+    (`.venv/bin/pytest <teste> -q`: 1 failed in 4.03s): o erro reproduz
+    exatamente o finding de gradle (abaixo), não é regressão do ciclo.
+  - gradle (findings 3 e 5): gradle 8.10.2 presente em user-space
+    (`~/.local/share/gradle/bin/gradle`) com Temurin 21.0.6
+    (`gradle --version` ok). O launcher roda, mas o fork do daemon falha:
+    `gradle help --no-daemon --stacktrace` → `Could not start
+    '/home/vitor/.local/share/jdk/bin/java' ... error=13, Permission
+    denied` (diretório de daemon `~/.gradle/daemon/8.10.2` sem nenhum log
+    escrito). Causa raiz registrada: no JDK instalado pelo bootstrap, só
+    `bin/java` tem bit de execução (`java` = `-rwxr-xr--`; os outros 28
+    binários de `bin/`, inclusive `javac`, e `lib/jspawnhelper` =
+    `-rw-r--r--`; `javac -version` direto falha com Permission denied).
+    Todo fork partindo de um processo Java exige `lib/jspawnhelper`
+    executável: sem isso, nenhum `ProcessBuilder` de um JVM funciona, o que
+    derruba o daemon do gradle e o próprio `renderAdrSpecs` do teste
+    concordion_infra. Origem no código do produto: `install_java`
+    (`src/opencode_config/bootstrap/installers/core.py`) chama
+    `_install_user_archive` com `executable_names={"java", "java.exe"}`, e
+    `_make_executable` aplica `S_IXUSR | S_IXGRP` só a esses nomes; no
+    Linux o JDK precisa de `bin/*` e `lib/jspawnhelper` executáveis.
+    Correção é do eng-software (código do instalador) e exige reinstalar o
+    JDK user-space (ou equivalente) para destravar os dois findings de
+    gradle e a falha de concordion_infra.
+  - PSScriptAnalyzer e gitleaks (findings 2 e 4): confirmado `command -v`
+    sem resultado para `pwsh` e para `gitleaks`. Ferramentas ausentes
+    desta máquina; instalação user-space é ação do humano, com instrução
+    já emitida pelos próprios findings (premissa P-D da especificação).
+- Suíte meta (`testes-produto/tests/`): não aplicável neste ciclo, pois
+  nenhum script de suíte mudou (ver CA-6).
+
+### Evidências (qa) — roteiros manuais M1..M8 (inspeção somente leitura)
+
+- M1 Migração real do estado manual: APROVADO. `docker inspect` ai-memory:
+  `User=0`, CapDrop `[ALL]`, SecurityOpt `no-new-privileges`,
+  `ReadonlyRootfs=true`, rede `ai-memory-internal`, sem PortBindings,
+  labels `ai-memory:managed` + `host-policy:sidecar`, mount único bind
+  `/data` RW. Proxy: imagem pinada
+  `alpine/socat@sha256:f99efbac...amd64`, User vazio, CapDrop ALL,
+  no-new-privileges, ReadonlyRootfs, restart `unless-stopped`, publish
+  `127.0.0.1:49374->49374/tcp`, Entrypoint `[socat]`, Cmd repasse
+  `TCP-LISTEN:49374,fork,reuseaddr TCP:ai-memory:49374`, sem mounts,
+  label `ai-memory:managed`. Redes: `ai-memory-internal` Internal=true com
+  exatamente `{ai-memory, ai-memory-proxy}`; `ai-memory-publish`
+  Internal=false com exatamente `{ai-memory-proxy}`. Dados em
+  `~/.local/share/ai-memory` com dono vitor e modo 0700. Ambos os
+  containers running (ai-memory healthy), StartedAt idêntico, sem restart
+  durante a fase.
+- M2 End-to-end do MCP: APROVADO. `GET http://127.0.0.1:49374/mcp` → HTTP
+  405 (padrão de vivo). `~/.config/opencode/opencode.json` declara
+  `mcp.ai-memory` `{type: remote, url: http://127.0.0.1:49374/mcp,
+  enabled: true}` (URL canônica). Wrapper `ai-memory --version` = 3.3.3;
+  `ai-memory status` funcional via proxy (server 2.4.1, 434 páginas,
+  db ok; warning de versão maior é informativo).
+- M3 Verificações de segurança em máquina real: PENDENTE (slot do sec).
+  Roteiro de segurança do agente `sec` (itens 2 e 3 dos Requisitos de
+  Segurança), executado pelo sec em instância própria na sequência; o qa
+  não o duplica (plano, seção M3).
+- M4 Idempotência real: APROVADO. Estado antes/depois capturado
+  (`/tmp/opencode/m4/antes.txt`; diff vazio): mesmos IDs de container
+  (ai-memory 3d957a0bdc02, proxy ee2f3c99c685), mesmos Created
+  (2026-11-05T23:50:13Z e :25Z) e StartedAt, mesmas redes, mesmos digests
+  (ai-memory 5ce8700b...amd64 + índice db5103a...; socat f99efbac...amd64
+  + índice 466c8a03...). Bootstrap
+  `./scripts/bootstrap_repo/configurar-repo.sh --yes` com exit 0
+  (log `/tmp/opencode/m4/bootstrap-run.log`): sem recriação, sem restart,
+  sem pull; log mostra só inspects e validações.
+- M5 Rollback real rootless (funcional): PENDENTE, não executado. Roteiro
+  destrutivo (remove containers e redes owned e re-provisiona); conflita
+  com a restrição operacional desta execução (produto de pé é estado
+  normal, proibido remover/recriar containers). Decisão sobre como executar
+  M5 devolvida ao devflow.
+- M6 Inspeção dos diagramas C4: APROVADO. `docs/diagrams/`: l1, l2 e l3
+  com exatamente um fence Mermaid cada; L1 cita o proxy sidecar e a frase
+  da correção REVC-4 ("URL pelo loopback; fallback bridge só no root");
+  L2 cita proxy socat e as redes publish e internal; L3 cita proxy socat,
+  as duas redes e preserva o gate de seleção.
+- M7 Checklist documental: APROVADO. Plano contém a seção "Revisão SEC-R1"
+  arquivada (análise da imagem, veredito APTA) e a aprovação humana do pin
+  registrada ("APROVADO pelo humano em 2026-11-05"; linha de Registros de
+  trabalho "Gate da Task 2 aprovado").
+- M8 README (Task 11): APROVADO. Seção "ai-memory" do README fiel ao
+  desenho: pull automático do proxy pinado sem ação user-space nova; rede
+  internal sem rota de saída; publish só `127.0.0.1:49374`; fallback
+  bridge só no modo root; rollback preserva o volume; marcador
+  `.bootstrap-mcp-url` em `~/.local/state/ai-memory`.
+
+### Verificação dos cenários automatizados do ciclo
+
+- Alvo bootstrap com o produto em pé: `.venv/bin/pytest
+  tests/bootstrap/test_ai_memory_provision.py`: 61 funções de teste, 89
+  casos, todos passed em 1.29s (33 cenários novos T1.1..T9.3 + casos
+  antigas; coerente com a Revisão da Construção).
+- Guardiões e scripts de suíte sem edição no ciclo:
+  `git diff --stat 29f71f5c..HEAD -- testes-produto/
+  docs/testes-por-especialidade.md` vazio; a não-edição de funções de
+  teste antigas foi certificada pelo rev (comparação AST) na Revisão da
+  Construção.
+- Concordion das listas backend e seguranca (A13-01, A13-02, SEC-22 e
+  fixtures): NÃO EXECUTADOS nesta máquina; bloqueados pelo finding de
+  gradle (daemon não inicia; causa raiz no instalador do JDK). Destravam
+  após a correção do `install_java` e reinstalação user-space do JDK.
+
+### Veredito por critério de aceite
+
+- CA-1 Suíte local completa verde: NAO ATENDIDO. 7 failed, todos do
+  baseline de ambiente (nenhuma falha nova do ciclo); 1133 passed; 1
+  skipped declarado.
+- CA-2 30 unit novos + 7 guardiões: ATENDIDO. Alvo bootstrap com 89 passed
+  incluindo os 33 cenários novos; guardiões verdes sem edição.
+- CA-3 backend sem violações; cobertura ≥ 70%: PARCIAL. Ruff e shellcheck
+  sem finding; cobertura 86.27% ≥ 70%; PSScriptAnalyzer bloqueado por
+  pwsh ausente.
+- CA-4 Concordion backend pass: BLOQUEADO. Daemon do gradle não inicia
+  (JDK sem `+x` no `jspawnhelper`; causa raiz no `install_java`).
+- CA-5 segurança pass (gitleaks, pip-audit, bandit, Concordion):
+  BLOQUEADO. Gitleaks ausente; Concordion segurança parado no mesmo
+  gradle; pip-audit e bandit sem finding.
+- CA-6 agregador exit 0; scripts de suíte sem mudança: NAO ATENDIDO no
+  agregador (exit 1 com 5 findings); a parte "scripts sem mudança" está
+  atendida (diff vazio).
+- CA-7 Roteiros manuais M1..M8: PARCIAL. M1, M2, M4, M6, M7 e M8
+  aprovados; M3 pendente (sec, instância própria); M5 pendente (conflito
+  operacional registrado).
+- CA-8 Estado final provisionado e funcional: ATENDIDO. Produto de pé
+  durante toda a fase; MCP ativo via proxy; dados preservados (0700).
+
+### Checklist de evidências (qa)
+
+- [x] Plano de testes: 33 cenários novos + 3 asserções Concordion + 7
+      guardiões + 8 roteiros manuais (planejados em 2026-11-04).
+- [x] Testes executados: agregador (exit 1); pytest final 1133 passed,
+      7 failed de baseline, 1 skipped declarado; alvo bootstrap isolado
+      89 passed; M1, M2, M4, M6, M7, M8 aprovados.
+- [x] Cobertura: 86.27% (≥ 70%), estável com o baseline.
+- [ ] Cenários não cobertos nesta máquina: Concordion backend e seguranca
+      (gradle bloqueado); PSScriptAnalyzer (pwsh ausente); gitleaks
+      (ausente); M3 (sec); M5 (conflito operacional); modo root real
+      (PA-2, fora do ciclo).
+
+### Evidências (eng-software) — correção do jspawnhelper (2026-11-07, glm-5.3-flash)
+
+- [x] Causa raiz confirmada em código: `_extract_archive` gravava os
+      arquivos de tar com `open("wb")` (umask), ignorando os bits de
+      execução declarados; `_install_user_archive` compensava só em
+      `bin/java` (`_make_executable`), deixando `lib/jspawnhelper` em
+      0644 e quebrando todo fork de JVM.
+- [x] Testes novos (TDD, RED→GREEN): extração replica exatamente os
+      bits de execução declarados pelo tar (0755→x; 0644→sem x);
+      `install_java` repara instalação existente quebrada na
+      reexecução; `jdk_installation_is_broken` detecta jspawnhelper sem
+      exec (0644 quebrado, 0755 ok, ausente e sem instalação não são
+      quebra); `run_bootstrap` marca java PRESENT como ERROR e
+      reinstala quando a instalação user-space está quebrada. RED: 3
+      failed + 1 ImportError confirmados antes do código.
+- [x] Testes totais: arquivos tocados 48/48; suíte de bootstrap
+      216 passed; suíte completa `.venv/bin/pytest -m all` 1137 passed,
+      7 failed de ambiente (baseline), nenhuma nova; ruff limpo.
+- [x] Verificação real (máquina, WSL): bootstrap detectou a quebra
+      ("Instalação do JDK quebrada: lib/jspawnhelper sem bit de
+      execução"), reinstalou o JDK; `~/.local/share/jdk/lib/
+      jspawnhelper` passou de `rw-r--r--` para `-rwxr-xr-x` (0755);
+      prova de fork via jshell/ProcessBuilder imprimiu `fork-ok`;
+      `jshell 21.0.6` carrega.
+- [x] Commit: e7e1a504
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -2028,6 +2267,8 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-1, 2 e 4 corrigidos |
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | curador-produto | zai-coding-plan/glm-5.3 | REVC-3 corrigido (tabela SEC-22) |
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-3 validado; commit 0e576fd0 |
+| 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | Agregador fail; 6 roteiros OK; M3/M5 pendentes |
+| 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | jspawnhelper corrigido; reparo real validado |
 
 ## Histórico
 
@@ -2216,3 +2457,29 @@ Formato: achado · ação · severidade (Baixa/Média/Bloqueante).
    passed com as 7 falhas de ambiente do baseline; gradle ausente no
    ambiente, Concordion da lista `seguranca` permanece para a fase de
    Testes. Revisão da Construção encerrada com os 4 achados corrigidos.
+- 2026-11-07: execução final da fase TESTES (qa, glm-5.3-flash, HEAD
+   79722c6b). Agregador `testes-produto`: fail com 5 findings bloqueantes
+   (pytest com as 7 falhas do baseline de ambiente, nenhuma nova do ciclo;
+   pwsh ausente; gitleaks ausente; Concordion backend e seguranca parados
+   no daemon do gradle). Causa raiz nova registrada: o `install_java` do
+   bootstrap aplica bit de execução só a `bin/java`, deixando
+   `lib/jspawnhelper` e os demais binários do JDK sem `+x`, o que impede
+   todo fork partindo de um JVM (daemon do gradle, `renderAdrSpecs`) e o
+   próprio `javac`; correção é do eng-software com reinstalação user-space
+   do JDK. Roteiros manuais: M1, M2, M4, M6, M7 e M8 aprovados; M3 pendente
+   (roteiro do sec, instância própria na sequência); M5 pendente (rollback
+   destrutivo conflita com a restrição de manter o produto de pé; decisão
+   devolvida ao devflow). Critérios: CA-2 e CA-8 atendidos; CA-3 e CA-7
+   parciais; CA-1 e CA-6 não atendidos; CA-4 e CA-5 bloqueados por
+   ambiente. Estado final da máquina provisionado e funcional (CA-8);
+   nenhuma falha corrigida pela fase de Testes.
+- 2026-11-07: correção do jspawnhelper (causa raiz da falha do agregador
+   na fase TESTES), pelo eng-software (e7e1a504): extração de tar
+   replica os bits de execução declarados pelo próprio tar; detecção
+   java valida a instalação user-space e marca quebra quando
+   lib/jspawnhelper está sem exec, levando o bootstrap a reinstalar
+   (reparo idempotente). Testes TDD novos (4), suíte completa 1137
+   passed com as 7 falhas de ambiente do baseline. Verificado na
+   máquina: bootstrap detectou, reinstalou, jspawnhelper 0755 e fork
+   de JVM via ProcessBuilder/jshell com sucesso (fork-ok). Agregador
+   e Concordion voltam à execução do qa.
