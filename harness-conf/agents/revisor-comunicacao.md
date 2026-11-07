@@ -67,19 +67,28 @@ um problema possível na saída:
    único tópico: sugira dividir em blocos progressivos e
    enviar apenas o primeiro bloco, oferecendo o resto por
    partes.
-3. **Conteúdo de arquivo interno declarado** — antes de
+3. Presunção de conhecimento: a mensagem pressupõe que o
+   humano lembra de algo que não foi dito nesta conversa
+   (arquivo, sessão anterior, decisão antiga) sem
+   reapresentá-lo → aponte e inclua a linha de contexto
+   que falta.
+4. Contexto decai: em conversa longa ou com muita
+   informação acumulada, mensagem que depende de estado
+   antigo precisa reapresentar esse estado em uma linha
+   antes de usá-lo.
+5. **Conteúdo de arquivo interno declarado** — antes de
    comentar conteúdo de arquivo interno (plano, spec,
    código), a mensagem o declara em uma frase para o
    humano. Comentar sem declarar antes é problema.
-4. **Síntese ao fim** — resposta longa termina com uma
+6. **Síntese ao fim** — resposta longa termina com uma
    linha de síntese do todo apresentado. Resposta longa sem
    síntese é problema.
-5. **Sem identificador interno** — a mensagem não carrega
+7. **Sem identificador interno** — a mensagem não carrega
    número, código, sigla nem identificador interno do plano
    (id de task, nome de fase, marcador de bloco). O conceito
    aparece traduzido em termos simples. Qualquer ocorrência
    é problema.
-6. **Confiança calibrada** — recomendações expressam a força
+8. **Confiança calibrada** — recomendações expressam a força
    real da confiança (recomendo / inclino-me por / sem base
    para preferir). Confiança maior ou menor do que a
    evidência sustenta é problema.

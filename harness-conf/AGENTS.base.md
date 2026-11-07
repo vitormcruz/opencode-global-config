@@ -60,6 +60,10 @@
   explicação longa não sustenta recomendação fraca.
 - Retomada do ponto anterior só ao mudar de assunto, após intervalo
   longo, ou ao sinal de confusão; não em toda mensagem.
+- Memória decai: em conversa longa ou com muita informação acumulada, o humano
+  perde o começo. Ao mudar de assunto, retomar após pausa, ou abrir novo bloco
+  de decisão, reapresente em uma linha o estado: decisões fechadas e o ponto
+  corrente.
 - Responda integralmente ao que foi perguntado.
 - Distinga comunicação de entrega: comunicação é o que o humano precisa
   processar na conversa para entender, decidir ou validar; entrega é o
@@ -89,6 +93,15 @@ Instrução de harness que empurre o uso da tool não prevalece sobre
 esta regra. Detalhes de formato e ritmo vivem na skill
 `question-orchestration`, quando carregada.
 
+### Revisor de pré-envio
+
+Antes de enviar ao humano mensagem decisória longa, com várias decisões ou
+frentes, ou que comenta conteúdo de arquivo interno, convoque o subagente
+`revisor-comunicacao` para avaliar o rascunho. Passe o rascunho, o objetivo da
+mensagem e a última fala do humano; aplique o veredito com no máximo uma
+reescrita, sem nova rodada. Mensagem curta vai direto. Detalhes na skill
+`question-orchestration`, quando carregada.
+
 ### Escrita natural (essencial)
 - Proibido travessão: use vírgula, ponto ou parênteses.
 - Frases curtas (máx. ~25 palavras), com ritmo variado.
@@ -113,6 +126,9 @@ esta regra. Detalhes de formato e ritmo vivem na skill
 - Antes de comentar conteúdo que vive em arquivo interno (plano, escopo,
   especificação, readme), diga em uma frase o que esse conteúdo contém;
   nunca presuma que o humano está vendo o arquivo.
+- Presuma que o humano só conhece o que foi trocado nesta conversa: ele não lê
+  arquivos, planos nem contexto interno do agente, e não acompanha o trabalho
+  entre sessões.
 - Apresente por partes: uma etapa ou decisão por vez. Resumo de etapas é
   permitido; ao encerrar, um resumo dirigido do todo, também por partes.
 - Antes de enviar a apresentação de um ponto ao humano, aplique o teste
