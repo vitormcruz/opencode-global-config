@@ -835,7 +835,14 @@ concluídas; gate humano do pin (Task 2) aprovado.
 ## Perguntas (adicionais da Construção)
 
 - **PERGUNTA (eng-software, 2026-11-05) — 12 testes de spec dependem da
-  porta 49374 livre no host, o que deixa de valer pós-adoção.** Os testes
+  porta 49374 livre no host, o que deixa de valer pós-adoção. — DECIDIDA
+  pelo humano (vitor medina) em 2026-11-05: OPÇÃO 1 aprovada.** Edição
+  dos 12 testes com `port_is_in_use=lambda *_args, **_kwargs: False`
+  injetado; testes de porta ocupada mantêm probes próprios. Fundamento
+  registrado: a suíte testa o provisionador (código deste repo) com o
+  ai-memory simulado; a checagem de porta nesses 12 era vazamento de
+  isolamento (probe real contra a instalação produtiva da máquina).
+  Aplicada em 2026-11-06. Os testes
   `test_ai_memory_rootless_creates_publish_network_with_marker`,
   `..._publish_network_marker_requires_bootstrap_creation`,
   `..._rootless_adopts_compliant_existing_container`,
@@ -1750,6 +1757,8 @@ Achado desta rodada:
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 6 concluída (3b4761a6) |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 7 concluída (93c0b710); T3.5 cumprida |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Migração real executada; gate pendente |
+| 2026-11-05 | CONSTRUÇÃO | humano | n/a | Opção 1 da pergunta dos 12 testes aprovada (probe isolado) |
+| 2026-11-06 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Correção dos 12 testes aplicada (af5a1472) |
 | 2026-11-05 | CONSTRUÇÃO | humano | n/a | Checkpoint validado; Tasks 8-11 liberadas; nome nos artefatos |
 | 2026-11-05 | CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | Task 8 concluída; pergunta dos 12 testes |
 
@@ -1877,6 +1886,11 @@ Achado desta rodada:
    inspect, /data gravável sem exceção tmpfs, repasse proxy HTTP 405,
    URL canônica em marker). Checkpoint Core aguarda VALIDAÇÃO HUMANA
    antes das tasks de documentação (gate registrado em "## Perguntas").
+- 2026-11-06: decisão humana aplicada (Opção 1, aprovada por vitor
+   medina em 2026-11-05): 12 testes de spec com probe de porta isolado
+   (af5a1472); testes de porta ocupada mantêm probes próprios. Alvo com
+   o produto em pé: 12 passed. Suíte completa: 1131 passed, 7 failed de
+   ambiente (baseline), nenhuma nova. Tasks 9-11 destravadas.
 - 2026-11-05: Checkpoint Core VALIDADO pelo humano (vitor medina);
    verificação independente do devflow confirmou containers de pé,
    endpoint HTTP 405 e bloco MCP declarado. Tasks 8-11 liberadas.
