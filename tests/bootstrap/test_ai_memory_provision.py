@@ -1190,6 +1190,7 @@ def test_ai_memory_rootless_creates_publish_network_with_marker(
         context,
         runner=runner,
         fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
     command_count = len(runner.commands)
@@ -1197,6 +1198,7 @@ def test_ai_memory_rootless_creates_publish_network_with_marker(
         context,
         runner=runner,
         fetcher=fetcher,
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
     creates_after_first = [
@@ -1248,6 +1250,7 @@ def test_ai_memory_publish_network_marker_requires_bootstrap_creation(
         context,
         runner=runner,
         fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
 
@@ -1442,6 +1445,7 @@ def test_ai_memory_rootless_adopts_compliant_existing_container(
         context,
         runner=runner,
         fetcher=lambda _url, destination: destination.write_bytes(wrapper_bytes),
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
 
@@ -1494,6 +1498,7 @@ def test_ai_memory_refuses_rootless_container_without_required_hardening(
     result = ai_memory.provision_ai_memory(
         context,
         runner=runner,
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
 
@@ -1527,6 +1532,7 @@ def test_ai_memory_refuses_legacy_manual_container_in_rootless_mode(
     result = ai_memory.provision_ai_memory(
         context,
         runner=runner,
+        port_is_in_use=lambda _host, _port: False,
         output=StringIO(),
     )
 
