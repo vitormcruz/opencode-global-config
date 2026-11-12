@@ -212,6 +212,7 @@ SPECIALTY_SCRIPTS = (
     "testes-produto/frontend",
 )
 WORKFLOW_AGENTS = (
+    "devflow",
     "eng-software",
     "dba",
     "front",

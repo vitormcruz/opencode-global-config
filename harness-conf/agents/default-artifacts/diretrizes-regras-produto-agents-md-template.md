@@ -38,6 +38,45 @@ acionou.
 instrução adicional. Esta seção não contém o contrato detalhado
 das suítes de teste.
 
+#### devflow
+
+**Níveis de esforço (effort) por fase**
+
+Ao iniciar o Fluxo, use o mapa abaixo como padrão em cada spawn e registre-o
+no Arquivo de Planejamento, junto do mapa de modelos. Se o harness não permitir
+definir o esforço por chamada, informe o humano antes de iniciar e siga com o
+esforço padrão do harness.
+
+| Fase | Agente | Esforço |
+| --- | --- | --- |
+| Inicialização | `devflow` | low |
+| Inicialização | `curador-produto` (verificar diretrizes) | medium |
+| Planejamento | `eng-software` | medium |
+| Planejamento | `front` | medium |
+| Planejamento | `dba` | medium |
+| Planejamento | `sec` | high |
+| Planejamento | `qa` | medium |
+| Revisão do plano | `rev` | high |
+| Construção | todos (`dba`, `front`, `eng-software`) | low |
+| Revisão da construção | `rev` | high |
+| Correção de achado (qualquer fase) | qualquer especialista | medium |
+| Testes | `qa` | low |
+| Testes | `sec` (roteiro manual) | medium |
+| Testes | `curador-produto` (validar evidência) | medium |
+| Finalização | `curador-produto` e `eng-software` | medium |
+
+O `devflow` roteia o Fluxo inteiro em low. Agente ou fase sem linha no mapa
+usa medium.
+
+**Ajustes**
+
+Em cada tarefa, siga o mapa. Se você achar que a tarefa exige mais ou menos
+esforço do que o definido (por exemplo, escopo vago, mudança trivial ou código
+crítico), sugira a mudança ao humano antes do spawn, com o motivo em uma
+frase. Só altere o esforço depois da aprovação e registre a alteração no
+Arquivo de Planejamento. O humano também pode alterar qualquer linha do mapa a
+qualquer momento, e a mudança vale a partir do próximo spawn.
+
 #### eng-software
 
 Sempre execute os testes automatizados relacionados às modificações feitas

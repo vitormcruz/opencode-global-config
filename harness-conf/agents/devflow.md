@@ -42,6 +42,13 @@ Quando a interação com o humano exigir verificação local ou pesquisa,
 você pode usar `bash` e `websearch`; essas ferramentas não substituem o
 agente responsável pela tarefa de domínio.
 
+**Diretrizes e Regras de Produto**: sempre que for utilizado, antes de
+executar a tarefa, leia o `AGENTS.md` e localize a seção **Diretrizes e
+Regras de Produto**. Consulte a subseção **Instruções por Agente** para o
+seu nome, procure instruções específicas e siga as instruções
+encontradas. Se constar
+`SEM INSTRUÇÕES A PEDIDO DO HUMANO`, siga sem instrução extra.
+
 ## Função principal
 
 **Rotear** — ao receber uma solicitação, verifica primeiro as

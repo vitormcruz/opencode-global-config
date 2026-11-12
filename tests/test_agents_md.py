@@ -59,11 +59,26 @@ def test_agents_references_specialty_tests_without_copying_spec(
 def test_agents_declares_unconfigured_workflow_agents(repo_root: Path) -> None:
     agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
 
-    for agent in ("devflow", "analista", "revisor-historia"):
+    for agent in ("analista", "revisor-historia"):
         heading = f"#### {agent}"
         assert heading in agents
         section = agents.split(heading, 1)[1].split("\n#### ", 1)[0]
         assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" in section
+
+
+@pytest.mark.unit
+def test_agents_devflow_instruction_declares_effort_map(repo_root: Path) -> None:
+    agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+    heading = "#### devflow"
+    assert heading in agents
+    section = agents.split(heading, 1)[1].split("\n#### ", 1)[0]
+
+    assert "Níveis de esforço (effort) por fase" in section
+    assert "| Fase | Agente | Esforço |" in section
+    assert "`devflow` | low |" in section
+    assert "`rev` | high |" in section
+    assert "`curador-produto` e `eng-software` | medium |" in section
+    assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" not in section
 
 
 @pytest.mark.unit
