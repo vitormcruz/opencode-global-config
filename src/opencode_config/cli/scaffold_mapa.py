@@ -18,7 +18,7 @@ DOC_TEMPLATE = dedent(
     | Critérios de Aceite + Requisitos | `docs/specs/` |
     | Modelo de Dados | `docs/modelo.dbml` |
     | Threat Model | `docs/threat-model.md` |
-    | Testes por Especialidade | `docs/testes-por-especialidade.md` |
+    | Testes por Especialidade | `docs/specs/testes/testes-por-especialidade.md` |
     | Plano de Testes | não armazenado |
     | Identidade Visual | `plan/ui/` |
     | ADR (Arquitetura) | `docs/adr/` |
@@ -132,8 +132,8 @@ DOC_TEMPLATE = dedent(
     ## Testes por Especialidade
 
     A especificação das suítes fica no arquivo independente
-    `testes-por-especialidade.md`, no mesmo diretório deste arquivo.
-    Consulte [Testes por Especialidade](testes-por-especialidade.md)
+    `docs/specs/testes/testes-por-especialidade.md`.
+    Consulte [Testes por Especialidade](specs/testes/testes-por-especialidade.md)
     para definir testes da aplicação, testes dos scripts de teste,
     interface JSON, critérios, orçamento e proibições.
     """
@@ -154,10 +154,10 @@ TESTES_PRODUTO_TEMPLATE = dedent(
     ### Testes por Especialidade
 
     A especificação das suítes fica no arquivo independente
-    `docs/testes-por-especialidade.md`. Esta subseção apenas referencia
+    `docs/specs/testes/testes-por-especialidade.md`. Esta subseção apenas referencia
     o arquivo e não reproduz sua tabela, seus critérios ou seus scripts.
 
-    Spec: [docs/testes-por-especialidade.md](docs/testes-por-especialidade.md)
+    Spec: [docs/specs/testes/testes-por-especialidade.md](docs/specs/testes/testes-por-especialidade.md)
     """
 )
 
@@ -267,7 +267,7 @@ def _append_scaffold(
 
 
 def scaffold_doc(destination: Path) -> str:
-    """Cria README e a especificação de testes no mesmo diretório."""
+    """Cria README e a especificação de testes em docs/specs/testes/."""
 
     doc_result = _append_scaffold(
         destination,
@@ -278,7 +278,9 @@ def scaffold_doc(destination: Path) -> str:
             "Scaffold do /doc/README.md já existe em {destination}. Nada a fazer."
         ),
     )
-    tests_destination = destination.with_name("testes-por-especialidade.md")
+    tests_destination = (
+        destination.parent / "specs" / "testes" / "testes-por-especialidade.md"
+    )
     tests_result = _append_scaffold(
         tests_destination,
         marker="# Testes por Especialidade",

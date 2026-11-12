@@ -76,7 +76,9 @@ def test_doc_scaffold_creates_required_sections(tmp_path: Path) -> None:
 @pytest.mark.unit
 def test_doc_scaffold_is_idempotent(tmp_path: Path) -> None:
     destination = tmp_path / "test-doc.md"
-    tests_destination = tmp_path / "testes-por-especialidade.md"
+    tests_destination = (
+        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+    )
 
     first_status, _, _ = run_scaffold("--doc", str(destination))
     second_status, _, _ = run_scaffold("--doc", str(destination))
@@ -245,7 +247,7 @@ def test_testes_produto_scaffold_references_separate_specification(
     content = destination.read_text(encoding="utf-8")
     assert status == 0
     assert status == 0
-    assert "docs/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-por-especialidade.md" in content
     assert "| Especialidade | Script |" not in content
     for script in SPECIALTY_SCRIPTS:
         assert script not in content
@@ -293,7 +295,7 @@ def test_testes_produto_scaffold_is_short_snippet_with_spec_link(
     assert status == 0
     assert "## Diretrizes e Regras de Produto" in content
     assert "[Especificação do Produto](docs/README.md)" in content
-    assert "docs/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-por-especialidade.md" in content
     assert "docs/README.md#testes-por-especialidade" not in content
     assert "docs/testes-produto.md" not in content
     assert "harness/agregar" not in content
@@ -308,7 +310,9 @@ def test_doc_scaffold_references_testes_por_especialidade_spec(
     tmp_path: Path,
 ) -> None:
     destination = tmp_path / "test-doc.md"
-    tests_destination = tmp_path / "testes-por-especialidade.md"
+    tests_destination = (
+        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+    )
 
     status, _, _ = run_scaffold("--doc", str(destination))
     content = destination.read_text(encoding="utf-8")
@@ -329,7 +333,9 @@ def test_doc_scaffold_references_testes_por_especialidade_spec(
 @pytest.mark.unit
 def test_doc_scaffold_does_not_absorb_test_spec(tmp_path: Path) -> None:
     destination = tmp_path / "test-doc.md"
-    tests_destination = tmp_path / "testes-por-especialidade.md"
+    tests_destination = (
+        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+    )
 
     status, _, _ = run_scaffold("--doc", str(destination))
     content = destination.read_text(encoding="utf-8")
@@ -355,7 +361,9 @@ def test_doc_and_testes_produto_flags_create_both_scaffolds(tmp_path: Path) -> N
 
     assert status == 0
     assert "## Definição de Escopo" in doc.read_text(encoding="utf-8")
-    assert (tmp_path / "testes-por-especialidade.md").is_file()
+    assert (
+        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+    ).is_file()
     assert "### Testes por Especialidade" in agents.read_text(encoding="utf-8")
 
 
@@ -433,7 +441,9 @@ def test_doc_readme_template_references_separate_test_spec(
     ).read_text(encoding="utf-8")
 
     assert "# Especificação do Produto" in content
-    assert "[Testes por Especialidade](testes-por-especialidade.md)" in content
+    assert (
+        "[Testes por Especialidade](specs/testes/testes-por-especialidade.md)"
+    ) in content
     assert "## Testes por Especialidade" not in content
     assert "testes-produto" not in content
 
@@ -505,7 +515,7 @@ def test_doc_readme_template_indexes_specification_documents(
         "specs/rnf-gerais.md",
         "modelo.dbml",
         "threat-model.md",
-        "testes-por-especialidade.md",
+        "specs/testes/testes-por-especialidade.md",
         "../plan/ui/",
         "adr/",
         "adr/diagrama-c4-l1.md",
@@ -526,7 +536,7 @@ def test_guidelines_agents_template_covers_workflow_agents(
 
     assert "## Diretrizes e Regras de Produto" in content
     assert "docs/README.md" in content
-    assert "docs/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-por-especialidade.md" in content
     assert "### Testes por Especialidade" in content
     assert "### Instruções por Agente" in content
     for agent in WORKFLOW_AGENTS:

@@ -391,8 +391,8 @@ def test_review_diagrams_show_the_automatic_second_review_rule(
     repo_root: Path,
 ) -> None:
     diagram_paths = (
-        repo_root / "docs/svgImage/FluxoDesenvolvimento.svg",
-        repo_root / "docs/svgImage/FluxoDetalhado.svg",
+        repo_root / "docs/specs/svgImage/FluxoDesenvolvimento.svg",
+        repo_root / "docs/specs/svgImage/FluxoDetalhado.svg",
     )
 
     for path in diagram_paths:

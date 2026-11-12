@@ -160,8 +160,9 @@ def test_curador_produto_references_default_artifacts(
         / "harness-conf/agents/default-artifacts/"
         "testes-por-especialidade-template.md"
     ).read_text(encoding="utf-8")
-    assert "[Testes por Especialidade](testes-por-especialidade.md)" in (
-        product_spec
+    assert (
+        "[Testes por Especialidade](specs/testes/testes-por-especialidade.md)"
+        in product_spec
     )
     assert "testes-produto/target/" in tests_spec
     assert "harness/target/" not in tests_spec

@@ -27,7 +27,7 @@ def test_curated_test_index_only_references_the_separate_spec(
     content = destination.read_text(encoding="utf-8")
 
     assert status == 0
-    assert "docs/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-por-especialidade.md" in content
     assert "| Especialidade | Script |" not in content
     assert "testes-produto/backend" not in content
     assert "agente `qa`" not in content
@@ -42,7 +42,9 @@ def test_curated_doc_scaffold_references_separate_test_spec(
 
     status, _, _ = run_scaffold("--doc", str(destination))
     content = destination.read_text(encoding="utf-8")
-    tests_spec = tmp_path / "testes-por-especialidade.md"
+    tests_spec = (
+        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+    )
 
     assert status == 0
     assert "testes-por-especialidade.md" in content

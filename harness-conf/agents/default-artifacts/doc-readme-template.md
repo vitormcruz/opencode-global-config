@@ -14,7 +14,7 @@
 | [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
 | [Modelo de Dados](modelo.dbml) | `docs/modelo.dbml` |
 | [Threat Model](threat-model.md) | `docs/threat-model.md` |
-| [Testes por Especialidade](testes-por-especialidade.md) | `docs/testes-por-especialidade.md` |
+| [Testes por Especialidade](specs/testes/testes-por-especialidade.md) | `docs/specs/testes/testes-por-especialidade.md` |
 | [Identidade Visual](../plan/ui/) | `plan/ui/` |
 | [ADR (Arquitetura)](adr/) | `docs/adr/` |
 | [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md`, `docs/adr/diagrama-c4-l2.md` |
@@ -29,7 +29,7 @@ especificação, seu formato e onde essa documentação repousa no repositório.
      o produto trata e faz;
   2. Contextualizar e criar cercas par agentes de desenvolvimento que atuem neste produto.
 
-Adicionalmente, consulte o documento de [Testes por Especialidade](testes-por-especialidade.md) que possui
+Adicionalmente, consulte o documento de [Testes por Especialidade](specs/testes/testes-por-especialidade.md) que possui
 a descrição de testes que precisam ser feitos sempre que modificações forem feitas no produto, de modo a 
 garantir a sua qualidade e conformidade.
 

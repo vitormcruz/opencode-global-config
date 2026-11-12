@@ -242,10 +242,10 @@ mudanças neste repo.
 ### Testes por Especialidade
 
 A especificação das suítes fica no arquivo independente
-`docs/testes-por-especialidade.md`. Esta subseção apenas referencia o
+`docs/specs/testes/testes-por-especialidade.md`. Esta subseção apenas referencia o
 arquivo e não reproduz seu conteúdo.
 
-Spec: [`docs/testes-por-especialidade.md`](docs/testes-por-especialidade.md)
+Spec: [`docs/specs/testes/testes-por-especialidade.md`](docs/specs/testes/testes-por-especialidade.md)
 
 ### Instruções por Agente
 

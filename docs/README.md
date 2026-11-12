@@ -20,7 +20,7 @@ implementação.
 | [Workflows de Agentes de IA](specs/framework-desenvolvimento-agentico.md) | `docs/specs/framework-desenvolvimento-agentico.md` |
 | [Workflow de Definição de Escopo](specs/workflow-definicao-escopo.md) | `docs/specs/workflow-definicao-escopo.md` |
 | [Workflow Agêntico Simples](specs/workflow-agentico-simples.md) | `docs/specs/workflow-agentico-simples.md` |
-| [Testes por Especialidade](testes-por-especialidade.md) | `docs/testes-por-especialidade.md` |
+| [Testes por Especialidade](specs/testes/testes-por-especialidade.md) | `docs/specs/testes/testes-por-especialidade.md` |
 | [Registro de Alterações](changes/README.md) | `docs/changes/` |
 
 ## Definição de Escopo
@@ -72,6 +72,7 @@ O analista deve elicitar, para cada história de usuário:
 | Workflows de Agentes de IA | Markdown | eng-software | docs/specs/framework-desenvolvimento-agentico.md |
 | Workflow de Definição de Escopo | Markdown | eng-software | docs/specs/workflow-definicao-escopo.md |
 | Workflow Agêntico Simples | Markdown | eng-software | docs/specs/workflow-agentico-simples.md |
+| Testes por Especialidade | Markdown | curador-produto | docs/specs/testes/testes-por-especialidade.md |
 | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
 ### Regras de Documentação
@@ -209,11 +210,13 @@ O analista deve elicitar, para cada história de usuário:
 - Atualizada sempre que bootstrap, scripts, skills ou requisitos de
   instalação mudarem
 
----
-
-## Testes por Especialidade
-
-A especificação das suítes fica no arquivo independente
-[Testes por Especialidade](testes-por-especialidade.md). Este README
-apenas referencia o arquivo e não reproduz seus critérios, ferramentas
-ou scripts.
+##### Testes por Especialidade
+- É a especificação própria das suítes de validação do produto: define
+  as suítes, os critérios de execução, as ferramentas, os limites e o
+  formato de saída do agregador `testes-produto`.
+- É uma especificação documental, não executável: não usa Concordion e
+  não pertence às suítes `testes-produto`.
+- Este README e o `AGENTS.md` apenas referenciam o arquivo e não
+  reproduzem seus critérios, ferramentas ou scripts.
+- O `curador-produto` mantém esta especificação; a evolução das suítes
+  acontece por entrevista aprovada pelo humano.

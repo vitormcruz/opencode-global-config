@@ -1,6 +1,6 @@
 <!-- TEMPLATE: especificação própria das suítes de validação do
-     projeto-alvo. Fica na mesma pasta da Especificação do Produto e
-     é referenciada por ela e pelo AGENTS.md. -->
+     projeto-alvo. Fica em docs/specs/testes/ e é referenciada pela
+     Especificação do Produto e pelo AGENTS.md. -->
 # Testes por Especialidade
 
 | Especialidade | Script |
