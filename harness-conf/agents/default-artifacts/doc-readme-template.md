@@ -1,9 +1,15 @@
-<!-- TEMPLATE: especificação do produto que vira o README.md da pasta de
-     documentação do projeto-alvo. Define escopo, elementos de especificação
-     e regras de documentação. Ponto de partida das Diretrizes e Regras de
-     Produto; copie e adapte
-     seção por seção com o humano. -->
+<!-- TEMPLATE: documentação do projeto-alvo que vira o README.md da pasta
+     de documentação. Título, índice e a seção de Especificação do Produto
+     que especifica a documentação em si. Ponto de partida das Diretrizes e
+     Regras de Produto; copie e adapte seção por seção com o humano.
+     Ao usar, substitua <nome do projeto> pelo nome do projeto-alvo. -->
 
+# Documentação do <nome do projeto>
+
+Aqui tem o índice para toda a documentação do projeto, use-o para chegar a cada uma individualmente.
+Adicionalmente, a seção de especificação de produto define a documentação em si, para que os agentes de
+codificação saibam o que se espera que seja documentado/testado neste projeto, e garantam que modificações no
+código estejam sincronizadas com a sua especificação.
 
 ## Índice dos Documentos de Especificação
 
@@ -17,23 +23,20 @@
 | [Testes por Especialidade](specs/testes/testes-por-especialidade.md) | `docs/specs/testes/testes-por-especialidade.md` |
 | [Identidade Visual](../plan/ui/) | `plan/ui/` |
 | [ADR (Arquitetura)](adr/) | `docs/adr/` |
-| [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md`, `docs/adr/diagrama-c4-l2.md` |
+| [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
 | [Registro de Alterações](changes/README.md) | `docs/changes/` |
 
-# Especificação do Produto
+## Especificação do Produto
 
-Este documento define como o escopo deve ser definido/elicitado, o que é usado como documentação de 
-especificação, seu formato e onde essa documentação repousa no repositório. Isso serve para:
+Esta seção especifica como o escopo deve ser definido/elicitado, o que é usado como documentação de
+especificação, quais testes os agentes devem realizar, seus formatos e onde essa documentação repousa
+no repositório. Isso serve para:
 
-  1. Dar perenidade as informações do projeto, facilitando a comunicação e o entendimento do que 
+  1. Dar perenidade as informações do projeto, facilitando a comunicação e o entendimento do que
      o produto trata e faz;
   2. Contextualizar e criar cercas par agentes de desenvolvimento que atuem neste produto.
 
-Adicionalmente, consulte o documento de [Testes por Especialidade](specs/testes/testes-por-especialidade.md) que possui
-a descrição de testes que precisam ser feitos sempre que modificações forem feitas no produto, de modo a 
-garantir a sua qualidade e conformidade.
-
-## Definição de Escopo
+### Definição de Escopo
 
 O analista deve elicitar:
 - Regras de Negócio
@@ -60,9 +63,7 @@ O analista deve elicitar:
   posteriormente, uma por vez — nesse caso o analista salva cada história em `docs/backlog/`
   (um arquivo Markdown por história).
 
----
-
-## Elementos de Especificação
+### Elementos de Especificação
 
 | Elemento | Formato/Ferramenta | Agente Responsável | Destino |
 |----------|-------------------|-------------------|---------|
@@ -75,12 +76,13 @@ O analista deve elicitar:
 | Plano de Testes Manuais | Markdown | qa | nenhum |
 | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
 | ADR (Arquitetura) | Concordion - Markdown | eng-software | docs/adr/ |
-| Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md |
+| Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
+| Testes por Especialidade | Markdown | curador-produto | docs/specs/testes/testes-por-especialidade.md |
 | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
-### Regras de Documentação
+#### Regras de Documentação
 
-#### Regras Gerais
+##### Regras Gerais
 - Documentação complementa o código, não o repete
 - Doc derivável do código não se armazena — gere sob demanda
 - Doc desatualizada é pior que ausência de doc
@@ -89,7 +91,7 @@ O analista deve elicitar:
   Concordion-Markdown é o formato padrão para regras que podem ser validadas
   por código
 
-##### Regras de Negócio
+###### Regras de Negócio
 - Derivado das histórias de usuário
 - Formato de lista numerada, cada uma com a regra descrita claramente
 - Cada regra deve ter um identificador único (ex: RN-001) para ser referenciada pelos requisitos funcionais
@@ -100,25 +102,79 @@ O analista deve elicitar:
   - Uma única seção `RN-ACL` por arquivo — cobre todas as funcionalidades do módulo
   - Referenciada nos requisitos como `*(RN-ACL)*`, igual a qualquer outra RN
 
-##### Critérios de Aceite + Requisitos
+###### Critérios de Aceite + Requisitos
 - Cada funcionalidade deve ter um arquivo Concordion separado
 - Critérios de aceite devem estar organizados por funcionalidade com base em coesão
 - Cada critério de aceite deve referenciar o requisito (funcional ou não funcional) ao qual pertence
 - Requisitos funcionais devem referenciar a(s) regra(s) de negócio que os originam (ex: RN-001)
 - Nenhum requisito funcional ou não funcional pode ficar sem critério de aceite
 
-##### RNFs Gerais
+###### RNFs Gerais
 - Arquivo sempre presente em `docs/specs/rnf-gerais.md`; fica vazio se não houver RNFs transversais
 - Formato Concordion-Markdown; cada RNF com identificador (ex: `RNF-G-001`)
 - Critérios executáveis implementados em Concordion; estratégia de execução avaliada por RNF
 
-##### Regras de Produto
+###### Regras de Produto
 - Formato tabular: Regra | Descrição | Exceções
 - Escopo: decisões de produto que guiam a implementação (comportamentos
   padrão, limites, validações que o sistema deve impor)
 - Descartadas junto com o arquivo de planejamento ao fim do ciclo
 
-##### Registro de Alterações
+###### Modelo de Dados
+- Schema versionado em DBML e validado contra o BD real (diff)
+- Alterações de schema passam por `dba` antes de `eng-software`
+
+###### Threat Model
+- Um arquivo Concordion-Markdown por fluxo sensível (ex: autenticação, autorização por role, logout)
+- Estrutura por fluxo: Contexto | Ameaças STRIDE | Mitigações | Asserção executável
+- Asserção executável valida que a mitigação está implementada (ex: endpoint protegido, CSRF habilitado)
+- Atualizar a cada nova rota autenticada ou dado sensível
+
+###### Plano de Testes Manuais
+- Inclui: escopo, abordagem, critérios de entrada/saída, riscos
+- Cobre obrigatoriamente:
+  - Validação de todos os critérios de aceitação
+  - Validação das regras de produto (comportamentos padrão, limites, validações)
+  - Fluxos de autenticação e autorização por perfil
+  - Testes exploratórios por área funcional
+  - Monkey testing — interações aleatórias e imprevisíveis para detectar comportamentos inesperados
+
+###### Identidade Visual
+- Protótipo HTML/SVG aprovado pelo humano antes da implementação
+- Paleta, tipografia e espaçamentos definidos no protótipo
+
+###### ADR (Arquitetura)
+- Um arquivo Concordion-Markdown por decisão arquitetural relevante
+- Estrutura: Contexto | Decisão | Consequências | Alternativas consideradas | Asserção executável
+- A asserção executável valida que a decisão está implementada (fitness function)
+- ADRs nunca são deletados — apenas superseded (novo ADR referencia o anterior)
+
+###### Arquitetura (Diagrama Gerado)
+- Gerado pelo eng-software a partir dos ADRs + análise do código (codebase-memory)
+- Segue o modelo C4, níveis 1, 2 e 3:
+  - L1 (diagrama-c4-l1.md): sistema e seus atores/sistemas externos
+  - L2 (diagrama-c4-l2.md): containers internos do sistema
+  - L3 (diagrama-c4-l3.md): componentes internos dos containers
+- Gate de julgamento do L3: o diagrama não cobre todo o código; o
+  eng-software inclui apenas as partes mais importantes ou complexas;
+  componentes iguais e padronizados, repetidos, não entram. O critério
+  de seleção é do eng-software na geração
+- Formato: bloco Mermaid (C4Context para L1, C4Container para L2,
+  C4Component para L3)
+- Regenerar sempre que um ADR for adicionado ou superseded
+- Não editar manualmente — é artefato gerado
+###### Testes por Especialidade
+- É a especificação própria das suítes de validação do produto: define
+  as suítes, os critérios de execução, as ferramentas, os limites e o
+  formato de saída do agregador `testes-produto`.
+- É uma especificação documental, não executável: não usa Concordion e
+  não pertence às suítes `testes-produto`.
+- Este README e o `AGENTS.md` apenas referenciam o arquivo e não
+  reproduzem seus critérios, ferramentas ou scripts.
+- O `curador-produto` mantém esta especificação; a evolução das suítes
+  acontece por entrevista aprovada pelo humano.
+
+###### Registro de Alterações
 - É o registro histórico do ciclo, derivado do arquivo de planejamento.
 - Resume a alteração, referencia as especificações relacionadas e identifica
   todas as pessoas participantes conhecidas no ciclo, com os papéis que
@@ -132,40 +188,3 @@ O analista deve elicitar:
 - Na finalização autorizada, transforma o plano em registro, atualiza ou cria
   o índice, verifica ambos e só então exclui o plano e os artefatos auxiliares.
 
-##### Modelo de Dados
-- Schema versionado em DBML e validado contra o BD real (diff)
-- Alterações de schema passam por `dba` antes de `eng-software`
-
-##### Threat Model
-- Um arquivo Concordion-Markdown por fluxo sensível (ex: autenticação, autorização por role, logout)
-- Estrutura por fluxo: Contexto | Ameaças STRIDE | Mitigações | Asserção executável
-- Asserção executável valida que a mitigação está implementada (ex: endpoint protegido, CSRF habilitado)
-- Atualizar a cada nova rota autenticada ou dado sensível
-
-##### Plano de Testes Manuais
-- Inclui: escopo, abordagem, critérios de entrada/saída, riscos
-- Cobre obrigatoriamente:
-  - Validação de todos os critérios de aceitação
-  - Validação das regras de produto (comportamentos padrão, limites, validações)
-  - Fluxos de autenticação e autorização por perfil
-  - Testes exploratórios por área funcional
-  - Monkey testing — interações aleatórias e imprevisíveis para detectar comportamentos inesperados
-
-##### Identidade Visual
-- Protótipo HTML/SVG aprovado pelo humano antes da implementação
-- Paleta, tipografia e espaçamentos definidos no protótipo
-
-##### ADR (Arquitetura)
-- Um arquivo Concordion-Markdown por decisão arquitetural relevante
-- Estrutura: Contexto | Decisão | Consequências | Alternativas consideradas | Asserção executável
-- A asserção executável valida que a decisão está implementada (fitness function)
-- ADRs nunca são deletados — apenas superseded (novo ADR referencia o anterior)
-
-##### Arquitetura (Diagrama Gerado)
-- Gerado pelo eng-software a partir dos ADRs + análise do código (codebase-memory)
-- Segue o modelo C4, apenas níveis 1 e 2:
-  - L1 (diagrama-c4-l1.md): sistema e seus atores/sistemas externos
-  - L2 (diagrama-c4-l2.md): containers internos (backend, frontend, banco, IdP, observabilidade)
-- Formato: bloco Mermaid (C4Context para L1, C4Container para L2)
-- Regenerar sempre que um ADR for adicionado ou superseded
-- Não editar manualmente — é artefato gerado

@@ -66,11 +66,11 @@ def test_doc_scaffold_creates_required_sections(tmp_path: Path) -> None:
 
     assert status == 0
     assert "## Índice dos Documentos de Especificação" in content
-    assert "## Definição de Escopo" in content
-    assert "## Elementos de Especificação" in content
+    assert "### Definição de Escopo" in content
+    assert "### Elementos de Especificação" in content
     assert "### Regras de Documentação" in content
     assert "#### Regras Gerais" in content
-    assert "## Estratégias de Indexação de Código" in content
+    assert "### Estratégias de Indexação de Código" in content
 
 
 @pytest.mark.unit
@@ -87,7 +87,7 @@ def test_doc_scaffold_is_idempotent(tmp_path: Path) -> None:
 
     assert first_status == 0
     assert second_status == 0
-    assert content.count("## Definição de Escopo") == 1
+    assert content.count("### Definição de Escopo") == 1
     assert tests_content.count("# Testes por Especialidade") == 1
 
 
@@ -101,7 +101,7 @@ def test_scaffold_preserves_existing_content(tmp_path: Path) -> None:
     assert status == 0
     content = destination.read_text(encoding="utf-8")
     assert content.startswith("# Conteúdo existente\n")
-    assert "## Definição de Escopo" in content
+    assert "### Definição de Escopo" in content
 
 
 @pytest.mark.unit
@@ -187,7 +187,7 @@ def test_positional_argument_acts_as_doc_destination(tmp_path: Path) -> None:
     content = destination.read_text(encoding="utf-8")
 
     assert status == 0
-    assert "## Definição de Escopo" in content
+    assert "### Definição de Escopo" in content
     assert "### Regras de Documentação" in content
 
 
@@ -201,7 +201,7 @@ def test_positional_doc_scaffold_is_idempotent(tmp_path: Path) -> None:
 
     assert first_status == 0
     assert second_status == 0
-    assert content.count("## Definição de Escopo") == 1
+    assert content.count("### Definição de Escopo") == 1
 
 
 SPECIALTIES = ("backend", "dados", "segurança", "frontend")
@@ -360,7 +360,7 @@ def test_doc_and_testes_produto_flags_create_both_scaffolds(tmp_path: Path) -> N
     )
 
     assert status == 0
-    assert "## Definição de Escopo" in doc.read_text(encoding="utf-8")
+    assert "### Definição de Escopo" in doc.read_text(encoding="utf-8")
     assert (
         tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
     ).is_file()
@@ -440,12 +440,14 @@ def test_doc_readme_template_references_separate_test_spec(
         repo_root / "harness-conf" / "agents/default-artifacts/doc-readme-template.md"
     ).read_text(encoding="utf-8")
 
-    assert "# Especificação do Produto" in content
+    assert "# Documentação do <nome do projeto>" in content
+    assert "## Especificação do Produto" in content
     assert (
         "[Testes por Especialidade](specs/testes/testes-por-especialidade.md)"
     ) in content
-    assert "## Testes por Especialidade" not in content
-    assert "testes-produto" not in content
+    assert "| Especialidade | Script |" not in content
+    assert "testes-produto/backend" not in content
+    assert "testes-produto/seguranca" not in content
 
 
 @pytest.mark.unit
@@ -507,7 +509,7 @@ def test_doc_readme_template_indexes_specification_documents(
     ).read_text(encoding="utf-8")
     index = content.split(
         "## Índice dos Documentos de Especificação", 1
-    )[1].split("## Definição de Escopo", 1)[0]
+    )[1].split("### Definição de Escopo", 1)[0]
 
     for link in (
         "specs/regras-negocio.md",
@@ -587,7 +589,8 @@ def test_default_artifact_templates_declare_their_role(
 
     roles = {
         "harness-conf/agents/default-artifacts/doc-readme-template.md": (
-            "especificação do produto que vira o readme.md da pasta de documentação"
+            "documentação do projeto-alvo que vira o readme.md da pasta de"
+            " documentação"
         ),
         (
             "harness-conf/agents/default-artifacts/"

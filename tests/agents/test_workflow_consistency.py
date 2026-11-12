@@ -1089,21 +1089,21 @@ def test_workflows_are_product_specification_elements(repo_root: Path) -> None:
         encoding="utf-8"
     )
     elements_section = product_map.split(
-        "## Elementos de Especificação", 1
-    )[1].split("### Regras de Documentação", 1)[0]
+        "### Elementos de Especificação", 1
+    )[1].split("#### Regras de Documentação", 1)[0]
     workflow_rules = product_map.split(
-        "##### Workflows de Agentes de IA", 1
-    )[1].split("##### UPSTREAM.md", 1)[0]
-    assert "##### Workflow de Definição de Escopo" in product_map
-    assert "##### Workflow Agêntico Simples" in product_map
+        "###### Workflows de Agentes de IA", 1
+    )[1].split("###### UPSTREAM.md", 1)[0]
+    assert "###### Workflow de Definição de Escopo" in product_map
+    assert "###### Workflow Agêntico Simples" in product_map
     scope_rules = " ".join(
-        product_map.split("##### Workflow de Definição de Escopo", 1)[1]
-        .split("##### Workflow Agêntico Simples", 1)[0]
+        product_map.split("###### Workflow de Definição de Escopo", 1)[1]
+        .split("###### Workflow Agêntico Simples", 1)[0]
         .split()
     )
     simple_workflow_rules = " ".join(
-        product_map.split("##### Workflow Agêntico Simples", 1)[1]
-        .split("##### UPSTREAM.md", 1)[0]
+        product_map.split("###### Workflow Agêntico Simples", 1)[1]
+        .split("###### UPSTREAM.md", 1)[0]
         .split()
     )
 

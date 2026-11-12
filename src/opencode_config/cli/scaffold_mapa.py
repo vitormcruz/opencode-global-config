@@ -24,7 +24,13 @@ DOC_TEMPLATE = dedent(
     | ADR (Arquitetura) | `docs/adr/` |
     | Registro de Alterações | `docs/changes/` |
 
-    ## Definição de Escopo
+    ## Especificação do Produto
+
+    Esta seção especifica como o escopo deve ser definido/elicitado, o que é usado como documentação de
+    especificação, quais testes os agentes devem realizar, seus formatos e onde essa documentação repousa
+    no repositório.
+
+    ### Definição de Escopo
 
     O analista deve elicitar:
     - Requisitos funcionais e não funcionais
@@ -34,7 +40,7 @@ DOC_TEMPLATE = dedent(
     - Nenhum requisito pode ficar sem critério
     Skill recomendada: (opcional — humano define)
 
-    ## Elementos de Especificação
+    ### Elementos de Especificação
 
     | Elemento | Formato/Ferramenta | Agente Responsável | Destino |
     |----------|-------------------|-------------------|---------|
@@ -45,6 +51,7 @@ DOC_TEMPLATE = dedent(
     | Plano de Testes | Markdown | qa | nenhum |
     | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
     | ADR (Arquitetura) | Markdown | eng-software | docs/adr/ |
+    | Testes por Especialidade | Markdown | curador-produto | docs/specs/testes/testes-por-especialidade.md |
     | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
     ### Regras de Documentação
@@ -112,6 +119,17 @@ DOC_TEMPLATE = dedent(
     ADR. ADRs existentes não são alterados — gerar
     novo ADR que referencia o anterior.
 
+    #### Testes por Especialidade
+
+    É a especificação própria das suítes de validação do produto: define
+    as suítes, os critérios de execução, as ferramentas, os limites e o
+    formato de saída do agregador `testes-produto`. É uma especificação
+    documental, não executável: não usa Concordion e não pertence às
+    suítes `testes-produto`. Este README e o `AGENTS.md` apenas
+    referenciam o arquivo e não reproduzem seus critérios, ferramentas
+    ou scripts. O `curador-produto` mantém esta especificação; a
+    evolução das suítes acontece por entrevista aprovada pelo humano.
+
     #### Registro de Alterações
 
     Se estiver previsto na Especificação do Produto, manter
@@ -125,7 +143,7 @@ DOC_TEMPLATE = dedent(
     operacional do ciclo. Depois de escrito, o registro não
     é editado.
 
-    ## Estratégias de Indexação de Código
+    ### Estratégias de Indexação de Código
 
     - (preencher com ferramentas selecionadas)
 
@@ -271,7 +289,7 @@ def scaffold_doc(destination: Path) -> str:
 
     doc_result = _append_scaffold(
         destination,
-        marker="## Definição de Escopo",
+        marker="### Definição de Escopo",
         template=DOC_TEMPLATE,
         created_message="Scaffold do /doc/README.md criado em: {destination}",
         existing_message=(

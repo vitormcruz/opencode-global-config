@@ -38,19 +38,19 @@ referenciados aqui:
   que detalham cada parte do produto. Ele registra como o projeto guarda
   requisitos, critérios de aceitação, casos de uso, histórias e diagramas,
   preferencialmente como **Especificações Executáveis**.
-  [Consultar template](../harness-conf/agents/default-artifacts/doc-readme-template.md)
+  [Consultar template](../../harness-conf/agents/default-artifacts/doc-readme-template.md)
 
 - **Testes por Especialidade:** define as suítes de validação do produto,
   os testes de cada especialidade, os critérios de execução, os limites e
   o formato dos resultados. Define os testes necessários para considerar
   uma alteração concluída.
-  [Consultar template](../harness-conf/agents/default-artifacts/testes-por-especialidade-template.md)
+  [Consultar template](../../harness-conf/agents/default-artifacts/testes-por-especialidade-template.md)
 
 - **Seção de Diretrizes no `AGENTS.md`:** reúne o índice da Especificação
   do Produto, a referência ao arquivo de Testes por Especialidade e as
   Instruções por Agente. O template define como essa seção deve ficar no
   projeto-alvo.
-  [Consultar template](../harness-conf/agents/default-artifacts/diretrizes-regras-produto-agents-md-template.md)
+  [Consultar template](../../harness-conf/agents/default-artifacts/diretrizes-regras-produto-agents-md-template.md)
 
 ### Registro de alterações
 

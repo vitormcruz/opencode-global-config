@@ -1,10 +1,9 @@
-# Especificação do Produto
+# Documentação do Harness Conf
 
-Este documento é a fonte de verdade do produto. Define o escopo do que será
-construído, os artefatos que devem ser produzidos em cada ciclo de
-desenvolvimento e as regras que governam como esses artefatos são criados e
-mantidos. É lido por agentes e humanos antes de qualquer ciclo de
-implementação.
+Aqui tem o índice para toda a documentação do Harness Conf, use-o para chegar a cada uma individualmente.
+Adicionalmente, a seção de especificação de produto define a documentação em si, para que os agentes de 
+codificação saibam o que se espera que seja documentado/testado neste projeto, e garantam que modificações no 
+código estejam sincronizadas com a sua especificação.
 
 ## Índice dos Documentos de Especificação
 
@@ -23,7 +22,19 @@ implementação.
 | [Testes por Especialidade](specs/testes/testes-por-especialidade.md) | `docs/specs/testes/testes-por-especialidade.md` |
 | [Registro de Alterações](changes/README.md) | `docs/changes/` |
 
-## Definição de Escopo
+
+## Especificação do Produto
+
+Esta seção especifica como o escopo deve ser definido/elicitado, o que é usado como documentação de 
+especificação, quais testes os agentes devem realizar, seus formatos e onde essa documentação repousa 
+no repositório. Isso serve para:
+
+  1. Dar perenidade as informações do projeto, facilitando a comunicação e o entendimento do que 
+     o produto trata e faz;
+  2. Contextualizar e criar cercas par agentes de desenvolvimento que atuem neste produto.
+
+
+### Definição de Escopo
 
 O analista deve elicitar, para cada história de usuário:
 - Regras de Negócio (comportamentos e restrições que o pacote de
@@ -55,9 +66,8 @@ O analista deve elicitar, para cada história de usuário:
   analista salva cada história em `docs/backlog/` (um arquivo Markdown
   por história).
 
----
 
-## Elementos de Especificação
+### Elementos de Especificação
 
 | Elemento | Formato/Ferramenta | Agente Responsável | Destino |
 |----------|-------------------|-------------------|---------|
@@ -75,23 +85,23 @@ O analista deve elicitar, para cada história de usuário:
 | Testes por Especialidade | Markdown | curador-produto | docs/specs/testes/testes-por-especialidade.md |
 | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
-### Regras de Documentação
+#### Regras de Documentação
 
-#### Regras Gerais
+##### Regras Gerais
 - Documentação complementa o código, não o repete
 - Doc derivável do código não se armazena — gere sob demanda
 - Doc desatualizada é pior que ausência de doc
 - Preferir formatos versionáveis (Markdown)
 - Preferir especificações executáveis a documentação passiva
 
-##### Regras de Negócio
+###### Regras de Negócio
 - Derivado das histórias de usuário
 - Formato de lista numerada, cada uma com a regra descrita claramente
 - Cada regra deve ter um identificador único (ex: RN-001) para ser
   referenciada pelos requisitos funcionais
 - Nenhuma Regra de Negócio pode ficar sem Requisito Funcional associado
 
-##### Critérios de Aceite + Requisitos
+###### Critérios de Aceite + Requisitos
 - Cada funcionalidade deve ter arquivo de spec separado
 - Critérios de aceite organizados por funcionalidade com base em coesão
 - Cada critério de aceite deve referenciar o requisito (funcional ou não
@@ -108,34 +118,19 @@ O analista deve elicitar, para cada história de usuário:
   à suíte da sua especialidade e roda dentro dela (ex.: spec de
   segurança roda na suíte `testes-produto/seguranca`)
 
-##### RNFs Gerais
+###### RNFs Gerais
 - Arquivo sempre presente em `docs/specs/rnf-gerais.md`; fica vazio se
   não houver RNFs transversais
 - Cada RNF com identificador (ex: `RNF-G-001`)
 - Critérios executáveis; estratégia de execução avaliada por RNF
 
-##### Regras de Produto
+###### Regras de Produto
 - Formato tabular: Regra | Descrição | Exceções
 - Escopo: decisões que guiam a implementação (comportamentos padrão,
   limites, validações que o pacote deve impor)
 - Descartadas junto com o arquivo de planejamento ao fim do ciclo
 
-##### Registro de Alterações
-- É o registro histórico do ciclo, derivado do arquivo de planejamento.
-- Resume a alteração, referencia as especificações relacionadas e identifica
-  todas as pessoas participantes conhecidas do ciclo, com os papéis que
-  exerceram. Todo registro identifica pelo menos uma pessoa.
-- Cada ciclo tem um arquivo próprio e uma entrada no índice. O destino deste
-  produto é `docs/changes/`, registrado nesta Especificação do Produto.
-- O registro não substitui as especificações nem o plano durante a execução.
-  É conciso, não reproduz o conteúdo operacional do ciclo e não é um plano de
-  execução, ADR ou especificação executável. Depois de escrito, não é editado;
-  o ciclo seguinte cria outro.
-- Na finalização autorizada, o `curador-produto`, sempre por solicitação de
-  quem o acionou, transforma o plano em registro, atualiza ou cria o índice,
-  verifica ambos e só então exclui o plano e os artefatos auxiliares.
-
-##### ADR (Arquitetura)
+###### ADR (Arquitetura)
 - Um arquivo Concordion-Markdown por decisão relevante em `docs/adr/`,
   numeração sequencial (padrão já existente no repo)
 - Estrutura: Contexto | Decisão | Consequências | Alternativas
@@ -147,7 +142,7 @@ O analista deve elicitar, para cada história de usuário:
 - ADRs nunca são deletados — apenas superseded (novo ADR referencia o
   anterior)
 
-##### Arquitetura (Diagrama Gerado)
+###### Arquitetura (Diagrama Gerado)
 - Gerado pelo eng-software a partir dos ADRs + análise do código
   (codebase-memory)
 - Segue o modelo C4, níveis 1, 2 e 3:
@@ -164,7 +159,18 @@ O analista deve elicitar, para cada história de usuário:
 - Regenerar sempre que um ADR for adicionado ou superseded
 - Não editar manualmente — é artefato gerado
 
-##### Workflows de Agentes de IA
+###### UPSTREAM.md (skills externas)
+- Regra canônica na seção "Upstream de Skills Externas" do `AGENTS.md`;
+  este documento referencia, não duplica
+- Presente em toda skill baseada em repositório externo
+
+###### README — Dependências
+- Regra canônica na seção "README" do `AGENTS.md`; este documento
+  referencia, não duplica
+- Atualizada sempre que bootstrap, scripts, skills ou requisitos de
+  instalação mudarem
+
+###### Workflows de Agentes de IA
 - O Framework de Desenvolvimento Agêntico é a fonte de verdade do fluxo agêntico
   e documenta os papéis dos agentes, a sequência de trabalho,
   os handoffs, os gates e os contratos entre fases.
@@ -179,7 +185,7 @@ O analista deve elicitar, para cada história de usuário:
 - A consistência entre agentes e o Framework deve ser verificada pelos
   testes estruturais do repositório.
 
-##### Workflow de Definição de Escopo
+###### Workflow de Definição de Escopo
 - É um workflow independente de elicitação em que o `analista` conversa
   diretamente com o humano.
 - É uma especificação documental, não executável: não usa Concordion e não
@@ -190,7 +196,7 @@ O analista deve elicitar, para cada história de usuário:
   vice-versa; a consistência é verificada pelos testes estruturais do
   repositório.
 
-##### Workflow Agêntico Simples
+###### Workflow Agêntico Simples
 - É um ciclo genérico de planejar, executar e revisar uma mudança aprovada;
   é uma versão simplificada de outro framework agêntico.
 - Não substitui o Framework de Desenvolvimento Agêntico.
@@ -199,18 +205,7 @@ O analista deve elicitar, para cada história de usuário:
 - O `eng-software` mantém este workflow; antes de criá-lo ou revisá-lo,
   carrega `writing-for-agents`.
 
-##### UPSTREAM.md (skills externas)
-- Regra canônica na seção "Upstream de Skills Externas" do `AGENTS.md`;
-  este documento referencia, não duplica
-- Presente em toda skill baseada em repositório externo
-
-##### README — Dependências
-- Regra canônica na seção "README" do `AGENTS.md`; este documento
-  referencia, não duplica
-- Atualizada sempre que bootstrap, scripts, skills ou requisitos de
-  instalação mudarem
-
-##### Testes por Especialidade
+###### Testes por Especialidade
 - É a especificação própria das suítes de validação do produto: define
   as suítes, os critérios de execução, as ferramentas, os limites e o
   formato de saída do agregador `testes-produto`.
@@ -220,3 +215,18 @@ O analista deve elicitar, para cada história de usuário:
   reproduzem seus critérios, ferramentas ou scripts.
 - O `curador-produto` mantém esta especificação; a evolução das suítes
   acontece por entrevista aprovada pelo humano.
+###### Registro de Alterações
+- É o registro histórico do ciclo, derivado do arquivo de planejamento.
+- Resume a alteração, referencia as especificações relacionadas e identifica
+  todas as pessoas participantes conhecidas do ciclo, com os papéis que
+  exerceram. Todo registro identifica pelo menos uma pessoa.
+- Cada ciclo tem um arquivo próprio e uma entrada no índice. O destino deste
+  produto é `docs/changes/`, registrado nesta Especificação do Produto.
+- O registro não substitui as especificações nem o plano durante a execução.
+  É conciso, não reproduz o conteúdo operacional do ciclo e não é um plano de
+  execução, ADR ou especificação executável. Depois de escrito, não é editado;
+  o ciclo seguinte cria outro.
+- Na finalização autorizada, o `curador-produto`, sempre por solicitação de
+  quem o acionou, transforma o plano em registro, atualiza ou cria o índice,
+  verifica ambos e só então exclui o plano e os artefatos auxiliares.
+

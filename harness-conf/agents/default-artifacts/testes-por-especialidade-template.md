@@ -16,6 +16,16 @@ Scripts por especialidade e o agregador `testes-produto`.
 Interface JSON: `{ status, findings[] }`. Exit 0 = pass,
 exit 1 = fail. Sem argumentos.
 
+As suítes validam o produto inteiro, não alterações individuais de um
+agente ou de uma fase. São executadas na execução final do ciclo de
+desenvolvimento, depois de todas as construções e revisões, sobre o
+conjunto acumulado de alterações, e em processos de CI/CD para verificar
+a qualidade completa do produto. Não são ferramenta de trabalho
+individual por agente em cada fase.
+
+A pasta `testes-produto/` fica na raiz do repositório; os caminhos em
+`**Arquivo:**` são relativos à raiz.
+
 O agregador chama as quatro suítes e consolida o relatório.
 Falha se qualquer suíte falhar. 
 
