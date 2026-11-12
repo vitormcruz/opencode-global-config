@@ -23,7 +23,7 @@ def test_framework_internal_anchors_match_headings(repo_root: Path) -> None:
     """Toda âncora interna do Framework aponta para um título existente."""
 
     framework = (
-        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+        repo_root / "docs" / "specs" / "framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
     anchors = set(_INTERNAL_LINK_RE.findall(framework))
     heading_anchors = {

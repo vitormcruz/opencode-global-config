@@ -1009,7 +1009,7 @@ def test_framework_work_records_require_executor_and_model(
     repo_root: Path,
 ) -> None:
     framework = (
-        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+        repo_root / "docs" / "specs" / "framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
     file_format = framework.split("##### Formato do arquivo", 1)[1].split(
         "##### Status válidos", 1
@@ -1026,7 +1026,7 @@ def test_framework_construction_rule_matches_executor_instruction_contract(
     repo_root: Path,
 ) -> None:
     framework = (
-        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+        repo_root / "docs" / "specs" / "framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
     construction = framework.split("#### Construção", 1)[1].split(
         "#### Revisão", 1
@@ -1067,7 +1067,7 @@ def test_devflow_routes_with_tools_for_human_interaction(
         repo_root / "harness-conf" / "agents" / "devflow.md"
     ).read_text(encoding="utf-8")
     framework = (
-        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+        repo_root / "docs" / "specs" / "framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
     normalized_devflow = " ".join(devflow.lower().split())
     normalized_framework = " ".join(framework.lower().split())
@@ -1109,15 +1109,15 @@ def test_workflows_are_product_specification_elements(repo_root: Path) -> None:
 
     assert (
         "| Workflows de Agentes de IA | Markdown | eng-software | "
-        "docs/framework-desenvolvimento-agentico.md |"
+        "docs/specs/framework-desenvolvimento-agentico.md |"
     ) in elements_section
     assert (
         "| Workflow de Definição de Escopo | Markdown | eng-software | "
-        "docs/workflow-definicao-escopo.md |"
+        "docs/specs/workflow-definicao-escopo.md |"
     ) in elements_section
     assert (
         "| Workflow Agêntico Simples | Markdown | eng-software | "
-        "docs/workflow-agentico-simples.md |"
+        "docs/specs/workflow-agentico-simples.md |"
     ) in elements_section
     assert "especificações documentais, não especificações executáveis" in (
         workflow_rules
@@ -1184,6 +1184,6 @@ def test_agents_md_points_to_active_workflow_sources(
         "## Sincronização Workflow ↔ Agentes", 1
     )[1].split("## Regras Obrigatórias Para Testes", 1)[0]
 
-    assert "`docs/framework-desenvolvimento-agentico.md`" in synchronization
-    assert "`docs/workflow-definicao-escopo.md`" in synchronization
+    assert "`docs/specs/framework-desenvolvimento-agentico.md`" in synchronization
+    assert "`docs/specs/workflow-definicao-escopo.md`" in synchronization
     assert "docs/workflow-agentes-dev.md" not in synchronization

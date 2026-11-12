@@ -17,9 +17,9 @@ implementação.
 | [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
 | [UPSTREAM.md (skills externas)](../harness-conf/skills/) | `harness-conf/skills/<skill>/UPSTREAM.md` |
 | [README — Dependências](../README.md) | `README.md` |
-| [Workflows de Agentes de IA](framework-desenvolvimento-agentico.md) | `docs/framework-desenvolvimento-agentico.md` |
-| [Workflow de Definição de Escopo](workflow-definicao-escopo.md) | `docs/workflow-definicao-escopo.md` |
-| [Workflow Agêntico Simples](workflow-agentico-simples.md) | `docs/workflow-agentico-simples.md` |
+| [Workflows de Agentes de IA](specs/framework-desenvolvimento-agentico.md) | `docs/specs/framework-desenvolvimento-agentico.md` |
+| [Workflow de Definição de Escopo](specs/workflow-definicao-escopo.md) | `docs/specs/workflow-definicao-escopo.md` |
+| [Workflow Agêntico Simples](specs/workflow-agentico-simples.md) | `docs/specs/workflow-agentico-simples.md` |
 | [Testes por Especialidade](testes-por-especialidade.md) | `docs/testes-por-especialidade.md` |
 | [Registro de Alterações](changes/README.md) | `docs/changes/` |
 
@@ -69,9 +69,9 @@ O analista deve elicitar, para cada história de usuário:
 | Arquitetura (Diagrama Gerado) | Mermaid — C4 L1/L2/L3 gerado dos ADRs | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
 | UPSTREAM.md (skills externas) | Markdown padronizado | eng-software | harness-conf/skills/<skill>/UPSTREAM.md |
 | README — Dependências | Markdown (seção do README) | eng-software | README.md |
-| Workflows de Agentes de IA | Markdown | eng-software | docs/framework-desenvolvimento-agentico.md |
-| Workflow de Definição de Escopo | Markdown | eng-software | docs/workflow-definicao-escopo.md |
-| Workflow Agêntico Simples | Markdown | eng-software | docs/workflow-agentico-simples.md |
+| Workflows de Agentes de IA | Markdown | eng-software | docs/specs/framework-desenvolvimento-agentico.md |
+| Workflow de Definição de Escopo | Markdown | eng-software | docs/specs/workflow-definicao-escopo.md |
+| Workflow Agêntico Simples | Markdown | eng-software | docs/specs/workflow-agentico-simples.md |
 | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
 ### Regras de Documentação

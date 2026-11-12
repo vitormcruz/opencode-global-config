@@ -55,7 +55,7 @@ def test_framework_matches_question_orchestration_adoption(
     repo_root: Path,
 ) -> None:
     framework = (
-        repo_root / "docs" / "framework-desenvolvimento-agentico.md"
+        repo_root / "docs" / "specs" / "framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
 
     assert "question-orchestration" in framework
@@ -67,7 +67,7 @@ def test_framework_matches_question_orchestration_adoption(
 def test_scope_definition_workflow_references_question_orchestration(
     repo_root: Path,
 ) -> None:
-    workflow = (repo_root / "docs/workflow-definicao-escopo.md").read_text(
+    workflow = (repo_root / "docs/specs/workflow-definicao-escopo.md").read_text(
         encoding="utf-8"
     )
 
@@ -79,7 +79,7 @@ def test_scope_definition_workflow_does_not_reference_curation(
     repo_root: Path,
 ) -> None:
     workflow = (
-        repo_root / "docs/workflow-definicao-escopo.md"
+        repo_root / "docs" / "specs" / "workflow-definicao-escopo.md"
     ).read_text(encoding="utf-8").lower()
 
     assert "curadoria" not in workflow

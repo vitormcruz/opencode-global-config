@@ -130,8 +130,8 @@ Todos suportam `--yes` e `--check-only`.
 
 - As definições de agentes ficam em `harness-conf/agents/` e devem estar
   sempre sincronizadas com o Framework em
-  `docs/framework-desenvolvimento-agentico.md` e com o workflow de escopo em
-  `docs/workflow-definicao-escopo.md`.
+  `docs/specs/framework-desenvolvimento-agentico.md` e com o workflow de escopo em
+  `docs/specs/workflow-definicao-escopo.md`.
 - **Ao criar ou modificar um agente:** leia primeiro o Framework e o
   workflow de escopo e verifique alinhamento com o papel definido para
   aquele agente.

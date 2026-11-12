@@ -26,7 +26,7 @@ def framework_content(repo_root: Path) -> str:
     """Lê o Framework commitado, fonte de verdade do desenvolvimento."""
 
     return (
-        repo_root / "docs/framework-desenvolvimento-agentico.md"
+        repo_root / "docs/specs/framework-desenvolvimento-agentico.md"
     ).read_text(encoding="utf-8")
 
 
@@ -520,7 +520,7 @@ def test_scope_workflow_is_independent_and_has_no_plan_contract(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "docs" / "workflow-definicao-escopo.md"
+        repo_root / "docs" / "specs" / "workflow-definicao-escopo.md"
     ).read_text(encoding="utf-8")
     normalized = " ".join(content.split())
 
