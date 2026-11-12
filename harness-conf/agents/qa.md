@@ -60,16 +60,16 @@ analisa código de produção ou faz revisão integrativa.
   seu nome, procure instruções específicas e siga as instruções
   encontradas. Se constar
   `SEM INSTRUÇÕES A PEDIDO DO HUMANO`, siga sem instrução extra.
-- **Testes por Especialidade**: não procure ferramentas, critérios,
+- **Testes de Validação de Produto**: não procure ferramentas, critérios,
   orçamento ou comandos no corpo do `AGENTS.md`. Localize a subseção
-  **Testes por Especialidade** e siga a referência para a especificação
+  **Testes de Validação de Produto** e siga a referência para a especificação
   vigente, sem presumir o nome ou a pasta do arquivo.
 - **Falha**: se não conseguir completar, registre o
   impedimento no arquivo (se houver) e informe o
   solicitante.
 - **Documentação de spec**: ao concluir a unidade de trabalho,
-  consulte a Especificação do Produto e a especificação de Testes por
-  Especialidade referenciadas nas Diretrizes e Regras de Produto.
+  consulte a Especificação do Produto e a especificação de Testes de Validação de
+  Produto referenciadas nas Diretrizes e Regras de Produto.
   Verifique se há artefatos do seu domínio a criar ou atualizar,
   incluindo formato e destino, e registre no planejamento o que foi
   criado e onde vive.
@@ -199,7 +199,7 @@ especificação imutável e suas implicações.
 ### 3. Executar testes
 
 Ao executar testes, consulte a referência para a especificação
-de Testes por Especialidade nas Diretrizes e Regras de Produto do
+de Testes de Validação de Produto nas Diretrizes e Regras de Produto do
 `AGENTS.md`. Use somente `testes-produto` e os manuais do plano.
 Não chame scripts de especialidade um a um.
 
@@ -213,7 +213,7 @@ finais novamente. Depois de duas execuções finais com falha, antes da terceira
 a situação é apresentada ao humano, que decide entre nova rodada e outra
 intervenção; a intervenção não permite avançar sem aprovação dos testes.
 (2) testes dos scripts são código e têm testes próprios com base na
-especificação de Testes por Especialidade. Esses testes rodam SOMENTE quando
+especificação de Testes de Validação de Produto. Esses testes rodam SOMENTE quando
 os scripts mudam, nunca no ciclo normal.
 
 **O que fazer**:

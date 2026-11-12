@@ -84,16 +84,31 @@ def test_specialists_return_to_caller_without_naming_devflow(
 def test_executors_resolve_suite_spec_via_agents_link(
     repo_root: Path,
 ) -> None:
-    for name in SPEC_AGENTS:
+    # Executores: cláusula enxuta — as suítes não são ferramenta
+    # individual; testes pontuais locais durante a construção.
+    for name in ("dba", "front", "rev", "eng-software", "sec"):
         content = _agent_text(repo_root, name)
         lower = _flat(content)
-        assert "Testes por Especialidade" in content, name
+        assert "Testes de Validação de Produto" in content, name
+        assert "AGENTS.md" in content, name
+        assert "Diretrizes e Regras de Produto" in content, name
+        assert "subseção" in lower, name
+        assert "não são sua ferramenta de trabalho individual" in lower, name
+        assert "testes pontuais locais" in lower, name
+        assert "docs/README.md" not in content, name
+        assert "docs/testes-validacao-produto.md" not in content, name
+
+    # qa e curador-produto: cláusula de navegação ao spec vigente.
+    for name in ("qa", "curador-produto"):
+        content = _agent_text(repo_root, name)
+        lower = _flat(content)
+        assert "Testes de Validação de Produto" in content, name
         assert "AGENTS.md" in content, name
         assert "Diretrizes e Regras de Produto" in content, name
         assert "subseção" in lower, name
         assert "referenciado" in lower or "referência" in lower, name
         assert "docs/README.md" not in content, name
-        assert "docs/testes-por-especialidade.md" not in content, name
+        assert "docs/testes-validacao-produto.md" not in content, name
 
 
 @pytest.mark.unit

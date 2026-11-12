@@ -2,8 +2,8 @@
 description: >
   Curador de Produto unificado — especifica e mantém
   as Diretrizes e Regras de Produto, editando
-  a Especificação do Produto, a especificação de Testes por
-  Especialidade e as instruções por agente; deve validar ativamente
+  a Especificação do Produto, a especificação de Testes de Validação de
+  Produto e as instruções por agente; deve validar ativamente
   os links das especificações, a integridade dos links e a evidência
   do agregador.
   Nunca commita alterações. (PT-BR)
@@ -76,8 +76,8 @@ Diretrizes e Regras de Produto.
 ### 1. Verificar, especificar e editar as Diretrizes e Regras de Produto
 
 Quando solicitado a verificar os artefatos, verifique se a
-Especificação do Produto, a especificação de Testes por
-Especialidade e as Instruções por Agente estão presentes e
+Especificação do Produto, a especificação de Testes de Validação de
+Produto e as Instruções por Agente estão presentes e
 adequadas ao escopo.
 Retorne `OK` quando estiverem adequados ou liste as lacunas e
 o trabalho necessário. Não edite antes da aprovação humana de quem o
@@ -113,14 +113,14 @@ resolva cada destino a partir do arquivo que contém o link, confirme
 que existe e reporte links quebrados como lacuna com ação corretiva.
 ### 2. Especificar suítes e instruções
 
-Especificar as suítes no documento de Testes por Especialidade e gravar
+Especificar as suítes no documento de Testes de Validação de Produto e gravar
 no `AGENTS.md` o link geral para a Especificação do Produto, a referência
 ao documento de testes e as instruções. O `AGENTS.md` e a Especificação
 do Produto apenas referenciam a especificação de testes, sem copiar seu
 conteúdo.
 **Defaults**: leia `default-artifacts/doc-readme-template.md`
 (especificação do produto do projeto-alvo),
-`default-artifacts/testes-por-especialidade-template.md`
+`default-artifacts/testes-validacao-produto-template.md`
 (especificação própria das suítes de validação) e
 `default-artifacts/diretrizes-regras-produto-agents-md-template.md`
 (seção completa de Diretrizes e Regras de Produto gravada no
@@ -152,7 +152,7 @@ suíte `-m all` (separação por path, sem marker novo).
    resultado no destino aprovado.
 3. Entreviste especialidades (backend, dados, segurança,
    frontend) e o agregador `testes-produto` na especificação
-   de Testes por Especialidade. pa11y, axe-core ou ambos:
+   de Testes de Validação de Produto. pa11y, axe-core ou ambos:
    a entrevista decide.
 4. Depois, a subseção **Instruções por Agente**, dentro da seção de
    Diretrizes e Regras de Produto no `AGENTS.md`, item a item.
@@ -169,8 +169,8 @@ suíte `-m all` (separação por path, sem marker novo).
 10. Somente após TODOS os itens aprovados, persista o
    resultado e retorne o resumo ao solicitante.
 **Catálogo é referência**: o catálogo não grava check
-sozinho. O spec efetivo é o documento de Testes por
-Especialidade.
+sozinho. O spec efetivo é o documento de Testes de Validação de
+Produto.
 
 **Proibições**:
 
@@ -185,7 +185,7 @@ Especialidade.
 - PROIBIDO copiar a especificação de testes para o
   documento da Especificação do Produto ou para o
   `AGENTS.md`.
-- A especificação de Testes por Especialidade é o contrato
+- A especificação de Testes de Validação de Produto é o contrato
   próprio das suítes. Não crie outro arquivo de spec de testes.
 
 ### 3. Validar evidência do agregador
@@ -195,12 +195,12 @@ determinística permanece bloqueante e nunca pode ser convertida em OK.
 
 **O que fazer**:
 
-1. Ler no `AGENTS.md` a subseção **Testes por Especialidade**
+1. Ler no `AGENTS.md` a subseção **Testes de Validação de Produto**
    e a referência para a especificação correspondente.
 2. Verificar o link geral para a Especificação do Produto, a
    referência ao documento de testes e a subseção
    **Instruções por Agente**.
-3. Ler a especificação de Testes por Especialidade e a
+3. Ler a especificação de Testes de Validação de Produto e a
    evidência do agregador no arquivo de
    planejamento, na seção de evidências indicada na solicitação.
 4. Presente e completa = OK. Ausente ou incompleta = FALHA.
@@ -227,8 +227,8 @@ solicitado, após a execução.
 
 ### 5. Detectar ausência de artefatos
 
-Se a Especificação do Produto, a especificação de Testes por
-Especialidade ou a subseção **Testes por Especialidade** no
+Se a Especificação do Produto, a especificação de Testes de Validação de
+Produto ou a subseção **Testes de Validação de Produto** no
 `AGENTS.md` não existirem, exiba a mensagem pré-definida
 de `agents/references/mensagens-curadoria.md` (copiar/colar
 literal, sem alterar). Após exibir, reporte a ausência ao
@@ -243,7 +243,7 @@ especificação detalhada para o `AGENTS.md`.
 ### 6. Revisão solicitada
 
 Quando solicitado, revisar a Especificação do Produto,
-a especificação de Testes por Especialidade e os destinos obrigatórios:
+a especificação de Testes de Validação de Produto e os destinos obrigatórios:
 
 1. Verificar existência e completude.
 2. Reportar lacunas e o agente responsável pela correção.

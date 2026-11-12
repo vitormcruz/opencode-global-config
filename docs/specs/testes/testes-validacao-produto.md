@@ -1,15 +1,14 @@
-# Testes por Especialidade
+# Testes de Validação de Produto
 
 Scripts por especialidade e o agregador `testes-produto`.
 Interface JSON: `{ status, findings[] }`. Exit 0 = pass,
 exit 1 = fail. Sem argumentos.
 
 As suítes validam o produto inteiro, não alterações individuais de um
-agente ou de uma fase. São executadas na execução final do ciclo de
-desenvolvimento, depois de todas as construções e revisões, sobre o
-conjunto acumulado de alterações, e em processos de CI/CD para verificar
-a qualidade completa do produto. Não são ferramenta de trabalho
-individual por agente em cada fase.
+agente. São executadas na execução final do ciclo de desenvolvimento,
+depois de todas as construções e revisões, sobre o conjunto acumulado de
+alterações, e em processos de CI/CD para verificar a qualidade completa
+do produto. Não são ferramenta de trabalho individual por agente.
 
 A pasta `testes-produto/` fica na raiz do repositório; os caminhos em
 `**Arquivo:**` são relativos à raiz.
@@ -46,7 +45,14 @@ referenciam este arquivo. Eles não reproduzem esta especificação.
    exatamente o que este documento define. Rodam somente quando os scripts
    mudam, nunca no ciclo normal de desenvolvimento.
 
-## backend
+## Especialidades
+
+As especialidades abaixo são a configuração deste produto. O humano pode
+renomear, adicionar ou remover especialidades por projeto; cada especialidade
+define seu script de suíte, suas ferramentas e seus critérios. O agregador
+chama as suítes aqui definidas.
+
+### backend
 
 **Arquivo:** `testes-produto/backend`
 
@@ -73,7 +79,7 @@ PSScriptAnalyzer, pytest-cov e Concordion.
 abaixo de 70% = finding bloqueante. Ferramenta ausente = finding
 bloqueante com instrução de instalação.
 
-## segurança
+### segurança
 
 **Arquivo:** `testes-produto/seguranca`
 

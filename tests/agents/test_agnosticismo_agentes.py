@@ -39,7 +39,7 @@ FORBIDDEN_BRANCHES = (
 )
 FORBIDDEN_PROMPT_PATHS = (
     "docs/readme.md",
-    "docs/specs/testes/testes-por-especialidade.md",
+    "docs/specs/testes/testes-validacao-produto.md",
     "docs/adr/",
     "plan/",
 )
@@ -116,7 +116,7 @@ def _agnosticism_paths(repo_root: Path) -> list[Path]:
     paths += sorted((agents_dir / "default-artifacts").glob("*"))
     paths += [
         repo_root / "harness-conf" / "AGENTS.base.md",
-        repo_root / "docs" / "specs" / "testes" / "testes-por-especialidade.md",
+        repo_root / "docs" / "specs" / "testes" / "testes-validacao-produto.md",
     ]
     return [path for path in paths if path.is_file()]
 

@@ -27,7 +27,7 @@ def test_curated_test_index_only_references_the_separate_spec(
     content = destination.read_text(encoding="utf-8")
 
     assert status == 0
-    assert "docs/specs/testes/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-validacao-produto.md" in content
     assert "| Especialidade | Script |" not in content
     assert "testes-produto/backend" not in content
     assert "agente `qa`" not in content
@@ -43,13 +43,13 @@ def test_curated_doc_scaffold_references_separate_test_spec(
     status, _, _ = run_scaffold("--doc", str(destination))
     content = destination.read_text(encoding="utf-8")
     tests_spec = (
-        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+        tmp_path / "specs" / "testes" / "testes-validacao-produto.md"
     )
 
     assert status == 0
-    assert "testes-por-especialidade.md" in content
+    assert "testes-validacao-produto.md" in content
     assert tests_spec.is_file()
-    assert "# Testes por Especialidade" in tests_spec.read_text(encoding="utf-8")
+    assert "# Testes de Validação de Produto" in tests_spec.read_text(encoding="utf-8")
     assert "Concordion-Markdown" not in content
     assert "testes-produto/backend" not in content
     assert "testes-produto/seguranca" not in content
@@ -82,7 +82,7 @@ def test_curated_doc_scaffold_does_not_embed_suite_list(
     content = destination.read_text(encoding="utf-8")
 
     assert status == 0
-    assert "testes-por-especialidade.md" in content
+    assert "testes-validacao-produto.md" in content
     assert "- dados: `testes-produto/dados`" not in content
     assert "- frontend: `testes-produto/frontend`" not in content
     assert "- backend: `testes-produto/backend`" not in content

@@ -20,7 +20,7 @@ código estejam sincronizadas com a sua especificação.
 | [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
 | [Modelo de Dados](modelo.dbml) | `docs/modelo.dbml` |
 | [Threat Model](threat-model.md) | `docs/threat-model.md` |
-| [Testes por Especialidade](specs/testes/testes-por-especialidade.md) | `docs/specs/testes/testes-por-especialidade.md` |
+| [Testes de Validação de Produto](specs/testes/testes-validacao-produto.md) | `docs/specs/testes/testes-validacao-produto.md` |
 | [Identidade Visual](../plan/ui/) | `plan/ui/` |
 | [ADR (Arquitetura)](adr/) | `docs/adr/` |
 | [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
@@ -77,7 +77,7 @@ O analista deve elicitar:
 | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
 | ADR (Arquitetura) | Concordion - Markdown | eng-software | docs/adr/ |
 | Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
-| Testes por Especialidade | Markdown | curador-produto | docs/specs/testes/testes-por-especialidade.md |
+| Testes de Validação de Produto | Markdown | curador-produto | docs/specs/testes/testes-validacao-produto.md |
 | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
 #### Regras de Documentação
@@ -163,7 +163,11 @@ O analista deve elicitar:
   C4Component para L3)
 - Regenerar sempre que um ADR for adicionado ou superseded
 - Não editar manualmente — é artefato gerado
-###### Testes por Especialidade
+###### Testes de Validação de Produto
+- Os testes de validação de produto validam o produto inteiro: são a
+  verificação de qualidade completa executada na finalização do ciclo de
+  desenvolvimento e em processos de CI/CD, sobre o conjunto acumulado de
+  alterações — não ferramenta de trabalho individual por agente.
 - É a especificação própria das suítes de validação do produto: define
   as suítes, os critérios de execução, as ferramentas, os limites e o
   formato de saída do agregador `testes-produto`.

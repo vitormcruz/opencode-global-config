@@ -239,13 +239,13 @@ mudanças neste repo.
   esses artefatos automaticamente. A evolução deles exige decisão e escopo
   próprios.
 
-### Testes por Especialidade
+### Testes de Validação de Produto
 
 A especificação das suítes fica no arquivo independente
-`docs/specs/testes/testes-por-especialidade.md`. Esta subseção apenas referencia o
+`docs/specs/testes/testes-validacao-produto.md`. Esta subseção apenas referencia o
 arquivo e não reproduz seu conteúdo.
 
-Spec: [`docs/specs/testes/testes-por-especialidade.md`](docs/specs/testes/testes-por-especialidade.md)
+Spec: [`docs/specs/testes/testes-validacao-produto.md`](docs/specs/testes/testes-validacao-produto.md)
 
 ### Instruções por Agente
 

@@ -3,13 +3,13 @@
 ## Artefatos de produto ou testes não encontrado(s)
 
 Este projeto ainda não possui a **Especificação do Produto**,
-a especificação de **Testes por Especialidade** e/ou a referência
-de **Testes por Especialidade** no `AGENTS.md`.
+a especificação de **Testes de Validação de Produto** e/ou a referência
+de **Testes de Validação de Produto** no `AGENTS.md`.
 
 A **Especificação do Produto** é o contrato mínimo de especificação
 e documentação do projeto. Define o escopo, os elementos de
 especificação e as regras de documentação. A especificação de
-**Testes por Especialidade** define as suítes, a interface, os
+**Testes de Validação de Produto** define as suítes, a interface, os
 critérios, os orçamentos e as proibições de validação. O
 `AGENTS.md` mantém as referências para esses documentos, o índice
 das suítes e as Instruções por Agente. Sem esses artefatos, eu

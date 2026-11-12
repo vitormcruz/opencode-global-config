@@ -37,16 +37,16 @@ def test_agents_references_specialty_tests_without_copying_spec(
 ) -> None:
     agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
 
-    assert "### Testes por Especialidade" in agents
+    assert "### Testes de Validação de Produto" in agents
     assert (
-        "[`docs/specs/testes/testes-por-especialidade.md`]"
-        "(docs/specs/testes/testes-por-especialidade.md)"
+        "[`docs/specs/testes/testes-validacao-produto.md`]"
+        "(docs/specs/testes/testes-validacao-produto.md)"
     ) in agents
     assert "| Especialidade | Script |" not in agents
     assert "testes-produto/backend" not in agents
     assert "testes-produto/seguranca" not in agents
     assert (
-        repo_root / "docs" / "specs" / "testes" / "testes-por-especialidade.md"
+        repo_root / "docs" / "specs" / "testes" / "testes-validacao-produto.md"
     ).is_file()
     assert "### Instruções por Agente" in agents
     assert "AGENTS.base.md" not in agents
@@ -75,7 +75,7 @@ def test_specialty_tests_spec_uses_accumulated_final_execution_policy(
         / "docs"
         / "specs"
         / "testes"
-        / "testes-por-especialidade.md"
+        / "testes-validacao-produto.md"
     ).read_text(encoding="utf-8")
     item = content.split("1. **Testes da aplicação**:", 1)[1].split(
         "2. **Testes dos scripts de teste**:", 1

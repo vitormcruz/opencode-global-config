@@ -77,7 +77,7 @@ def test_doc_scaffold_creates_required_sections(tmp_path: Path) -> None:
 def test_doc_scaffold_is_idempotent(tmp_path: Path) -> None:
     destination = tmp_path / "test-doc.md"
     tests_destination = (
-        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+        tmp_path / "specs" / "testes" / "testes-validacao-produto.md"
     )
 
     first_status, _, _ = run_scaffold("--doc", str(destination))
@@ -88,7 +88,7 @@ def test_doc_scaffold_is_idempotent(tmp_path: Path) -> None:
     assert first_status == 0
     assert second_status == 0
     assert content.count("### Definição de Escopo") == 1
-    assert tests_content.count("# Testes por Especialidade") == 1
+    assert tests_content.count("# Testes de Validação de Produto") == 1
 
 
 @pytest.mark.unit
@@ -233,7 +233,7 @@ def test_testes_produto_scaffold_creates_section(tmp_path: Path) -> None:
     content = destination.read_text(encoding="utf-8")
     assert "## Diretrizes e Regras de Produto" in content
     assert "[Especificação do Produto](docs/README.md)" in content
-    assert "### Testes por Especialidade" in content
+    assert "### Testes de Validação de Produto" in content
     assert "## Harness por Agente" not in content
 
 
@@ -247,7 +247,7 @@ def test_testes_produto_scaffold_references_separate_specification(
     content = destination.read_text(encoding="utf-8")
     assert status == 0
     assert status == 0
-    assert "docs/specs/testes/testes-por-especialidade.md" in content
+    assert "docs/specs/testes/testes-validacao-produto.md" in content
     assert "| Especialidade | Script |" not in content
     for script in SPECIALTY_SCRIPTS:
         assert script not in content
@@ -280,7 +280,7 @@ def test_testes_produto_scaffold_is_idempotent(tmp_path: Path) -> None:
     assert first_status == 0
     assert second_status == 0
     assert content.count("## Diretrizes e Regras de Produto") == 1
-    assert content.count("### Testes por Especialidade") == 1
+    assert content.count("### Testes de Validação de Produto") == 1
 
 
 @pytest.mark.unit
@@ -295,8 +295,8 @@ def test_testes_produto_scaffold_is_short_snippet_with_spec_link(
     assert status == 0
     assert "## Diretrizes e Regras de Produto" in content
     assert "[Especificação do Produto](docs/README.md)" in content
-    assert "docs/specs/testes/testes-por-especialidade.md" in content
-    assert "docs/README.md#testes-por-especialidade" not in content
+    assert "docs/specs/testes/testes-validacao-produto.md" in content
+    assert "docs/README.md#testes-validacao-produto" not in content
     assert "docs/testes-produto.md" not in content
     assert "harness/agregar" not in content
     assert "## Agregador de Harness" not in content
@@ -311,7 +311,7 @@ def test_doc_scaffold_references_testes_por_especialidade_spec(
 ) -> None:
     destination = tmp_path / "test-doc.md"
     tests_destination = (
-        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+        tmp_path / "specs" / "testes" / "testes-validacao-produto.md"
     )
 
     status, _, _ = run_scaffold("--doc", str(destination))
@@ -319,9 +319,9 @@ def test_doc_scaffold_references_testes_por_especialidade_spec(
     tests_content = tests_destination.read_text(encoding="utf-8")
 
     assert status == 0
-    assert "testes-por-especialidade.md" in content
-    assert "## Testes por Especialidade" in content
-    assert "# Testes por Especialidade" in tests_content
+    assert "testes-validacao-produto.md" in content
+    assert "## Testes de Validação de Produto" in content
+    assert "# Testes de Validação de Produto" in tests_content
     assert "## Contrato das Suítes" in tests_content
     assert "testes-produto/backend" in tests_content
     assert "{ status, findings[] }" not in content
@@ -334,7 +334,7 @@ def test_doc_scaffold_references_testes_por_especialidade_spec(
 def test_doc_scaffold_does_not_absorb_test_spec(tmp_path: Path) -> None:
     destination = tmp_path / "test-doc.md"
     tests_destination = (
-        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+        tmp_path / "specs" / "testes" / "testes-validacao-produto.md"
     )
 
     status, _, _ = run_scaffold("--doc", str(destination))
@@ -362,9 +362,9 @@ def test_doc_and_testes_produto_flags_create_both_scaffolds(tmp_path: Path) -> N
     assert status == 0
     assert "### Definição de Escopo" in doc.read_text(encoding="utf-8")
     assert (
-        tmp_path / "specs" / "testes" / "testes-por-especialidade.md"
+        tmp_path / "specs" / "testes" / "testes-validacao-produto.md"
     ).is_file()
-    assert "### Testes por Especialidade" in agents.read_text(encoding="utf-8")
+    assert "### Testes de Validação de Produto" in agents.read_text(encoding="utf-8")
 
 
 @pytest.mark.unit
@@ -416,13 +416,15 @@ def test_testes_produto_template_declares_specialty_contract(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/testes-por-especialidade-template.md"
+        / "harness-conf/agents/default-artifacts/testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
 
-    assert "# Testes por Especialidade" in content
+    assert "# Testes de Validação de Produto" in content
     assert "## Contrato das Suítes" in content
+    assert "## Especialidades" in content
+    assert "configuração padrão do template" in content
     for specialty in SPECIALTIES:
-        assert f"| {specialty} " in content
+        assert f"### {specialty}" in content
     for script in SPECIALTY_SCRIPTS:
         assert script in content
     assert "testes-produto" in content
@@ -443,7 +445,7 @@ def test_doc_readme_template_references_separate_test_spec(
     assert "# Documentação do <nome do projeto>" in content
     assert "## Especificação do Produto" in content
     assert (
-        "[Testes por Especialidade](specs/testes/testes-por-especialidade.md)"
+        "[Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)"
     ) in content
     assert "| Especialidade | Script |" not in content
     assert "testes-produto/backend" not in content
@@ -457,7 +459,7 @@ def test_doc_readme_template_declares_two_test_levels(
     content = (
         repo_root
         / "harness-conf/agents/default-artifacts/"
-        "testes-por-especialidade-template.md"
+        "testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
     normalized = " ".join(content.split()).lower()
 
@@ -517,7 +519,7 @@ def test_doc_readme_template_indexes_specification_documents(
         "specs/rnf-gerais.md",
         "modelo.dbml",
         "threat-model.md",
-        "specs/testes/testes-por-especialidade.md",
+        "specs/testes/testes-validacao-produto.md",
         "../plan/ui/",
         "adr/",
         "adr/diagrama-c4-l1.md",
@@ -538,8 +540,8 @@ def test_guidelines_agents_template_covers_workflow_agents(
 
     assert "## Diretrizes e Regras de Produto" in content
     assert "docs/README.md" in content
-    assert "docs/specs/testes/testes-por-especialidade.md" in content
-    assert "### Testes por Especialidade" in content
+    assert "docs/specs/testes/testes-validacao-produto.md" in content
+    assert "### Testes de Validação de Produto" in content
     assert "### Instruções por Agente" in content
     for agent in WORKFLOW_AGENTS:
         assert f"#### {agent}" in content
@@ -594,7 +596,7 @@ def test_default_artifact_templates_declare_their_role(
         ),
         (
             "harness-conf/agents/default-artifacts/"
-            "testes-por-especialidade-template.md"
+            "testes-validacao-produto-template.md"
         ): (
             "especificação própria das suítes de validação do projeto-alvo"
         ),
@@ -621,7 +623,7 @@ def test_default_testes_produto_artifacts_do_not_cite_plan_ids(
     plan_id_pattern = re.compile(r"\bD(?:[1-9]|1[0-2])\b")
     artifact_paths = (
         "harness-conf/agents/default-artifacts/doc-readme-template.md",
-        "harness-conf/agents/default-artifacts/testes-por-especialidade-template.md",
+        "harness-conf/agents/default-artifacts/testes-validacao-produto-template.md",
         (
             "harness-conf/agents/default-artifacts/"
             "diretrizes-regras-produto-agents-md-template.md"

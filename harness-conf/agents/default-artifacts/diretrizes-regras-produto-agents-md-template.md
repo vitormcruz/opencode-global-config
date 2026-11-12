@@ -11,20 +11,20 @@ Os documentos abaixo formam as Diretrizes e Regras de Produto:
 
 - `docs/README.md`: Especificação do Produto. Define o escopo, os elementos
   de especificação e as regras de documentação.
-- `docs/specs/testes/testes-por-especialidade.md`: especificação das suítes de validação,
+- `docs/specs/testes/testes-validacao-produto.md`: especificação das suítes de validação,
   seus critérios, limites, ferramentas e formato de saída.
 - Esta seção do `AGENTS.md`: índice dos documentos e Instruções por Agente
   aplicáveis ao projeto.
 
-### Testes por Especialidade
+### Testes de Validação de Produto
 
 A especificação das suítes fica no arquivo independente
-`docs/specs/testes/testes-por-especialidade.md`. Esta subseção contém apenas a
-referência ao arquivo, não reproduz sua tabela, seus critérios ou seus
+`docs/specs/testes/testes-validacao-produto.md`. Esta subseção contém apenas a
+referência ao arquivo, não reproduz suas suítes, seus critérios ou seus
 scripts.
 
 Consulte a especificação em
-[`docs/specs/testes/testes-por-especialidade.md`](docs/specs/testes/testes-por-especialidade.md).
+[`docs/specs/testes/testes-validacao-produto.md`](docs/specs/testes/testes-validacao-produto.md).
 
 ### Instruções por Agente
 

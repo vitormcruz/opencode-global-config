@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="930" viewBox="0 0 960 930" role="img" aria-labelledby="title desc">
   <title id="title">Diretrizes e Regras de Produto: referências e conteúdo</title>
-  <desc id="desc">Duas setas saem do cabeçalho do AGENTS.md e apontam para a Especificação do Produto e os Testes por Especialidade. As Instruções por Agente ficam em uma área própria dentro do contorno do AGENTS.md e não originam essas referências. Os três grupos incluem exemplos ilustrativos, não prescrições de ferramentas ou instruções universais.</desc>
+  <desc id="desc">Duas setas saem do cabeçalho do AGENTS.md e apontam para a Especificação do Produto e os Testes de Validação de Produto. As Instruções por Agente ficam em uma área própria dentro do contorno do AGENTS.md e não originam essas referências. Os três grupos incluem exemplos ilustrativos, não prescrições de ferramentas ou instruções universais.</desc>
   <defs>
     <style>
       svg{fill:#20344c}text{font-family:"Segoe UI",Arial,sans-serif}
@@ -53,8 +53,8 @@
   <path d="M580 274V302H608" fill="#eef8f3" stroke="#d2dcea" stroke-width="1.5"/>
   <circle cx="472" cy="345" r="44" fill="#eef8f3"/>
   <use href="#tests" transform="translate(448 321) scale(2)" color="#25745e"/>
-  <text x="472" y="413" class="name">Testes por</text>
-  <text x="472" y="443" class="name">Especialidade</text>
+  <text x="472" y="413" class="name">Testes de</text>
+  <text x="472" y="443" class="name">Validação de Produto</text>
   <text x="356" y="484" class="small">Exemplos de validação</text>
   <path d="M356 503V760M356 534H370M356 608H370M356 682H370M356 756H370" class="branch"/>
   <rect x="370" y="500" width="222" height="66" rx="9" fill="#f1f8f4"/>

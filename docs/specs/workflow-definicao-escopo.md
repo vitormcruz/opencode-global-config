@@ -13,7 +13,7 @@ Produto. Se a seção não indicar o destino, o `analista` combina
 com o humano onde gravar o resultado.
 
 **Premissa:** a documentação do produto em
-`AGENTS.md`, a Especificação do Produto, os Testes por Especialidade
+`AGENTS.md`, a Especificação do Produto, os Testes de Validação de Produto
 e as Instruções por Agente já estão presentes e válidos antes deste
 workflow para consulta durante a elicitação.
 

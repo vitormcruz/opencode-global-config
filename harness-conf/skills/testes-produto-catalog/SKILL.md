@@ -1,22 +1,22 @@
 ---
 name: testes-produto-catalog
 description: >
-  Use ao criar ou atualizar suítes, definir a seção "Testes por
-  Especialidade" no docs/README.md ou configurar ferramentas
-  determinísticas. Catálogo de sugestões de ferramentas por especialidade
+  Use ao criar ou atualizar suítes, definir o documento de "Testes de
+  Validação de Produto" ou configurar ferramentas determinísticas.
+  Catálogo de sugestões de ferramentas por especialidade
   (backend, dados, segurança, frontend) e do agregador testes-produto.
   Triggers:
   "testes-produto", "catálogo de testes-produto",
   "sugestões de suíte", "regras de contenção",
   "ferramentas de testes-produto", "criar suítes",
-  "definir suítes", "testes por especialidade",
+  "definir suítes", "testes de validação de produto",
    "agregador".
 ---
 
 # Catálogo de Referência — Suítes por Especialidade
 
 Referência de domínio, não regra obrigatória. O spec efetivo é a seção
-"Testes por Especialidade" do `docs/README.md`.
+"Testes de Validação de Produto" do `docs/README.md`.
 
 ## Interface Padronizada
 

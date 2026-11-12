@@ -74,8 +74,8 @@ Quando o humano oferece uma ferramenta, analise estes pontos:
 ## Agregador
 
 - Comando sem argumentos (padrão: `testes-produto`)
-- Chama as quatro suítes (backend, dados, segurança, frontend)
-  e consolida `findings`
+- Chama as suítes definidas na especificação e consolida
+  `findings`
 - `status` é `fail` se qualquer suíte falhar
 - Execução: o agente `qa` executa quando acionado (o script
   apenas agrega suítes)

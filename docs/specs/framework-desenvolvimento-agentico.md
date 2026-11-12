@@ -24,9 +24,9 @@ As Diretrizes e Regras de Produto reúnem os documentos que orientam a organiza�
 
 ![Estrutura das Diretrizes e Regras de Produto](./svgImage/DiretrizesRegrasProduto.svg)
 
-O `AGENTS.md` mantém a seção central de diretrizes. Ela aponta para a **Especificação do Produto**, referencia o arquivo de **Testes por Especialidade** e contém, inline, as **Instruções por Agente**.
+O `AGENTS.md` mantém a seção central de diretrizes. Ela aponta para a **Especificação do Produto**, referencia o arquivo de **Testes de Validação de Produto** e contém, inline, as **Instruções por Agente**.
 
-O `curador-produto` é responsável por criar, atualizar e validar esse conjunto. Os demais agentes consultam a seção de diretrizes do `AGENTS.md` e seguem as referências encontradas nela, sem depender de caminhos fixos em seus próprios prompts.
+O `curador-produto` é responsável por criar, atualizar e validar esse conjunto. Os demais agentes consultam a seção de diretrizes do `AGENTS.md` e seguem as referências encontradas nela, sem depender de caminhos fixos em seus próprios prompts. Embora o framework tenha recomendações padrões para cada um deles, é possível adaptar do forma como ficar melhor para o projeto.
 
 As Diretrizes e Regras de Produto são formadas pelos documentos abaixo.
 Cada repositório mantém os links para as versões vigentes de suas
@@ -40,14 +40,14 @@ referenciados aqui:
   preferencialmente como **Especificações Executáveis**.
   [Consultar template](../../harness-conf/agents/default-artifacts/doc-readme-template.md)
 
-- **Testes por Especialidade:** define as suítes de validação do produto,
+- **Testes de Validação de Produto:** define as suítes de validação do produto,
   os testes de cada especialidade, os critérios de execução, os limites e
   o formato dos resultados. Define os testes necessários para considerar
   uma alteração concluída.
-  [Consultar template](../../harness-conf/agents/default-artifacts/testes-por-especialidade-template.md)
+  [Consultar template](../../harness-conf/agents/default-artifacts/testes-validacao-produto-template.md)
 
 - **Seção de Diretrizes no `AGENTS.md`:** reúne o índice da Especificação
-  do Produto, a referência ao arquivo de Testes por Especialidade e as
+  do Produto, a referência ao arquivo de Testes de Validação de Produto e as
   Instruções por Agente. O template define como essa seção deve ficar no
   projeto-alvo.
   [Consultar template](../../harness-conf/agents/default-artifacts/diretrizes-regras-produto-agents-md-template.md)
@@ -405,7 +405,7 @@ conforme as regras de falha.
    1.1. **Verificação inicial das Diretrizes e Regras de Produto**:
    Ao receber uma solicitação, o `devflow` primeiro aciona o
    `curador-produto` para verificar se a Especificação do Produto, os
-   Testes por Especialidade e as Instruções por Agente estão adequados.
+   Testes de Validação de Produto e as Instruções por Agente estão adequados.
    Se houver um escopo apresentado, ele serve de contexto para a
    verificação. O `curador-produto` retorna o resultado e as lacunas
    encontradas.
@@ -447,7 +447,7 @@ conforme as regras de falha.
    3. `dba` para modelar os dados e registrar alterações de modelo, schema ou migrações;
    4. `sec` para analisar os requisitos de segurança e registrar ameaças e controles;
    5. `qa` para planejar os testes previstos no ciclo, conforme o plano e a especificação de
-      Testes por Especialidade.
+      Testes de Validação de Produto.
 
    Cada agente registra o resultado no Arquivo de Planejamento e retorna um resumo curto.
 
@@ -531,7 +531,7 @@ conforme as regras de falha.
 6. **Testes**
 
    6.1. **Execução e evidência**: O `devflow` aciona o `qa` para executar `testes-produto` e os
-   testes previstos no plano, conforme a especificação de Testes por Especialidade. O `qa` não
+   testes previstos no plano, conforme a especificação de Testes de Validação de Produto. O `qa` não
    analisa código e registra no Arquivo de Planejamento a evidência do agregador no formato JSON
    `{ status, findings[] }`.
 

@@ -1054,7 +1054,7 @@ def test_devflow_uses_framework_governance_contract(repo_root: Path) -> None:
 
     assert "Diretrizes e Regras de Produto" in devflow
     assert "Especificação do Produto" in devflow
-    assert "Testes por Especialidade" in devflow
+    assert "Testes de Validação de Produto" in devflow
     assert "Instruções por Agente" in devflow
     assert "unidade de trabalho coerente" in normalized
 

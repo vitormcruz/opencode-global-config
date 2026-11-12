@@ -70,8 +70,8 @@ Ao receber uma solicitação e antes de confirmar ou completar o
 escopo:
 
 1. Spawne `curador-produto` para verificar, conforme as referências
-   do `AGENTS.md`, a Especificação do Produto, os Testes por
-   Especialidade, as Instruções por Agente e a integridade dos links
+   do `AGENTS.md`, a Especificação do Produto, os Testes de Validação de
+   Produto, as Instruções por Agente e a integridade dos links
    das especificações.
 2. Se o curador retornar que está tudo adequado, mantenha o
    escopo apresentado e prossiga para sua confirmação.
@@ -516,7 +516,7 @@ Quando a revisão da construção terminar, o `devflow` permite seguir para
 rodam via suítes/agregador `testes-produto` na execução final da fase,
 sobre o conjunto acumulado de alterações do ciclo; (2) testes dos scripts de
 teste — os scripts de suíte/agregador são código, têm testes próprios com base
-na especificação de Testes por Especialidade (a spec executável deles) e rodam
+na especificação de Testes de Validação de Produto (a spec executável deles) e rodam
 SOMENTE quando os scripts mudam, nunca no ciclo normal.
 
 A execução final acontece somente depois de todas as construções e revisões.
