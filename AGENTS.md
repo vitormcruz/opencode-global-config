@@ -331,7 +331,13 @@ SEM INSTRUÇÕES A PEDIDO DO HUMANO
 
 #### rev
 
-SEM INSTRUÇÕES A PEDIDO DO HUMANO
+Na revisão, valide a proporção de níveis de teste da suíte do escopo
+revisado contra a pirâmide de testes da skill `test-driven-development`
+(unit ~80%, integration ~15%, E2E ~5%); carregue a skill para o guia de
+classificação. Aceite desvio de até 10 pontos percentuais por nível
+(unit ≥ 70%, integration ≤ 25%, E2E ≤ 15% do total). Fora dessas faixas,
+reporte como achado, sem corrigir e sem executar suíte; a decisão de
+ajustar a suíte é do humano.
 
 #### curador-produto
 

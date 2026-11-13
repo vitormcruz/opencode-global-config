@@ -555,6 +555,27 @@ def test_guidelines_agents_template_covers_workflow_agents(
 
 
 @pytest.mark.unit
+def test_guidelines_agents_template_rev_instruction_declares_pyramid(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root
+        / "harness-conf/agents/default-artifacts/"
+        "diretrizes-regras-produto-agents-md-template.md"
+    ).read_text(encoding="utf-8")
+    heading = "\n#### rev\n"
+    assert heading in content
+    section = content.split(heading, 1)[1].split("\n#### ", 1)[0]
+
+    assert "pirâmide de testes" in section
+    assert "`test-driven-development`" in section
+    assert "unit ~80%, integration ~15%, E2E ~5%" in section
+    assert "10 pontos percentuais" in section
+    assert "reporte como achado" in section
+    assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" not in section
+
+
+@pytest.mark.unit
 def test_curador_produto_does_not_contain_old_suite_interface(
     repo_root: Path,
 ) -> None:

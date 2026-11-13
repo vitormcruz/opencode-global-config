@@ -82,6 +82,23 @@ def test_agents_devflow_instruction_declares_effort_map(repo_root: Path) -> None
 
 
 @pytest.mark.unit
+def test_agents_rev_instruction_declares_pyramid_validation(
+    repo_root: Path,
+) -> None:
+    agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+    heading = "\n#### rev\n"
+    assert heading in agents
+    section = agents.split(heading, 1)[1].split("\n#### ", 1)[0]
+
+    assert "pirâmide de testes" in section
+    assert "`test-driven-development`" in section
+    assert "unit ~80%, integration ~15%, E2E ~5%" in section
+    assert "10 pontos percentuais" in section
+    assert "reporte como achado" in section
+    assert "SEM INSTRUÇÕES A PEDIDO DO HUMANO" not in section
+
+
+@pytest.mark.unit
 def test_specialty_tests_spec_uses_accumulated_final_execution_policy(
     repo_root: Path,
 ) -> None:

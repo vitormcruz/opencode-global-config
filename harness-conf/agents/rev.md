@@ -23,6 +23,7 @@ permission:
     docker-build-good-practices: allow
     frontend-ui-engineering: allow
     security-and-hardening: allow
+    test-driven-development: allow
     tests-as-spec: allow
   task:
     "*": allow
