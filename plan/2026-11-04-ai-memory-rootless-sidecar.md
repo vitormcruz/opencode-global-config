@@ -1827,6 +1827,28 @@ além do persistido neste plano.
   manual no futuro encontra matches onde a ADR espera vazio.
   - Ação: opcional — nota de escopo na ADR-0002 (ou no README) ou
     aceitar o ruído com esta rodada como referência.
+    **CORRIGIDO (curador-produto, 2026-11-14):** roteiro da ADR-0002
+    ganhou critério de classificação dos resultados do `git grep`
+    (legítimo: termo dentro de asserção/docstring que policia a proibição
+    e herança de ambiente escopada ao processo pytest via
+    `with_browser_library_path`; violação: `sudo`/`apt-get` executivos ou
+    `LD_LIBRARY_PATH` na linha de comando do servidor de modelo). Nota
+    autocontida, sem identificadores do plano; as 15 ocorrências atuais
+    em `tests/` enquadram-se nas classes legítimas (verificado por
+    leitura). Validação de suíte e commit ficam com o eng-software.
+    **VALIDADO E COMMITADO (eng-software, 2026-11-14):** verificação
+    independente contra o código — guardião
+    `test_launch_command_uses_elf_library_path_without_ld_library_path`
+    existe (tests/integration/model/test_local_model_server.py:588, com
+    `assert "LD_LIBRARY_PATH" not in command`); o conftest injeta via
+    `with_browser_library_path` com no-op sem o diretório (coberto pelos
+    6 testes de tests/lib/test_browser_runtime.py); o comando do roteiro
+    foi executado e as 15 ocorrências em `tests/` são todas das classes
+    legítimas descritas (asserções/docstrings que policiam a proibição e
+    a injeção escopada), sem nenhuma que execute sudo/apt-get ou insira
+    LD_LIBRARY_PATH na linha de comando do servidor. Roteiro segue
+    executável (comando do grep inalterado). Commit: commit docs da
+    ADR-0002 desta rodada.
   - Severidade: **Baixa**.
 
 ### Veredicto (Revisão da Construção — terceira rodada)
@@ -3064,6 +3086,8 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
 | 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Baseline resolvido; suíte 0 failed |
 | 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | REVC-8..11 corrigidos; backlog salvo |
 | 2026-11-14 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 3ª rodada: REVC-8..12 (1 média); 1152/0 |
+| 2026-11-14 | REVISÃO DA CONSTRUÇÃO | curador-produto | zai-coding-plan/glm-5.3 | REVC-12 corrigido (roteiro ADR-0002) |
+| 2026-11-14 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-12 validado e commitado; rodada 3 fechada |
 
 ## Histórico
 
@@ -3460,8 +3484,32 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
    não provisiona o diretório, b1097f56), REVC-10 (contagem 5→6 testes
    unitários com enumeração) e REVC-11 (nota de RED anexada à seção de
    evidências, referenciando a demonstração executável da revisão).
-   REVC-12 é do curador-produto (não tocado). Commit do
-   backlog/escoposEmAberto.md com conteúdo intocado (1259a18d),
-   pendência de salvamento encerrada por decisão humana do devflow.
-   Mudanças de doc/docstring/contagem: suíte completa não re-executada;
-   nenhum teste alterado.
+    REVC-12 é do curador-produto (não tocado). Commit do
+    backlog/escoposEmAberto.md com conteúdo intocado (1259a18d),
+    pendência de salvamento encerrada por decisão humana do devflow.
+    Mudanças de doc/docstring/contagem: suíte completa não re-executada;
+    nenhum teste alterado.
+- 2026-11-14: REVC-12 corrigido pelo curador-produto: o roteiro manual da
+    ADR-0002 passou a classificar os resultados do `git grep -nE
+    "sudo|apt-get|LD_LIBRARY_PATH" -- tests/`, que não retorna vazio por
+    construção. Legítimas: (a) ocorrência do termo dentro de
+    asserção/docstring que POLICIA a proibição (guardião
+    test_launch_command_uses_elf_library_path_without_ld_library_path;
+    guardiões de bootstrap que vedam sudo/instaladores, inclusive a
+    mensagem "não use sudo") e (b) herança de ambiente escopada ao
+    processo pytest (conftest via with_browser_library_path com o
+    diretório user-space do chromium, no-op sem o diretório, coberta por
+    tests/lib/test_browser_runtime.py). Violação: sudo/apt-get como
+    comando efetivo ou LD_LIBRARY_PATH na linha de comando do servidor
+    de modelo. Nota autocontida gravada na própria ADR-0002 (sem
+    identificadores do plano); as 15 ocorrências atuais em tests/
+    enquadram-se nas classes legítimas (verificadas por leitura, sem
+    execução de suíte). ADR-0002 e plano editados; validação de suíte e
+    commit ficam com o eng-software na sequência.
+- 2026-11-14: REVC-12 validado e commitado pelo eng-software: a
+   classificação do roteiro da ADR-0002 corresponde ao código real
+   (guardião do servidor de modelo, injeção escopada do conftest com
+   no-op sem o diretório e cobertura por test_browser_runtime); o
+   comando do roteiro executado localmente mostrou 15 ocorrências, todas
+   das classes legítimas. Com isso a 3ª rodada da Revisão da Construção
+   fecha com REVC-8..12 resolvidos e commitados. Agregador volta ao qa.

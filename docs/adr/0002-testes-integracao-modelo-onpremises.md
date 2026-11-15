@@ -289,6 +289,32 @@ Além disso, a busca no checkout, excluindo `plan/`, por referências ao seletor
 de modelo legado deve retornar vazia; a integração não deve conter
 `pytest.skip` nem comandos de instalação de sistema.
 
+O último `git grep` não retorna vazio por construção: as ocorrências
+legítimas abaixo fazem parte do desenho, e a auditoria é a classificação de
+cada resultado.
+
+São legítimas, e não violam esta decisão:
+
+- O termo proibido DENTRO de asserção ou docstring que POLICIA a proibição:
+  `tests/integration/model/` exige que a linha de comando do servidor nunca
+  contenha `LD_LIBRARY_PATH`
+  (`test_launch_command_uses_elf_library_path_without_ld_library_path`; o
+  servidor usa o interpretador ELF com `--library-path`, sem a variável de
+  ambiente), e guardiões de bootstrap vedam `sudo` e instaladores de sistema
+  nos comandos user-space, inclusive conferindo a mensagem "não use sudo".
+- A herança de ambiente do processo de teste: `tests/conftest.py` injeta, via
+  `with_browser_library_path`, o diretório de bibliotecas user-space do
+  chromium (`~/.local/share/chromium-deps`, provisionado fora da suíte; ver a
+  seção de dependências do `README.md`) no `LD_LIBRARY_PATH` do próprio
+  processo pytest, para os subprocessos de navegador herdarem. Sem o diretório
+  provisionado a injeção é um no-op; ela não instala nada, não muta a máquina
+  e não toca a linha de comando do servidor de modelo.
+  `tests/lib/test_browser_runtime.py` cobre esse comportamento.
+
+É violação — e o roteiro reprova — qualquer ocorrência que EXECUTE instalação
+de sistema (`sudo` ou `apt-get` como comando efetivo) ou que insira
+`LD_LIBRARY_PATH` na linha de comando do servidor de modelo.
+
 Para verificar o lifecycle do proxy:
 
 ```bash
