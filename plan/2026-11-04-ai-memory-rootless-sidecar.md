@@ -1,6 +1,6 @@
 # Implementation Plan: ai-memory em Docker rootless com proxy sidecar
 
-Status: TESTES — segunda execução final do agregador (ambiente reparado)
+Status: CONSTRUÇÃO — resolução do baseline de ambiente (6 falhas pytest) decidida pelo humano
 
 ## Escopo
 
@@ -842,6 +842,8 @@ concluídas; gate humano do pin (Task 2) aprovado.
   (referência no ponto de uso; o valor da spec continua garantido pela
   tabela SEC-06 e pela constante AI_MEMORY_IMAGE do código), no commit
   ed8ba5a6. Reverter é uma edição de uma linha, se o humano discordar.
+  **DECIDIDA pelo humano (vitor medina) em 2026-11-07: correção
+  MANTIDA; 3ª execução final liberada.**
 
 - **PERGUNTA (eng-software, 2026-11-05) — 12 testes de spec dependem da
   porta 49374 livre no host, o que deixa de valer pós-adoção. — DECIDIDA
@@ -2637,6 +2639,227 @@ e revisados; segunda rodada da Revisão da Construção aprovada).
   devflow apresentar a situação ao humano (corrigir as divergências de
   fixture/spec e re-executar, ou outra intervenção).
 
+### Terceira execução final do agregador (qa, 2026-11-14, glm-5.3-flash)
+
+Autorização: humano (vitor medina) aprovou corrigir os desalinhos das
+fixtures e liberou a 3ª execução (registrado em "## Perguntas").
+Correções do eng-software: Adr0013Fixture passa a exigir referências às
+constantes nos pontos de uso (501c9174); SegurancaFixture com
+`contémNormalizado` para a prosa do README (SEC-21/SEC-22) e alinhamento
+do pull da SEC-06, extensão pelo mesmo princípio MANTIDA por decisão
+humana (ed8ba5a6). HEAD na execução: 8a917def.
+
+- Ambiente verificado antes: pwsh 7.4.6, gitleaks 8.24.2, gradle 8.10.2
+  com JAVA_HOME ~/.local/share/jdk (Temurin 21.0.6, `lib/jspawnhelper`
+  com `+x`), node v22.23.4 via fnm, PATH montado com `bash -ic`.
+  Produto de pé (ai-memory healthy + ai-memory-proxy), sem intervenção.
+- Comando: `.venv/bin/python testes-produto` via shell interativo
+  (stdout JSON em `/tmp/opencode/agregador-final3.stdout.json`; stderr
+  em `/tmp/opencode/agregador-final3.stderr.log`). Suítes executadas:
+  backend e seguranca (stderr do agregador confirma ambas).
+- Resultado: exit 1, `status: "fail"`, exatamente 1 finding bloqueante:
+  pytest com `6 failed, 1139 passed, 1 skipped, 31 deselected` e
+  cobertura TOTAL 86% (86.32%, ≥ 70%). Os 6 FAILED são exatamente os do
+  baseline de ambiente registrado no ciclo (browser_test/playwright,
+  doc_extract/docling, svgtoimage x3/playwright,
+  web_research/rede externa). Falha FORA do baseline: nenhuma.
+  Nenhum outro tool tem finding nesta execução.
+- Concordion verificado em máquina (reports de 2026-11-14 15:47):
+  - Lista seguranca, todos `success` com Failures: 0: Adr0006Fixture
+    2/0, Adr0008Fixture 4/0, Adr0013Fixture 3/0 (A13-01, A13-02 e
+    veredito agregado agora `pass`), SegurancaFixture 15/0 (SEC-22 e
+    vereditos agregado/spec `pass`).
+  - Lista backend: nenhum finding no agregador; spec Backend.html
+    regenerada durante a execução (2026-11-14 15:47:02).
+- PSScriptAnalyzer, gitleaks, pip-audit e bandit: sem finding.
+- Scripts de suíte sem mudança no ciclo: `git diff --stat
+  29f71f5c..HEAD -- testes-produto/ docs/testes-por-especialidade.md`
+  vazio (re-verificado em 8a917def).
+- Comparação com a 2ª execução: findings 3 → 1; as duas falhas de
+  Concordion seguranca desapareceram com as correções das fixtures
+  (501c9174, ed8ba5a6); pytest idêntico (6 failed do baseline, 1139
+  passed, cobertura 86.32%).
+- Veredito por critério de aceite (3ª execução, consolida o ciclo):
+  - CA-1 Suíte local completa verde: NAO ATENDIDO NA LETRA. 6 failed,
+    todas pré-existentes ao ciclo (baseline de ambiente registrado desde
+    a Task 1 e idêntico nas três execuções); nenhuma falha nova do ciclo;
+    1139 passed; 1 skipped declarado; cobertura 86.32%.
+  - CA-2 30 unit novos + 7 guardiões: ATENDIDO. Alvo bootstrap verde
+    dentro da suíte completa (1139 passed).
+  - CA-3 backend sem violações; cobertura ≥ 70%: ATENDIDO. Ruff,
+    shellcheck e PSScriptAnalyzer sem finding; cobertura 86.32%.
+  - CA-4 Concordion backend pass: ATENDIDO. Sem finding no agregador.
+  - CA-5 segurança pass: ATENDIDO. Gitleaks, pip-audit e bandit sem
+    finding; Concordion seguranca 4 fixtures `success`, 24 asserções,
+    0 falhas (A13-01/A13-02 e SEC-22 incluídas).
+  - CA-6 agregador exit 0; scripts sem mudança: NAO ATENDIDO NA LETRA.
+    Agregador exit 1 com 1 finding bloqueante (pytest com o baseline de
+    ambiente, não o ciclo); a parte "scripts sem mudança" está atendida
+    (diff vazio).
+  - CA-7 Roteiros manuais M1..M8: ATENDIDO. M1, M2, M4, M6, M7 e M8
+    aprovados (1ª execução); M3 APROVADO pelo sec (2026-11-07); M5
+    APROVADO pelo sec (2026-11-07, janela destrutiva autorizada pelo
+    humano, rollback + re-provisionamento com dados preservados e
+    serviço de pé).
+  - CA-8 Estado final provisionado e funcional: ATENDIDO. Produto de pé
+    e saudável; MCP ativo via proxy; dados preservados (0700).
+- Veredito final consolidado (para validação do curador-produto):
+  agregador tecnicamente `fail` com um único finding, cujo conteúdo é
+  exclusivamente o baseline de ambiente pré-existente ao ciclo
+  (playwright/docling/rede externa, sem relação com o ai-memory).
+  Conjunto acumulado do ciclo sem falha nova: pytest 1139 passed com os
+  33 cenários novos e guardiões verdes; Concordion backend e seguranca
+  100% após as correções autorizadas; cobertura 86.32% ≥ 70%;
+  PSScriptAnalyzer, gitleaks, pip-audit e bandit limpos; M1..M8 todos
+  executados com resultado conforme esperado (M1/M2/M4/M6/M7/M8 pelo
+  qa, M3 e M5 pelo sec com janela autorizada pelo humano). Nenhuma
+  pendência de roteiro. Decisão de fechamento do ciclo (aceitar o
+  baseline de ambiente como exceção do CA-1/CA-6 ou exigir ambiente
+  verde) pertence ao curador-produto/humano.
+
+### Evidências (eng-software) — resolução do baseline de ambiente (2026-11-14, glm-5.3-flash)
+
+Causa raiz fina por teste (lacuna apontada pelo curador), validada por
+execução isolada com captura de erro real (nenhuma presumida):
+
+- **browser_test + svgtoimage x3 (família playwright):** o chromium
+  headless shell user-space (`~/.cache/ms-playwright/chromium_
+  headless_shell-1254`) não carrega por ausência de bibliotecas de
+  sistema: `ldd` apontava libnspr4.so, libnss3.so, libnssutil3.so e
+  libasound.so.2 "not found" (exit 127 no spawn). O svgtoimage e o
+  browser_test morriam no launch e devolviam stdout vazio (JSONDecode
+  em "char 0") ou ok=false com o erro no campo errors. Não era PATH:
+  todos os binários resolvem em ~/.local/bin.
+- **doc_extract:** duas camadas. (1) Modelos HF: o CLI executa o
+  docling em modo offline (HF_HUB_OFFLINE=1, OFFLINE_ENVIRONMENT do
+  cli/doc_extract.py) e o cache local não tinha o snapshot que o
+  docling 2.147 pede — LocalEntryNotFoundError no stderr antes de
+  qualquer conversão. (2) Semântica da versão: com os modelos no cache,
+  o docling 2.147 para PDF sem texto sai com ERRO ("Markdown export
+  produced empty output") em vez de terminar sem artefato; o CLI
+  repassava o log cru do docling sem a mensagem padronizada com
+  "artefato" que a spec executável do teste exige.
+- **web_research:** o playwright do venv pipx do crawl4ai esperava
+  revisão de browser própria ("Looks like Playwright was just
+  installed or updated") — o chromium da revisão 1248 não estava
+  instalado.
+
+Correções em código (defeitos do repo, TDD):
+
+- `feat(cli)` (6d241548): nova lib
+  `src/opencode_config/lib/browser_runtime.py` com o diretório padrão
+  de bibliotecas user-space (`~/.local/share/chromium-deps/usr/lib/
+  x86_64-linux-gnu`) e injeção idempotente de LD_LIBRARY_PATH;
+  `_node_environment` aplica no ambiente do node (cobre browser_test e
+  svgtoimage) e o conftest aplica no processo pytest (subprocessos
+  crawl4ai herdam). Sem o diretório provisionado, ambiente inalterado
+  (5 testes unitários novos: presente, ausente, prefixo, idempotência).
+- `fix(doc-extract)` (a6c27852): quando o docling falha sem gerar
+  artefato, o CLI anexa a mensagem padronizada ("Docling terminou sem
+  gerar artefato nao vazio no diretorio de saida") ao stderr do
+  resultado, preservando o log cru do docling como diagnóstico; teste
+  novo com docling fake falhando cobre o caminho. O teste de integração
+  existente (spec) fica verde sem edição.
+
+Reparos de ambiente user-space (sem sudo, procedimento registrado):
+
+- Bibliotecas do chromium: `apt download libnspr4 libnss3 libasound2t64`
+  em diretório temporário e `dpkg-deb -x <deb> ~/.local/share/
+  chromium-deps/`; `ldd` do chromium passa a 0 "not found" com
+  LD_LIBRARY_PATH apontando para o diretório.
+- Modelos do docling: `docling-tools models download` (cache
+  ~/.cache/docling/models) E um `docling convert` com rede (sem
+  HF_HUB_OFFLINE) para popular o snapshot em ~/.cache/huggingface/hub,
+  consultado pelo modo offline do CLI. CUDA sem kernel para a GPU
+  local (aviso do docling) é tolerado: a conversão cai para CPU.
+- Browser do crawl4ai: `~/.local/share/pipx/venvs/crawl4ai/bin/python
+  -m playwright install chromium` (revisão 1248 do próprio venv).
+
+Evidências de validação:
+
+- Os 6 testes verdes isolados e os 5 arquivos alvo completos
+  (45 passed) SEM LD_LIBRARY_PATH externo no shell (prova da injeção
+  pelo código em shell não interativo).
+- Suíte completa `.venv/bin/pytest -m all`: **1152 passed, 0 failed**,
+  1 skipped declarado de plataforma, 31 deselected — ambiente 100%
+  verde, alvo do humano alcançado. Ruff limpo nos arquivos tocados.
+- Agregador NÃO executado: a 4ª execução final (ou reexecução do
+  pytest pelo qa) é da fase de Testes.
+- Commits: 6d241548 (injeção LD_LIBRARY_PATH), a6c27852 (doc-extract),
+  docs do plano (commit próprio). Diretório `backlog/` não rastreado,
+  alheio ao escopo, não commitado.
+
+### Validação da evidência do agregador (curador-produto, 2026-11-14)
+
+Passo 6.3 da fase TESTES do Framework. Validação objetiva da evidência
+em "Evidências de Testes — TESTES" (três execuções; consolidação na 3ª,
+HEAD 8a917def) contra a spec `docs/testes-por-especialidade.md` e o
+`AGENTS.md` (subseção Testes por Especialidade com link válido para a
+Especificação do Produto e Instruções por Agente presentes).
+
+#### Validação de Testes — Testes
+
+| Item | Esperado | Evidência | Status |
+|------|----------|-----------|--------|
+| agregador (3 execuções) | testes-produto com comandos e saídas essenciais | 1ª (79722c6b): JSON integral, 5 findings, diagnóstico por finding; 2ª (c3b34640): 3 findings com stdout/stderr arquivados e replicação das causas; 3ª (8a917def): 1 finding, reports Concordion datados | OK |
+| Veredito consolidado | status, findings e cobertura | exit 1 / `status: fail`; 1 finding bloqueante (pytest, baseline); cobertura 86,32% ≥ 70%; CA-1..CA-8 atualizados na 3ª execução | OK |
+| Concordion seguranca | inclui A13-01/A13-02 e SEC-22 | Adr0013Fixture 3/0 (A13-01, A13-02, veredito agregado `pass`); SegurancaFixture 15/0 (SEC-22 e agregados `pass`) | OK |
+| Cobertura da spec | toda ferramenta executada ou justificada | backend (pytest, ruff, shellcheck, PSScriptAnalyzer, cobertura, Concordion) e segurança (gitleaks, pip-audit, bandit, Concordion) completas; suíte meta fora com justificativa registrada (scripts sem mudança; diff vazio re-verificado) | OK |
+| Especialidade das fixtures | Adr0013Fixture em `seguranca` | `build.gradle`: lista `seguranca` = SegurancaFixture, Adr0006Fixture, Adr0008Fixture, Adr0013Fixture; lista `backend` sem a Adr0013Fixture | OK |
+| Regra das execuções | 3ª execução com decisão humana prévia | Registrada em "## Perguntas" e no Histórico (correção SEC-06 mantida; 3ª liberada por vitor medina) | OK |
+
+##### Falhas
+
+- Nenhuma falha de EVIDÊNCIA. O finding bloqueante de pytest (baseline)
+  permanece: validação de evidência não converte falha determinística
+  em OK (spec `docs/testes-por-especialidade.md`).
+
+##### Lacunas
+
+- Nenhuma bloqueante. Melhorias opcionais: colar o JSON integral da 3ª
+  execução no plano (hoje em `/tmp/opencode/agregador-final3.stdout.json`);
+  registrar causa raiz fina por teste do baseline (versão de
+  Chromium/playwright, modelos docling, egress de rede) com caminho de
+  reparo user-space de cada um.
+
+##### Veredicto
+
+[x] Todos OK — validação da evidência APROVADA. O status técnico do
+agregador permanece `fail` (exit 1, 1 finding bloqueante); a decisão de
+fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
+é do humano, via devflow.
+
+#### Parecer técnico sobre o baseline de ambiente (6 falhas pytest)
+
+1. A evidência SUSTENTA a afirmação de que nenhuma falha é do conjunto
+   acumulado do ciclo: os 6 FAILED estão nomeados e residem em
+   `tests/cli` e `tests/skills` (áreas intocadas pelo ciclo); nenhuma
+   função de teste antiga foi editada (comparação AST certificada pela
+   Revisão da Construção); os 89 casos do alvo bootstrap passam; a
+   contagem de passed só cresce por testes novos (1133 → 1137 → 1138 →
+   1139, cada salto ligado a um fix com TDD); e o baseline pré-ciclo foi
+   confirmado por `git stash` na Task 1 (14 falhas de ambiente,
+   superconjunto das atuais).
+2. Caracterização e reproduzibilidade: causa registrada por dependência
+   externa (playwright/Chromium em browser_test e svgtoimage; docling em
+   doc_extract; rede externa em web_research); falhas idênticas nas três
+   execuções finais; a evolução 7 → 6 está explicada e verificada (a
+   7ª, concordion_infra, era sintoma do JDK sem `+x`, bug pré-existente
+   ao ciclo, corrigido com TDD em e7e1a504). O baseline é reproduzível
+   no ambiente corrente.
+3. Ressalvas para a decisão humana: (i) causa raiz fina por teste e o
+   reparo user-space de cada premissa externa não estão registrados no
+   plano (só a causa por ferramenta); (ii) o baseline não é estático
+   desde pré-ciclo: 14 → 7 (PATH via fnm) → 6 (JDK), sendo as duas
+   quedas correções de bugs reais do repo pré-existentes ao ciclo, feitas
+   na fase TESTES — o histórico completo está documentado; (iii) pela
+   regra da especificação de testes, falha determinística permanece
+   bloqueante: o agregador segue tecnicamente `fail` e nenhum Parecer
+   converte esse finding em `pass`.
+4. Conclusão do parecer: a evidência é suficiente para decidir; aceitar
+   o baseline como exceção documentada do CA-1/CA-6 ou exigir ambiente
+   verde é decisão do humano, mediada pelo devflow.
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -2676,12 +2899,15 @@ e revisados; segunda rodada da Revisão da Construção aprovada).
 | 2026-11-06 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-3 validado; commit 0e576fd0 |
 | 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | Agregador fail; 6 roteiros OK; M3/M5 pendentes |
 | 2026-11-07 | TESTES | qa | zai-coding-plan/glm-5.3-flash | 2ª execução: agregador fail (3 bloqueantes); M5 pendente |
+| 2026-11-14 | TESTES | qa | zai-coding-plan/glm-5.3-flash | 3ª execução: 1 finding (pytest baseline); CA-5 atendido |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | jspawnhelper corrigido; reparo real validado |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | bootstrap-path acumulativo; reparo validado |
 | 2026-11-07 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Fixtures seguranca; Concordion verde local |
 | 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M3 executado: APROVADO; 2 itens acoplados ao M5 |
-| 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M5 executado (janela autorizada pelo humano): APROVADO; acopladas (a) e (b) aprovadas; serviço de pé |
+| 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M5 executado (janela humana): APROVADO; (a) e (b) aprovadas |
 | 2026-11-07 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: REVC-5/6/7 Baixa; REVC-R8 confirmada |
+| 2026-11-14 | TESTES | curador-produto | zai-coding-plan/glm-5.3 | Evidência do agregador: APROVADA; parecer baseline emitido |
+| 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Baseline resolvido: 6 falhas diagnosticadas; suíte 0 failed |
 
 ## Histórico
 
@@ -2975,7 +3201,82 @@ e revisados; segunda rodada da Revisão da Construção aprovada).
    para prosa do README (SEC-21/SEC-22, word-wrap de 120 colunas) e o
    alinhamento do pull de SEC-06 (terceiro desalinho da mesma família,
    descoberto na validação local; nota de escopo em "## Perguntas").
-   Validação local: gradle seguranca reproduziu a reprovação antes e
-   BUILD SUCCESSFUL depois (Seguranca 15/0, Adr0013 3/0, Adr0006 2/0,
-   Adr0008 4/0 com clean); meta suíte testes-produto/tests 5 passed.
-   Agregador não executado: 3ª execução final é do qa.
+    Validação local: gradle seguranca reproduziu a reprovação antes e
+    BUILD SUCCESSFUL depois (Seguranca 15/0, Adr0013 3/0, Adr0006 2/0,
+    Adr0008 4/0 com clean); meta suíte testes-produto/tests 5 passed.
+    Agregador não executado: 3ª execução final é do qa.
+- 2026-11-07: devflow registrou, por decisão humana (vitor medina), a
+    melhoria de template de planos de teste (roteiros destrutivos
+    classificados desde a aprovação do plano, com downtime estimado e
+    janela autorizada) como proposta pós-ciclo em
+    `backlog/escoposEmAberto.md` (arquivo novo). Commit do backlog e
+    deste registro fica para o próximo ponto de salvamento do
+    eng-software (único committer). Aprovação da extensão SEC-06 e a
+    liberação da 3ª execução final seguem pendentes de decisão humana.
+- 2026-11-07: devflow registrou decisão humana (vitor medina): correção
+    da SEC-06 MANTIDA (extensão pelo mesmo princípio aprovado) e 3ª
+    execução final do agregador LIBERADA. devflow acionou o qa (mesma
+    instância) para a execução.
+- 2026-11-07: 3ª execução final (qa): exit 1 com 1 finding — somente as
+    6 falhas pytest do baseline de ambiente (browser_test, doc_extract,
+    svgtoimage x3, web_research), nenhuma do ciclo; 1139 passed, 1
+    skipped, cobertura 86,32%; Concordion backend e seguranca verdes;
+    PSScriptAnalyzer, gitleaks, pip-audit e bandit limpos. Curador
+    validou a evidência: APROVADA, com parecer técnico de que o
+    baseline é reproduzível, pré-existente e sem falha do conjunto
+    acumulado; ressalvas: causa raiz fina por teste não registrada e
+    agregador tecnicamente fail.
+- 2026-11-07: decisão humana (vitor medina): NÃO aceitar o baseline
+    como exceção; ANALISAR PARA RESOLVER as 6 falhas de ambiente. Status
+    voltou a CONSTRUÇÃO; após o fix, valerá Revisão da Construção
+    (série não reinicia) e nova execução final pelo qa.
+- 2026-11-14: terceira execução final da fase TESTES (qa, glm-5.3-flash,
+    HEAD 8a917def), com as correções das fixtures aprovadas pelo humano.
+    Agregador: exit 1 com exatamente 1 finding bloqueante, cujo conteúdo
+    é exclusivamente o pytest com as 6 falhas do baseline de ambiente
+    pré-existentes ao ciclo (1139 passed, 1 skipped declarado, cobertura
+    86.32%). Nenhuma falha fora do baseline. Concordion seguranca
+    corrigido e verde em máquina: Adr0006 2/0, Adr0008 4/0, Adr0013 3/0
+    (A13-01/A13-02 e veredito agregado `pass`) e Seguranca 15/0 (SEC-22 e
+    vereditos `pass`); Concordion backend sem finding. PSScriptAnalyzer,
+    gitleaks, pip-audit e bandit limpos; scripts de suíte sem mudança no
+    ciclo (diff vazio re-verificado). Veredicto consolidado: CA-2, CA-3,
+    CA-4, CA-5, CA-7 e CA-8 atendidos (CA-7 fechado com o M5 já aprovado
+    pelo sec em janela autorizada pelo humano); CA-1 e CA-6 não atendidos
+    na letra (apenas pelo baseline de ambiente, idêntico nas três
+    execuções). Estado final da máquina provisionado e funcional. Decisão
+    de fechamento (aceitar baseline como exceção ou exigir ambiente
+    verde) segue para o curador-produto/humano. Nada corrigido pela fase
+    de Testes.
+- 2026-11-14: validação da evidência do agregador pelo curador-produto
+    (passo 6.3): APROVADA. Três execuções documentadas com comandos,
+    saídas, diagnósticos e comparativos; veredito consolidado cobre
+    status (`fail`), findings (1 bloqueante = pytest com o baseline de
+    ambiente), cobertura (86,32%) e CA-1..CA-8 atualizados; Concordion
+    seguranca com A13-01/A13-02 e SEC-22 verdes; Adr0013Fixture na
+    especialidade `seguranca` do `build.gradle` (consistente com a
+    spec); suíte meta justificadamente fora (scripts sem mudança, diff
+    vazio). Parecer técnico sobre o baseline: a evidência sustenta que
+    nenhuma das 6 falhas é do conjunto acumulado do ciclo (testes
+    nomeados em áreas intocadas, baseline pré-ciclo confirmado por
+    stash, passed só cresce por testes novos, guardiões verdes) e o
+    baseline é reproduzível (idêntico nas três execuções; evolução
+    14→7→6 explicada e documentada); ressalvas: causa raiz fina por
+    teste e reparo user-space não registrados; o agregador permanece
+    tecnicamente `fail` (falha determinística não vira OK). Aceitar o
+    baseline como exceção do CA-1/CA-6 ou exigir ambiente verde é
+    decisão do humano via devflow. Sem edição de artefatos de
+    produção; nada commitado pelo curador.
+- 2026-11-14: resolução do baseline de ambiente, decisão do humano
+   (vitor medina: NÃO aceitar baseline como exceção; ANALISAR PARA
+   RESOLVER). Causas raiz finas registradas na seção TESTES: (1)
+   bibliotecas de sistema ausentes para o chromium user-space
+   (browser_test e svgtoimage x3), reparadas com extração de .deb em
+   ~/.local/share/chromium-deps e injeção de LD_LIBRARY_PATH pelo
+   código (6d241548, TDD); (2) docling 2.147: modelos HF ausentes no
+   modo offline do CLI (reparo com docling-tools + warm-up com rede) e
+   semântica nova de falha para PDF sem texto, com diagnóstico
+   padronizado agora anexado pelo CLI (a6c27852, TDD); (3) revisão de
+   browser própria do venv do crawl4ai (reparo com playwright install
+   do venv). Suíte completa: 1152 passed, 0 failed, 1 skipped de
+   plataforma — ambiente 100% verde. Agregador volta ao qa.
