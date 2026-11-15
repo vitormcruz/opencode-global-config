@@ -39,6 +39,14 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     if problem is not None:
         pytest.exit(problem, returncode=3)
 
+    # Os testes de integracao executam navegadores user-space (playwright,
+    # crawl4ai); shells nao interativos nao aplicam o LD_LIBRARY_PATH do
+    # perfil, entao o diretorio de bibliotecas provisionado em user-space
+    # entra no ambiente do processo pytest para os subprocessos herdarem.
+    from opencode_config.lib.browser_runtime import with_browser_library_path
+
+    with_browser_library_path(os.environ)
+
 
 @pytest.fixture(scope="session")
 def repo_root() -> Path:

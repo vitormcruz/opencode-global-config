@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 
+from opencode_config.lib.browser_runtime import with_browser_library_path
 from opencode_config.lib.process import run_command
 
 NODE_RENDER_SCRIPT = r"""
@@ -84,7 +85,7 @@ def _node_environment(playwright: str) -> dict[str, str]:
     environment = os.environ.copy()
     if paths:
         environment["NODE_PATH"] = os.pathsep.join(paths)
-    return environment
+    return with_browser_library_path(environment)
 
 
 def render_svg(svg: str) -> tuple[Path | None, str]:
