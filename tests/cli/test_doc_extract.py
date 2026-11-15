@@ -101,6 +101,36 @@ def test_doc_extract_missing_source_file_returns_failure(
 
 
 @pytest.mark.integration
+def test_doc_extract_failed_docling_without_artifacts_diagnoses_artifact(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    fake_bin = tmp_path / "bin"
+    fake_bin.mkdir()
+    executable = fake_bin / "docling"
+    executable.write_text(
+        '#!/bin/sh\necho "docling erro simulado" >&2\nexit 2\n',
+        encoding="utf-8",
+    )
+    executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(fake_bin))
+    source = tmp_path / "entrada.pdf"
+    source.write_bytes(b"%PDF-1.4\n")
+    output_dir = tmp_path / "out"
+
+    result = invoke_cli(
+        monkeypatch,
+        capsys,
+        {"source": str(source), "outputDir": str(output_dir)},
+    )
+
+    assert result["ok"] is False
+    assert "docling erro simulado" in result["stderr"]
+    assert "artefato" in result["stderr"]
+
+
+@pytest.mark.integration
 def test_doc_extract_without_docling_returns_install_hint(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

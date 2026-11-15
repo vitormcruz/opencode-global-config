@@ -173,12 +173,6 @@ def extract_document(payload: Mapping[str, Any]) -> ToolResult:
     except OSError as error:
         return _failure(f"Nao foi possivel executar docling: {error}")
 
-    if not command_result.succeeded:
-        return _failure(
-            command_result.stderr,
-            stdout=command_result.stdout,
-        )
-
     try:
         artifacts = _collect_artifacts(
             output_dir,
@@ -190,6 +184,18 @@ def extract_document(payload: Mapping[str, Any]) -> ToolResult:
             f"Nao foi possivel listar os artefatos gerados: {error}",
             stdout=command_result.stdout,
         )
+
+    if not command_result.succeeded:
+        stderr = command_result.stderr
+        if not artifacts:
+            # O docling atual falha sem produzir artefato (ex.: PDF sem
+            # texto); o consumidor precisa do diagnostico padronizado,
+            # nao apenas do log cru da ferramenta.
+            stderr = (
+                f"{stderr}\nDocling terminou sem gerar artefato nao vazio"
+                " no diretorio de saida"
+            )
+        return _failure(stderr, stdout=command_result.stdout)
 
     if not artifacts:
         diagnostic = command_result.stderr.strip() or command_result.stdout.strip()
