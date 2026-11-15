@@ -1725,6 +1725,121 @@ correção; esta rodada revisa exatamente os dois fixes.
     evidências reais conferem (re-verificadas nesta revisão). A etapa de
     correção pode ser encerrada; ciclo retorna à fase de Testes.
 
+### Terceira rodada (rev, 2026-11-14) — resolução do baseline de ambiente
+
+Escopo: diffs `8a917def..HEAD` (código em 6d241548 e a6c27852; docs do
+plano em 77310f54) e a decisão humana de analisar para resolver (não
+aceitar o baseline como exceção). Revisor em instância nova, sem histórico
+além do persistido neste plano.
+
+- Fidelidade causa raiz → correção nas três famílias: CONFIRMADA.
+  (1) chromium: a injeção ataca exatamente as libs apontadas pelo `ldd`
+  (libnspr4/nss3/asound2), é idempotente e vira no-op sem o diretório
+  provisionado; (2) doc_extract: o diagnóstico padronizado com "artefato"
+  passa a cobrir o caminho de falha do docling 2.147 (PDF sem texto),
+  preservando o log cru como diagnóstico; (3) crawl4ai: reparo de
+  ambiente (playwright install chromium do próprio venv) ataca a revisão
+  1248 ausente, sem mudança de código.
+- Amenização de teste: NENHUMA. O diff `8a917def..HEAD` em tests/ é
+  apenas aditivo (arquivo novo `test_browser_runtime.py`, +30 em
+  `test_doc_extract.py`, +8 em `conftest.py`); nenhuma asserção editada,
+  nenhum skip/xfail novo; o único skip é o de plataforma pré-existente
+  (`requires_windows`).
+- TDD demonstrado em execução por esta revisão: no pai 8a917def, os
+  testes de browser_runtime não colecionam (ModuleNotFoundError
+  reproduzido em execução) e o teste novo de doc_extract falha na
+  asserção ("artefato" ausente do stderr, reproduzido executando o
+  `doc_extract.py` do pai com docling fake exit 2). RED → GREEN fechado
+  nos dois commits de código.
+- Efeitos colaterais: sem achado bloqueante. A injeção do conftest é
+  condicionada à existência de `~/.local/share/chromium-deps` e escopada
+  ao processo pytest; o guardião do servidor de modelo
+  (`test_launch_command_uses_elf_library_path_without_ld_library_path`)
+  verifica a string do comando, não o ambiente herdido — design
+  ADR-0002/0003 preservado (nada muta a máquina, nada varia por
+  distribuição). O stderr do doc_extract muda de forma aditiva; a skill
+  doc-extract não referencia a mensagem e `docs/
+  testes-por-especialidade.md` + `testes-produto/` intocados (diff
+  vazio). Extração de .deb é idempotente (`dpkg-deb -x`) e o caminho
+  está registrado no plano.
+- Suíte re-executada por esta revisão: `.venv/bin/pytest -m all` via
+  `bash -ic` → **1152 passed, 0 failed, 1 skipped** (requires_windows,
+  pré-existente), 31 deselected (agent_eval), 171s. Aritmética fecha:
+  1139 + 6 reparadas + 7 novas = 1152. Guardiões bootstrap +
+  concordion_infra: 251 passed. Ruff limpo nos seis arquivos tocados.
+
+### Achados (terceira rodada)
+
+- **REVC-8 — Premissa de ambiente `chromium-deps` sem registro na
+  documentação de dependências.** O 6d241548 cria premissa nova (libs do
+  chromium extraídas em `~/.local/share/chromium-deps`) consumida por
+  código de produção (`svgtoimage`) e pelos testes de integração; o
+  procedimento (`apt download libnspr4 libnss3 libasound2t64` +
+  `dpkg-deb -x` em user-space) está registrado apenas neste plano
+  (artefato interno de estado). A regra do repo manda manter a seção de
+  dependências do README atualizada quando mudam requisitos de
+  instalação (precedente: provisionamento do docling e fluxo de
+  certificado TLS vivem no README); sem isso, máquina nova reproduz o
+  baseline sem caminho de reparo versionado.
+  - Ação: eng-software registra o fluxo de provisionamento user-space do
+    chromium-deps na seção de dependências do README (curador-produto
+    confirma o local de documentação, se entender que é outro).
+    **CORRIGIDO (eng-software, 2026-11-14, b1097f56):** linha na tabela
+    de dependências ("Bibliotecas do Chromium") + parágrafo e bloco de
+    comando user-space (apt download + dpkg-deb -x para
+    ~/.local/share/chromium-deps), no padrão da seção.
+  - Severidade: **Média**.
+- **REVC-9 — Docstring de `browser_runtime.py` descreve fluxo que o
+  bootstrap não executa.** O docstring afirma "O bootstrap e o reparo
+  user-space extraem as bibliotecas de sistema do chromium"; o bootstrap
+  não provisiona chromium-deps (registry.py executa apenas `npx --yes
+  playwright install chromium`; busca sem outra ocorrência). A frase
+  mascara o REVC-8.
+  - Ação: eng-software corrige o docstring na mesma edição do REVC-8.
+    **CORRIGIDO (eng-software, 2026-11-14, b1097f56):** docstring passa
+    a dizer que o bootstrap não provisiona o diretório e remete ao
+    procedimento manual do README.
+  - Severidade: **Baixa**.
+- **REVC-10 — Contagem de testes imprecisa no plano.** A seção do
+  eng-software registra "5 testes unitários novos" para browser_runtime;
+  o arquivo `tests/lib/test_browser_runtime.py` tem 6 funções de teste.
+  - Ação: eng-software ajusta a contagem na próxima edição do plano.
+    **CORRIGIDO (eng-software, 2026-11-14):** contagem corrigida para
+    6 com a enumeração dos testes na seção de evidências.
+  - Severidade: **Baixa**.
+- **REVC-11 — RED dos commits não registrado na seção do
+  eng-software.** As rodadas anteriores registravam "RED confirmado"
+  explicitamente; a seção atual declara TDD sem o registro do estado
+  RED. Esta revisão demonstrou o RED executavelmente (acima), suprindo a
+  rastreabilidade.
+  - Ação: opcional — eng-software anexa a nota de RED à seção; a
+    demonstração desta revisão já cobre a evidência.
+    **CORRIGIDO (eng-software, 2026-11-14):** nota de RED anexada à
+    seção de evidências do baseline (testes novos rodados antes do
+    código; captura na sessão), referenciando a demonstração
+    executável desta revisão.
+  - Severidade: **Baixa**.
+- **REVC-12 — Roteiro manual da ADR-0002 ganha falsos positivos.** O
+  roteiro verifica `git grep -nE "sudo|apt-get|LD_LIBRARY_PATH" --
+  tests/` esperando vazio; o 6d241548 introduz ocorrências legítimas
+  (conftest.py e test_browser_runtime.py; injeção escopada a processo,
+  distinta do runtime do servidor de modelo). Quem executar o roteiro
+  manual no futuro encontra matches onde a ADR espera vazio.
+  - Ação: opcional — nota de escopo na ADR-0002 (ou no README) ou
+    aceitar o ruído com esta rodada como referência.
+  - Severidade: **Baixa**.
+
+### Veredicto (Revisão da Construção — terceira rodada)
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com ressalvas — 5 achados (REVC-8 Média; REVC-9..12 Baixa),
+    nenhum bloqueante; os três reparos são fiéis às causas raiz, o TDD
+    dos dois commits de código foi demonstrado em execução (RED →
+    GREEN), não houve amenização de teste e a suíte completa re-executada
+    por esta revisão confirma 1152 passed / 0 failed com apenas o skip de
+    plataforma declarado. O ciclo pode voltar ao qa para a 4ª execução
+    final; REVC-8 é pendência de documentação que não invalida os fixes.
+
 ## Evidências de Testes — PLANEJAMENTO
 
 ### Evidências (sec) — análise e correção
@@ -2103,6 +2218,35 @@ correção; esta rodada revisa exatamente os dois fixes.
       (14 + 4 passed); `git log -S` do texto da REV-R8 no AD-12
       (commit 29f71f5c); `awk` de largura de linhas (3 linhas > 120
       colunas vindas do commit 0d262d51)
+
+### Evidências (rev — terceira rodada, 2026-11-14)
+- [x] Artefato lido: `plan/2026-11-04-ai-memory-rootless-sidecar.md`
+      (Revisão da Construção, Evidências TESTES, Registros, Histórico)
+      + `git show 6d241548 a6c27852 77310f54` + diff `8a917def..HEAD`
+- [x] Plano ou insumos originais recebidos consultados: sim (decisão
+      humana de resolver o baseline; baseline registrado desde a Task 1;
+      `AGENTS.md` rev = SEM INSTRUÇÕES; spec
+      `docs/testes-por-especialidade.md` intocada no diff)
+- [x] Checklist integrativo: 8 dimensões verificadas (fidelidade causa
+      raiz ↔ correção nas 3 famílias; amenização de teste; TDD RED →
+      GREEN; efeitos colaterais conftest/_node_environment/stderr
+      doc_extract/.deb user-space; premissas de ambiente ↔ registro;
+      suíte ↔ registro do eng-software; docs/spec ↔ regra do repo;
+      contradições/lacunas)
+- [x] Achados encontrados: 5 total, 0 bloqueantes, 1 médio (REVC-8;
+      REVC-9..12 Baixa)
+- [x] Verificações pontuais executadas: `.venv/bin/pytest -m all` via
+      `bash -ic` (1152 passed, 0 failed, 1 skipped requires_windows, 31
+      deselected, 171s); guardiões `tests/bootstrap` +
+      `tests/product_tests/test_concordion_spec_infra.py` (251 passed,
+      7,5s); ruff nos seis arquivos tocados (All checks passed); RED
+      reproduzido no pai 8a917def (browser_runtime:
+      ModuleNotFoundError em execução; doc_extract: stderr do fluxo de
+      falha sem "artefato" com docling fake exit 2); busca por
+      LD_LIBRARY_PATH/chromium-deps nos consumidores e guardiões
+      (test_local_model_server.py:603 verifica string do comando; skill
+      doc-extract sem referência à mensagem); diff
+      `8a917def..HEAD -- docs/ testes-produto/ README.md` vazio
 
 ## Evidências de Testes — TESTES
 
@@ -2753,7 +2897,9 @@ Correções em código (defeitos do repo, TDD):
   `_node_environment` aplica no ambiente do node (cobre browser_test e
   svgtoimage) e o conftest aplica no processo pytest (subprocessos
   crawl4ai herdam). Sem o diretório provisionado, ambiente inalterado
-  (5 testes unitários novos: presente, ausente, prefixo, idempotência).
+  (6 testes unitários novos: diretório ausente, subcaminho provisionado,
+  define LD_LIBRARY_PATH, preserva entradas existentes, idempotência e
+  diretório inexistente mantém o ambiente).
 - `fix(doc-extract)` (a6c27852): quando o docling falha sem gerar
   artefato, o CLI anexa a mensagem padronizada ("Docling terminou sem
   gerar artefato nao vazio no diretorio de saida") ao stderr do
@@ -2785,9 +2931,17 @@ Evidências de validação:
   verde, alvo do humano alcançado. Ruff limpo nos arquivos tocados.
 - Agregador NÃO executado: a 4ª execução final (ou reexecução do
   pytest pelo qa) é da fase de Testes.
+- RED (nota REVC-11): os testes novos rodaram antes do código — o
+  teste de doc_extract com docling fake falhando reprovou na asserção
+  "artefato" no stderr e 1 dos 6 testes de browser_runtime
+  (`without_provision_keeps_environ`) reprovou antes do ajuste de
+  validação do diretório; estado capturado na sessão (tail do pytest
+  com os 2 FAILED). A 3ª rodada do rev complementou a rastreabilidade
+  com a demonstração executável do RED dos dois commits.
 - Commits: 6d241548 (injeção LD_LIBRARY_PATH), a6c27852 (doc-extract),
-  docs do plano (commit próprio). Diretório `backlog/` não rastreado,
-  alheio ao escopo, não commitado.
+  docs do plano (commit próprio). Diretório `backlog/` não rastreado
+  nesta sessão (alheio ao escopo); commitado em rodada posterior por
+  decisão humana do devflow (pendência de ponto de salvamento).
 
 ### Validação da evidência do agregador (curador-produto, 2026-11-14)
 
@@ -2907,7 +3061,9 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
 | 2026-11-07 | TESTES | sec | zai-coding-plan/glm-5.3 | M5 executado (janela humana): APROVADO; (a) e (b) aprovadas |
 | 2026-11-07 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 2ª rodada: REVC-5/6/7 Baixa; REVC-R8 confirmada |
 | 2026-11-14 | TESTES | curador-produto | zai-coding-plan/glm-5.3 | Evidência do agregador: APROVADA; parecer baseline emitido |
-| 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Baseline resolvido: 6 falhas diagnosticadas; suíte 0 failed |
+| 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | Baseline resolvido; suíte 0 failed |
+| 2026-11-14 | TESTES | eng-software | zai-coding-plan/glm-5.3-flash | REVC-8..11 corrigidos; backlog salvo |
+| 2026-11-14 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 3ª rodada: REVC-8..12 (1 média); 1152/0 |
 
 ## Histórico
 
@@ -3280,3 +3436,32 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
    browser própria do venv do crawl4ai (reparo com playwright install
    do venv). Suíte completa: 1152 passed, 0 failed, 1 skipped de
    plataforma — ambiente 100% verde. Agregador volta ao qa.
+- 2026-11-14: terceira rodada da Revisão da Construção (rev, instância
+   nova glm-5.3) sobre a resolução do baseline: fidelidade causa raiz →
+   correção confirmada nas três famílias; nenhuma amenização de teste
+   (diff apenas aditivo; único skip é o de plataforma pré-existente);
+   TDD demonstrado em execução no pai 8a917def (ModuleNotFoundError em
+   browser_runtime; stderr sem "artefato" no doc_extract com docling
+   fake); efeitos colaterais verificados (injeção condicionada e
+   escopada ao processo pytest; guardião do servidor de modelo intacto;
+   stderr do doc_extract aditivo; spec e testes-produto intocados);
+   suíte re-executada: 1152 passed, 0 failed, 1 skipped, 31 deselected
+   (171s) + guardiões bootstrap/concordion_infra 251 passed + ruff
+   limpo. Achados: REVC-8 (Média: premissa chromium-deps sem registro
+   no README de dependências), REVC-9..12 (Baixa: docstring imprecisa,
+   contagem de testes, RED não registrado na seção, falsos positivos
+   no roteiro manual da ADR-0002). Veredicto: aprovado com ressalvas;
+   ciclo pode voltar ao qa para a 4ª execução final. Nada corrigido
+   pelo rev; nada commitado.
+- 2026-11-14: correções da 3ª rodada de revisão atribuídas ao
+   eng-software: REVC-8 (procedimento user-space do chromium-deps
+   registrado na seção de dependências do README, b1097f56), REVC-9
+   (docstring de browser_runtime alinhada ao fluxo real: o bootstrap
+   não provisiona o diretório, b1097f56), REVC-10 (contagem 5→6 testes
+   unitários com enumeração) e REVC-11 (nota de RED anexada à seção de
+   evidências, referenciando a demonstração executável da revisão).
+   REVC-12 é do curador-produto (não tocado). Commit do
+   backlog/escoposEmAberto.md com conteúdo intocado (1259a18d),
+   pendência de salvamento encerrada por decisão humana do devflow.
+   Mudanças de doc/docstring/contagem: suíte completa não re-executada;
+   nenhum teste alterado.
