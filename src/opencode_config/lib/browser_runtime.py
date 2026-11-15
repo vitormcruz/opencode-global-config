@@ -12,10 +12,12 @@ _LIBRARY_SUBPATH = ("chromium-deps", "usr", "lib", "x86_64-linux-gnu")
 def browser_library_directory(data_dir: Path | None = None) -> Path | None:
     """Devolve o diretorio de libs do chromium provisionado, se existir.
 
-    O bootstrap e o reparo user-space extraem as bibliotecas de sistema
-    do chromium (libnspr4, libnss3, libasound2) sem sudo; shells nao
-    interativos nao aplicam o LD_LIBRARY_PATH do perfil, entao os
-    processos que executam o navegador precisam injeta-lo.
+    O reparo user-space extrai as bibliotecas de sistema do chromium
+    (libnspr4, libnss3, libasound2) sem sudo; o bootstrap nao provisiona
+    este diretorio (procedimento manual na secao de dependencias do
+    README). Shells nao interativos nao aplicam o LD_LIBRARY_PATH do
+    perfil, entao os processos que executam o navegador precisam
+    injeta-lo.
     """
 
     if data_dir is None:

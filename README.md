@@ -239,6 +239,7 @@ user-space conforme a seleção interativa ou `--yes`:
 | pandoc | arquivo portátil oficial | arquivo portátil oficial |
 | git | pré-existente ou pacote do sistema | PortableGit |
 | Playwright + Chromium | npm + `npx playwright install` | igual ao Linux |
+| Bibliotecas do Chromium | `.deb` extraído em user-space (reparo manual abaixo) | nao aplicavel |
 | pytest | `.venv` + `requirements-dev.txt` | igual ao Linux |
 | AWS CLI v2 | instalador oficial user-local | instalador oficial user-local |
 | `libgomp.so.1` | pacote Debian fixado, extraido no cache | nao aplicavel |
@@ -279,6 +280,18 @@ pipx install ruff
 pipx install shellcheck-py
 pipx install pip-audit
 pipx install bandit
+```
+
+Os navegadores do Playwright precisam de bibliotecas de sistema
+(`libnspr4`, `libnss3`, `libasound2`) que o bootstrap não instala; sem
+elas, todo launch do browser falha. Reparo em user-space, sem elevação:
+extraia os pacotes Debian no diretório que o CLI `browser-test`/`svgtoimage`
+e a suíte pytest detectam e aplicam ao `LD_LIBRARY_PATH` automaticamente.
+
+```bash
+mkdir -p ~/.local/share/chromium-deps && cd $(mktemp -d)
+apt download libnspr4 libnss3 libasound2t64
+for deb in *.deb; do dpkg-deb -x "$deb" ~/.local/share/chromium-deps/; done
 ```
 
 No Windows, o bootstrap baixa o zip oficial do ShellCheck para o cache do
