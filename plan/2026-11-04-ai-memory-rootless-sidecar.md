@@ -1,6 +1,6 @@
 # Implementation Plan: ai-memory em Docker rootless com proxy sidecar
 
-Status: CONSTRUÇÃO — resolução do baseline de ambiente (6 falhas pytest) decidida pelo humano
+Status: FINALIZAÇÃO — testes aprovados (4ª execução final: pass, zero findings) e evidência validada pelo curador
 
 ## Escopo
 
@@ -3036,6 +3036,260 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
    o baseline como exceção documentada do CA-1/CA-6 ou exigir ambiente
    verde é decisão do humano, mediada pelo devflow.
 
+### Quarta execução final do agregador (qa, 2026-11-15, glm-5.3-flash)
+
+Contexto: baseline de ambiente RESOLVIDO pelo eng-software (2026-11-14:
+LD_LIBRARY_PATH do Chromium user-space no conftest 6d241548, diagnóstico
+de artefato ausente no doc_extract a6c27852, demais premissas externas
+reparadas; ver seção de evidências do eng desta data). Terceira rodada da
+Revisão da Construção encerrada com os 5 achados corrigidos (REVC-8..12).
+O humano (vitor medina) autorizou seguir direto para a nova execução
+final, sem rodada extra de revisão. HEAD na execução: 2f0fbe8c.
+
+- Ambiente verificado antes: pwsh e gitleaks resolvem no PATH, gradle
+  8.10.2 com JAVA_HOME ~/.local/share/jdk (Temurin 21.0.6,
+  `lib/jspawnhelper` com `+x`), node v22.23.4 via fnm, PATH montado com
+  `bash -ic`. Produto de pé (ai-memory healthy + ai-memory-proxy, Up 10
+  horas), sem intervenção na execução.
+- Comando: `.venv/bin/python testes-produto` via shell interativo (stdout
+  JSON em `/tmp/opencode/agregador-final4.stdout.json`; stderr em
+  `/tmp/opencode/agregador-final4.stderr.log`). Suítes backend e
+  seguranca executadas (stderr do agregador confirma ambas).
+- Resultado: exit 0, `status: "pass"`, ZERO findings. Primeira passagem
+  verde do agregador no ciclo (evolução: 1ª execução 5 findings; 2ª: 3;
+  3ª: 1; 4ª: 0). Saída JSON integral:
+
+```json
+{
+  "status": "pass",
+  "findings": []
+}
+```
+
+- Referência pytest com os mesmos flags da suíte backend (`-m all
+  --cov=src --cov=scripts --cov=testes-produto --cov-fail-under=70`,
+  log `/tmp/opencode/pytest-cov-final4.log`): `1152 passed, 1 skipped,
+  31 deselected, 1 warning in 174.60s`; cobertura TOTAL 4733
+  instruções, 641 faltantes, 86.46% ("Required test coverage of 70%
+  reached. Total coverage: 86.46%"). Baseline de ambiente ZERADO: 0
+  failed (as 6 falhas da 3ª execução resolvidas pelo eng-software); o
+  único skipped é o de plataforma declarado (requires_windows); nenhum
+  skip novo. Referência simples também verde (`pytest -m all`,
+  `/tmp/opencode/pytest-final4.log`): 1152 passed, 1 skipped, 0 failed
+  em 170.50s.
+- Concordion verificado em máquina (reports de 2026-11-15 00:49/00:50):
+  - Lista seguranca, todos `success` com Failures: 0 (stdout Gradle nos
+    reports JUnit): Adr0006Fixture 2/0, Adr0008Fixture 4/0,
+    Adr0013Fixture 3/0 (A13-01, A13-02 e veredito agregado `pass`),
+    SegurancaFixture 15/0 (SEC-22 e agregados `pass`); idêntico à 3ª
+    execução.
+  - Lista backend: exit 0 (invocação direta
+    `.venv/bin/python testes-produto/backend` reproduz
+    `{"status":"pass","findings":[]}`); reports Backend +
+    Adr0001..0012 regenerados na execução (00:49), nenhuma marcação de
+    falha em nenhum report.
+- PSScriptAnalyzer, gitleaks, pip-audit e bandit: executados pelo
+  agregador sem finding (contrato da interface: toda violação vira
+  finding bloqueante; `findings: []` nesta execução).
+- Scripts de suíte sem mudança no ciclo: `git diff --stat
+  29f71f5c..HEAD -- testes-produto/ docs/testes-por-especialidade.md`
+  vazio (re-verificado em 2f0fbe8c). Suíte meta (`testes-produto/tests/`)
+  não aplicável, mesmo padrão das execuções anteriores (só roda quando
+  os scripts mudam).
+- Comparação com a 3ª execução: findings 1 → 0; o finding pytest
+  (exclusivamente baseline de ambiente) desapareceu com a resolução do
+  baseline pelo eng-software; Concordion seguranca idêntico (24
+  asserções, 0 falhas); cobertura 86.32% → 86.46% (testes novos do
+  conjunto acumulado).
+- Veredito por critério de aceite (4ª execução, consolida o ciclo):
+  - CA-1 Suíte local completa verde: ATENDIDO. 0 failed (baseline
+    zerado); 1152 passed; apenas o 1 skipped de plataforma declarado
+    (requires_windows); nenhum skip novo; cobertura 86.46%.
+  - CA-2 30 unit novos + 7 guardiões: ATENDIDO. Alvo bootstrap verde
+    dentro da suíte completa (1152 passed); guardiões sem edição
+    (certificado pela Revisão da Construção e pelos diffs do ciclo).
+  - CA-3 backend sem violações; cobertura ≥ 70%: ATENDIDO. Ruff,
+    shellcheck e PSScriptAnalyzer sem finding; cobertura 86.46%.
+  - CA-4 Concordion backend pass: ATENDIDO. Suíte backend exit 0 sem
+    finding; specs regeneradas sem marcação de falha.
+  - CA-5 segurança pass: ATENDIDO. Gitleaks sem segredos; pip-audit e
+    bandit sem achados; Concordion seguranca 4 fixtures `success`, 24
+    asserções, 0 falhas (A13-01/A13-02 e SEC-22 incluídas).
+  - CA-6 agregador exit 0; scripts sem mudança: ATENDIDO. Agregador
+    exit 0, `status: "pass"`, zero findings; diff dos scripts vazio.
+  - CA-7 Roteiros manuais M1..M8: ATENDIDO. M1, M2, M4, M6, M7 e M8
+    aprovados pelo qa (1ª execução); M3 APROVADO pelo sec (2026-11-07);
+    M5 APROVADO pelo sec (2026-11-07, janela destrutiva autorizada pelo
+    humano, rollback + re-provisionamento com dados preservados).
+  - CA-8 Estado final provisionado e funcional: ATENDIDO. Produto de pé
+    e saudável durante toda a execução; MCP ativo via proxy; dados
+    preservados (0700).
+- Veredito final consolidado (para validação do curador-produto):
+  agregador `pass` pela primeira vez no ciclo (exit 0, zero findings) e
+  CA-1..CA-8 todos ATENDIDOS. Conjunto acumulado do ciclo aprovado nesta
+  4ª execução final: pytest 1152 passed com os 33 cenários novos e
+  guardiões verdes; Concordion backend e seguranca 100%; cobertura
+  86.46% ≥ 70%; PSScriptAnalyzer, gitleaks, pip-audit e bandit limpos;
+  M1..M8 todos executados com resultado conforme esperado. Nenhuma
+  pendência aberta do plano de testes. Evidência pronta para validação
+  do curador-produto (passo 6.3 do Framework).
+
+### Validação da evidência da 4ª execução (curador-produto, 2026-11-15)
+
+Passo final da fase TESTES. Validação objetiva da subseção "Quarta
+execução final do agregador" (HEAD 2f0fbe8c) contra a spec
+`docs/testes-por-especialidade.md` e o `AGENTS.md`.
+
+#### Validação de Testes — Testes
+
+| Item | Esperado | Evidência | Status |
+|------|----------|-----------|--------|
+| agregador (4ª execução) | exit 0, `status: pass`, zero findings, comando e saídas | Comando + stdout/stderr em `/tmp/opencode/agregador-final4.*`; JSON integral `{"status":"pass","findings":[]}` colado; referência pytest com os flags da suíte backend (log próprio) | OK |
+| Evolução 5 → 3 → 1 → 0 | cada execução com causa e resolução | 1ª (79722c6b, 5): pwsh/gitleaks ausentes (bootstrap-path, 38cd2713) + daemon gradle (jspawnhelper, e7e1a504) + pytest 7 de baseline; 2ª (c3b34640, 3): fixtures A13/SEC-22 (501c9174, ed8ba5a6, decisão humana); 3ª (8a917def, 1): baseline 6 (resolvido em 6d241548/a6c27852 + reparos, revisado na 3ª rodada); 4ª (2f0fbe8c, 0) | OK |
+| Veredito consolidado | status, findings e cobertura | `pass`, zero findings, cobertura 86,46% ≥ 70%; CA-1..CA-8 todos ATENDIDOS com evidência específica por critério | OK |
+| Concordion seguranca | A13-01/A13-02 e SEC-22 incluídas | Adr0013Fixture 3/0 (A13-01, A13-02, veredito `pass`); SegurancaFixture 15/0 (SEC-22 e agregados); reports de 2026-11-15 00:49/00:50; idêntico à 3ª execução | OK |
+| Cobertura da spec | toda ferramenta executada ou justificada | backend (pytest 1152/0/1 skip declarado, ruff, shellcheck, PSScriptAnalyzer, cobertura, Concordion exit 0) e segurança (gitleaks, pip-audit, bandit, Concordion) completas; suíte meta fora com justificativa (scripts sem mudança; diff vazio re-verificado em 2f0fbe8c) | OK |
+| Especialidade das fixtures | Adr0013Fixture em `seguranca` | `build.gradle` validado nas rodadas anteriores (lista `seguranca` com Adr0013Fixture; `backend` sem ela); reports da execução confirmam a composição | OK |
+| Regra das execuções | execução extra com decisão humana prévia | Autorização do humano (vitor medina) registrada no contexto da subseção | OK |
+
+##### Falhas
+
+- Nenhuma.
+
+##### Lacunas
+
+- Nenhuma. A melhoria apontada na validação da 3ª execução foi atendida
+  (JSON integral da execução colado na subseção). Nota menor, sem ação:
+  a frase "reports Backend + Adr0001..0012 regenerados" descreve os
+  arquivos regenerados na execução, não a composição da lista `backend`,
+  que segue validada pelo `build.gradle`.
+
+##### Veredicto
+
+[x] Todos OK — EVIDÊNCIA APROVADA. Agregador `pass` com zero findings e
+CA-1..CA-8 atendidos; a fase TESTES está completa para os fins deste
+ciclo.
+
+### Revisão de encerramento (curador-produto, 2026-11-15)
+
+Revisão pré-autorização do Fluxo de Finalização, antes da decisão humana
+(vitor medina). Especificações, links e artefatos obrigatórios do ciclo;
+sem execução de suíte, sem edição de artefato, sem commit.
+
+#### Checklist
+
+- [x] Índice da Especificação do Produto (`docs/README.md`): ADR-0013
+      presente em `docs/adr/` (elemento ADR; o índice lista elementos,
+      não ADRs individuais, e segue íntegro); ADR-0008 com Status
+      "Superseded por ADR-0013" e nota de supersession com link válido;
+      nenhum artefato do ciclo fora do índice (ADR nova, SEC-22,
+      diagramas e README mapeiam em elementos existentes).
+- [x] Links e integridade: `AGENTS.md` → `docs/README.md` e
+      `docs/testes-por-especialidade.md` válidos; os 12 destinos do
+      índice (incluindo `changes/` com a entrada 2026-10-26 e os
+      diagramas C4) resolvem; ADR-0008 ↔ ADR-0013 com links cruzados
+      válidos; SEC-22 → ADR-0013 (link da correção REVC-3) resolve;
+      diagramas C4 L1/L2/L3 existentes e referenciados no índice (L1 com
+      ADRs 0001–0013, nota de supersession e a frase corrigida do
+      REVC-4); nenhum link quebrado.
+- [x] ADR-0013 autocontida: nenhum identificador interno do plano (busca
+      por tokens do plano sem ocorrência real; humanos identificados por
+      nome, conforme instrução registrada no ciclo).
+- [x] SEC-22 completa: mínimo do SEC-R10 pós-REVC-3; SegurancaFixture
+      15/0 na 4ª execução final.
+- [x] README: dependências com "Bibliotecas do Chromium" (tabela +
+      bloco user-space); rollback e desenho rootless documentados e
+      coerentes com a ADR-0013 e o código (roteiros M4/M5/M8 aprovados
+      na fase TESTES).
+- [x] Registro de Alterações: previsto na Especificação do Produto
+      (elemento "Markdown curto por ciclo + índice", responsável
+      curador-produto, destino `docs/changes/`). Formato adotado pelo
+      repo: um arquivo por ciclo (Resumo; Participantes com papéis;
+      Especificações e artefatos tocados; Evidência final) + entrada no
+      índice `docs/changes/README.md`, ordem cronológica decrescente.
+- [x] Plano consistente para virar registro: fases, evidências,
+      registros e histórico completos até a validação da 4ª execução.
+- [ ] Pendência residual: `backlog/escoposEmAberto.md` (commitado,
+      1259a18d) referencia o caminho deste plano (linha 10); quando a
+      finalização autorizada excluir o plano, a referência apontará para
+      arquivo inexistente. Ação de 1 linha: apontar a referência para o
+      registro do ciclo em `docs/changes/` (ou removê-la) — rotear pelo
+      devflow antes da exclusão.
+
+#### O que a finalização incluirá (após autorização humana, por
+solicitação de quem acionou)
+
+1. Transformar o plano em registro curto em `docs/changes/`, no formato
+   do repo: Resumo do ciclo; Participantes (vitor medina como humano,
+   com decisões — gate do pin, hardening P-SEC1, Opção 1 dos 12 testes,
+   decisão de resolver o baseline, liberação das re-execuções e
+   autorização da finalização — e papéis devflow, eng-software, qa, sec,
+   rev, curador-produto); Especificações e artefatos tocados (ADR-0013;
+   ADR-0008 superseded; `docs/specs/Seguranca.md` SEC-22; diagramas C4
+   L1/L2/L3; README; fixtures Adr0013/Seguranca; `build.gradle`;
+   `backlog/escoposEmAberto.md`); Evidência final (4ª execução: `pass`,
+   zero findings, cobertura 86,46%, CA-1..CA-8 atendidos).
+2. Entrada nova no topo do índice `docs/changes/README.md` com resumo de
+   1-2 linhas.
+3. Verificação do registro e do índice.
+4. Só então excluir o plano e os artefatos auxiliares (autorização
+   humana registrada; pendência do backlog resolvida ou roteada antes).
+
+#### Veredito
+
+OK — com 1 lacuna menor (referência do `backlog/escoposEmAberto.md` ao
+plano que a finalização excluirá) para o devflow rotear; nenhum bloqueio
+à autorização de finalização.
+
+### Finalização — passo 1 concluído (curador-produto, 2026-11-15)
+
+Autorização humana recebida (vitor medina). Sequência acordada: (1) este
+passo — registro e índice criados e verificados; (2) commit do estado
+final pelo eng-software (registro, índice, backlog ajustado, plano
+final); (3) exclusão do plano e auxiliares pelo curador-produto;
+(4) commit da exclusão pelo eng-software.
+
+- [x] Registro do ciclo criado:
+      `docs/changes/2026-11-15-ai-memory-rootless-sidecar.md`, no formato
+      do repo (Resumo; Participantes com vitor medina como humano e os
+      papéis com modelos; Especificações e artefatos tocados com commits
+      de referência; Evidência final da 4ª execução). Autocontido: sem
+      AD-x, sem números de task, sem códigos de achado.
+- [x] Índice atualizado: `docs/changes/README.md` com a entrada nova no
+      topo (ordem cronológica decrescente), link e resumo de 4 linhas.
+- [x] Verificação de ambos: formato alinhado à entrada existente
+      (2026-10-26); link do índice resolve para o arquivo criado;
+      registro sem links externos quebráveis (caminhos em código inline);
+      título, data e resumo coerentes entre índice e registro; largura
+      de linhas ≤ 120.
+- Nota: data de encerramento usada 2026-11-15 (última data da linha do
+  tempo do plano); o briefing da finalização citava 2026-11-07,
+  inconsistente com a sequência (autorização posterior à revisão de
+  encerramento de 2026-11-15) — devflow ajusta no commit se necessário.
+- Pendências dos passos seguintes: commit (eng-software), ajuste da
+  referência do `backlog/escoposEmAberto.md` ao plano (lacuna da revisão
+  de encerramento), exclusão do plano e auxiliares (curador-produto,
+  após verificação), commit da exclusão (eng-software).
+
+### Finalização — passo 2 concluído (eng-software, 2026-11-15)
+
+Worktree verificado antes de commitar (exatamente o esperado: plano
+modificado, registro novo em docs/changes/, índice atualizado e backlog
+ajustado; nenhum arquivo inesperado). Diffs revisados (sem segredos;
+linhas ≤ 120). Commits criados, separando artefatos permanentes do
+plano:
+
+- docs(changes) 327606a2: registro do ciclo
+  (docs/changes/2026-11-15-ai-memory-rootless-sidecar.md) + entrada no
+  topo do índice docs/changes/README.md.
+- docs(backlog) ff27cc30: referência do backlog/escoposEmAberto.md
+  passa a apontar para docs/changes/ (o plano será excluído no passo 3).
+- docs(plan): estado final deste plano (último ponto de salvamento
+  antes da exclusão do passo 3), com o registro deste passo 2 incluído.
+
+Nada excluído nesta etapa; o passo 3 (exclusão do plano e auxiliares)
+é do curador-produto, seguido do commit de exclusão.
+
 ## Registros de trabalho
 
 | Data | Fase | Executor | Modelo | Ação |
@@ -3088,6 +3342,10 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
 | 2026-11-14 | REVISÃO DA CONSTRUÇÃO | rev | zai-coding-plan/glm-5.3 | 3ª rodada: REVC-8..12 (1 média); 1152/0 |
 | 2026-11-14 | REVISÃO DA CONSTRUÇÃO | curador-produto | zai-coding-plan/glm-5.3 | REVC-12 corrigido (roteiro ADR-0002) |
 | 2026-11-14 | REVISÃO DA CONSTRUÇÃO | eng-software | zai-coding-plan/glm-5.3-flash | REVC-12 validado e commitado; rodada 3 fechada |
+| 2026-11-15 | TESTES | qa | zai-coding-plan/glm-5.3-flash | 4ª execução final: agregador PASS; CA-1..CA-8 atendidos |
+| 2026-11-15 | TESTES | curador-produto | zai-coding-plan/glm-5.3 | Evidência 4ª execução: APROVADA; fase TESTES concluída |
+| 2026-11-15 | FINALIZAÇÃO | curador-produto | zai-coding-plan/glm-5.3 | Revisão de encerramento: OK (1 lacuna menor no backlog) |
+| 2026-11-15 | FINALIZAÇÃO | curador-produto | zai-coding-plan/glm-5.3 | Passo 1: registro do ciclo + índice criados e verificados |
 
 ## Histórico
 
@@ -3410,6 +3668,21 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
     como exceção; ANALISAR PARA RESOLVER as 6 falhas de ambiente. Status
     voltou a CONSTRUÇÃO; após o fix, valerá Revisão da Construção
     (série não reinicia) e nova execução final pelo qa.
+- 2026-11-07: baseline resolvido pelo eng-software em 3 famílias de
+    causa (chromium-deps user-space + injeção pelo repo com TDD;
+    docling modelos offline + stderr artefato no CLI com TDD; browser do
+    venv crawl4ai). Suíte 1152 passed, 0 failed, 1 skip declarado.
+    3ª rodada da Revisão da Construção (rev ses_e2300bea7ffeS1ozq5es8B1rAR):
+    aprovada com ressalvas, REVC-8..12 corrigidos (README, docstring,
+    contagens, RED, roteiro ADR-0002) e commitados; decisão humana:
+    seguir direto sem rodada extra. 4ª execução final (qa): PASS,
+    exit 0, zero findings, cobertura 86,46%, CA-1..CA-8 atendidos.
+    Curador validou a evidência: APROVADA. Status: FINALIZAÇÃO.
+- 2026-11-07: revisão de encerramento do curador: OK, especificações
+    íntegras e links resolvidos; lacuna menor (backlog referenciava o
+    caminho do plano, que a finalização exclui) ajustada pelo devflow
+    (referência agora aponta para docs/changes/). Commit do ajuste e
+    dos artefatos da finalização: eng-software, após autorização.
 - 2026-11-14: terceira execução final da fase TESTES (qa, glm-5.3-flash,
     HEAD 8a917def), com as correções das fixtures aprovadas pelo humano.
     Agregador: exit 1 com exatamente 1 finding bloqueante, cujo conteúdo
@@ -3513,3 +3786,58 @@ fechamento do ciclo (exceção documentada do baseline vs ambiente verde)
    comando do roteiro executado localmente mostrou 15 ocorrências, todas
    das classes legítimas. Com isso a 3ª rodada da Revisão da Construção
    fecha com REVC-8..12 resolvidos e commitados. Agregador volta ao qa.
+- 2026-11-15: 4ª execução final da fase TESTES (qa, glm-5.3-flash, HEAD
+   2f0fbe8c; autorização do humano vitor medina para seguir direto após a
+   3ª rodada de revisão). Agregador `testes-produto`: PASS pela primeira
+   vez no ciclo, exit 0, zero findings (evolução 5 → 3 → 1 → 0). Suíte
+   pytest 1152 passed, 0 failed (baseline de ambiente zerado pelo
+   eng-software), 1 skipped de plataforma declarado; cobertura 86.46% ≥
+   70%. Concordion backend exit 0 e seguranca verde (Adr0006 2/0,
+   Adr0008 4/0, Adr0013 3/0, Seguranca 15/0); PSScriptAnalyzer, gitleaks,
+    pip-audit e bandit sem finding; scripts de suíte sem mudança no ciclo
+    (diff vazio re-verificado). Todos os CA-1..CA-8 ATENDIDOS; conjunto
+    acumulado do ciclo aprovado nesta execução; evidência pronta para
+    validação do curador-produto (passo 6.3 do Framework).
+- 2026-11-15: validação da evidência da 4ª execução final pelo
+    curador-produto (passo 6.3): EVIDÊNCIA APROVADA. Quatro execuções
+    rastreáveis (5 → 3 → 1 → 0, cada uma com causa e resolução
+    registradas: bootstrap-path, jspawnhelper, fixtures A13/SEC-22 por
+    decisão humana, resolução do baseline pytest revisada na 3ª rodada);
+    veredito consolidado cobre status (`pass`), findings (zero) e
+    cobertura (86,46% ≥ 70%); CA-1..CA-8 todos atendidos e coerentes;
+    Concordion seguranca com A13-01/A13-02 e SEC-22 verdes (Adr0013 3/0,
+    Seguranca 15/0); especialidade das fixtures consistente com o
+    `build.gradle` e a spec; suíte meta justificadamente fora; melhoria
+    da validação anterior atendida (JSON integral colado). Nenhuma
+    falha, nenhuma lacuna. Fase TESTES concluída para os fins do ciclo;
+    nada commitado pelo curador.
+- 2026-11-15: revisão de encerramento do curador-produto (pré-autorização
+    do Fluxo de Finalização): OK com 1 lacuna menor. Índice da
+    Especificação íntegro (ADR-0013 em `docs/adr/`; ADR-0008 superseded
+    com nota e link; nenhum elemento fora); links verificados entre
+    AGENTS.md, docs/README.md, testes-por-especialidade, ADR-0008↔0013,
+    SEC-22→ADR-0013 e diagramas C4 (nenhum quebrado); ADR-0013
+    autocontida; SEC-22 no mínimo SEC-R10; README com chromium-deps e
+    rollback coerentes (M4/M5/M8); Registro de Alterações previsto na
+    Especificação e formato do repo confirmado (arquivo por ciclo +
+    índice decrescente); plano consistente para virar registro. Lacuna:
+    `backlog/escoposEmAberto.md` referencia o caminho do plano que a
+    finalização excluirá — ajuste de 1 linha, rotear pelo devflow. A
+    finalização (por solicitação, após autorização humana) incluirá:
+    registro curto do ciclo em docs/changes/ (resumo, participantes com
+    vitor medina como humano, artefatos tocados, evidência final),
+    entrada no topo do índice, verificação de ambos e só então exclusão
+    do plano e auxiliares. Nada commitado pelo curador.
+- 2026-11-15: finalização autorizada pelo humano (vitor medina); passo 1
+    executado pelo curador-produto: registro do ciclo criado em
+    `docs/changes/2026-11-15-ai-memory-rootless-sidecar.md` (formato do
+    repo: Resumo, Participantes com papéis e modelos, Especificações e
+    artefatos tocados com commits de referência, Evidência final da 4ª
+    execução; autocontido, sem vocabulário interno do plano) e índice
+    `docs/changes/README.md` atualizado com a entrada no topo. Ambos
+    verificados: formato alinhado à entrada existente, link do índice
+    resolvendo, título/data/resumo coerentes. Próximos passos acordados:
+    commit do estado final (eng-software), ajuste da referência do
+    backlog ao plano, exclusão do plano e auxiliares (curador-produto,
+    após verificação) e commit da exclusão. Nada commitado pelo curador
+    neste passo.
