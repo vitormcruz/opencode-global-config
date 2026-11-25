@@ -7,7 +7,7 @@ Propostas registradas com decisão humana de abertura de escopo pendente.
 - **Status**: proposta (aguardando decisão de abrir escopo próprio).
 - **Registrado por**: decisão humana de vitor medina em 2026-11-07, ao encerrar a
   fase de testes do ciclo do ai-memory em Docker rootless com proxy sidecar
-  (plan/2026-11-04-ai-memory-rootless-sidecar.md).
+  (registro do ciclo em docs/changes/).
 - **Problema**: roteiros manuais de teste rodam contra o serviço real da
   máquina. O roteiro de desmonte e recriação do provisionamento precisa derrubar
   o serviço por alguns minutos, mas nada no plano de testes sinalizava isso
