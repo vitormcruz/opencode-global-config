@@ -405,7 +405,7 @@ def test_simple_agentic_workflow_documents_the_same_contract(
     repo_root: Path,
 ) -> None:
     workflow = collapsed(
-        (repo_root / "docs" / "workflow-agentico-simples.md").read_text(
+        (repo_root / "docs" / "specs" / "workflow-agentico-simples.md").read_text(
             encoding="utf-8"
         )
     )

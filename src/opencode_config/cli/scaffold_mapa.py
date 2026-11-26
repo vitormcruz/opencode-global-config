@@ -18,13 +18,19 @@ DOC_TEMPLATE = dedent(
     | Critérios de Aceite + Requisitos | `docs/specs/` |
     | Modelo de Dados | `docs/modelo.dbml` |
     | Threat Model | `docs/threat-model.md` |
-    | Testes por Especialidade | `docs/testes-por-especialidade.md` |
+    | Testes de Validação de Produto | `docs/specs/testes/testes-validacao-produto.md` |
     | Plano de Testes | não armazenado |
     | Identidade Visual | `plan/ui/` |
     | ADR (Arquitetura) | `docs/adr/` |
     | Registro de Alterações | `docs/changes/` |
 
-    ## Definição de Escopo
+    ## Especificação do Produto
+
+    Esta seção especifica como o escopo deve ser definido/elicitado, o que é usado como documentação de
+    especificação, quais testes os agentes devem realizar, seus formatos e onde essa documentação repousa
+    no repositório.
+
+    ### Definição de Escopo
 
     O analista deve elicitar:
     - Requisitos funcionais e não funcionais
@@ -34,7 +40,7 @@ DOC_TEMPLATE = dedent(
     - Nenhum requisito pode ficar sem critério
     Skill recomendada: (opcional — humano define)
 
-    ## Elementos de Especificação
+    ### Elementos de Especificação
 
     | Elemento | Formato/Ferramenta | Agente Responsável | Destino |
     |----------|-------------------|-------------------|---------|
@@ -45,6 +51,7 @@ DOC_TEMPLATE = dedent(
     | Plano de Testes | Markdown | qa | nenhum |
     | Identidade Visual | Protótipo HTML/SVG | front | plan/ui/ |
     | ADR (Arquitetura) | Markdown | eng-software | docs/adr/ |
+    | Testes de Validação de Produto | Markdown | curador-produto | docs/specs/testes/testes-validacao-produto.md |
     | Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
 
     ### Regras de Documentação
@@ -112,6 +119,22 @@ DOC_TEMPLATE = dedent(
     ADR. ADRs existentes não são alterados — gerar
     novo ADR que referencia o anterior.
 
+    #### Testes de Validação de Produto
+
+    Os testes de validação de produto validam o produto inteiro: são a
+    verificação de qualidade completa executada na finalização do ciclo
+    de desenvolvimento e em processos de CI/CD, sobre o conjunto
+    acumulado de alterações — não ferramenta de trabalho individual por
+    agente. É a especificação própria das suítes de validação do
+    produto: define
+    as suítes, os critérios de execução, as ferramentas, os limites e o
+    formato de saída do agregador `testes-produto`. É uma especificação
+    documental, não executável: não usa Concordion e não pertence às
+    suítes `testes-produto`. Este README e o `AGENTS.md` apenas
+    referenciam o arquivo e não reproduzem seus critérios, ferramentas
+    ou scripts. O `curador-produto` mantém esta especificação; a
+    evolução das suítes acontece por entrevista aprovada pelo humano.
+
     #### Registro de Alterações
 
     Se estiver previsto na Especificação do Produto, manter
@@ -125,15 +148,15 @@ DOC_TEMPLATE = dedent(
     operacional do ciclo. Depois de escrito, o registro não
     é editado.
 
-    ## Estratégias de Indexação de Código
+    ### Estratégias de Indexação de Código
 
     - (preencher com ferramentas selecionadas)
 
-    ## Testes por Especialidade
+    ## Testes de Validação de Produto
 
     A especificação das suítes fica no arquivo independente
-    `testes-por-especialidade.md`, no mesmo diretório deste arquivo.
-    Consulte [Testes por Especialidade](testes-por-especialidade.md)
+    `docs/specs/testes/testes-validacao-produto.md`.
+    Consulte [Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)
     para definir testes da aplicação, testes dos scripts de teste,
     interface JSON, critérios, orçamento e proibições.
     """
@@ -151,19 +174,19 @@ DIRETRIZES_REGRAS_TEMPLATE = dedent(
 
 TESTES_PRODUTO_TEMPLATE = dedent(
     """
-    ### Testes por Especialidade
+    ### Testes de Validação de Produto
 
     A especificação das suítes fica no arquivo independente
-    `docs/testes-por-especialidade.md`. Esta subseção apenas referencia
-    o arquivo e não reproduz sua tabela, seus critérios ou seus scripts.
+    `docs/specs/testes/testes-validacao-produto.md`. Esta subseção apenas referencia
+    o arquivo e não reproduz suas suítes, seus critérios ou seus scripts.
 
-    Spec: [docs/testes-por-especialidade.md](docs/testes-por-especialidade.md)
+    Spec: [docs/specs/testes/testes-validacao-produto.md](docs/specs/testes/testes-validacao-produto.md)
     """
 )
 
 TESTES_ESPECIALIDADE_TEMPLATE = dedent(
     """
-    # Testes por Especialidade
+    # Testes de Validação de Produto
 
     Este documento define as suítes de validação do produto, o contrato
     de saída, os critérios, os limites, as ferramentas e o agregador.
@@ -199,7 +222,15 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
     2. **Testes dos scripts de teste:** validam os scripts das suítes e
        o agregador quando esses scripts mudam.
 
-    ## backend
+    ## Especialidades
+
+    As especialidades abaixo são a configuração padrão do scaffold. O
+    humano pode renomear, adicionar ou remover especialidades por
+    projeto; cada especialidade define seu script de suíte, suas
+    ferramentas e seus critérios. O agregador chama as suítes aqui
+    definidas.
+
+    ### backend
 
     **Arquivo:** `testes-produto/backend`
 
@@ -209,7 +240,7 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
 
     **Orçamento:** definido na entrevista.
 
-    ## dados
+    ### dados
 
     **Arquivo:** `testes-produto/dados`
 
@@ -219,7 +250,7 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
 
     **Orçamento:** definido na entrevista.
 
-    ## segurança
+    ### segurança
 
     **Arquivo:** `testes-produto/seguranca`
 
@@ -229,7 +260,7 @@ TESTES_ESPECIALIDADE_TEMPLATE = dedent(
 
     **Orçamento:** definido na entrevista.
 
-    ## frontend
+    ### frontend
 
     **Arquivo:** `testes-produto/frontend`
 
@@ -267,27 +298,29 @@ def _append_scaffold(
 
 
 def scaffold_doc(destination: Path) -> str:
-    """Cria README e a especificação de testes no mesmo diretório."""
+    """Cria README e a especificação de testes em docs/specs/testes/."""
 
     doc_result = _append_scaffold(
         destination,
-        marker="## Definição de Escopo",
+        marker="### Definição de Escopo",
         template=DOC_TEMPLATE,
         created_message="Scaffold do /doc/README.md criado em: {destination}",
         existing_message=(
             "Scaffold do /doc/README.md já existe em {destination}. Nada a fazer."
         ),
     )
-    tests_destination = destination.with_name("testes-por-especialidade.md")
+    tests_destination = (
+        destination.parent / "specs" / "testes" / "testes-validacao-produto.md"
+    )
     tests_result = _append_scaffold(
         tests_destination,
-        marker="# Testes por Especialidade",
+        marker="# Testes de Validação de Produto",
         template=TESTES_ESPECIALIDADE_TEMPLATE,
         created_message=(
-            "Scaffold de Testes por Especialidade criado em: {destination}"
+            "Scaffold de Testes de Validação de Produto criado em: {destination}"
         ),
         existing_message=(
-            "Scaffold de Testes por Especialidade já existe em "
+            "Scaffold de Testes de Validação de Produto já existe em "
             "{destination}. Nada a fazer."
         ),
     )
@@ -311,7 +344,7 @@ def scaffold_testes_produto(destination: Path) -> str:
     )
     return _append_scaffold(
         destination,
-        marker="### Testes por Especialidade",
+        marker="### Testes de Validação de Produto",
         template=TESTES_PRODUTO_TEMPLATE,
         created_message="Scaffold de testes-produto criado em: {destination}",
         existing_message=(

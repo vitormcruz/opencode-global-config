@@ -72,17 +72,36 @@ def extract_regras_inviolaveis(path: Path) -> str:
 def test_contrato_operacional_is_identical_between_specialists(
     repo_root: Path,
 ) -> None:
-    """Contrato Operacional é idêntico entre especialistas (front, qa, sec)."""
+    """Cláusulas de boilerplate do Contrato Operacional por papel.
+
+    Executores (front, dba, sec, eng-software, rev) compartilham o
+    boilerplate comum e a cláusula enxuta de Testes de Validação de
+    Produto; cláusulas exclusivas do papel são permitidas. O `qa` e o
+    `curador-produto` mantêm a cláusula de navegação ao spec vigente,
+    pois executam e mantêm as suítes.
+    """
 
     agents_dir = repo_root / "harness-conf" / "agents"
-    baseline = extract_contrato(agents_dir / "front.md")
+    boilerplate_executores = (
+        "- Persista o resultado no arquivo indicado, quando houver, e",
+        "- Responda a quem o acionou.",
+        "- Devolva pergunta, falha e decisão a quem o acionou.",
+    )
+    clausula_enxuta = (
+        "não são sua ferramenta de trabalho individual",
+        "testes pontuais locais",
+    )
+    for agent in ("dba", "front", "sec", "eng-software", "rev"):
+        contrato = extract_contrato(agents_dir / f"{agent}.md")
+        for bullet in boilerplate_executores:
+            assert bullet in contrato, f"{agent}.md: falta {bullet!r}"
+        for trecho in clausula_enxuta:
+            assert trecho in contrato, f"{agent}.md: falta cláusula enxuta"
 
-    for agent in ("qa", "sec"):
-        current = extract_contrato(agents_dir / f"{agent}.md")
-        assert current == baseline, (
-            f"{agent}.md: Contrato Operacional divergiu do baseline "
-            "(front.md)"
-        )
+    # qa executa as suítes: precisa da cláusula de navegação ao spec.
+    qa_content = (agents_dir / "qa.md").read_text(encoding="utf-8")
+    assert "Localize a subseção" in qa_content, "qa"
+    assert "sem presumir o nome ou a pasta do arquivo" in qa_content, "qa"
 
 
 @pytest.mark.unit

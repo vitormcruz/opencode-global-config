@@ -10,8 +10,8 @@ def _read_spec(repo_root: Path) -> str:
 @pytest.mark.unit
 def test_spec_table_declares_change_record_element(repo_root: Path) -> None:
     content = _read_spec(repo_root)
-    table = content.split("## Elementos de Especificação", 1)[1].split(
-        "### Regras de Documentação", 1
+    table = content.split("### Elementos de Especificação", 1)[1].split(
+        "#### Regras de Documentação", 1
     )[0]
 
     assert (
@@ -25,7 +25,7 @@ def test_documentation_rules_declare_change_record_section(
     repo_root: Path,
 ) -> None:
     content = _read_spec(repo_root)
-    section = content.split("##### Registro de Alterações", 1)[1]
+    section = content.split("###### Registro de Alterações", 1)[1]
 
     for phrase in (
         "registro histórico do ciclo",
@@ -43,7 +43,7 @@ def test_specification_index_points_to_change_records(repo_root: Path) -> None:
     content = _read_spec(repo_root)
     index = content.split("## Índice dos Documentos de Especificação", 1)[
         1
-    ].split("## Definição de Escopo", 1)[0]
+    ].split("### Definição de Escopo", 1)[0]
 
     assert "[Registro de Alterações](changes/README.md)" in index
     assert "`docs/changes/`" in index

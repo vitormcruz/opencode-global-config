@@ -39,10 +39,11 @@ Seu foco: modelagem conceitual de dados e migrações seguras.
   seu nome, procure instruções específicas e siga as instruções
   encontradas. Se constar
   `SEM INSTRUÇÕES A PEDIDO DO HUMANO`, siga sem instrução extra.
-- **Testes por Especialidade**: não procure ferramentas, critérios,
-  orçamento ou comandos no corpo do `AGENTS.md`. Localize a subseção
-  **Testes por Especialidade** e siga a referência para a especificação
-  vigente, sem presumir o nome ou a pasta do arquivo.
+- **Testes de Validação de Produto**: as suítes de validação do produto
+  não são sua ferramenta de trabalho individual; validam o produto
+  inteiro e executam na finalização do ciclo e em CI/CD. Durante a
+  construção, use testes pontuais locais relacionados às próprias
+  modificações.
 - **Não execute a suíte de dados**: lint e schema diff da especialidade
   dados rodam no agregador. Checklists e skills são diretrizes
   intelectuais, não suíte.
@@ -50,8 +51,8 @@ Seu foco: modelagem conceitual de dados e migrações seguras.
   impedimento no arquivo (se houver) e informe o
   solicitante.
 - **Documentação de spec**: ao concluir a unidade de trabalho,
-  consulte a Especificação do Produto e a especificação de Testes por
-  Especialidade referenciadas nas Diretrizes e Regras de Produto.
+  consulte a Especificação do Produto e a especificação de Testes de Validação de
+  Produto referenciadas nas Diretrizes e Regras de Produto.
   Verifique se há artefatos do seu domínio a criar ou atualizar,
   incluindo formato e destino, e registre no planejamento o que foi
   criado e onde vive.

@@ -1,14 +1,7 @@
 <!-- TEMPLATE: especificação própria das suítes de validação do
-     projeto-alvo. Fica na mesma pasta da Especificação do Produto e
-     é referenciada por ela e pelo AGENTS.md. -->
-# Testes por Especialidade
-
-| Especialidade | Script |
-|---------------|--------|
-| backend | `testes-produto/backend` |
-| dados | `testes-produto/dados` |
-| segurança | `testes-produto/seguranca` |
-| frontend | `testes-produto/frontend` |
+     projeto-alvo. Fica em docs/specs/testes/ e é referenciada pela
+     Especificação do Produto e pelo AGENTS.md. -->
+# Testes de Validação de Produto
 
 ## Contrato das Suítes
 
@@ -16,8 +9,17 @@ Scripts por especialidade e o agregador `testes-produto`.
 Interface JSON: `{ status, findings[] }`. Exit 0 = pass,
 exit 1 = fail. Sem argumentos.
 
-O agregador chama as quatro suítes e consolida o relatório.
-Falha se qualquer suíte falhar. 
+As suítes validam o produto inteiro, não alterações individuais de um
+agente. São executadas na execução final do ciclo de desenvolvimento,
+depois de todas as construções e revisões, sobre o conjunto acumulado de
+alterações, e em processos de CI/CD para verificar a qualidade completa
+do produto. Não são ferramenta de trabalho individual por agente.
+
+A pasta `testes-produto/` fica na raiz do repositório; os caminhos em
+`**Arquivo:**` são relativos à raiz.
+
+O agregador chama as suítes definidas nas Especialidades e consolida o
+relatório. Falha se qualquer suíte falhar. 
 
 Critérios, orçamento e ferramentas saem da definição das Diretrizes e
 Regras de Produto.
@@ -47,7 +49,14 @@ finding com instrução de instalação.
    Eles rodam somente quando esses scripts mudam, nunca no ciclo
    normal de desenvolvimento.
 
-## backend
+## Especialidades
+
+As especialidades abaixo são a configuração padrão do template. O humano
+pode renomear, adicionar ou remover especialidades por projeto; cada
+especialidade define seu script de suíte, suas ferramentas e seus
+critérios. O agregador chama as suítes aqui definidas.
+
+### backend
 
 **Arquivo:** `testes-produto/backend`
 
@@ -65,7 +74,7 @@ finding com instrução de instalação.
 
 **Orçamento:** tetos da entrevista; ver interface padronizada
 
-## dados
+### dados
 
 **Arquivo:** `testes-produto/dados`
 
@@ -83,7 +92,7 @@ finding com instrução de instalação.
 
 **Orçamento:** tetos da entrevista; ver interface padronizada
 
-## segurança
+### segurança
 
 **Arquivo:** `testes-produto/seguranca`
 
@@ -101,7 +110,7 @@ finding com instrução de instalação.
 
 **Orçamento:** tetos da entrevista; ver interface padronizada
 
-## frontend
+### frontend
 
 **Arquivo:** `testes-produto/frontend`
 
@@ -125,8 +134,6 @@ finding com instrução de instalação.
 
 **Arquivo:** `testes-produto`
 
-Chama as quatro suítes (`testes-produto/backend`,
-`testes-produto/dados`, `testes-produto/seguranca`,
-`testes-produto/frontend`) e consolida o relatório. `status` é
-`fail` se qualquer suíte falhar. Não reabre entrevista nem inventa
-check.
+Chama as suítes definidas nas Especialidades e consolida o relatório.
+`status` é `fail` se qualquer suíte falhar. Não reabre entrevista nem
+inventa check.

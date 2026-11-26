@@ -5,8 +5,26 @@ from pathlib import Path
 import pytest
 
 EXECUTORS = ("dba", "front", "rev", "eng-software", "qa", "sec")
-INSTRUCTION_AGENTS = (*EXECUTORS, "curador-produto")
-SPEC_AGENTS = INSTRUCTION_AGENTS
+INSTRUCTION_AGENTS = (*EXECUTORS, "curador-produto", "devflow")
+SPEC_AGENTS = (*EXECUTORS, "curador-produto")
+
+
+def _strip_devflow_instruction_block(content: str) -> str:
+    """Remove o bloco `#### devflow` das Instruções por Agente do template."""
+
+    lines = content.replace("\r", "").splitlines()
+    if "#### devflow" not in lines:
+        return content
+    start = lines.index("#### devflow")
+    end = next(
+        (
+            index
+            for index in range(start + 1, len(lines))
+            if lines[index].startswith("#### ")
+        ),
+        len(lines),
+    )
+    return "\n".join(lines[:start] + lines[end:])
 
 
 def _agent_text(repo_root: Path, name: str) -> str:
@@ -49,13 +67,16 @@ def test_agents_consult_own_instructions_when_used(
 
 
 @pytest.mark.unit
-def test_devflow_does_not_require_own_instruction_lookup(
+def test_devflow_consults_own_instructions_when_used(
     repo_root: Path,
 ) -> None:
     content = _flat(_agent_text(repo_root, "devflow"))
 
-    assert "## instruções por agente" not in content
-    assert "procure instruções específicas para o devflow" not in content
+    assert "instruções por agente" in content
+    assert "sempre que" in content and "for utilizado" in content
+    assert "antes de executar a tarefa" in content
+    assert "procure instruções específicas" in content
+    assert "sem instruções a pedido do humano" in content
 
 
 @pytest.mark.unit
@@ -77,23 +98,44 @@ def test_specialists_return_to_caller_without_naming_devflow(
         / "doc-readme-template.md",
     )
     for path in silent:
-        assert "devflow" not in path.read_text(encoding="utf-8").lower(), path.name
+        content = path.read_text(encoding="utf-8")
+        # A subseção `#### devflow` do template de diretrizes é a exceção
+        # documentada: descreve a rotina do próprio roteador. Fora dela,
+        # nenhum template nomeia o devflow.
+        if path.name == "diretrizes-regras-produto-agents-md-template.md":
+            content = _strip_devflow_instruction_block(content)
+        assert "devflow" not in content.lower(), path.name
 
 
 @pytest.mark.unit
 def test_executors_resolve_suite_spec_via_agents_link(
     repo_root: Path,
 ) -> None:
-    for name in SPEC_AGENTS:
+    # Executores: cláusula enxuta — as suítes não são ferramenta
+    # individual; testes pontuais locais durante a construção.
+    for name in ("dba", "front", "rev", "eng-software", "sec"):
         content = _agent_text(repo_root, name)
         lower = _flat(content)
-        assert "Testes por Especialidade" in content, name
+        assert "Testes de Validação de Produto" in content, name
+        assert "AGENTS.md" in content, name
+        assert "Diretrizes e Regras de Produto" in content, name
+        assert "subseção" in lower, name
+        assert "não são sua ferramenta de trabalho individual" in lower, name
+        assert "testes pontuais locais" in lower, name
+        assert "docs/README.md" not in content, name
+        assert "docs/testes-validacao-produto.md" not in content, name
+
+    # qa e curador-produto: cláusula de navegação ao spec vigente.
+    for name in ("qa", "curador-produto"):
+        content = _agent_text(repo_root, name)
+        lower = _flat(content)
+        assert "Testes de Validação de Produto" in content, name
         assert "AGENTS.md" in content, name
         assert "Diretrizes e Regras de Produto" in content, name
         assert "subseção" in lower, name
         assert "referenciado" in lower or "referência" in lower, name
         assert "docs/README.md" not in content, name
-        assert "docs/testes-por-especialidade.md" not in content, name
+        assert "docs/testes-validacao-produto.md" not in content, name
 
 
 @pytest.mark.unit

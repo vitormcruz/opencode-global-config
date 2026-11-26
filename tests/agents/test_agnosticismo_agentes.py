@@ -39,7 +39,7 @@ FORBIDDEN_BRANCHES = (
 )
 FORBIDDEN_PROMPT_PATHS = (
     "docs/readme.md",
-    "docs/testes-por-especialidade.md",
+    "docs/specs/testes/testes-validacao-produto.md",
     "docs/adr/",
     "plan/",
 )
@@ -72,6 +72,30 @@ LEGITIMATE_CONCEPT_EXCEPTIONS = {
 }
 
 
+def _strip_devflow_instruction_block(content: str) -> str:
+    """Remove o bloco `#### devflow` das Instruções por Agente.
+
+    A subseção `devflow` do template descreve a rotina do próprio
+    roteador (mapa de esforço por fase do Fluxo), editável pelo humano.
+    Ela é a exceção documentada ao agnosticismo: os demais agentes do
+    template continuam sem conhecer o roteamento.
+    """
+
+    lines = content.replace("\r", "").splitlines()
+    if "#### devflow" not in lines:
+        return content
+    start = lines.index("#### devflow")
+    end = next(
+        (
+            index
+            for index in range(start + 1, len(lines))
+            if lines[index].startswith("#### ")
+        ),
+        len(lines),
+    )
+    return "\n".join(lines[:start] + lines[end:])
+
+
 def _agent_path(repo_root: Path, name: str) -> Path:
     return repo_root / "harness-conf" / "agents" / f"{name}.md"
 
@@ -84,6 +108,8 @@ def _guard_text(path: Path, content: str) -> str:
     if path.name == "AGENTS.base.md":
         content = content.replace("git-workflow-and-versioning", "")
     content = content.replace("## Evidências de Testes — <fase>", "")
+    if path.name == "diretrizes-regras-produto-agents-md-template.md":
+        content = _strip_devflow_instruction_block(content)
 
     for pattern in LEGITIMATE_CONCEPT_EXCEPTIONS.get(path.name, ()):
         content = re.sub(pattern, "", content, flags=re.IGNORECASE)
@@ -116,7 +142,7 @@ def _agnosticism_paths(repo_root: Path) -> list[Path]:
     paths += sorted((agents_dir / "default-artifacts").glob("*"))
     paths += [
         repo_root / "harness-conf" / "AGENTS.base.md",
-        repo_root / "docs" / "testes-por-especialidade.md",
+        repo_root / "docs" / "specs" / "testes" / "testes-validacao-produto.md",
     ]
     return [path for path in paths if path.is_file()]
 

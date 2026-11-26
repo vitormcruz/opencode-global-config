@@ -122,7 +122,7 @@ def test_curador_produto_waits_for_caller_before_revalidation_or_deletion(
     assert "não inicia revalidação" in normalized
     assert "não exclui" in normalized
     assert "docs/readme.md" not in normalized
-    assert "docs/testes-por-especialidade.md" not in normalized
+    assert "docs/testes-validacao-produto.md" not in normalized
     assert "ao fim de um ciclo de desenvolvimento" not in normalized
     assert "### 6. revisão final de documentação" not in normalized
     assert "finalização autorizada" in normalized
@@ -137,7 +137,7 @@ def test_curador_produto_references_default_artifacts(
 ) -> None:
     assert "default-artifacts/doc-readme-template.md" in curador_content
     assert (
-        "default-artifacts/testes-por-especialidade-template.md"
+        "default-artifacts/testes-validacao-produto-template.md"
         in curador_content
     )
     assert (
@@ -158,10 +158,11 @@ def test_curador_produto_references_default_artifacts(
     tests_spec = (
         repo_root
         / "harness-conf/agents/default-artifacts/"
-        "testes-por-especialidade-template.md"
+        "testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
-    assert "[Testes por Especialidade](testes-por-especialidade.md)" in (
-        product_spec
+    assert (
+        "[Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)"
+        in product_spec
     )
     assert "testes-produto/target/" in tests_spec
     assert "harness/target/" not in tests_spec
@@ -213,7 +214,7 @@ def test_curador_produto_persists_and_returns_after_approval(
     assert "persista o resultado" in curador_normalized
     assert "retorne o resumo ao solicitante" in curador_normalized
     assert "documento de testes" in curador_normalized
-    assert "docs/testes-por-especialidade.md" not in curador_normalized
+    assert "docs/testes-validacao-produto.md" not in curador_normalized
     assert "docs/testes-produto.md" not in curador_content
 
 
@@ -402,7 +403,7 @@ def test_curador_produto_interviews_spec_then_instructions(
     assert "AGENTS.md" in curador_content
     assert "referência" in curador_content.lower()
     assert "docs/README.md" not in curador_content
-    assert "docs/testes-por-especialidade.md" not in curador_content
+    assert "docs/testes-validacao-produto.md" not in curador_content
     assert "pa11y" in curador_content
     assert "axe-core" in curador_content
     assert "o harness efetivo fica no" not in curador_content.lower()
@@ -453,10 +454,10 @@ def test_mensagens_curadoria_documents_separate_test_spec(
         repo_root / "harness-conf/agents/references/mensagens-curadoria.md"
     ).read_text(encoding="utf-8")
 
-    assert "Testes por Especialidade" in content
+    assert "Testes de Validação de Produto" in content
     assert "AGENTS.md" in content
     assert "referências para esses documentos" in content
-    assert "docs/testes-por-especialidade.md" not in content
+    assert "docs/testes-validacao-produto.md" not in content
     assert "índice das suítes" in " ".join(content.split())
     assert "docs/testes-produto.md" not in content
 
