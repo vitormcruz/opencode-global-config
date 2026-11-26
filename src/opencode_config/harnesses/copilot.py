@@ -1,7 +1,7 @@
 """Harness Copilot CLI: conversao de artefatos e copia sincronizada.
 
 O adapter envolve o synchronize (skills, agents convertidos, commands em
-skills, default-artifacts, AGENTS.md base) e nao varia por sistema
+skills, default-artifacts, references, AGENTS.md base) e nao varia por sistema
 operacional: a materializacao e sempre copia sincronizada (ADR-0004).
 """
 
@@ -820,6 +820,29 @@ def _sync_default_artifacts(
     output(f"OK    default-artifacts ({count} arquivo(s))")
 
 
+def _sync_agent_references(
+    repository: Path,
+    agents_dir: Path,
+    backup_dir: Path,
+    output: Callable[[str], None],
+) -> None:
+    output("")
+    output("--- Agent References ---")
+    source = repository / HARNESS_CONF_DIR / "agents" / "references"
+    if not source.is_dir():
+        output("AVISO agents/references nao encontrado")
+        return
+
+    destination = agents_dir / "references"
+    agents_dir.mkdir(parents=True, exist_ok=True)
+    backup_copy(destination, backup_dir)
+    if destination.exists() or destination.is_symlink():
+        remove_path(destination)
+    copy_path(source, destination)
+    count = sum(1 for path in destination.rglob("*") if path.is_file())
+    output(f"OK    references ({count} arquivo(s))")
+
+
 def _sync_agents_base(
     repository: Path,
     copilot_dir: Path,
@@ -964,6 +987,9 @@ def _print_plan(
         ".copilot/agents/default-artifacts/"
     )
     output(
+        "  - Copiar agents/references para .copilot/agents/references/"
+    )
+    output(
         "  - Copiar harness-conf/AGENTS.base.md para .copilot/AGENTS.md"
     )
 
@@ -1035,6 +1061,12 @@ def synchronize(
     _sync_agents(resolved_repository, agents_dir, backup_dir, skill_plan, say)
     _sync_commands(resolved_repository, skills_dir, backup_dir, say)
     _sync_default_artifacts(
+        resolved_repository,
+        agents_dir,
+        backup_dir,
+        say,
+    )
+    _sync_agent_references(
         resolved_repository,
         agents_dir,
         backup_dir,

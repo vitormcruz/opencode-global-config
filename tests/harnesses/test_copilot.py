@@ -652,6 +652,10 @@ def test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets(
         tmp_path / ".copilot" / "agents" / "default-artifacts" /
         "doc-readme-template.md"
     ).is_file()
+    assert (
+        tmp_path / ".copilot" / "agents" / "references" /
+        "mensagens-curadoria.md"
+    ).is_file()
     assert not (tmp_path / ".vscode-server").exists()
     assert not (tmp_path / ".copilot" / "agents" / "eng-software.md").exists()
     assert not (tmp_path / ".copilot" / "commands").exists()
