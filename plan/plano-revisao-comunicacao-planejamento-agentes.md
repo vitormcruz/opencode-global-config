@@ -1796,6 +1796,27 @@ fechamento.
   críticos devem ser veto binário; parte mensurável vira checagem
   determinística (script, 0 tokens); modelo pequeno aceitável só com
   rubrica ancorada e binária.
+
+  **Diagnóstico: raciocínio exibido como texto com GLM-5.4
+  (2026-11-28)**. O humano viu respostas "misturadas com o thinking".
+  Leitura do banco local do OpenCode (sessão
+  `ses_f1cc916adffeiBIjrt5n3jS4CK`, somente leitura): com
+  `zai-coding-plan/glm-5.4`, variante `max`, OpenCode 1.18.32 e contexto
+  entre 170 mil e 197 mil tokens, nenhuma mensagem gravou parte de
+  raciocínio; o raciocínio entrou como parte de texto (até 8.826
+  caracteres antes da primeira ferramenta). Após a compactação nativa
+  (13h45, contexto para 59 mil), as mensagens seguintes gravaram
+  raciocínio na parte própria e sem texto antecipado. Com `glm-5.3`, 23
+  de 593 mensagens tiveram texto antes de ferramenta, 22 delas com parte
+  de raciocínio presente (texto deliberado, não raciocínio despejado).
+  A compressão por intervalo do plugin dcp (13h35) não reduziu o
+  contexto (175 mil para 186 mil). Pesquisa: issue #6708 do OpenCode
+  (GLM degrada acima de 120-130 mil de contexto), issue #54599
+  (raciocínio dentro do texto), doc da Z.ai (GLM-5.4 pensa em `max` por
+  padrão, tende a "marathon thinking"). Sem relato específico do
+  GLM-5.4 (lançado em 2026-11-23). Limiar exato e causa raiz (provedor
+  ou parser) não provados. Pendente de decisão do humano: ajustar o
+  limite de compactação e investigar a compressão por intervalo.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a

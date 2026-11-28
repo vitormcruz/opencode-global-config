@@ -1,15 +1,18 @@
 # Prompt de retomada — revisão de comunicação e experimento do revisor
 
-Data do salvamento: 2026-10-25. Motivo: trocar de sessão (contexto
-longo degradou o formato das respostas) ou formatar a máquina.
-Cole este prompt na primeira sessão do repo `opencode-global-config`.
+Data do salvamento: 2026-11-28. Motivo: trocar de sessão ou formatar a
+máquina. Cole este prompt na primeira sessão do repo
+`opencode-global-config`.
 
-## Regra de formato para o agente desta linha
+## Formato das respostas e diagnóstico do raciocínio em texto
 
-Não escreva análise, raciocínio ou plano de ação como texto antes de
-chamar ferramentas. Pense internamente, chame as ferramentas e fale com
-o humano só na resposta final, curta e por partes. O humano reclama
-quando recebe raciocínio misturado com a resposta ou texto demais.
+- Fale com o humano só na resposta final, curta e por partes; não
+  despeje análise antes de chamar ferramentas.
+- Diagnóstico de 2026-11-28: com GLM-5.4 e contexto acima de ~170 mil
+  tokens, o raciocínio do modelo chega como texto visível (evidência e
+  fontes no plano). Compactar com o comando nativo quando o contexto
+  passar de 100 mil resolve; a compressão por intervalo do plugin não
+  derrubou o contexto.
 
 ## Contexto
 
