@@ -1895,71 +1895,91 @@ fechamento.
 O gatilho de pré-envio (mensagem decisória longa, várias decisões ou
 frentes, comentário de arquivo interno) permanece.
 
-**Retificação m0063: convocação via harness, sem API própria.** O
-humano não tem API separada do Jev; os modelos de decisão estão
-disponíveis pelo harness e variam por instalação e conta ("posso não
-ter o Jev, mas ter a disponibilidade de um outro modelo estilo ele").
-Sem script, HTTP, endpoint ou chaves. O fluxo novo: o agente consulta
-os modelos disponíveis no harness corrente; procura um modelo de
-decisão (preferindo Jev; senão outro da família: laya, pplx-decider,
-clef, d1, d1-ultra, DReX, mercury-decide, span, kev); convoca-o com o
-prompt montado (rascunho + as 8 perguntas, pedindo probabilidade por
-pergunta) e aplica os cortes; sem modelo de decisão disponível,
-convoca o revisor atual como hoje; harness sem subagente segue sem
-revisão. O subagente `revisor-comunicacao` permanece no repo como
-caminho B e não é removido.
+**Retificação final (m0074-m0076): script agnóstico com config na
+máquina.** O humano confirmou: o Jev não é modelo de chat, por isso
+não aparece na lista de modelos do OpenCode; ele é consumido por HTTP
+num endpoint de decisões. A skill oficial da TypeSafe
+(`npx skills add typesafe-ai/skills --skill typesafe-ai`, lida pelo
+OpenCode via `.agents/skills/`) ensina o agente a escrever código que
+usa a API; ela não faz revisão. O revisor será script próprio deste
+repo. Disponibilidade: no provedor opencode (Console, ex-Zen):
+`jev-1.14` (US$ 0,042/MTok de entrada), `jev-1.13` (idem),
+`jev-1.13-free` (GRÁTIS, por tempo limitado), `gemini-decision-1` e
+`gpt-6-luna-decision`, todos em
+`https://opencode.ai/inference/systemone/v1/systemone` com a chave do
+Console do OpenCode (Zen, nunca no Go). Caminho alternativo: API
+direta da TypeSafe (`https://api.typesafe.ai/v1/systemone`, chave
+`TYPESAFE_API_KEY` do console.typesafe.ai). Assim o desenho fica
+agnóstico: o script aceita qualquer uma das credenciais presentes na
+máquina.
 
-**Sondagem de 2026-11-28 (antes do replanejamento):** nesta máquina,
-`opencode models` lista 118 modelos de chat e NENHUM de decisão; task
-com model `opencode-go/jev-1.14` falhou com "Unexpected server error"
-(ref err_fd44292a); `opencode run -m opencode-go/jev-1.14` e
-`opencode/jev-1.13` retornam "Model not found". O Jev que consta no
-catálogo público providers.dev não está acessível nesta conta. O
-desenho dinâmico existe justamente para isso; a validação do caminho
-rápido precisa de um ambiente onde um modelo de decisão esteja
-disponível (pergunta aberta abaixo).
+**Fumaça validada (2026-11-28, nesta máquina):** chamada ao endpoint
+do OpenCode com a chave local do OpenCode (env `OPENCODE_API_KEY` ou
+`~/.local/share/opencode/auth.json`), model `jev-1.13-free`, estado em
+português e pergunta noul em inglês. Resposta:
+`{"model":"jev-1.13-free","answers":{"ceu_azul":{"type":"noul",
+"noul":0.95}},"usage":{"input_tokens":294,"cost":0,...}}`. Formato do
+pedido confirmado: `{model, state, questions: {id: {type: "noul",
+instructions}}}`; resposta: `{model, answers: {id: {type, noul}},
+usage}`. Perguntas do mesmo pedido rodam em paralelo; inglês é a
+língua de treino principal (perguntas em inglês, estado em PT).
 
 **Modelos registrados:** executor `eng-software` com
 `zai-coding-plan/glm-5.3-flash`; revisão de fluxo `rev` com
 `opencode/glm-5.3`.
 
-### Task 1: definir e validar a convocação do modelo de decisão
+### Task 1: script de chamada ao Jev
 
-- Descrição: com o humano, confirmar em qual conta/ambiente um modelo
-  de decisão aparece na lista de modelos do harness; documentar o
-  caminho de convocação que funciona: (a) subagente/task com model
-  explícito do modelo de decisão; (b) se o harness rejeitar modelo de
-  decisão como agente (tipo decision, sem tools, saída tipada), CLI
-  headless do harness (`opencode run -m ...`). Registrar o formato
-  real da resposta (probabilidade por pergunta ou veredito binário) e
-  o comando. Sem ambiente com modelo de decisão, registrar o
-  impedimento e deixar a tarefa bloqueada (não simulada).
-- Aceitação: caminho de convocação documentado com evidência real, ou
-  impedimento registrado; as Tasks 3-4 só trocam as instruções depois
-  disso.
-- Verificação: registro no plano e, se houver ambiente, saída da
-  convocação transcrita.
-- Arquivos: nenhum (registro no plano).
-- Estimated scope: S.
+- Descrição: criar `scripts/revisao-jev.py` (Python, stdlib) que lê a
+  rubrica JSON, monta o payload systemone, chama o endpoint e imprime
+  o veredito. Credenciais, em ordem: env `OPENCODE_API_KEY`; senão
+  auth do OpenCode (`~/.local/share/opencode/auth.json` no Linux/WSL e
+  equivalente no Windows) com endpoint
+  `https://opencode.ai/inference/systemone/v1/systemone`; senão env
+  `TYPESAFE_API_KEY` com `https://api.typesafe.ai/v1/systemone`.
+  Modelo default `jev-1.13-free` (grátis), com override por env
+  `REV_JEV_MODEL`. Entrada: `--rascunho ARQUIVO` (obrigatório),
+  `--ultima-fala ARQUIVO` (opcional), `--objetivo TEXTO` (opcional). O
+  state inclui só o que as perguntas usam (rascunho, última fala,
+  objetivo; texto extra distrai). Perguntas da rubrica em inglês;
+  estado em português. Timeout nomeado (`JEV_TIMEOUT_S`, ~15 s). Sem
+  credencial ou com erro de rede/HTTP: imprimir `REVISAO INDISPONIVEL:
+  motivo` e exit 2 (sinal para o agente cair no revisor atual). Nunca
+  imprimir a chave.
+- Saída no stdout: por pergunta `nome P(sim) corte APROVADO|REPROVADO`
+  e linha final `VEREDITO: APROVADO` ou `VEREDITO: REVISAR (criterios:
+  ...)`; exit 0 nos dois. Log JSONL por revisão em
+  `~/.local/state/opencode/revisao-jev.jsonl` para calibração.
+- Aceitação: fumaça real com `jev-1.13-free` devolvendo veredito
+  (formato já validado nesta sessão); modo indisponível com exit 2;
+  log escrito; linhas com até 120 colunas.
+- Verificação: `tests/scripts/test_revisao_jev.py` com HTTP mockado
+  (payload, parse, cortes, saída, log, modo indisponível); teste
+  `integration` real com `jev-1.13-free` quando houver credencial na
+  máquina.
+- Arquivos: `scripts/revisao-jev.py`,
+  `scripts/revisao-jev-rubrica.json`, `tests/scripts/
+  test_revisao_jev.py`.
+- Checkpoint: `feat(scripts): script de revisao de pre-envio via Jev`.
+- Estimated scope: M.
 
 ### Task 2: rubrica de perguntas
 
-- Descrição: arquivo `references/rubrica-revisao.md` dentro da skill
-  `question-orchestration` com as 8 perguntas (critérios atuais do
-  revisor, cada um como afirmação verificável), corte padrão 0,7 e
-  marcação de críticas. A skill aponta o arquivo (context pointer); o
-  agente lê só quando for revisar, sem inflar o corpo da skill.
-  Critérios: volume (abaixo de ~600 caracteres, salvo entrega pedida);
-  pressupõe conhecimento não dado nesta conversa; identificador
-  interno sem contextualização; declara em uma frase o conteúdo de
-  arquivo interno antes de comentar; uma decisão por mensagem;
-  reapresenta o estado em bloco novo de decisão; linha de síntese em
-  mensagem longa; força de confiança junto de recomendação.
-- Aceitação: 8 perguntas com corte e criticalidade; apontado pela
-  skill; revisor de fluxo confere fidelidade aos critérios atuais.
-- Arquivos:
-  `harness-conf/skills/question-orchestration/references/rubrica-revisao.md`,
-  `harness-conf/skills/question-orchestration/SKILL.md` (apontamento).
+- Descrição: `scripts/revisao-jev-rubrica.json` com as 8 perguntas
+  (critérios atuais do revisor, cada um como noul em inglês, com
+  `criteria.true/false` quando a fronteira ajudar), corte padrão 0,7 e
+  `critica: true|false`. Critérios: volume (abaixo de ~600 caracteres,
+  salvo entrega pedida); pressupõe conhecimento não dado nesta
+  conversa; identificador interno sem contextualização; declara em uma
+  frase o conteúdo de arquivo interno antes de comentar; uma decisão
+  por mensagem; reapresenta o estado em bloco novo de decisão; linha
+  de síntese em mensagem longa; força de confiança junto de
+  recomendação. Notas do fabricante a observar: sem dupla negação; sem
+  pedir contagem exata (volume vira julgamento "adequado para a
+  decisão", não contagem de caracteres).
+- Aceitação: JSON válido, 8 perguntas com corte e criticalidade;
+  revisor de fluxo confere fidelidade aos critérios atuais.
+- Verificação: teste de schema no `test_revisao_jev.py`.
 - Estimated scope: S.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
@@ -1967,20 +1987,19 @@ disponível (pergunta aberta abaixo).
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
   pré-envio" passa a "Revisão de pré-envio") e na skill
   `question-orchestration` (seção correspondente): mesmo gatilho;
-  ordem nova: consultar os modelos disponíveis no harness; procurar
-  modelo de decisão (Jev primeiro); convocar pelo caminho validado na
-  Task 1 com rascunho e perguntas da rubrica; aplicar os cortes
-  (pergunta crítica abaixo do corte reprova); com reprovação, corrigir
-  os pontos e seguir (uma passada); sem modelo de decisão, convocar o
-  revisor atual como hoje; harness sem subagente, seguir sem revisão.
-  Por harness: OpenCode pelo caminho validado; Copilot pelo mecanismo
-  equivalente; Claude Code fora por ora (Perguntas em aberto).
-- Aceitação: nenhuma menção a script, HTTP ou chaves; linhas até 120
-  colunas; fluxo consistente com a Task 1.
+  ação: salvar o rascunho em `/tmp/opencode/` e rodar `python3
+  scripts/revisao-jev.py --rascunho ... --ultima-fala ...`; VEREDITO
+  REVISAR: corrigir os pontos e seguir (uma passada, sem reescrever o
+  texto inteiro); REVISAO INDISPONIVEL: convocar o revisor atual como
+  hoje; harness sem subagente: seguir sem revisão. Vale para os
+  harnesses que o repo provisiona (OpenCode e Copilot); Claude Code
+  fora por ora.
+- Aceitação: instruções sem menção de API ou chave para o agente (o
+  script resolve); linhas até 120 colunas.
 - Arquivos: `harness-conf/AGENTS.base.md`,
   `harness-conf/skills/question-orchestration/SKILL.md`.
 - Checkpoint (com Task 2): `feat(agentes): revisao de pre-envio tenta
-  modelo de decisao antes do revisor`.
+  Jev antes do revisor`.
 - Estimated scope: M.
 
 ### Task 4: manter o agente revisor-comunicacao como caminho B
@@ -1999,36 +2018,32 @@ disponível (pergunta aberta abaixo).
   ./scripts/bootstrap_repo/configurar-repo.sh --yes` (backup
   incremental antes, padrão `/tmp/opencode/backup-instalacao-
   YYYYMMDD/`).
-- Checkpoint: `chore(instalacao): sincroniza revisao por modelo de
-  decisao`.
+- Checkpoint: `chore(instalacao): sincroniza revisao via Jev`.
 - Estimated scope: S.
 
 ### Riscos e mitigações
 
-- Modelo de decisão pode não ser invocável como subagente no harness
-  (tipo decision, sem tools, saída tipada): a Task 1 valida primeiro;
-  alternativa: CLI headless do harness.
-- Disponibilidade varia por conta e instalação: o fluxo é dinâmico e o
-  fallback é o revisor atual; nesta máquina hoje não há modelo de
-  decisão listado (sondagem 2026-11-28).
-- Formato de resposta varia por modelo de decisão (nem todos expõem
-  probabilidade por pergunta como o Jev): o prompt pede probabilidade
-  por pergunta e o agente normaliza o que vier; sem probabilidade,
-  trata como veredito binário.
-- Sem log automático nesta versão (sem script): calibração por
-  observação direta na conversa; cortes ajustados quando o humano
-  julgar necessário ("se ficar ruim ajustamos").
+- Português no estado com menos acurácia (a TypeSafe treina primeiro
+  em inglês): perguntas e critérios em inglês, estado em português;
+  calibrar com exemplos reais.
+- Contagem exata é fraca no Jev (nota do fabricante): volume vira
+  julgamento semântico ("adequado"), não contagem; o corte calibrado
+  compensa a fronteira.
+- Texto hostil ou injeção no estado pode direcionar a resposta: o
+  estado é rascunho do próprio agente, não adversário; risco baixo,
+  registrado.
+- `jev-1.13-free` é oferta por tempo limitado do OpenCode: quando
+  acabar, trocar por `jev-1.14` pago via `REV_JEV_MODEL` (US$ 0,042
+  por milhão de tokens de entrada; uma revisão custa menos de um
+  centésimo de centavo).
 - Jev é mais fraco em julgar contexto (correlação 0,37-0,40) e o
   fallback cobre só indisponibilidade, não incerteza: aceito pelo
-  humano (m0042 retificado em m0047).
-- Injeção no texto julgado (ASR 23,3% no Jev 1.14): o texto avaliado é
-  rascunho do próprio agente, não adversário: risco baixo, registrado.
+  humano (m0042 retificado em m0047); cortes ajustáveis por pergunta.
+- Máquinas sem nenhuma credencial: REVISAO INDISPONIVEL e o fluxo cai
+  no revisor atual (spawn): comportamento de hoje.
 
 ### Perguntas em aberto
 
-- Em qual conta ou ambiente o humano vê o Jev (ou outro modelo de
-  decisão) disponível? Necessário para validar a convocação na Task 1;
-  nesta máquina, "Model not found" (sondagem 2026-11-28).
 - Claude Code: cobrir com arquivo de instruções próprio ou deixar fora
   por ora (pergunta m0056, ainda sem resposta).
   - **Description:** após a aplicação revisada, sincronizar a
