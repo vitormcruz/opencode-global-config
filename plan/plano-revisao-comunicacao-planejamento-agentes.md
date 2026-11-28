@@ -1750,6 +1750,52 @@ fechamento.
   sincronizada na sequência (subseção Revisor de pré-envio e bullets
   novos no AGENTS.md global). Push pendente de confirmação (o push
   incluiria também os commits da sessão paralela ainda não enviados).
+  Push feito pelo humano em outra sessão; local e remoto idênticos em
+  `d8e086f` (verificado m0322).
+
+  **Pesquisa: acelerar o revisor com modelo juiz e score (m0324,
+  2026-10-25)**. Proposta do humano: modelo juiz menor, várias
+  chamadas por aspecto, retorno percentual, aceito acima de limite
+  (70-80%). Achados (2 buscas, fontes primárias):
+  - CheckEval (arXiv 2403.18771, EMNLP 2025): decompor critérios em
+    perguntas BINÁRIAS eleva o acordo entre avaliadores em +0.45 alfa e
+    reduz variância, mantendo correlação com humanos; score final =
+    proporção de "sim" (calculada). Uma chamada com todas as perguntas
+    equivale a uma chamada por pergunta ("no noticeable difference").
+  - Ask, Don't Judge / BinEval (arXiv 2606.27226): perguntas binárias
+    são o melhor método em consistência e coerência; exceção em
+    julgamentos holísticos subjetivos (relevância).
+  - Microsoft, LLM 1-5 scoring (whitepaper 2026): escala Likert é
+    ordinal e frágil; meio da escala ambíguo; converter critério em
+    sim/não com evidência é o padrão recomendado.
+  - Scoring bias (arXiv 2506.22316): pontuação numérica por juiz sofre
+    viés de ordem da rubrica, de identificador e de referência;
+    modelos pequenos muito mais instáveis (Qwen3-8B: 46% das notas
+    corrompidas por reordenação; GPT-4o <25%); priorizar juiz mais
+    capaz para notas.
+  - Justice or Prejudice (arXiv 2410.02736): viés de verbosidade
+    (preferência por respostas longas em vários modelos), crítico para
+    um revisor que deve punir textão.
+  - How to Correctly Report LLM-as-a-Judge (arXiv 2511.21140): juiz
+    tem sensibilidade/especificidade imperfeitas; correção exige
+    calibração com rótulos humanos; threshold sem calibração não tem
+    significado.
+  - A Checklist Is Not a Simplification (Mahendrakar, 2026):
+    decomposição eleva confiabilidade (acordo entre juízes) mas não
+    garante validade (concordar com o humano); checklist genérica fixa
+    faz pouco; ganho real vem de informação específica e de partes
+    verificáveis por verificador externo; fração de "sim" sozinha pode
+    ser insuficiente (coerência pior que baseline em um eval).
+  - Design choices (arXiv 2506.13639): retirar critérios ou referências
+    reduz correlação com humanos; descrever só os extremos da escala
+    equivale a descrever todos.
+  Conclusão a apresentar: confirmar decomposição por aspecto em
+  perguntas binárias (uma chamada em batch); refutar "várias chamadas"
+  (sem ganho, mais latência) e "percentual julgado com threshold"
+  (número sem calibração; média deixa textão passar com 70%); critérios
+  críticos devem ser veto binário; parte mensurável vira checagem
+  determinística (script, 0 tokens); modelo pequeno aceitável só com
+  rubrica ancorada e binária.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
