@@ -1906,12 +1906,18 @@ como caminho B e não é removido.
 ### Task 1: script de chamada ao Jev
 
 - Descrição: criar `scripts/revisao-jev.py` que lê a rubrica, monta o
-  pedido systemone, chama o endpoint e imprime o veredito. Entrada:
+  pedido systemone, chama o endpoint e imprime o veredito. O script é
+  agnóstico de harness: não detecta nem depende de qual agente o
+  invocou (OpenCode, Copilot, Claude Code); apenas lê entrada, faz
+  HTTP e imprime. Entrada:
   `--rascunho ARQUIVO` (obrigatório), `--ultima-fala ARQUIVO`
   (opcional), `--objetivo TEXTO` (opcional). Rubrica em
   `scripts/revisao-jev-rubrica.json` (Task 2). Endpoint
   `https://opencode.ai/inference/go/systemone/v1` com env
-  `OPENCODE_API_KEY`, modelo `jev-1.14`. Validar o formato exato do
+  `OPENCODE_API_KEY`, modelo `jev-1.14`. Aceitar também `JEVAI_API_KEY`
+  (API direta da TypeSafe; endpoint conforme documentação oficial,
+  validar na chamada de fumaça), para máquinas que não usam o gateway
+  do OpenCode. Validar o formato exato do
   payload na documentação (docs.jevai.ai/docs e providers.dev; SDKs
   `@ai-sdk/typesafe-ai` e `@opencode/ai/providers/opencode/decisions`)
   com uma chamada de fumaça REAL antes de finalizar o script.
@@ -1964,7 +1970,13 @@ como caminho B e não é removido.
   convocar o revisor atual como hoje (fluxo de sempre, veredito e no
   máximo uma reescrita). Na skill `question-orchestration`, substituir
   a seção "Revisor de pré-envio" pela instrução com essa ordem (a skill
-  segue como fonte do detalhe).
+  segue como fonte do detalhe). A instrução vale para todos os
+  harnesses que o repo provisiona (OpenCode via `AGENTS.base.md`;
+  Copilot via materialização do adapter): o agente do harness corrente
+  é quem tenta o script e, na indisponibilidade, convoca o revisor pelo
+  mecanismo de subagente do próprio harness; harness sem subagente
+  segue sem revisão. Claude Code não é provisionado hoje por este repo
+  (ver Perguntas em aberto).
 - Aceitação: nenhuma referência restante ao subagente
   `revisor-comunicacao` como fluxo ativo; linhas com até 120 colunas.
 - Arquivos: `harness-conf/AGENTS.base.md`,
@@ -2011,6 +2023,9 @@ como caminho B e não é removido.
 
 - O teste de fumaça e o teste de integração exigem `OPENCODE_API_KEY`
   no ambiente do executor: confirmar no início da execução.
+- Cobrir também o Claude Code (arquivo de instruções próprio, formato
+  dele) ou deixar fora por ora: a confirmar com o humano (pergunta
+  m0056).
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
