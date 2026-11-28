@@ -1871,8 +1871,130 @@ fechamento.
   subagente: corta o gargalo principal da lentidão atual. Revisão de
   pré-envio aplicada (REVISAR com 3 ajustes de calibração de linguagem:
   empate de acerto em binário, margem estatística dos similares,
-  aspas de citação inexistente). Pendente de decisão do humano:
-  desenhar o plano nesse formato.
+  aspas de citação inexistente).
+
+## Plano: revisão de pré-envio via Jev (decisão 2026-11-28, m0042)
+
+**Decisão do humano (aprovada por partes):**
+
+1. Pergunta sim/não, resposta em probabilidade, corte calibrado
+   (inicial 0,7, ajustável com o log de uso).
+2. Jev para todos os critérios, em uma única chamada (sem script
+   determinístico separado, por escolha de simplicidade).
+3. Substituição completa e imediata do revisor atual, sem período de
+   transição e sem fallback: "se ficar ruim ajustamos".
+4. Reprovação por veto: qualquer pergunta crítica abaixo do corte
+   reprova a mensagem; sem média entre perguntas. Calibração posterior
+   feita sobre o log de uso real, não em paralelo com o revisor antigo.
+
+O subagente `revisor-comunicacao` é removido. O gatilho de pré-envio
+(mensagem decisória longa, várias decisões ou frentes, comentário de
+arquivo interno) permanece e passa a rodar o script de chamada ao Jev.
+
+**Modelos registrados:** executor `eng-software` com
+`zai-coding-plan/glm-5.3-flash`; revisão de fluxo `rev` com
+`opencode/glm-5.3`.
+
+### Task 1: script de chamada ao Jev
+
+- Descrição: criar `scripts/revisao-jev.py` que lê a rubrica, monta o
+  pedido systemone, chama o endpoint e imprime o veredito. Entrada:
+  `--rascunho ARQUIVO` (obrigatório), `--ultima-fala ARQUIVO`
+  (opcional), `--objetivo TEXTO` (opcional). Rubrica em
+  `scripts/revisao-jev-rubrica.json` (Task 2). Endpoint
+  `https://opencode.ai/inference/go/systemone/v1` com env
+  `OPENCODE_API_KEY`, modelo `jev-1.14`. Validar o formato exato do
+  payload na documentação (docs.jevai.ai/docs e providers.dev; SDKs
+  `@ai-sdk/typesafe-ai` e `@opencode/ai/providers/opencode/decisions`)
+  com uma chamada de fumaça REAL antes de finalizar o script.
+- Saída no stdout: uma linha por pergunta (`nome P(sim) corte
+  APROVADO|REPROVADO`) e linha final `VEREDITO: APROVADO` ou
+  `VEREDITO: REVISAR (criterios: ...)`. Exit code 0 nos dois casos; 2
+  em erro de chamada com `REVISAO INDISPONIVEL: motivo` (a revisão
+  nunca bloqueia o envio).
+- Log: acrescentar JSONL por revisão em
+  `~/.local/state/opencode/revisao-jev.jsonl` (data, perguntas,
+  probabilidades, veredito) para calibração futura.
+- Aceitação: chamada de fumaça real devolve veredito; sem
+  `OPENCODE_API_KEY` ou com erro de rede, imprime REVISAO INDISPONIVEL
+  e exit 2; log escrito; linhas com até 120 colunas.
+- Verificação: `tests/scripts/test_revisao_jev.py` com HTTP mockado
+  (montagem de payload, parse, corte, saída, log, modo indisponível);
+  teste de integração real marcado `integration`.
+- Arquivos: `scripts/revisao-jev.py`,
+  `scripts/revisao-jev-rubrica.json`, `tests/scripts/
+  test_revisao_jev.py`.
+- Checkpoint: `feat(scripts): script de revisao de pre-envio via Jev`.
+
+### Task 2: rubrica inicial
+
+- Descrição: traduzir os 8 critérios do checklist do
+  `revisor-comunicacao` em perguntas Noul (afirmação verificável +
+  `corte` + `critica: true|false`). Critérios: volume (abaixo de ~600
+  caracteres, salvo entrega pedida); pressupõe conhecimento não dado
+  nesta conversa; identificador interno do plano sem contextualização;
+  declara em uma frase o conteúdo de arquivo interno antes de
+  comentar; uma decisão por mensagem; reapresenta o estado em bloco
+  novo de decisão; linha de síntese em mensagem longa; força de
+  confiança junto de recomendação ou julgamento. Corte padrão 0,7.
+- Aceitação: JSON válido, 8 perguntas, todas com corte e
+  criticalidade; revisor de fluxo confere fidelidade aos critérios
+  atuais.
+- Verificação: teste de schema no `test_revisao_jev.py`.
+
+### Task 3: trocar as instruções dos agentes
+
+- Descrição: em `harness-conf/AGENTS.base.md`, substituir a subseção
+  "Revisor de pré-envio" por "Revisão de pré-envio": mesmo gatilho;
+  ação passa a ser salvar o rascunho em `/tmp/opencode/` e rodar
+  `python3 scripts/revisao-jev.py --rascunho ... --ultima-fala ...`;
+  com VEREDITO REVISAR, corrigir os pontos apontados e seguir (uma
+  passada, sem reescrever o texto inteiro); com REVISAO INDISPONIVEL,
+  seguir sem revisão. Na skill `question-orchestration`, substituir a
+  seção "Revisor de pré-envio" pela instrução do script (a skill segue
+  como fonte do detalhe).
+- Aceitação: nenhuma referência restante ao subagente
+  `revisor-comunicacao` como fluxo ativo; linhas com até 120 colunas.
+- Arquivos: `harness-conf/AGENTS.base.md`,
+  `harness-conf/skills/question-orchestration/SKILL.md`.
+
+### Task 4: remover o agente revisor-comunicacao
+
+- Descrição: `git rm harness-conf/agents/revisor-comunicacao.md`;
+  rodar a suíte; o teste de consistência de agentes aponta referências
+  órfãs; corrigir o que apontar (conferir `devflow`, `smart-planner` e
+  permissions).
+- Checkpoint (junto com Task 3): `feat(agentes): substitui revisor de
+  pre-envio por chamada ao Jev`.
+
+### Task 5: suíte completa e sincronização
+
+- Descrição: rodar `.venv/bin/pytest -m all` (baseline 2026-11-28:
+  1139 passed, 1 skipped, 31 deselected, 6 failed pré-existentes de
+  playwright/chromium, docling e crwl; qualquer diferença precisa ser
+  explicada); sincronizar a instalação com `bash
+  ./scripts/bootstrap_repo/configurar-repo.sh --yes` (backup
+  incremental em `/tmp/opencode/backup-instalacao-YYYYMMDD/` antes).
+- Checkpoint: `chore(instalacao): sincroniza revisao via Jev`.
+
+### Riscos e mitigações
+
+- Jev erra em critérios de contexto (correlação 0,37-0,40 com humanos
+  em HelpSteer2) e não haverá fallback, por decisão do humano.
+  Mitigação: log de calibração desde o primeiro uso; cortes ajustáveis
+  por pergunta; ajuste fino quando houver amostra.
+- Formato da API pode divergir da leitura das docs: validar com
+  chamada de fumaça real na Task 1 antes de prosseguir.
+- Injeção no texto julgado (ASR 23,3% no Jev 1.14): o texto avaliado é
+  rascunho do próprio agente, não adversário: risco baixo, registrado.
+- Dependência de rede e chave: revisão best-effort, nunca bloqueia o
+  envio.
+- Teste de integração pode sofrer flaky de rede: re-rodar isolado.
+
+### Perguntas em aberto
+
+- O teste de fumaça e o teste de integração exigem `OPENCODE_API_KEY`
+  no ambiente do executor: confirmar no início da execução.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
