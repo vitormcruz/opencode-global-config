@@ -1881,15 +1881,23 @@ fechamento.
    (inicial 0,7, ajustável com o log de uso).
 2. Jev para todos os critérios, em uma única chamada (sem script
    determinístico separado, por escolha de simplicidade).
-3. Substituição completa e imediata do revisor atual, sem período de
-   transição e sem fallback: "se ficar ruim ajustamos".
+3. RETIFICADO (m0047): prioridade ao Jev com fallback para o revisor
+   atual quando o Jev não estiver disponível na instalação. Motivo do
+   humano: o projeto é multi-harness e multi-máquina, e o Jev pode não
+   estar acessível em todas as instalações ("não sei se ele vai estar
+   disponível em todas as instalações que eu uso esse projeto"). A
+   troca total imediata ("se ficar ruim ajustamos") vale para as
+   instalações com Jev acessível.
 4. Reprovação por veto: qualquer pergunta crítica abaixo do corte
    reprova a mensagem; sem média entre perguntas. Calibração posterior
-   feita sobre o log de uso real, não em paralelo com o revisor antigo.
+   feita sobre o log de uso real.
 
-O subagente `revisor-comunicacao` é removido. O gatilho de pré-envio
-(mensagem decisória longa, várias decisões ou frentes, comentário de
-arquivo interno) permanece e passa a rodar o script de chamada ao Jev.
+O gatilho de pré-envio (mensagem decisória longa, várias decisões ou
+frentes, comentário de arquivo interno) permanece. A ação passa a ser:
+tentar o script de chamada ao Jev; se o script reportar REVISAO
+INDISPONIVEL (sem chave, sem rede, gateway fora), convocar o revisor
+atual como hoje. O subagente `revisor-comunicacao` permanece no repo
+como caminho B e não é removido.
 
 **Modelos registrados:** executor `eng-software` com
 `zai-coding-plan/glm-5.3-flash`; revisão de fluxo `rev` com
@@ -1910,8 +1918,11 @@ arquivo interno) permanece e passa a rodar o script de chamada ao Jev.
 - Saída no stdout: uma linha por pergunta (`nome P(sim) corte
   APROVADO|REPROVADO`) e linha final `VEREDITO: APROVADO` ou
   `VEREDITO: REVISAR (criterios: ...)`. Exit code 0 nos dois casos; 2
-  em erro de chamada com `REVISAO INDISPONIVEL: motivo` (a revisão
-  nunca bloqueia o envio).
+  em erro de chamada com `REVISAO INDISPONIVEL: motivo` (sinal para o
+  agente convocar o revisor atual). Checar `OPENCODE_API_KEY` antes de
+  gastar rede; timeout curto e nomeado (constante `JEV_TIMEOUT_S`,
+  cerca de 10 segundos) para cair no fallback rápido, conforme a skill
+  `reliable-async-operations`.
 - Log: acrescentar JSONL por revisão em
   `~/.local/state/opencode/revisao-jev.jsonl` (data, perguntas,
   probabilidades, veredito) para calibração futura.
@@ -1950,22 +1961,24 @@ arquivo interno) permanece e passa a rodar o script de chamada ao Jev.
   `python3 scripts/revisao-jev.py --rascunho ... --ultima-fala ...`;
   com VEREDITO REVISAR, corrigir os pontos apontados e seguir (uma
   passada, sem reescrever o texto inteiro); com REVISAO INDISPONIVEL,
-  seguir sem revisão. Na skill `question-orchestration`, substituir a
-  seção "Revisor de pré-envio" pela instrução do script (a skill segue
-  como fonte do detalhe).
+  convocar o revisor atual como hoje (fluxo de sempre, veredito e no
+  máximo uma reescrita). Na skill `question-orchestration`, substituir
+  a seção "Revisor de pré-envio" pela instrução com essa ordem (a skill
+  segue como fonte do detalhe).
 - Aceitação: nenhuma referência restante ao subagente
   `revisor-comunicacao` como fluxo ativo; linhas com até 120 colunas.
 - Arquivos: `harness-conf/AGENTS.base.md`,
   `harness-conf/skills/question-orchestration/SKILL.md`.
 
-### Task 4: remover o agente revisor-comunicacao
+### Task 4: manter o agente revisor-comunicacao como caminho B
 
-- Descrição: `git rm harness-conf/agents/revisor-comunicacao.md`;
-  rodar a suíte; o teste de consistência de agentes aponta referências
-  órfãs; corrigir o que apontar (conferir `devflow`, `smart-planner` e
-  permissions).
-- Checkpoint (junto com Task 3): `feat(agentes): substitui revisor de
-  pre-envio por chamada ao Jev`.
+- Descrição: nenhuma remoção (retificação m0047). O agente permanece
+  registrado e consistente; o teste de consistência de agentes deve
+  continuar passando. Ajustar apenas o que a Task 3 mudar nas
+  referências (o agente continua sendo o caminho B quando o Jev não
+  está acessível).
+- Checkpoint (junto com Task 3): `feat(agentes): revisao de pre-envio
+  tenta Jev antes do revisor`.
 
 ### Task 5: suíte completa e sincronização
 
@@ -1980,9 +1993,12 @@ arquivo interno) permanece e passa a rodar o script de chamada ao Jev.
 ### Riscos e mitigações
 
 - Jev erra em critérios de contexto (correlação 0,37-0,40 com humanos
-  em HelpSteer2) e não haverá fallback, por decisão do humano.
-  Mitigação: log de calibração desde o primeiro uso; cortes ajustáveis
-  por pergunta; ajuste fino quando houver amostra.
+  em HelpSteer2) e o fallback cobre só indisponibilidade, não incerteza
+  (decisão do humano, m0042 retificada em m0047). Mitigação: log de
+  calibração desde o primeiro uso; cortes ajustáveis por pergunta;
+  ajuste fino quando houver amostra.
+- Instalações sem Jev acessível continuam no fluxo lento de hoje
+  (spawn do revisor subagente): consequência conhecida e aceita.
 - Formato da API pode divergir da leitura das docs: validar com
   chamada de fumaça real na Task 1 antes de prosseguir.
 - Injeção no texto julgado (ASR 23,3% no Jev 1.14): o texto avaliado é
