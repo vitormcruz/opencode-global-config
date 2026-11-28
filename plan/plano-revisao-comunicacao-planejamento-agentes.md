@@ -1902,16 +1902,24 @@ num endpoint de decisões. A skill oficial da TypeSafe
 (`npx skills add typesafe-ai/skills --skill typesafe-ai`, lida pelo
 OpenCode via `.agents/skills/`) ensina o agente a escrever código que
 usa a API; ela não faz revisão. O revisor será script próprio deste
-repo. Disponibilidade: no provedor opencode (Console, ex-Zen):
-`jev-1.14` (US$ 0,042/MTok de entrada), `jev-1.13` (idem),
-`jev-1.13-free` (GRÁTIS, por tempo limitado), `gemini-decision-1` e
-`gpt-6-luna-decision`, todos em
+repo. Disponibilidade (docs oficiais do Console e do Go, verificadas em
+2026-11-28): Console do OpenCode (ex-Zen), endpoint
 `https://opencode.ai/inference/systemone/v1/systemone` com a chave do
-Console do OpenCode (Zen, nunca no Go). Caminho alternativo: API
-direta da TypeSafe (`https://api.typesafe.ai/v1/systemone`, chave
-`TYPESAFE_API_KEY` do console.typesafe.ai). Assim o desenho fica
-agnóstico: o script aceita qualquer uma das credenciais presentes na
-máquina.
+Console: `jev-1.14` (US$ 0,042/MTok de entrada), `jev-1.13` (idem),
+`jev-1.13-free` (GRÁTIS, por tempo limitado), `gemini-decision-1` e
+`gpt-6-luna-decision`. Go, endpoint
+`https://opencode.ai/inference/go/systemone/v1/systemone` com a chave
+do Go: `jev-1.14`, `gemini-decision-1` e `gpt-6-luna-decision` (sem
+`jev-1.13` e sem o free). A doc do Go afirma que chamadas de decisão
+não exigem o header de sessão: "any client, such as a RAG library, a
+memory provider or a script, can call them with your Go key"; o nosso
+script é cliente legítimo. Decision no Go vem a preço de tabela, sem
+desconto do plano, consumindo o allowance em dólar. Caminho
+alternativo: API direta da TypeSafe (`https://api.typesafe.ai/v1/systemone`,
+chave `TYPESAFE_API_KEY` do console.typesafe.ai). Assim o desenho fica
+agnóstico: o script aceita qualquer uma das rotas presentes na
+máquina. O humano aprovou o plano e a execução em m0080 ("de resto,
+ok"), com a pendência do Go resolvida acima.
 
 **Fumaça validada (2026-11-28, nesta máquina):** chamada ao endpoint
 do OpenCode com a chave local do OpenCode (env `OPENCODE_API_KEY` ou
@@ -1932,13 +1940,18 @@ língua de treino principal (perguntas em inglês, estado em PT).
 
 - Descrição: criar `scripts/revisao-jev.py` (Python, stdlib) que lê a
   rubrica JSON, monta o payload systemone, chama o endpoint e imprime
-  o veredito. Credenciais, em ordem: env `OPENCODE_API_KEY`; senão
-  auth do OpenCode (`~/.local/share/opencode/auth.json` no Linux/WSL e
-  equivalente no Windows) com endpoint
-  `https://opencode.ai/inference/systemone/v1/systemone`; senão env
-  `TYPESAFE_API_KEY` com `https://api.typesafe.ai/v1/systemone`.
-  Modelo default `jev-1.13-free` (grátis), com override por env
-  `REV_JEV_MODEL`. Entrada: `--rascunho ARQUIVO` (obrigatório),
+  o veredito. Rotas de credencial, em ordem de preferência: (1)
+  Console: env `OPENCODE_API_KEY` ou auth do OpenCode
+  (`~/.local/share/opencode/auth.json` no Linux/WSL, equivalente no
+  Windows, entrada do Console) com
+  `https://opencode.ai/inference/systemone/v1/systemone`; (2) Go:
+  entrada do Go no mesmo auth.json ou env `OPENCODE_GO_API_KEY`, com
+  `https://opencode.ai/inference/go/systemone/v1/systemone`; (3)
+  TypeSafe direta: env `TYPESAFE_API_KEY` com
+  `https://api.typesafe.ai/v1/systemone`. O executor inspeciona o
+  auth.json real e documenta a estrutura das entradas sem imprimir
+  segredo. Modelo default `jev-1.13-free` na rota Console e `jev-1.14`
+  nas rotas Go e TypeSafe, com override por env `REV_JEV_MODEL`. Entrada: `--rascunho ARQUIVO` (obrigatório),
   `--ultima-fala ARQUIVO` (opcional), `--objetivo TEXTO` (opcional). O
   state inclui só o que as perguntas usam (rascunho, última fala,
   objetivo; texto extra distrai). Perguntas da rubrica em inglês;
