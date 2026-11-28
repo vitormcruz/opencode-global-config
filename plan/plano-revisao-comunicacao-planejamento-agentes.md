@@ -1810,7 +1810,10 @@ fechamento.
   de 593 mensagens tiveram texto antes de ferramenta, 22 delas com parte
   de raciocínio presente (texto deliberado, não raciocínio despejado).
   A compressão por intervalo do plugin dcp (13h35) não reduziu o
-  contexto (175 mil para 186 mil). Pesquisa: issue #6708 do OpenCode
+  contexto (175 mil para 186 mil). O `revisor-comunicacao` convocado às
+  13h54 (herdando `glm-5.4`) rodou 5 minutos e não gravou mensagem de
+  resposta, sem erro registrado (sessão `ses_ddceba20fffee77CPy8aRJZ0mi`);
+  uma ocorrência, causa não identificada. Pesquisa: issue #6708 do OpenCode
   (GLM degrada acima de 120-130 mil de contexto), issue #54599
   (raciocínio dentro do texto), doc da Z.ai (GLM-5.4 pensa em `max` por
   padrão, tende a "marathon thinking"). Sem relato específico do
