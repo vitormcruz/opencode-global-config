@@ -1822,6 +1822,57 @@ fechamento.
   GLM-5.4 (lançado em 2026-11-23). Limiar exato e causa raiz (provedor
   ou parser) não provados. Pendente de decisão do humano: ajustar o
   limite de compactação e investigar a compressão por intervalo.
+
+  **Pesquisa: Jev, modelo de decisão System One (2026-11-28)**. O
+  humano corrigiu a leitura: "estilo Jev" referia o produto
+  `jevai.net` (TypeSafe AI), não "LLM judge". Jev não gera texto:
+  recebe um estado (texto/JSON) e perguntas tipadas; devolve escolha,
+  posição em rubrica ou probabilidade de afirmação, com probabilidades
+  calibradas. Primitivas: Choice (até 255 opções, com probabilidade e
+  confiança), Score (rubrica ordenada de 2 a 10 níveis, nível ponderado)
+  e Noul (P(sim) de 0 a 1). Perguntas do mesmo pedido são independentes,
+  rodam em paralelo e adicionar outra quase não muda a latência;
+  dependência entre perguntas exige segundo pedido. Contexto: 32 mil
+  tokens de estado por padrão; 64 mil no gateway OpenCode Go
+  (`opencode-go/jev-1.14`, tipo decision, sem tools/reasoning, SDK
+  `@opencode/ai/providers/opencode/decisions`); 262 mil experimental.
+  Preço: US$ 0,042 por milhão de tokens de entrada no gateway (0,084 no
+  site), saída grátis; 346.009 pedidos custaram menos de US$ 10 (arXiv
+  2609.37647). Evidência:
+  - Calibração: ECE 0,019 (Jev 1.14) contra 0,038-0,087 dos juízes
+    generativos (arXiv 2611.00505, 14 modelos de decisão e 4
+    generativos). Cinco modelos de decisão, Jev incluído,
+    estatisticamente indistinguíveis de GPT-5.6 sem raciocínio; com
+    resposta de referência, onze chegam a 90-93%, indistinguíveis de
+    Opus 5.5 e GPT-5.6 com raciocínio.
+  - Clínico (arXiv 2610.28826): concordância com médicos igualou ou
+    superou 7 de 12 juízes LLM (Gwet AC2 0,50; Opus 5.5 em 0,49; GPT-6
+    em 0,38); juízes frontier custaram 73-294 vezes mais e levaram 7-57
+    vezes mais tempo.
+  - Binário versus ordinal (arXiv 2609.29769): Jev à frente em
+    critérios binários de checklist, atrás em ordinais; os LLMs custam
+    16-325 vezes mais e levam 28-350 vezes mais tempo; erros dos dois
+    tipos correlacionados.
+  - Fraco onde exige verificar conteúdo: correlação com humano 0,399
+    (helpfulness) e 0,369 (correctness) em HelpSteer2 (2609.37647).
+  - Threshold: Noul levemente subconfiante; 0,5 subótimo; calibrar por
+    aplicação (recomendação do fabricante) com exemplos rotulados.
+  - Segurança: nota injetada no texto avaliado reverteu 23,3% dos
+    vereditos corretos do Jev 1.14 (DReX-Max: 0%) (2611.00505).
+  - Similares: Laya, pplx-decider, pplx-flash, Clef, Clef-flash, Kev
+    (local via MLX), d1, d1-ultra, Mercury-Decide, Microsoft
+    Decision-1, DReX (v1.5, v2.0, Max), Span-02, OpenAI-Decisions,
+    SII-Decision-27B.
+  Parecer revisado: a proposta do humano fica de pé com Jev. Um pedido
+  com todas as perguntas binárias (Noul), probabilidade calibrada,
+  corte calibrado com exemplos do humano, script determinístico para o
+  mensurável e revisor LLM atual como fallback quando o Jev reprova ou
+  está inseguro. Chamada direta como API de decisão, sem spawn de
+  subagente: corta o gargalo principal da lentidão atual. Revisão de
+  pré-envio aplicada (REVISAR com 3 ajustes de calibração de linguagem:
+  empate de acerto em binário, margem estatística dos similares,
+  aspas de citação inexistente). Pendente de decisão do humano:
+  desenhar o plano nesse formato.
   - **Description:** após a aplicação revisada, sincronizar a
     instalação oficial do humano com tudo o que foi validado (as
     mudanças chegam juntas, uma única sincronização) e conferir que a
