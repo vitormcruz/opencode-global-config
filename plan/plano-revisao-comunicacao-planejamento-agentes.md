@@ -2098,7 +2098,9 @@ rota do modelo `opencode/glm-5.3` está indisponível no momento (mesmo
 padrão de falha intermitente já observado com o revisor-comunicacao
 herdando glm-5.4; agora o alvo é o glm-5.3). Mediação com o humano:
 revisar a Task 5 com o modelo da sessão (glm-5.4) ou deixar pendente
-para retentar o glm-5.3 depois.
+para retentar o glm-5.3 depois. Retentativa a pedido do humano
+(m0124): falhou igual (quinta falha consecutiva com o glm-5.3, spawn
+vazio); a decisão da mediação segue em aberto.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
