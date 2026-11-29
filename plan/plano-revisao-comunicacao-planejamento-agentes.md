@@ -2399,6 +2399,27 @@ background (com envs: esperado 1203 passed; sem envs: 1202 + 1 failed
 do integration real); ruff e largura ≤ 120. Sem bootstrap (nada muda
 na instalação).
 
+**Execução da micro-correção (2026-11-29, instância `gpt-6-luna`
+reutilizada):** commit `7afe1d0a` (`test(harnesses): cobre par
+parcial do revisor`), 2 arquivos, +16/-2: parametrização dos dois
+testes com o arquivo faltante individual. Escopo 86 passed (84 + 2
+casos novos); suíte com envs 1203 passed, 1 skipped, 31 deselected;
+sem envs 1202 passed + 1 failed (integration real, especificado);
+ruff ok; largura ≤ 120; worktree limpa; sem bootstrap.
+
+**Revisão da micro-correção (2026-11-29, nova instância rev
+zai-coding-plan/glm-5.3): APROVADO COM RESSALVAS, 1 achado de
+melhoria, 0 bloqueantes.** Aderência integral à spec (parametrização,
+asserts intactos, zero mudança de produção, commit único, 86/86 no
+escopo, caminho real do guard sem mock). Achado: o cenário "ambos os
+arquivos ausentes", coberto pelo teste original da rodada anterior,
+perdeu o teste dedicado na substituição pelo paramétrico; risco
+técnico baixo (guard `all` colapsa no mesmo comportamento; os casos
+parciais são mais fortes contra a regressão provável `all` para
+`any`); restituição é um caso a mais na parametrização. Aguarda
+decisão do humano: restituir o caso "ambos" ou registrar como
+observação.
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
