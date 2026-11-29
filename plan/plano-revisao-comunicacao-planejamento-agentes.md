@@ -2090,6 +2090,16 @@ script na linha 144. Nenhum arquivo do repo mudou na sincronização
 (bootstrap materializa no home), logo sem commit da Task 5. Revisão
 independente pendente para esta rodada.
 
+**Bloqueio da revisão da Task 5 (2026-11-28):** três spawns do revisor
+`rev` com `opencode/glm-5.3` retornaram vazio (sem texto e sem erro
+registrado), incluindo teste trivial de sanidade; quarta tentativa sem
+model explícito (herança glm-5.4) funcionou de imediato. Diagnóstico: a
+rota do modelo `opencode/glm-5.3` está indisponível no momento (mesmo
+padrão de falha intermitente já observado com o revisor-comunicacao
+herdando glm-5.4; agora o alvo é o glm-5.3). Mediação com o humano:
+revisar a Task 5 com o modelo da sessão (glm-5.4) ou deixar pendente
+para retentar o glm-5.3 depois.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
