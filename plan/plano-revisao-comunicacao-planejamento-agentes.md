@@ -1933,12 +1933,14 @@ usage}`. Perguntas do mesmo pedido rodam em paralelo; inglês é a
 língua de treino principal (perguntas em inglês, estado em PT).
 
 **Modelos registrados:** executor `eng-software` com
-`zai-coding-plan/glm-5.3-flash`; revisão de fluxo `rev` com
-`zai-coding-plan/glm-5.3` (RETIFICADO em m0131: o registro anterior
-dizia `opencode/glm-5.3`, provider errado; o glm-5.3 correto é o do
-provider zai, mesmo provider do executor. As cinco falhas de spawn
-vazio do revisor têm causa provável nessa rota errada, não em
-indisponibilidade intermitente).
+`opencode-go/gpt-6-luna` (RETIFICADO em m0155: o humano trocou o
+executor para o "Luna 6 do OpenCode Go", ref exato confirmado na lista
+de modelos; executores anteriores usaram zai-coding-plan/glm-5.3-flash);
+revisão de fluxo `rev` com `zai-coding-plan/glm-5.3` (RETIFICADO em
+m0131: o registro anterior dizia `opencode/glm-5.3`, provider errado; o
+glm-5.3 correto é o do provider zai. As cinco falhas de spawn vazio do
+revisor têm causa provável nessa rota errada, não em indisponibilidade
+intermitente).
 
 ### Task 1: script de chamada ao Jev
 
