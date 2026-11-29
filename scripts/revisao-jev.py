@@ -8,24 +8,12 @@ uma mensagem decisoria:
     python scripts/revisao-jev.py --rascunho msg.md \
         [--ultima-fala fala.md] [--objetivo "texto"]
 
-Rotas de credencial, em ordem de preferencia:
-  1. Console do OpenCode: env OPENCODE_API_KEY ou entrada "opencode" do
-     auth.json, contra ENDPOINT_CONSOLE (modelo padrao jev-1.13-free).
-  2. API do Go: env OPENCODE_GO_API_KEY ou entrada "opencode-go" do
-     mesmo auth.json, contra ENDPOINT_GO (modelo padrao jev-1.14).
-  3. TypeSafe direta: env TYPESAFE_API_KEY contra ENDPOINT_TYPESAFE
-     (modelo padrao jev-1.14).
+Configure as tres variaveis de ambiente obrigatorias, sem defaults:
+REV_JEV_API_KEY (chave), REV_JEV_ENDPOINT (endpoint de decisao) e
+REV_JEV_MODEL (modelo). O script nao presume um provedor e nunca imprime
+a chave nem o header de autorizacao.
 
-O auth.json do OpenCode guarda credenciais por provedor num objeto cujas
-chaves sao nomes de provedor; cada entrada tem o formato
-{"type": "api", "key": "<chave do provedor>"}. O caminho resolve como
-$XDG_DATA_HOME/opencode/auth.json ou, sem o override,
-~/.local/share/opencode/auth.json em todas as plataformas (inclusive o
-Windows: o OpenCode usa o mesmo caminho XDG relativo ao perfil, sem
-caso especial em %APPDATA%). Este script le apenas o campo "key" das
-entradas conhecidas e nunca imprime chave nem header de autorizacao.
-
-Sem credencial, ou com erro de rede/HTTP/resposta, imprime
+Sem alguma variavel obrigatoria, ou com erro de rede/HTTP/resposta, imprime
 "REVISAO INDISPONIVEL: <motivo>" e sai com exit code 2. Com veredito
 (aprovado ou revisar), sai com exit code 0. Cada revisao e acrescentada
 ao log JSONL em ~/.local/state/opencode/revisao-jev.jsonl (override
@@ -47,13 +35,11 @@ from pathlib import Path
 from typing import Any
 
 JEV_TIMEOUT_S = 15
-
-ENDPOINT_CONSOLE = "https://opencode.ai/inference/systemone/v1/systemone"
-ENDPOINT_GO = "https://opencode.ai/inference/go/systemone/v1/systemone"
-ENDPOINT_TYPESAFE = "https://api.typesafe.ai/v1/systemone"
-
-MODELO_PADRAO_CONSOLE = "jev-1.13-free"
-MODELO_PADRAO_OUTRAS_ROTAS = "jev-1.14"
+ENVS_OBRIGATORIAS = (
+    "REV_JEV_API_KEY",
+    "REV_JEV_ENDPOINT",
+    "REV_JEV_MODEL",
+)
 
 CORTE_PADRAO = 0.7
 
@@ -104,24 +90,6 @@ def _analisar_argumentos(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _caminho_auth_json() -> Path:
-    base = os.environ.get("XDG_DATA_HOME")
-    if base:
-        return Path(base) / "opencode" / "auth.json"
-    return Path.home() / ".local" / "share" / "opencode" / "auth.json"
-
-
-def _chave_auth_json(entrada_provedor: str) -> str | None:
-    caminho = _caminho_auth_json()
-    try:
-        dados = json.loads(caminho.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    registro = dados.get(entrada_provedor) if isinstance(dados, dict) else None
-    chave = registro.get("key") if isinstance(registro, dict) else None
-    return chave if isinstance(chave, str) and chave else None
-
-
 def _caminho_log() -> Path:
     base = os.environ.get("XDG_STATE_HOME")
     if base:
@@ -129,19 +97,19 @@ def _caminho_log() -> Path:
     return Path.home() / ".local" / "state" / "opencode" / "revisao-jev.jsonl"
 
 
-def _resolver_rota() -> tuple[str, str, str] | None:
-    """Devolve (endpoint, chave, modelo padrao) da primeira rota com credencial."""
+def _resolver_configuracao() -> tuple[tuple[str, str, str] | None, list[str]]:
+    """Devolve endpoint, chave, modelo e os nomes de envs ausentes."""
 
-    chave = os.environ.get("OPENCODE_API_KEY") or _chave_auth_json("opencode")
-    if chave:
-        return ENDPOINT_CONSOLE, chave, MODELO_PADRAO_CONSOLE
-    chave = os.environ.get("OPENCODE_GO_API_KEY") or _chave_auth_json("opencode-go")
-    if chave:
-        return ENDPOINT_GO, chave, MODELO_PADRAO_OUTRAS_ROTAS
-    chave = os.environ.get("TYPESAFE_API_KEY")
-    if chave:
-        return ENDPOINT_TYPESAFE, chave, MODELO_PADRAO_OUTRAS_ROTAS
-    return None
+    configuracao = tuple(os.environ.get(nome) for nome in ENVS_OBRIGATORIAS)
+    faltantes = [
+        nome
+        for nome, valor in zip(ENVS_OBRIGATORIAS, configuracao)
+        if not valor
+    ]
+    if faltantes:
+        return None, faltantes
+    chave, endpoint, modelo = configuracao
+    return (endpoint, chave, modelo), []
 
 
 def _carregar_rubrica(caminho: Path) -> list[dict[str, Any]]:
@@ -308,14 +276,12 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError, ValueError) as erro:
         return _falhar(f"rubrica invalida: {_motivo_curto(erro)}")
 
-    rota = _resolver_rota()
-    if rota is None:
+    configuracao, envs_faltantes = _resolver_configuracao()
+    if configuracao is None:
         return _falhar(
-            "nenhuma credencial em OPENCODE_API_KEY, auth.json (opencode), "
-            "OPENCODE_GO_API_KEY, auth.json (opencode-go) ou TYPESAFE_API_KEY"
+            "envs obrigatorias ausentes: " + ", ".join(envs_faltantes)
         )
-    endpoint, chave, modelo_padrao = rota
-    modelo = os.environ.get("REV_JEV_MODEL") or modelo_padrao
+    endpoint, chave, modelo = configuracao
 
     payload = _montar_payload(modelo, rascunho, ultima_fala, args.objetivo, perguntas)
     try:

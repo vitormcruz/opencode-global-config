@@ -2,8 +2,7 @@
 
 Todos os testes unitarios mockam o cliente HTTP do script (`postar_payload`):
 nenhuma chamada de rede acontece fora do teste de integracao. A fixture
-autouse `isolated_home` (tests/conftest.py) redireciona HOME, de modo que
-auth.json e o log JSONL caem em diretorio temporario.
+autouse `isolated_home` (tests/conftest.py) redireciona HOME para o log JSONL.
 """
 
 from __future__ import annotations
@@ -23,19 +22,17 @@ RAIZ_REPO = Path(__file__).resolve().parents[2]
 CAMINHO_SCRIPT = RAIZ_REPO / "scripts" / "revisao-jev.py"
 CAMINHO_RUBRICA = RAIZ_REPO / "scripts" / "revisao-jev-rubrica.json"
 
-ENDPOINT_CONSOLE = "https://opencode.ai/inference/systemone/v1/systemone"
-ENDPOINT_GO = "https://opencode.ai/inference/go/systemone/v1/systemone"
-ENDPOINT_TYPESAFE = "https://api.typesafe.ai/v1/systemone"
+ENDPOINT_TESTE = "https://provedor.exemplo.test/v1/decisao"
+MODELO_TESTE = "jev-teste"
 
 CHAVE_FICTICIA = "chave-de-teste-nao-real-123"
 
 ENV_CREDENCIAIS = [
-    "OPENCODE_API_KEY",
-    "OPENCODE_GO_API_KEY",
-    "TYPESAFE_API_KEY",
+    "REV_JEV_API_KEY",
+    "REV_JEV_ENDPOINT",
     "REV_JEV_MODEL",
 ]
-ENV_CAMINHOS = ["XDG_DATA_HOME", "XDG_STATE_HOME"]
+ENV_CAMINHOS = ["XDG_STATE_HOME"]
 
 
 def _carregar_script() -> Any:
@@ -116,10 +113,12 @@ def controle_http(monkeypatch: pytest.MonkeyPatch) -> _ControleHttp:
 
 
 @pytest.fixture
-def credencial_console(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Dá credencial console via env para testes de fluxo que chegam ao HTTP."""
+def credencial_jev(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Configura as envs genéricas para testes de fluxo que chegam ao HTTP."""
 
-    monkeypatch.setenv("OPENCODE_API_KEY", CHAVE_FICTICIA)
+    monkeypatch.setenv("REV_JEV_API_KEY", CHAVE_FICTICIA)
+    monkeypatch.setenv("REV_JEV_ENDPOINT", ENDPOINT_TESTE)
+    monkeypatch.setenv("REV_JEV_MODEL", MODELO_TESTE)
 
 
 def _resposta_noul(valores: dict[str, float]) -> dict[str, Any]:
@@ -164,19 +163,12 @@ def _argv(
     return argv
 
 
-def _escrever_auth_json(home: Path, entradas: dict[str, Any]) -> Path:
-    caminho = home / ".local" / "share" / "opencode" / "auth.json"
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    caminho.write_text(json.dumps(entradas), encoding="utf-8")
-    return caminho
-
-
 # ---------------------------------------------------------------- unit
 
 
 @pytest.mark.unit
 def test_payload_monta_state_e_questions_da_rubrica(
-    tmp_path: Path, controle_http: _ControleHttp, credencial_console: None
+    tmp_path: Path, controle_http: _ControleHttp, credencial_jev: None
 ) -> None:
     controle_http.definir_resposta(
         _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
@@ -203,7 +195,7 @@ def test_payload_monta_state_e_questions_da_rubrica(
 
 @pytest.mark.unit
 def test_state_inclui_apenas_o_rascunho_sem_opcionais(
-    tmp_path: Path, controle_http: _ControleHttp, credencial_console: None
+    tmp_path: Path, controle_http: _ControleHttp, credencial_jev: None
 ) -> None:
     controle_http.definir_resposta(
         _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
@@ -219,7 +211,7 @@ def test_state_inclui_apenas_o_rascunho_sem_opcionais(
 def test_linhas_de_saida_seguem_formato_nome_p_corte_estado(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta(
@@ -237,7 +229,7 @@ def test_linhas_de_saida_seguem_formato_nome_p_corte_estado(
 def test_critico_abaixo_do_corte_veta_com_lista_de_criterios(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta(
@@ -257,7 +249,7 @@ def test_critico_abaixo_do_corte_veta_com_lista_de_criterios(
 def test_nao_critica_reprovada_nao_veta_e_veredito_fica_aprovado(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta(
@@ -276,7 +268,7 @@ def test_nao_critica_reprovada_nao_veta_e_veredito_fica_aprovado(
 def test_aviso_reprovado_entra_prefixado_na_lista_do_veredito(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta(
@@ -300,6 +292,28 @@ def test_sem_credencial_imprime_indisponivel_e_sai_2(
     saida = capsys.readouterr().out
     assert codigo == 2
     assert saida.startswith("REVISAO INDISPONIVEL: ")
+    for nome in ENV_CREDENCIAIS:
+        assert nome in saida
+    assert controle_http.chamadas == []
+
+
+@pytest.mark.unit
+def test_envs_parciais_citam_somente_as_envs_faltantes(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("REV_JEV_API_KEY", CHAVE_FICTICIA)
+
+    codigo = jev.main(_argv(tmp_path))
+
+    saida = capsys.readouterr().out
+    assert codigo == 2
+    assert saida.startswith("REVISAO INDISPONIVEL: ")
+    assert "REV_JEV_ENDPOINT" in saida
+    assert "REV_JEV_MODEL" in saida
+    assert "REV_JEV_API_KEY" not in saida
     assert controle_http.chamadas == []
 
 
@@ -307,11 +321,11 @@ def test_sem_credencial_imprime_indisponivel_e_sai_2(
 def test_erro_http_imprime_indisponivel_e_sai_2(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.falhar_com(
-        urllib.error.HTTPError(ENDPOINT_CONSOLE, 401, "Unauthorized", {}, None)
+        urllib.error.HTTPError(ENDPOINT_TESTE, 401, "Unauthorized", {}, None)
     )
 
     codigo = jev.main(_argv(tmp_path))
@@ -325,7 +339,7 @@ def test_erro_http_imprime_indisponivel_e_sai_2(
 def test_erro_de_rede_imprime_indisponivel_e_sai_2(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.falhar_com(urllib.error.URLError("timed out"))
@@ -342,7 +356,7 @@ def test_erro_de_rede_imprime_indisponivel_e_sai_2(
 @pytest.mark.unit
 def test_resposta_truncada_imprime_indisponivel_e_sai_2(
     tmp_path: Path,
-    credencial_console: None,
+    credencial_jev: None,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -375,7 +389,7 @@ def test_resposta_truncada_imprime_indisponivel_e_sai_2(
 def test_resposta_sem_answers_imprime_indisponivel_e_sai_2(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta({"model": "jev-1.13-free"})
@@ -391,7 +405,7 @@ def test_resposta_sem_answers_imprime_indisponivel_e_sai_2(
 def test_resposta_sem_noul_imprime_indisponivel_e_sai_2(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     controle_http.definir_resposta(
@@ -443,7 +457,7 @@ def test_rubrica_sem_perguntas_imprime_indisponivel_e_sai_2(
 def test_log_jsonl_registra_data_modelo_endpoint_perguntas_veredito(
     tmp_path: Path,
     controle_http: _ControleHttp,
-    credencial_console: None,
+    credencial_jev: None,
     isolated_home: Path,
 ) -> None:
     controle_http.definir_resposta(
@@ -456,7 +470,7 @@ def test_log_jsonl_registra_data_modelo_endpoint_perguntas_veredito(
     linhas = log.read_text(encoding="utf-8").splitlines()
     assert len(linhas) == 1
     registro = json.loads(linhas[0])
-    assert registro["endpoint"] == ENDPOINT_CONSOLE
+    assert registro["endpoint"] == ENDPOINT_TESTE
     assert registro["perguntas"] == {
         "criterio_critico": 0.9,
         "criterio_aviso": 0.9,
@@ -467,10 +481,11 @@ def test_log_jsonl_registra_data_modelo_endpoint_perguntas_veredito(
 
 
 @pytest.mark.unit
-def test_rota_console_via_env_usa_modelo_free(
-    tmp_path: Path, controle_http: _ControleHttp, monkeypatch: pytest.MonkeyPatch
+def test_envs_genericas_configuram_endpoint_chave_e_modelo(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
 ) -> None:
-    monkeypatch.setenv("OPENCODE_API_KEY", CHAVE_FICTICIA)
     controle_http.definir_resposta(
         _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
     )
@@ -478,118 +493,24 @@ def test_rota_console_via_env_usa_modelo_free(
     jev.main(_argv(tmp_path))
 
     chamada = controle_http.chamadas[0]
-    assert chamada["endpoint"] == ENDPOINT_CONSOLE
+    assert chamada["endpoint"] == ENDPOINT_TESTE
     assert chamada["chave"] == CHAVE_FICTICIA
-    assert chamada["payload"]["model"] == "jev-1.13-free"
-
-
-@pytest.mark.unit
-def test_rota_console_via_auth_json(tmp_path: Path, controle_http: _ControleHttp, isolated_home: Path) -> None:
-    _escrever_auth_json(
-        isolated_home,
-        {"opencode": {"type": "api", "key": CHAVE_FICTICIA}},
-    )
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    chamada = controle_http.chamadas[0]
-    assert chamada["endpoint"] == ENDPOINT_CONSOLE
-    assert chamada["chave"] == CHAVE_FICTICIA
-    assert chamada["payload"]["model"] == "jev-1.13-free"
-
-
-@pytest.mark.unit
-def test_rota_go_via_env_usa_modelo_jev_1_14(
-    tmp_path: Path, controle_http: _ControleHttp, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("OPENCODE_GO_API_KEY", CHAVE_FICTICIA)
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    chamada = controle_http.chamadas[0]
-    assert chamada["endpoint"] == ENDPOINT_GO
-    assert chamada["payload"]["model"] == "jev-1.14"
-
-
-@pytest.mark.unit
-def test_rota_go_via_auth_json(tmp_path: Path, controle_http: _ControleHttp, isolated_home: Path) -> None:
-    _escrever_auth_json(
-        isolated_home,
-        {"opencode-go": {"type": "api", "key": CHAVE_FICTICIA}},
-    )
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    chamada = controle_http.chamadas[0]
-    assert chamada["endpoint"] == ENDPOINT_GO
-    assert chamada["chave"] == CHAVE_FICTICIA
-
-
-@pytest.mark.unit
-def test_rota_typesafe_via_env(
-    tmp_path: Path, controle_http: _ControleHttp, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("TYPESAFE_API_KEY", CHAVE_FICTICIA)
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    chamada = controle_http.chamadas[0]
-    assert chamada["endpoint"] == ENDPOINT_TYPESAFE
-    assert chamada["chave"] == CHAVE_FICTICIA
-    assert chamada["payload"]["model"] == "jev-1.14"
-
-
-@pytest.mark.unit
-def test_console_tem_prioridade_sobre_go(
-    tmp_path: Path, controle_http: _ControleHttp, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("OPENCODE_API_KEY", CHAVE_FICTICIA)
-    monkeypatch.setenv("OPENCODE_GO_API_KEY", "outra-chave")
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    assert controle_http.chamadas[0]["endpoint"] == ENDPOINT_CONSOLE
-
-
-@pytest.mark.unit
-def test_override_rev_jev_model_prevalece_sobre_o_padrao_da_rota(
-    tmp_path: Path, controle_http: _ControleHttp, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("OPENCODE_API_KEY", CHAVE_FICTICIA)
-    monkeypatch.setenv("REV_JEV_MODEL", "jev-9.99-teste")
-    controle_http.definir_resposta(
-        _resposta_noul({"criterio_critico": 0.9, "criterio_aviso": 0.9})
-    )
-
-    jev.main(_argv(tmp_path))
-
-    assert controle_http.chamadas[0]["payload"]["model"] == "jev-9.99-teste"
+    assert chamada["payload"]["model"] == MODELO_TESTE
 
 
 @pytest.mark.unit
 def test_segredo_nao_aparece_em_nenhuma_saida(
-    tmp_path: Path, controle_http: _ControleHttp, isolated_home: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    _escrever_auth_json(
-        isolated_home,
-        {"opencode": {"type": "api", "key": CHAVE_FICTICIA}},
+    monkeypatch.setenv("REV_JEV_API_KEY", CHAVE_FICTICIA)
+    monkeypatch.setenv("REV_JEV_ENDPOINT", ENDPOINT_TESTE)
+    monkeypatch.setenv("REV_JEV_MODEL", MODELO_TESTE)
+    controle_http.falhar_com(
+        urllib.error.HTTPError(ENDPOINT_TESTE, 500, "boom", {}, None)
     )
-    controle_http.falhar_com(urllib.error.HTTPError(ENDPOINT_CONSOLE, 500, "boom", {}, None))
 
     jev.main(_argv(tmp_path))
 
@@ -624,9 +545,9 @@ def test_chamada_http_real_usa_timeout_nomeado_e_bearer(
 
     monkeypatch.setattr(jev.urllib.request, "urlopen", fake_urlopen)
 
-    jev.postar_payload(ENDPOINT_CONSOLE, "chave-qualquer", {"a": 1})
+    jev.postar_payload(ENDPOINT_TESTE, "chave-qualquer", {"a": 1})
 
-    assert capturadas["url"] == ENDPOINT_CONSOLE
+    assert capturadas["url"] == ENDPOINT_TESTE
     assert capturadas["auth"] == "Bearer chave-qualquer"
     assert capturadas["timeout"] == jev.JEV_TIMEOUT_S == 15
 
@@ -662,15 +583,17 @@ def test_rubrica_real_tem_oito_perguntas_completas() -> None:
 
 
 @pytest.mark.integration
-def test_chamada_real_console_com_jev_1_13_free(
+def test_chamada_real_com_envs_genericas_configuradas(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    chave = os.environ.get("OPENCODE_API_KEY")
-    if not chave:
+    envs_ausentes = [nome for nome in ENV_CREDENCIAIS if not os.environ.get(nome)]
+    if envs_ausentes:
         pytest.fail(
-            "OPENCODE_API_KEY ausente no ambiente: exporte a chave do Console do "
-            "OpenCode (ex.: export OPENCODE_API_KEY=...) para executar a chamada "
-            "real deste teste de integracao"
+            "Env(s) ausente(s): "
+            + ", ".join(envs_ausentes)
+            + ". Exporte REV_JEV_API_KEY='<chave>', "
+            "REV_JEV_ENDPOINT='<endpoint>' e REV_JEV_MODEL='<modelo>' antes "
+            "de executar a chamada real de integração."
         )
 
     rascunho = _arquivo_texto(
