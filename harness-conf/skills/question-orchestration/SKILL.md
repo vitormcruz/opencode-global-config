@@ -133,28 +133,30 @@ pressuposto.
 
 ## Revisor de Comunicação
 
-- Antes de enviar ao humano uma resposta decisória longa, com várias
-  decisões ou frentes, ou que comenta conteúdo de arquivo interno,
-  revise o rascunho com o script de revisão do repo.
-- Salve o rascunho (e, quando úteis, a última fala do humano e o objetivo
-  da mensagem) em arquivos temporários sob `/tmp/opencode/` e rode do
-  diretório do repo:
+Antes de enviar ao humano mensagem decisória longa, com várias decisões ou
+frentes, ou que comenta conteúdo de arquivo interno, revise o rascunho com o
+script de revisão do repo.
 
-```bash
-python3 scripts/revisao-jev.py --rascunho ARQUIVO [--ultima-fala ARQUIVO] [--objetivo TEXTO]
-```
+1. Salve o rascunho (e, quando úteis, a última fala do humano e o objetivo
+   da mensagem) em arquivos temporários sob `/tmp/opencode/`.
+2. Do diretório do repo, use `python3` com o script conforme o harness:
+   OpenCode `~/.config/opencode/scripts/revisao-jev.py`; Copilot
+   `~/.copilot/scripts/revisao-jev.py`. Passe `--rascunho ARQUIVO`
+   `[--ultima-fala ARQUIVO] [--objetivo TEXTO]`.
+3. `VEREDITO: APROVADO`: envie como está.
+4. `VEREDITO: REVISAR (criterios: ...)`: corrija somente os critérios
+   apontados, em uma passada, sem reescrever o texto inteiro; envie em
+   seguida.
+5. `REVISAO INDISPONIVEL`: convoque `revisor-comunicacao`. Passe o rascunho,
+   o objetivo da mensagem e a última fala do humano; aplique o veredito com
+   no máximo uma reescrita, sem nova rodada (caminho B). Na mensagem enviada
+   ao humano, informe que a revisão não foi feita pelo Jev, indique o motivo
+   da indisponibilidade e diga que configurar `REV_JEV_API_KEY`,
+   `REV_JEV_ENDPOINT` e `REV_JEV_MODEL` ativa o Jev. Não inclua esse aviso
+   quando o Jev responder.
+6. Harness sem subagente de revisão: siga sem revisão.
 
-- `VEREDITO: APROVADO` → envie como está.
-- `VEREDITO: REVISAR (criterios: ...)` → corrija somente os critérios
-  apontados, em uma passada, sem reescrever o texto inteiro; envie em
-  seguida.
-- `REVISAO INDISPONIVEL` → convoque o subagente `revisor-comunicacao`:
-  envie o rascunho da mensagem, o objetivo dela e a última fala do humano;
-  aplique o veredito (no máximo 1 reescrita) e envie ao humano; não há
-  nova rodada de revisão.
-- Harness sem subagente de revisão → siga sem revisão.
-- Mensagem curta, de decisão única e sem conteúdo de arquivo interno
-  vai direto ao humano, sem revisão.
+Mensagem curta vai direto.
 
 ## Confirmação e continuidade de decisões
 
