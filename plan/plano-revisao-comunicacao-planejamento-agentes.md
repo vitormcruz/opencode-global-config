@@ -2352,9 +2352,38 @@ envs: 1200 passed + 1 failed do integration real, comportamento
 especificado); `ruff check` nos arquivos tocados; largura ≤ 120;
 bootstrap `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` com
 backup incremental em `/tmp/opencode/backup-instalacao-20261129-2/`;
-greps pós-sincronização: `Mensagem curta, de decisão única` em
-`~/.config/opencode/AGENTS.md`, `~/.copilot/AGENTS.md` e nas skills
-instaladas dos dois harnesses.
+ greps pós-sincronização: `Mensagem curta, de decisão única` em
+ `~/.config/opencode/AGENTS.md`, `~/.copilot/AGENTS.md` e nas skills
+ instaladas dos dois harnesses.
+
+**Execução da rodada de correção (2026-11-29, reutilizada a instância
+`opencode-go/gpt-6-luna`):** dois commits. `673476b4` (correção A:
+aviso em `apply` e `_print_plan` + 2 testes unit, 3 arquivos, 52
+inserções) e `a3927fb8` (correção B: ressalva restituída nos 2
+arquivos, 2 inserções e 2 remoções). TDD parcial: o teste OpenCode
+falhou antes da correção; o teste Copilot já passava (o aviso do
+Copilot existia desde `466fde0e`; o teste é guarda de regressão do
+contrato). Suíte com envs: 1201 passed, 1 skipped, 31 deselected, 1
+warning; sem envs: 1200 passed + 1 failed (integration real,
+comportamento especificado). Ruff ok; largura ≤ 120. Sincronização com
+backup em `/tmp/opencode/backup-instalacao-20261129-2/`; greps da frase
+nova confirmados nas 4 instalações; worktree limpa após os commits.
+Desvio operacional: a suíte síncrona excedeu o timeout de 120s do
+bash; rodou em background com log e polling de 30s.
+
+**Revisão da rodada de correção (2026-11-29, nova instância rev
+zai-coding-plan/glm-5.3): APROVADO COM RESSALVAS, 1 achado de
+melhoria, 0 bloqueantes.** Todos os itens da especificação verificados
+como conforme (aviso nas duas fases, quiet silencia, qualquer
+strategy, 2 testes novos, ressalva literal, paridade byte a byte,
+escopo e mensagens de commit, segredos, pirâmide 76-82% unit).
+Achado: o caso "par parcial" (um só dos dois arquivos ausente) tem
+comportamento coberto pelo guard `all` mas sem teste dedicado; caso
+parametrizado futuro, opcional, fora da spec da rodada. Testes do
+escopo reexecutados pelo revisor (84 passed + 2 novos + 29 de
+consistência de agentes). Achado aguarda decisão do humano: pendência
+registrada ou micro-correção imediata.
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
