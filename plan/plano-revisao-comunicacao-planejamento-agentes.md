@@ -2071,8 +2071,24 @@ glm-5.3, instância nova): APROVADO com 2 melhorias opcionais.** Achado
 "falha de rede"; simetria com o assert novo (ACEITO: uma linha
 `assert "falha de rede" in saida`, entra na rodada da Task 5). Achado
 2: a redação da Task 3 ainda propunha "Revisão de pré-envio", anterior
-à decisão m0102 (nota adicionada abaixo). Corpos das seções
+à decisão m0102 (nota adicionada na própria Task). Corpos das seções
 intactos, grep residual correto, pirâmide e largura ok.
+
+**Execução da Task 5 (2026-11-28):** mesma instância do executor
+entregou `5865906b` (assert "falha de rede", simetria aceita da
+revisão). Suíte `-m all` com `OPENCODE_API_KEY` exportada do auth.json:
+1202 passed, 1 skipped, 31 deselected, 1 warning (plugin quota,
+pré-conhecido) em 4min32s; +1 passed em relação ao baseline explicado
+pelo teste da resposta truncada ter entrado no fix `987277b5`,
+posterior ao snapshot do baseline. Sincronização: backup incremental
+em `/tmp/opencode/backup-instalacao-20261128/` (AGENTS.md global e os
+seis destinos, pré-bootstrap) e `configurar-repo.sh --yes` sem erros;
+confirmação pós-sincronização: `~/.config/opencode/AGENTS.md` com
+`### Revisor de Comunicação` (linha 96) e a skill question-orchestration
+instalada com `## Revisor de Comunicação` (linha 134) e o comando do
+script na linha 144. Nenhum arquivo do repo mudou na sincronização
+(bootstrap materializa no home), logo sem commit da Task 5. Revisão
+independente pendente para esta rodada.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
