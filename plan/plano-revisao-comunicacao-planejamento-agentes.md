@@ -2280,6 +2280,37 @@ AGENTS.md global e na skill instalada; sem mudança no repo pela
 sincronização; chave não exposta. Revisão independente pendente para
 esta rodada.
 
+**Revisão independente das Tasks 6-8 (2026-11-29, rev
+zai-coding-plan/glm-5.3): APROVADO COM RESSALVAS, 5 achados de
+melhoria, 0 bloqueantes.** (1) contabilidade do delta imprecisa no
+registro: o delta real em condição igual é -3 (sem envs: 1201+1 failed
+passa a 1198+1 failed; com envs: 1202 passa a 1199; o "-2" reportado
+comparava execução com envs contra baseline sem envs); retificação
+abaixo. (2) ramo defensivo do provisionamento (repositório sem o par)
+sem teste: Copilot avisa e não copia, OpenCode Windows pula; fixtures
+sempre criam o par. (3) assimetria: Windows silencioso quando falta o
+par (Copilot emite AVISO). (4) simplificação textual da Task 8 não
+especificada: o atalho "Mensagem curta vai direto." perdeu a
+qualificação "de decisão única e sem conteúdo de arquivo interno" e o
+AGENTS.base perdeu a frase de detalhe na skill; seções ficaram
+idênticas. (5) motivador do commit extra `701931c1` não registrado.
+Achados 2, 3 e 5 ACEITOS como correções técnicas da mesma unidade
+(código novo do provisionamento sem teste viola a regra do repo de
+testes; paridade de aviso entre adapters; motivador registrado abaixo);
+entram na próxima rodada do executor junto com a decisão do humano no
+achado 4. Achado 1 resolvido pela retificação abaixo.
+
+**Retificação do registro de execução (resolução dos achados 1 e 5):**
+o delta correto da suíte em condição igual (sem as envs REV_JEV_*) é
+-3: 1201 passed + 1 failed (integration sem envs) passa a 1198 passed
++ 1 failed; com as envs exportadas, 1202 passa a 1199. Decomposição: -5
+testes no arquivo do revisao-jev (26 para 21, rotas antigas removidas)
+e +2 testes de adapter. O commit extra `701931c1` foi defesa
+antecipada do executor, não resposta a falha de teste (os fixtures
+criavam o par; nenhum teste falhava sem o guard); mantido por copiar o
+par em regime all-or-nothing. Baseline da suíte passa a ser registrado
+sempre no par (com envs / sem envs) para evitar dupla contagem.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
