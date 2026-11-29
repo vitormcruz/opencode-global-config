@@ -96,11 +96,29 @@ esta regra. Detalhes de formato e ritmo vivem na skill
 ### Revisor de pré-envio
 
 Antes de enviar ao humano mensagem decisória longa, com várias decisões ou
-frentes, ou que comenta conteúdo de arquivo interno, convoque o subagente
-`revisor-comunicacao` para avaliar o rascunho. Passe o rascunho, o objetivo da
-mensagem e a última fala do humano; aplique o veredito com no máximo uma
-reescrita, sem nova rodada. Mensagem curta vai direto. Detalhes na skill
-`question-orchestration`, quando carregada.
+frentes, ou que comenta conteúdo de arquivo interno, revise o rascunho com o
+script de revisão do repo:
+
+1. Salve o rascunho (e, quando úteis, a última fala do humano e o objetivo
+   da mensagem) em arquivos temporários sob `/tmp/opencode/`.
+2. Do diretório do repo, rode:
+
+```bash
+python3 scripts/revisao-jev.py --rascunho ARQUIVO [--ultima-fala ARQUIVO] [--objetivo TEXTO]
+```
+
+3. `VEREDITO: APROVADO`: envie como está.
+4. `VEREDITO: REVISAR (criterios: ...)`: corrija somente os critérios
+   apontados, em uma passada, sem reescrever o texto inteiro; envie em
+   seguida.
+5. `REVISAO INDISPONIVEL`: convoque o subagente `revisor-comunicacao` para
+   avaliar o rascunho. Passe o rascunho, o objetivo da mensagem e a última
+   fala do humano; aplique o veredito com no máximo uma reescrita, sem nova
+   rodada (caminho B).
+6. Harness sem subagente de revisão: siga sem revisão.
+
+Mensagem curta vai direto. Detalhes na skill `question-orchestration`, quando
+carregada.
 
 ### Escrita natural (essencial)
 - Proibido travessão: use vírgula, ponto ou parênteses.

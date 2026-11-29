@@ -135,12 +135,24 @@ pressuposto.
 
 - Antes de enviar ao humano uma resposta decisória longa, com várias
   decisões ou frentes, ou que comenta conteúdo de arquivo interno,
-  convoque o subagente `revisor-comunicacao`.
-- Envie ao revisor o rascunho da mensagem, o objetivo dela e a última
-  fala do humano.
-- Aplique o veredito: em REVISAR, reescreva a partir da versão
-  corrigida (no máximo 1 reescrita) e envie ao humano; não há nova
-  rodada de revisão.
+  revise o rascunho com o script de revisão do repo.
+- Salve o rascunho (e, quando úteis, a última fala do humano e o objetivo
+  da mensagem) em arquivos temporários sob `/tmp/opencode/` e rode do
+  diretório do repo:
+
+```bash
+python3 scripts/revisao-jev.py --rascunho ARQUIVO [--ultima-fala ARQUIVO] [--objetivo TEXTO]
+```
+
+- `VEREDITO: APROVADO` → envie como está.
+- `VEREDITO: REVISAR (criterios: ...)` → corrija somente os critérios
+  apontados, em uma passada, sem reescrever o texto inteiro; envie em
+  seguida.
+- `REVISAO INDISPONIVEL` → convoque o subagente `revisor-comunicacao`:
+  envie o rascunho da mensagem, o objetivo dela e a última fala do humano;
+  aplique o veredito (no máximo 1 reescrita) e envie ao humano; não há
+  nova rodada de revisão.
+- Harness sem subagente de revisão → siga sem revisão.
 - Mensagem curta, de decisão única e sem conteúdo de arquivo interno
   vai direto ao humano, sem revisão.
 
