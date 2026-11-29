@@ -674,6 +674,37 @@ def test_copilot_adapter_does_not_create_mcp_configuration(
 
 
 @pytest.mark.unit
+def test_copilot_adapter_copies_only_review_script_pair(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    existing_script = tmp_path / ".copilot" / "scripts" / "revisao-jev.py"
+    existing_script.parent.mkdir(parents=True)
+    existing_script.write_text("versao anterior", encoding="utf-8")
+
+    status, _, error = run_adapter(monkeypatch, repo_root, tmp_path)
+
+    scripts_dir = tmp_path / ".copilot" / "scripts"
+    assert status == 0
+    assert error == ""
+    assert {path.name for path in scripts_dir.iterdir()} == {
+        "revisao-jev.py",
+        "revisao-jev-rubrica.json",
+    }
+    for name in ("revisao-jev.py", "revisao-jev-rubrica.json"):
+        assert (scripts_dir / name).read_bytes() == (
+            repo_root / "scripts" / name
+        ).read_bytes()
+
+    backups = list(
+        (tmp_path / ".config" / "copilot-backup").rglob("revisao-jev.py")
+    )
+    assert len(backups) == 1
+    assert backups[0].read_text(encoding="utf-8") == "versao anterior"
+
+
+@pytest.mark.unit
 def test_copilot_adapter_backups_existing_destinations(
     monkeypatch: pytest.MonkeyPatch,
     repo_root: Path,

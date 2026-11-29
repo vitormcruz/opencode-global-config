@@ -31,6 +31,7 @@ from opencode_config.lib.sync import (
     backup_copy_with_timestamp,
     copy_path,
     remove_path,
+    sync_path,
 )
 
 _SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -83,6 +84,7 @@ _MODEL_ID = re.compile(
     r"o\d|kimi-k|grok-\d|mai-code|luna$)",
     re.IGNORECASE,
 )
+_REVIEW_SCRIPT_FILES = ("revisao-jev.py", "revisao-jev-rubrica.json")
 
 
 @dataclass(frozen=True)
@@ -864,6 +866,27 @@ def _sync_agents_base(
     output("OK    AGENTS.md (base global)")
 
 
+def _sync_review_scripts(
+    repository: Path,
+    copilot_dir: Path,
+    backup_dir: Path,
+    output: Callable[[str], None],
+) -> None:
+    source_directory = repository / "scripts"
+    sources = [source_directory / name for name in _REVIEW_SCRIPT_FILES]
+    if not all(source.is_file() for source in sources):
+        output("AVISO scripts/revisao-jev.py ou rubrica não encontrado")
+        return
+
+    output("")
+    output("--- Revisão Jev ---")
+    destination_directory = copilot_dir / "scripts"
+    destination_directory.mkdir(parents=True, exist_ok=True)
+    for source in sources:
+        sync_path(source, destination_directory / source.name, backup_dir)
+        output(f"OK    {source.name}")
+
+
 def _sync_mcp_config(
     repository: Path,
     home: Path,
@@ -990,6 +1013,9 @@ def _print_plan(
         "  - Copiar agents/references para .copilot/agents/references/"
     )
     output(
+        "  - Copiar o par de revisão Jev para .copilot/scripts/"
+    )
+    output(
         "  - Copiar harness-conf/AGENTS.base.md para .copilot/AGENTS.md"
     )
 
@@ -1073,6 +1099,12 @@ def synchronize(
         say,
     )
     _sync_agents_base(
+        resolved_repository,
+        copilot_dir,
+        backup_dir,
+        say,
+    )
+    _sync_review_scripts(
         resolved_repository,
         copilot_dir,
         backup_dir,

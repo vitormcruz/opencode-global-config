@@ -25,7 +25,14 @@ def make_repository(root: Path) -> Path:
     harness = repository / "harness-conf"
     for directory in ("agents", "commands", "skills"):
         (harness / directory).mkdir(parents=True)
-    (repository / "scripts").mkdir()
+    scripts = repository / "scripts"
+    scripts.mkdir()
+    (scripts / "revisao-jev.py").write_text("script Jev\n", encoding="utf-8")
+    (scripts / "revisao-jev-rubrica.json").write_text(
+        '{"perguntas": []}\n',
+        encoding="utf-8",
+    )
+    (scripts / "outro-script.py").write_text("nao sincronizar\n", encoding="utf-8")
     (harness / "opencode.json").write_text("{}", encoding="utf-8")
     (harness / "dcp.jsonc").write_text("{}", encoding="utf-8")
     (harness / "dcp-prompts").mkdir()
@@ -98,6 +105,10 @@ def test_opencode_creates_canonical_symlinks(tmp_path: Path) -> None:
     assert (config_dir / "scripts").resolve() == (
         repository / "scripts"
     ).resolve()
+    for name in ("revisao-jev.py", "revisao-jev-rubrica.json"):
+        assert (config_dir / "scripts" / name).resolve() == (
+            repository / "scripts" / name
+        ).resolve()
     agents_md = config_dir / "AGENTS.md"
     assert agents_md.is_file()
     assert not agents_md.is_symlink()
@@ -478,12 +489,40 @@ def test_opencode_windows_materializes_copies(
     ) == "agente"
     assert (config_dir / "opencode.json").is_file()
     assert not (config_dir / "opencode.json").is_symlink()
-    assert not (config_dir / "scripts").exists()
+    scripts_dir = config_dir / "scripts"
+    assert {path.name for path in scripts_dir.iterdir()} == {
+        "revisao-jev.py",
+        "revisao-jev-rubrica.json",
+    }
     assert (config_dir / "AGENTS.md").is_file()
     assert not (home / ".bashrc").exists()
     assert fake_winreg.values["OPENCODE_ENABLE_EXA"] == "1"
     assert broadcasts == ["WM_SETTINGCHANGE"]
     assert "Pronto." in output
+
+
+@pytest.mark.unit
+def test_opencode_windows_copies_only_review_script_pair(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    scripts_dir = home / ".config" / "opencode" / "scripts"
+    assert {path.name for path in scripts_dir.iterdir()} == {
+        "revisao-jev.py",
+        "revisao-jev-rubrica.json",
+    }
+    for name in ("revisao-jev.py", "revisao-jev-rubrica.json"):
+        assert (scripts_dir / name).read_bytes() == (
+            repository / "scripts" / name
+        ).read_bytes()
 
 
 @pytest.mark.unit

@@ -45,7 +45,13 @@ def make_dcp_repository(root: Path) -> Path:
     harness = repository / "harness-conf"
     for directory in ("agents", "commands", "skills"):
         (harness / directory).mkdir(parents=True)
-    (repository / "scripts").mkdir()
+    scripts = repository / "scripts"
+    scripts.mkdir()
+    (scripts / "revisao-jev.py").write_text("script Jev\n", encoding="utf-8")
+    (scripts / "revisao-jev-rubrica.json").write_text(
+        '{"perguntas": []}\n',
+        encoding="utf-8",
+    )
     (harness / "opencode.json").write_text("{}", encoding="utf-8")
     (harness / "dcp.jsonc").write_text("{}", encoding="utf-8")
     (harness / "dcp-prompts").mkdir()
@@ -274,4 +280,3 @@ def test_opencode_windows_dcp_nudge_prompt_sync_is_idempotent(
         home / ".config" / "opencode" / NUDGE_PROMPT_OVERRIDE_RELATIVE
     )
     assert destination.read_text(encoding="utf-8") == NUDGE_PROMPT_TEXT
-
