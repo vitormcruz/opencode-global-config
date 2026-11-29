@@ -2036,7 +2036,7 @@ de cada commit.
 
 **Revisão independente desta rodada (2026-11-28, rev glm-5.3, instância
 nova): APROVADO COM RESSALVAS, 3 achados, nenhum bloqueante.** Achado
-1: título da subseção não renomeado (acima, decisão do humano pendente;
+1: título da subseção não renomeado (decisão do humano pendente;
 resolver antes da sincronização da Task 5). Achado 2: teste novo não
 fixa o motivo "falha HTTP" (assert de uma linha; ACEITO, entra na
 próxima rodada do executor). Achado 3: observação de portabilidade para
@@ -2047,6 +2047,12 @@ agora coberto, teste exercita o código real do `read()`). Pirâmide do
 escopo: 25 unit (96%), 1 integration (4%), dentro das faixas. Desvios
 de forma do executor (bloco bash de 90 colunas; setas nos bullets,
 padrão pré-existente) aceitos.
+
+**Decisão do humano sobre o achado 1 (m0102):** renomear a seção para
+"Revisor de Comunicação" (escolha dele, distinta das duas opções
+apresentadas). Aplicar nos dois arquivos de regras e atualizar a
+referência cruzada em `harness-conf/agents/smart-planner.md`; o achado
+2 (assert "falha HTTP") entra na mesma rodada do executor.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
