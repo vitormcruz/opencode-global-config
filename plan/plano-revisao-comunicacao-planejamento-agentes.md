@@ -2019,16 +2019,34 @@ executor (glm-5.3-flash) entregou dois commits. `987277b5`
 `http.client.HTTPException` no caminho de rede (REVISAO INDISPONIVEL
 com exit 2), teste unit novo que reproduzia o achado em RED. `76966ded`
 (`feat(agentes): revisao de pre-envio tenta Jev antes do revisor`):
-Tasks 3 e 4, subseção "Revisor de pré-envio" substituída por
-"Revisão de pré-envio" em `harness-conf/AGENTS.base.md` e na skill
-`question-orchestration`, mesmo gatilho, fluxo com script em
-`/tmp/opencode/`, vereditos APROVADO/REVISAR/INDISPONIVEL conforme
-plano, caminho B preservado, sem menção de API ou chave; agente
-`revisor-comunicacao` intocado. Testes: 26/26 do revisao-jev (integration
-real rodou com chave exportada do auth.json pelo processo pytest),
-`tests/agents/` 262 passed, escopo 360 passed, 1 skipped pré-existente
-de plataforma. Worktree conferida antes de cada commit. Revisão
-independente pendente para esta rodada.
+Tasks 3 e 4: o CONTEÚDO da subseção "Revisor de pré-envio" foi
+substituído pelo fluxo novo em `harness-conf/AGENTS.base.md` e na skill
+`question-orchestration`, mas o TÍTULO das seções foi mantido
+("Revisor de pré-envio") para não quebrar a referência cruzada em
+`harness-conf/agents/smart-planner.md` (linha 44 cita a seção pelo
+nome); decisão do humano pendente entre manter o título ou renomear
+para "Revisão de pré-envio" e atualizar o smart-planner junto. Mesmo
+gatilho, fluxo com script em `/tmp/opencode/`, vereditos
+APROVADO/REVISAR/INDISPONIVEL conforme plano, caminho B preservado, sem
+menção de API ou chave; agente `revisor-comunicacao` intocado. Testes:
+26/26 do revisao-jev (integration real rodou com chave exportada do
+auth.json pelo processo pytest), `tests/agents/` 262 passed, escopo 360
+passed, 1 skipped pré-existente de plataforma. Worktree conferida antes
+de cada commit.
+
+**Revisão independente desta rodada (2026-11-28, rev glm-5.3, instância
+nova): APROVADO COM RESSALVAS, 3 achados, nenhum bloqueante.** Achado
+1: título da subseção não renomeado (acima, decisão do humano pendente;
+resolver antes da sincronização da Task 5). Achado 2: teste novo não
+fixa o motivo "falha HTTP" (assert de uma linha; ACEITO, entra na
+próxima rodada do executor). Achado 3: observação de portabilidade para
+a Task 5: `/tmp/opencode/` e `python3` são centrados em Linux/WSL; no
+Windows nativo não são padrão (a resolver com o humano na Task 5).
+Fix julgado correto eixo a eixo (ordem de handlers, `RemoteDisconnected`
+agora coberto, teste exercita o código real do `read()`). Pirâmide do
+escopo: 25 unit (96%), 1 integration (4%), dentro das faixas. Desvios
+de forma do executor (bloco bash de 90 colunas; setas nos bullets,
+padrão pré-existente) aceitos.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
