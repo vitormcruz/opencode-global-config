@@ -335,6 +335,7 @@ def test_erro_de_rede_imprime_indisponivel_e_sai_2(
     saida = capsys.readouterr().out
     assert codigo == 2
     assert saida.startswith("REVISAO INDISPONIVEL: ")
+    assert "falha de rede" in saida
     assert "timed out" in saida
 
 
