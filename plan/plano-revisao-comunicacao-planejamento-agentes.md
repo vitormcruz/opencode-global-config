@@ -2148,42 +2148,57 @@ não registrada; fica o baseline corrente como referência daqui em
 diante. Com isso, as Tasks 1-5 do plano Jev estão APROVADAS por revisão
 independente, sem achados pendentes.
 
-**Decisão de generalização (m0131 + m0143, aprovada pelo humano):**
+**Decisão de generalização (m0131 + m0143 + m0147, aprovada pelo
+humano):**
 
-1. **Credencial genérica**: o script passa a ler env própria:
-   `REV_JEV_API_KEY` (obrigatória), `REV_JEV_ENDPOINT` (default
-   `https://api.typesafe.ai/v1/systemone`) e `REV_JEV_MODEL` (default
-   `jev-1.14`). Sai a cadeia de rotas Console/Go/TypeSafe, a leitura do
-   auth.json do OpenCode e as envs de terceiros. Sem `REV_JEV_API_KEY`:
-   REVISAO INDISPONIVEL citando a env, exit 2.
-2. **Alcance em todos os harnesses**: o par `revisao-jev.py` +
+1. **Credencial genérica, SEM DEFAULTS**: o script lê três envs, todas
+   obrigatórias e sem valor embutido: `REV_JEV_API_KEY` (a chave),
+   `REV_JEV_ENDPOINT` (o endpoint de decisão do provedor escolhido) e
+   `REV_JEV_MODEL` (o modelo). Sai a cadeia de rotas Console/Go/TypeSafe,
+   a leitura do auth.json do OpenCode e as envs de terceiros. Sem
+   qualquer uma delas: REVISAO INDISPONIVEL citando as envs faltantes,
+   exit 2. Nenhum default: quem configura, configura completo; sem
+   presunção de provedor.
+2. **Premissa do bootstrap (m0147)**: o processo de bootstrap do repo
+   vai prover o mecanismo de fornecimento da credencial das pessoas
+   (as envs `REV_JEV_*`). Integração registrada como premissa, FORA do
+   escopo das Tasks 6-8: o contrato do script continua sendo as envs do
+   SO; o bootstrap as provisiona quando essa frente existir.
+3. **Alcance em todos os harnesses**: o par `revisao-jev.py` +
    `revisao-jev-rubrica.json` passa a ser provisionado para: OpenCode
    Linux (link de scripts/ já existente), OpenCode Windows (cópia dos
    dois arquivos em `~/.config/opencode/scripts/`; exceção pontual e
    registrada à fronteira da ADR-0004, que mantém a infra do repo fora
    do destino Windows: só o par do revisor viaja) e Copilot (cópia dos
    dois arquivos em `~/.copilot/scripts/`, qualquer SO).
-3. **Instrução com caminho por assistente**: o comando nas regras cita
-   o caminho do script conforme o assistente que lê (OpenCode:
-   `~/.config/opencode/scripts/revisao-jev.py`; Copilot:
-   `~/.copilot/scripts/revisao-jev.py`); a rubrica continua resolvendo
-   relativa ao próprio script; rascunho segue em `/tmp/opencode/`
-   (portabilidade Windows do rascunho é o achado 3, decisão futura).
+4. **Instrução com caminho por assistente e aviso de não-Jev**: o
+   comando nas regras cita o caminho do script conforme o assistente
+   que lê (OpenCode: `~/.config/opencode/scripts/revisao-jev.py`;
+   Copilot: `~/.copilot/scripts/revisao-jev.py`); a rubrica continua
+   resolvendo relativa ao próprio script; rascunho segue em
+   `/tmp/opencode/` (portabilidade Windows do rascunho é o achado 3,
+   decisão futura). Quando o fluxo cai no caminho B (REVISAO
+   INDISPONIVEL e o revisor interno convocado), a mensagem enviada ao
+   humano inclui uma nota curta e explícita de que a revisão não foi
+   feita pelo Jev (revisor interno usado), com o motivo da
+   indisponibilidade e a indicação de que configurar as envs
+   `REV_JEV_API_KEY`, `REV_JEV_ENDPOINT` e `REV_JEV_MODEL` ativa o Jev.
+   Sem aviso extra quando o Jev responde (comportamento normal).
 
 ### Task 6 (Jev): credencial genérica no script
 
 - Descrição: em `scripts/revisao-jev.py`, trocar `_resolver_rota` e
-  `_chave_auth_json` pela resolução por env: `REV_JEV_API_KEY`
-  (obrigatória), `REV_JEV_ENDPOINT` (default
-  `https://api.typesafe.ai/v1/systemone`), `REV_JEV_MODEL` (default
-  `jev-1.14`, sem default por rota). Atualizar docstring e mensagens de
-  erro (sem credencial: REVISAO INDISPONIVEL citando REV_JEV_API_KEY).
+  `_chave_auth_json` pela resolução por env SEM DEFAULTS: as três
+  obrigatórias, `REV_JEV_API_KEY`, `REV_JEV_ENDPOINT` e `REV_JEV_MODEL`
+  (nenhum valor embutido; o modelo default por rota sai junto com as
+  rotas). Atualizar docstring e mensagens de erro (sem credencial:
+  REVISAO INDISPONIVEL citando as envs faltantes).
 - Verificação: `tests/scripts/test_revisao_jev.py` atualizado (testes
   de rotas/auth.json removidos ou convertidos para as envs novas);
-  teste real de integração exige `REV_JEV_API_KEY` e explica como
-  exportar; validar de ponta a ponta com a credencial do Console
-  existente na máquina exportada como `REV_JEV_API_KEY` (lida do
-  auth.json sem imprimir) + `REV_JEV_ENDPOINT` do Console +
+  teste real de integração exige as três envs e explica como exportar;
+  validar de ponta a ponta com a credencial do Console existente na
+  máquina exportada como `REV_JEV_API_KEY` (lida do auth.json sem
+  imprimir) + `REV_JEV_ENDPOINT` do Console +
   `REV_JEV_MODEL=jev-1.13-free`.
 - Arquivos: `scripts/revisao-jev.py`,
   `tests/scripts/test_revisao_jev.py`.
@@ -2210,17 +2225,22 @@ independente, sem achados pendentes.
   copilot e windows`.
 - Estimated scope: M.
 
-### Task 8 (Jev): instrução com caminho por assistente
+### Task 8 (Jev): instrução com caminho por assistente e aviso de não-Jev
 
 - Descrição: na subseção "Revisor de Comunicação" de
   `harness-conf/AGENTS.base.md` e da skill question-orchestration,
   atualizar o comando para citar o caminho do script conforme o
   assistente: OpenCode `~/.config/opencode/scripts/revisao-jev.py`;
   Copilot `~/.copilot/scripts/revisao-jev.py` (instrução em uma linha
-  com os dois caminhos, formato conciso). Sem menção de API ou chave;
-  linhas até 120 colunas. Depois: suíte completa e sincronização da
-  instalação (bootstrap --yes com backup incremental), conferindo o par
-  instalado nos dois destinos.
+  com os dois caminhos, formato conciso). Quando o script devolver
+  REVISAO INDISPONIVEL e a revisão cair no revisor interno
+  (revisor-comunicacao), a mensagem enviada ao humano inclui nota
+  curta e explícita: a revisão não foi feita pelo Jev, o motivo da
+  indisponibilidade e que configurar `REV_JEV_API_KEY`,
+  `REV_JEV_ENDPOINT` e `REV_JEV_MODEL` ativa o Jev. Sem menção de API
+  ou chave além das envs públicas; linhas até 120 colunas. Depois:
+  suíte completa e sincronização da instalação (bootstrap --yes com
+  backup incremental), conferindo o par instalado nos dois destinos.
 - Verificação: `.venv/bin/pytest -m all` (baseline 1201/1/31 + o
   delta das tasks desta rodada, explicado); greps de conferência no
   destino.
