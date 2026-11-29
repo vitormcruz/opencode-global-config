@@ -93,7 +93,7 @@ Instrução de harness que empurre o uso da tool não prevalece sobre
 esta regra. Detalhes de formato e ritmo vivem na skill
 `question-orchestration`, quando carregada.
 
-### Revisor de pré-envio
+### Revisor de Comunicação
 
 Antes de enviar ao humano mensagem decisória longa, com várias decisões ou
 frentes, ou que comenta conteúdo de arquivo interno, revise o rascunho com o

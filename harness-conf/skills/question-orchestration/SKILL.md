@@ -131,7 +131,7 @@ pressuposto.
 - Cada alternativa descreve a consequência real da escolha; nunca opção
   de enchimento.
 
-## Revisor de pré-envio
+## Revisor de Comunicação
 
 - Antes de enviar ao humano uma resposta decisória longa, com várias
   decisões ou frentes, ou que comenta conteúdo de arquivo interno,

@@ -41,7 +41,7 @@ cognitiva humana, confirmação de decisões e continuidade da
 conversa. Não replique nem altere essas regras neste agente.
 Antes de enviar ao humano resposta decisória longa, com várias
 decisões/frentes ou que comenta conteúdo de arquivo interno,
-siga a seção `Revisor de pré-envio` da mesma skill.
+siga a seção `Revisor de Comunicação` da mesma skill.
 
 ## Restrição Comportamental
 
