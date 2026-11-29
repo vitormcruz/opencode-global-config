@@ -2065,6 +2065,15 @@ sem o integration (chave não exportada no shell do executor,
 comportamento conhecido). Revisão independente pendente para esta
 rodada; depois, Task 5.
 
+**Revisão independente da renomeação e do achado 2 (2026-11-28, rev
+glm-5.3, instância nova): APROVADO com 2 melhorias opcionais.** Achado
+1: o teste do timeout fixa só "timed out" e não o motivo de categoria
+"falha de rede"; simetria com o assert novo (ACEITO: uma linha
+`assert "falha de rede" in saida`, entra na rodada da Task 5). Achado
+2: a redação da Task 3 ainda propunha "Revisão de pré-envio", anterior
+à decisão m0102 (nota adicionada abaixo). Corpos das seções
+intactos, grep residual correto, pirâmide e largura ok.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
@@ -2076,7 +2085,9 @@ rodada; depois, Task 5.
   texto inteiro); REVISAO INDISPONIVEL: convocar o revisor atual como
   hoje; harness sem subagente: seguir sem revisão. Vale para os
   harnesses que o repo provisiona (OpenCode e Copilot); Claude Code
-  fora por ora.
+  fora por ora. (Nota m0102: o título final aplicado foi "Revisor de
+  Comunicação", escolha do humano, com atualização da referência em
+  `smart-planner.md`.)
 - Aceitação: instruções sem menção de API ou chave para o agente (o
   script resolve); linhas até 120 colunas.
 - Arquivos: `harness-conf/AGENTS.base.md`,
