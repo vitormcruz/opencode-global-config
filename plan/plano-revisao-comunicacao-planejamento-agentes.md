@@ -1995,6 +1995,24 @@ língua de treino principal (perguntas em inglês, estado em PT).
 - Verificação: teste de schema no `test_revisao_jev.py`.
 - Estimated scope: S.
 
+**Execução das Tasks 1-2 (2026-11-28):** executor `eng-software`
+(glm-5.3-flash) entregou o commit `242db720` com `scripts/revisao-jev.py`
+(stdlib; rotas Console/Go/TypeSafe; timeout 15 s nomeado; exit 2 com
+`REVISAO INDISPONIVEL`; log JSONL em `~/.local/state/opencode/`),
+`scripts/revisao-jev-rubrica.json` (8 perguntas: 5 críticas e 3
+avisos, corte 0,7) e `tests/scripts/test_revisao_jev.py` (24 unit +
+1 integration). Chamada real validada com `jev-1.13-free`, custo 0.
+Ajuste necessário: User-Agent próprio (`revisao-jev/0.1`) porque o
+gateway retorna 403 com o User-Agent default do urllib (Cloudflare).
+Suíte `-m all`: 1201 passed, 1 skipped, 31 deselected. Revisão
+independente `rev` (glm-5.3): APROVADO com 2 melhorias opcionais,
+nenhuma bloqueante: (1) capturar `http.client.HTTPException`
+(resposta truncada) no caminho de rede, devolvendo exit 2 em vez de
+traceback; (2) formatação ruff opcional, rejeitada por ora (106
+arquivos do repo reprovam igual e não há guard de format; padrão
+vigente é largura ≤ 120). Achado 1 aceito: correção na próxima rodada
+do executor, junto com as Tasks 3-4.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
