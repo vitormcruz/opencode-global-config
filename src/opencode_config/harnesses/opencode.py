@@ -63,17 +63,23 @@ _POSIX_DESTINATIONS: tuple[tuple[str, str], ...] = (
 
 # No Windows, so o par do revisor e copiado de scripts/: excecao pontual
 # a fronteira da ADR-0004, que mantem a infra do repo fora do harness.
+_WINDOWS_REVIEW_SCRIPT_DESTINATIONS = (
+    ("scripts/revisao-jev.py", "scripts/revisao-jev.py"),
+    (
+        "scripts/revisao-jev-rubrica.json",
+        "scripts/revisao-jev-rubrica.json",
+    ),
+)
+_REVIEW_SCRIPT_SOURCES = frozenset(
+    source for source, _destination in _WINDOWS_REVIEW_SCRIPT_DESTINATIONS
+)
 _WINDOWS_DESTINATIONS: tuple[tuple[str, str], ...] = (
     (f"{HARNESS_CONF_DIR}/agents", "agents"),
     (f"{HARNESS_CONF_DIR}/commands", "commands"),
     (f"{HARNESS_CONF_DIR}/opencode.json", "opencode.json"),
     (f"{HARNESS_CONF_DIR}/dcp.jsonc", "dcp.jsonc"),
     (f"{HARNESS_CONF_DIR}/skills", "skills"),
-    ("scripts/revisao-jev.py", "scripts/revisao-jev.py"),
-    (
-        "scripts/revisao-jev-rubrica.json",
-        "scripts/revisao-jev-rubrica.json",
-    ),
+    *_WINDOWS_REVIEW_SCRIPT_DESTINATIONS,
     # Prompt editavel do ping informativo do DCP: o plugin so le overrides
     # do subdiretorio `overrides/` de `dcp-prompts/` (nunca da raiz).
     (
@@ -134,6 +140,13 @@ def _read_text(path: Path) -> str:
     if not path.is_file():
         return ""
     return path.read_text(encoding="utf-8")
+
+
+def _review_script_pair_available(repository: Path) -> bool:
+    return all(
+        (repository / source).is_file()
+        for source in _REVIEW_SCRIPT_SOURCES
+    )
 
 
 _MARKED_BLOCK = re.compile(
@@ -469,9 +482,17 @@ class OpenCodeAdapter:
 
         write("Aplicando...")
         config_dir.mkdir(parents=True, exist_ok=True)
+        review_scripts_available = _review_script_pair_available(
+            resolved_repository
+        )
         for source, destination in strategy.destinations():
             source_path = resolved_repository / source
             destination_path = config_dir / destination
+            if (
+                source in _REVIEW_SCRIPT_SOURCES
+                and not review_scripts_available
+            ):
+                continue
             # Destinos aninhados (ex.: dcp-prompts/overrides/) exigem o
             # diretorio pai antes da materializacao (copia Windows nao cria).
             destination_path.parent.mkdir(parents=True, exist_ok=True)
@@ -536,8 +557,14 @@ def _print_plan(
     if not config_dir.is_dir():
         output(f"MKDIR {config_dir}")
 
+    review_scripts_available = _review_script_pair_available(repository)
     for source, destination in strategy.destinations():
         source_path = repository / source
+        if (
+            source in _REVIEW_SCRIPT_SOURCES
+            and not review_scripts_available
+        ):
+            continue
         has_managed_config = (
             destination == "opencode.json"
             and _configuration_declares_ai_memory(source_path)
