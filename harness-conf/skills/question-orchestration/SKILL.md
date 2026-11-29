@@ -156,7 +156,7 @@ script de revisão do repo.
    quando o Jev responder.
 6. Harness sem subagente de revisão: siga sem revisão.
 
-Mensagem curta vai direto.
+Mensagem curta, de decisão única e sem conteúdo de arquivo interno vai direto.
 
 ## Confirmação e continuidade de decisões
 
