@@ -705,6 +705,34 @@ def test_copilot_adapter_copies_only_review_script_pair(
 
 
 @pytest.mark.unit
+def test_copilot_adapter_warns_when_review_script_pair_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_repo,
+    tmp_path: Path,
+) -> None:
+    repository = fake_repo(
+        {
+            "harness-conf/AGENTS.base.md": "# Regras globais\n",
+            "harness-conf/agents/agente.md": "---\ndescription: teste\n---\n",
+            "harness-conf/commands/comando.md": "# Comando\n",
+            "harness-conf/skills/global/SKILL.md": "# Skill\n",
+            "harness-conf/opencode.json": "{}",
+        }
+    )
+
+    status, output, error = run_adapter(
+        monkeypatch,
+        repository,
+        tmp_path,
+        arguments=["--yes"],
+    )
+
+    assert status == 0, error
+    assert not (tmp_path / ".copilot" / "scripts").exists()
+    assert "AVISO scripts/revisao-jev.py ou rubrica não encontrado" in output
+
+
+@pytest.mark.unit
 def test_copilot_adapter_backups_existing_destinations(
     monkeypatch: pytest.MonkeyPatch,
     repo_root: Path,

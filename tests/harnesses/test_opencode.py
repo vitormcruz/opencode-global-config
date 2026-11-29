@@ -526,6 +526,26 @@ def test_opencode_windows_copies_only_review_script_pair(
 
 
 @pytest.mark.unit
+def test_opencode_windows_warns_when_review_script_pair_is_missing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    (repository / "scripts" / "revisao-jev.py").unlink()
+    (repository / "scripts" / "revisao-jev-rubrica.json").unlink()
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    output, _ = apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    assert not (home / ".config" / "opencode" / "scripts").exists()
+    assert "AVISO scripts/revisao-jev.py ou rubrica não encontrado" in output
+    assert "Pronto." in output
+
+
+@pytest.mark.unit
 def test_opencode_materializes_approved_sections_in_global_agents_md(
     repo_root: Path,
     tmp_path: Path,

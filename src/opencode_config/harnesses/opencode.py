@@ -485,6 +485,8 @@ class OpenCodeAdapter:
         review_scripts_available = _review_script_pair_available(
             resolved_repository
         )
+        if not review_scripts_available:
+            write("AVISO scripts/revisao-jev.py ou rubrica não encontrado")
         for source, destination in strategy.destinations():
             source_path = resolved_repository / source
             destination_path = config_dir / destination
@@ -558,6 +560,8 @@ def _print_plan(
         output(f"MKDIR {config_dir}")
 
     review_scripts_available = _review_script_pair_available(repository)
+    if not review_scripts_available:
+        output("AVISO scripts/revisao-jev.py ou rubrica não encontrado")
     for source, destination in strategy.destinations():
         source_path = repository / source
         if (
