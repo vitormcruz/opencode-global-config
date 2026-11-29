@@ -2054,6 +2054,17 @@ apresentadas). Aplicar nos dois arquivos de regras e atualizar a
 referência cruzada em `harness-conf/agents/smart-planner.md`; o achado
 2 (assert "falha HTTP") entra na mesma rodada do executor.
 
+**Execução da renomeação e do achado 2 (2026-11-28):** mesma instância
+do executor entregou `d9252e04` (`refactor(agentes): renomeia secao
+para Revisor de Comunicação`: três pontos exatos, corpos das seções
+intocados, `revisor-comunicacao.md` preservado; grep residual só na
+description do agente, como especificado) e `91e171e6` (`fix(testes):
+asserta motivo falha HTTP no teste do revisao-jev`: uma linha).
+Testes: `tests/agents/` 262 passed; `test_revisao_jev.py` 25 passed
+sem o integration (chave não exportada no shell do executor,
+comportamento conhecido). Revisão independente pendente para esta
+rodada; depois, Task 5.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
