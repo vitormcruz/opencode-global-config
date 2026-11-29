@@ -2009,9 +2009,26 @@ independente `rev` (glm-5.3): APROVADO com 2 melhorias opcionais,
 nenhuma bloqueante: (1) capturar `http.client.HTTPException`
 (resposta truncada) no caminho de rede, devolvendo exit 2 em vez de
 traceback; (2) formatação ruff opcional, rejeitada por ora (106
-arquivos do repo reprovam igual e não há guard de format; padrão
-vigente é largura ≤ 120). Achado 1 aceito: correção na próxima rodada
-do executor, junto com as Tasks 3-4.
+  arquivos do repo reprovam igual e não há guard de format; padrão
+  vigente é largura ≤ 120). Achado 1 aceito: correção na próxima rodada
+  do executor, junto com as Tasks 3-4.
+
+**Execução do achado 1 e Tasks 3-4 (2026-11-28):** mesma instância do
+executor (glm-5.3-flash) entregou dois commits. `987277b5`
+(`fix(scripts): trata excecao HTTP truncada no revisao-jev`): captura
+`http.client.HTTPException` no caminho de rede (REVISAO INDISPONIVEL
+com exit 2), teste unit novo que reproduzia o achado em RED. `76966ded`
+(`feat(agentes): revisao de pre-envio tenta Jev antes do revisor`):
+Tasks 3 e 4, subseção "Revisor de pré-envio" substituída por
+"Revisão de pré-envio" em `harness-conf/AGENTS.base.md` e na skill
+`question-orchestration`, mesmo gatilho, fluxo com script em
+`/tmp/opencode/`, vereditos APROVADO/REVISAR/INDISPONIVEL conforme
+plano, caminho B preservado, sem menção de API ou chave; agente
+`revisor-comunicacao` intocado. Testes: 26/26 do revisao-jev (integration
+real rodou com chave exportada do auth.json pelo processo pytest),
+`tests/agents/` 262 passed, escopo 360 passed, 1 skipped pré-existente
+de plataforma. Worktree conferida antes de cada commit. Revisão
+independente pendente para esta rodada.
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
