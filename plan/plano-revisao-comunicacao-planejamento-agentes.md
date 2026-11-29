@@ -2148,6 +2148,88 @@ não registrada; fica o baseline corrente como referência daqui em
 diante. Com isso, as Tasks 1-5 do plano Jev estão APROVADAS por revisão
 independente, sem achados pendentes.
 
+**Decisão de generalização (m0131 + m0143, aprovada pelo humano):**
+
+1. **Credencial genérica**: o script passa a ler env própria:
+   `REV_JEV_API_KEY` (obrigatória), `REV_JEV_ENDPOINT` (default
+   `https://api.typesafe.ai/v1/systemone`) e `REV_JEV_MODEL` (default
+   `jev-1.14`). Sai a cadeia de rotas Console/Go/TypeSafe, a leitura do
+   auth.json do OpenCode e as envs de terceiros. Sem `REV_JEV_API_KEY`:
+   REVISAO INDISPONIVEL citando a env, exit 2.
+2. **Alcance em todos os harnesses**: o par `revisao-jev.py` +
+   `revisao-jev-rubrica.json` passa a ser provisionado para: OpenCode
+   Linux (link de scripts/ já existente), OpenCode Windows (cópia dos
+   dois arquivos em `~/.config/opencode/scripts/`; exceção pontual e
+   registrada à fronteira da ADR-0004, que mantém a infra do repo fora
+   do destino Windows: só o par do revisor viaja) e Copilot (cópia dos
+   dois arquivos em `~/.copilot/scripts/`, qualquer SO).
+3. **Instrução com caminho por assistente**: o comando nas regras cita
+   o caminho do script conforme o assistente que lê (OpenCode:
+   `~/.config/opencode/scripts/revisao-jev.py`; Copilot:
+   `~/.copilot/scripts/revisao-jev.py`); a rubrica continua resolvendo
+   relativa ao próprio script; rascunho segue em `/tmp/opencode/`
+   (portabilidade Windows do rascunho é o achado 3, decisão futura).
+
+### Task 6 (Jev): credencial genérica no script
+
+- Descrição: em `scripts/revisao-jev.py`, trocar `_resolver_rota` e
+  `_chave_auth_json` pela resolução por env: `REV_JEV_API_KEY`
+  (obrigatória), `REV_JEV_ENDPOINT` (default
+  `https://api.typesafe.ai/v1/systemone`), `REV_JEV_MODEL` (default
+  `jev-1.14`, sem default por rota). Atualizar docstring e mensagens de
+  erro (sem credencial: REVISAO INDISPONIVEL citando REV_JEV_API_KEY).
+- Verificação: `tests/scripts/test_revisao_jev.py` atualizado (testes
+  de rotas/auth.json removidos ou convertidos para as envs novas);
+  teste real de integração exige `REV_JEV_API_KEY` e explica como
+  exportar; validar de ponta a ponta com a credencial do Console
+  existente na máquina exportada como `REV_JEV_API_KEY` (lida do
+  auth.json sem imprimir) + `REV_JEV_ENDPOINT` do Console +
+  `REV_JEV_MODEL=jev-1.13-free`.
+- Arquivos: `scripts/revisao-jev.py`,
+  `tests/scripts/test_revisao_jev.py`.
+- Checkpoint: `refactor(scripts): credencial generica via env no
+  revisao-jev`.
+- Estimated scope: M.
+
+### Task 7 (Jev): provisionamento do script para todos os harnesses
+
+- Descrição: estender o provisionamento para copiar o par
+  `revisao-jev.py` + `revisao-jev-rubrica.json` (lista explícita, não a
+  pasta scripts/ inteira) para `~/.copilot/scripts/` (adapter Copilot,
+  qualquer SO, com o padrão de backup existente) e para
+  `~/.config/opencode/scripts/` no Windows (strategy OpenCodeWindows;
+  no Posix o link de scripts/ já entrega o par). Manter utilitários
+  compartilhados de `lib/sync.py`, sem duplicar lógica.
+- Verificação: testes do adapter (`tests/harnesses/`) cobrindo a cópia
+  nos dois caminhos (e a ausência de cópia no Posix OpenCode, que usa
+  link).
+- Arquivos: `src/opencode_config/harnesses/copilot.py`,
+  `src/opencode_config/harnesses/opencode.py`,
+  `tests/harnesses/` (novos casos).
+- Checkpoint: `feat(harnesses): provisiona script de revisao para
+  copilot e windows`.
+- Estimated scope: M.
+
+### Task 8 (Jev): instrução com caminho por assistente
+
+- Descrição: na subseção "Revisor de Comunicação" de
+  `harness-conf/AGENTS.base.md` e da skill question-orchestration,
+  atualizar o comando para citar o caminho do script conforme o
+  assistente: OpenCode `~/.config/opencode/scripts/revisao-jev.py`;
+  Copilot `~/.copilot/scripts/revisao-jev.py` (instrução em uma linha
+  com os dois caminhos, formato conciso). Sem menção de API ou chave;
+  linhas até 120 colunas. Depois: suíte completa e sincronização da
+  instalação (bootstrap --yes com backup incremental), conferindo o par
+  instalado nos dois destinos.
+- Verificação: `.venv/bin/pytest -m all` (baseline 1201/1/31 + o
+  delta das tasks desta rodada, explicado); greps de conferência no
+  destino.
+- Arquivos: `harness-conf/AGENTS.base.md`,
+  `harness-conf/skills/question-orchestration/SKILL.md`.
+- Checkpoint: `feat(agentes): comando do revisor com caminho por
+  harness`.
+- Estimated scope: S.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
