@@ -2252,6 +2252,34 @@ humano):**
   harness`.
 - Estimated scope: S.
 
+**Execução das Tasks 6-8 (2026-11-29, executor eng-software com
+`opencode-go/gpt-6-luna`, nova instância por troca de modelo, m0155):**
+quatro commits. `f389a720` (Task 6: credencial generica via env, 2
+arquivos, +99/-210: envs obrigatórias sem defaults, rotas e auth.json
+removidos, docstring e erros atualizados; testes das rotas antigas
+removidos/convertidos; validação real de ponta a ponta com a credencial
+do Console exportada como envs sem imprimir a chave, veredito
+REVISAR com exit 0). `466fde0e` (Task 7: provisiona o par
+script+rubrica para o Copilot e para o OpenCode Windows, +118/-6 em 5
+arquivos, com testes de adapter cobrindo cópia nos dois destinos e
+ausência no Posix). `701931c1` (fix extra do executor: tolera
+repositorio parcial na copia do revisor, +32/-5 em 1 arquivo: o adapter
+só copia o par quando encontra as duas fontes; robustez para checkouts
+sem os arquivos Jev). `94d00019` (Task 8: comando com caminho por
+harness e aviso de não-Jev nos dois arquivos de regras, +37/-35).
+Testes: arquivo do revisao-jev agora 20 unit + 1 integration (21 com as
+envs exportadas, inclui a chamada real); suíte de harnesses 82 passed;
+suíte completa `-m all`: 1199 passed, 1 skipped, 31 deselected, 1
+warning (plugin quota) — delta de -2 em relação ao baseline 1201
+explicado pela troca dos testes das rotas antigas (26→21 no arquivo do
+revisao-jev) somados aos testes novos de adapter. Sincronização:
+backup incremental em `/tmp/opencode/backup-instalacao-20261129/`,
+bootstrap --yes sem erros, par instalado em `~/.copilot/scripts/`
+(conferido igual às fontes), greps confirmam instrução nova no
+AGENTS.md global e na skill instalada; sem mudança no repo pela
+sincronização; chave não exposta. Revisão independente pendente para
+esta rodada.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
