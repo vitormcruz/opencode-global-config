@@ -2384,6 +2384,21 @@ escopo reexecutados pelo revisor (84 passed + 2 novos + 29 de
 consistência de agentes). Achado aguarda decisão do humano: pendência
 registrada ou micro-correção imediata.
 
+**Micro-correção do par parcial (decisão do humano m0192: fazer o
+teste agora; reutilizar a instância do executor; depois nova instância
+rev):** parametrizar os dois testes da rodada para o caso de faltar só
+um dos dois arquivos (`revisao-jev.py` ou `revisao-jev-rubrica.json`)
+em `tests/harnesses/test_opencode.py` (Windows) e
+`tests/harnesses/test_copilot.py` (fake repo): asserts iguais aos já
+existentes (sem erro, pasta scripts não criada, aviso presente,
+"Pronto." no Windows). Sem mudança em código de produção: o guard
+`all` já cobre. Commit único
+`test(harnesses): cobre par parcial do revisor` (só os 2 arquivos de
+teste). Verificação: escopo `tests/harnesses/` + suíte completa em
+background (com envs: esperado 1203 passed; sem envs: 1202 + 1 failed
+do integration real); ruff e largura ≤ 120. Sem bootstrap (nada muda
+na instalação).
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
