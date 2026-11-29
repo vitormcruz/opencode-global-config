@@ -1934,7 +1934,11 @@ língua de treino principal (perguntas em inglês, estado em PT).
 
 **Modelos registrados:** executor `eng-software` com
 `zai-coding-plan/glm-5.3-flash`; revisão de fluxo `rev` com
-`opencode/glm-5.3`.
+`zai-coding-plan/glm-5.3` (RETIFICADO em m0131: o registro anterior
+dizia `opencode/glm-5.3`, provider errado; o glm-5.3 correto é o do
+provider zai, mesmo provider do executor. As cinco falhas de spawn
+vazio do revisor têm causa provável nessa rota errada, não em
+indisponibilidade intermitente).
 
 ### Task 1: script de chamada ao Jev
 
@@ -2101,6 +2105,20 @@ revisar a Task 5 com o modelo da sessão (glm-5.4) ou deixar pendente
 para retentar o glm-5.3 depois. Retentativa a pedido do humano
 (m0124): falhou igual (quinta falha consecutiva com o glm-5.3, spawn
 vazio); a decisão da mediação segue em aberto.
+
+**Retificação m0131 (causa raiz e novo requisito):** o humano
+identificou que o model usado no spawn do revisor estava no provider
+errado (`opencode/glm-5.3` em vez de `zai-coding-plan/glm-5.3`); as
+falhas de spawn vazio têm causa provável nisso. Nova retentativa da
+revisão da Task 5 com o provider correto pendente de execução. E novo
+requisito de desenho: a credencial do script tem que ser GENÉRICA, sem
+presunção de credencial do OpenCode ("quem disse que vou usar
+credencial do opencode"); o desenho atual (rotas Console/Go/TypeSafe
+lendo env do OpenCode e auth.json dele) precisa ser replanejado com o
+humano. Pergunta pendente: forma da credencial genérica (env próprio do
+script + endpoint configurável, mantendo ou não as rotas por provedor;
+leitura do auth.json do OpenCode removida ou rebaixada a conveniência
+opcional).
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
