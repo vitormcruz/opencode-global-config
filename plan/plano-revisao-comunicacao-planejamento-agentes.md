@@ -2120,6 +2120,34 @@ script + endpoint configurável, mantendo ou não as rotas por provedor;
 leitura do auth.json do OpenCode removida ou rebaixada a conveniência
 opcional).
 
+**Revisão da Task 5 (2026-11-28, rev zai-coding-plan/glm-5.3, instância
+nova com o provider retificado): APROVADO, 1 achado documental, 0
+bloqueantes.** O spawn com o provider zai funcionou de imediato,
+confirmando a causa raiz apontada pelo humano. Verificações do revisor:
+commit `5865906b` exato (assert simétrico validado contra os handlers
+reais do script, três caminhos de erro cobertos); suíte na máquina dele
+sem chave: 1201 passed + 1 failed (o integration real sem
+`OPENCODE_API_KEY`, `pytest.fail` acionável conforme a regra do repo,
+comportamento especificado), fechando exatamente com o reporte de 1202
+com a chave; backup e instalação conferidos (seção "Revisor de
+Comunicação" no AGENTS.md global linha 96 e na skill instalada, comando
+do script na linha 144; AGENS pré-bootstrap de Nov 7 distinto do
+atual); repo intocado pelos quatro commits documentais posteriores.
+Achado (documental, resolvido no registro abaixo): o salto de baseline
+1139/6 failed para 1201/0 failed não tinha explicação registrada.
+
+**Retificação do baseline (resolução do achado documental):** o
+baseline corrente da suíte é 1201 passed, 1 skipped, 31 deselected
+(snapshot pós-`242db720`, 2026-11-28). O snapshot anterior (1139
+passed, 6 failed de playwright/chromium, docling e crwl) datava de
+2026-11-24; entre as datas, a sessão paralela integrou o bundle
+`5ada2948` à branch e as dependências externas desses testes deixaram
+de falhar neste ambiente, sem alteração de código atribuível a esta
+linha de trabalho. Atribuição precisa da resolução (bundle x ambiente)
+não registrada; fica o baseline corrente como referência daqui em
+diante. Com isso, as Tasks 1-5 do plano Jev estão APROVADAS por revisão
+independente, sem achados pendentes.
+
 ### Task 3: instruções de fluxo nos arquivos de regras
 
 - Descrição: em `harness-conf/AGENTS.base.md` (subseção "Revisor de
