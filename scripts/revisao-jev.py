@@ -35,6 +35,7 @@ padrao XDG via XDG_STATE_HOME).
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -321,6 +322,8 @@ def main(argv: list[str] | None = None) -> int:
         resposta = postar_payload(endpoint, chave, payload)
     except urllib.error.HTTPError as erro:
         return _falhar(f"HTTP {erro.code}")
+    except http.client.HTTPException as erro:
+        return _falhar(f"falha HTTP: {_motivo_curto(erro)}")
     except (urllib.error.URLError, TimeoutError, OSError) as erro:
         return _falhar(f"falha de rede: {_motivo_curto(erro)}")
     except json.JSONDecodeError as erro:

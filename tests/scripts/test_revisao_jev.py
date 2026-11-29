@@ -8,6 +8,7 @@ auth.json e o log JSONL caem em diretorio temporario.
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import json
 import os
@@ -335,6 +336,37 @@ def test_erro_de_rede_imprime_indisponivel_e_sai_2(
     assert codigo == 2
     assert saida.startswith("REVISAO INDISPONIVEL: ")
     assert "timed out" in saida
+
+
+@pytest.mark.unit
+def test_resposta_truncada_imprime_indisponivel_e_sai_2(
+    tmp_path: Path,
+    credencial_console: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    class _RespostaTruncada:
+        def __enter__(self) -> "_RespostaTruncada":
+            return self
+
+        def __exit__(self, *exc: object) -> bool:
+            return False
+
+        def read(self) -> bytes:
+            raise http.client.IncompleteRead(partial=b"{")
+
+    def fake_urlopen(
+        requisicao: Any, timeout: float | None = None
+    ) -> _RespostaTruncada:
+        return _RespostaTruncada()
+
+    monkeypatch.setattr(jev.urllib.request, "urlopen", fake_urlopen)
+
+    codigo = jev.main(_argv(tmp_path))
+
+    saida = capsys.readouterr().out
+    assert codigo == 2
+    assert saida.startswith("REVISAO INDISPONIVEL: ")
 
 
 @pytest.mark.unit
