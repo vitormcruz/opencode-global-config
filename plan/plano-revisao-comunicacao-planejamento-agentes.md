@@ -2306,10 +2306,56 @@ o delta correto da suíte em condição igual (sem as envs REV_JEV_*) é
 + 1 failed; com as envs exportadas, 1202 passa a 1199. Decomposição: -5
 testes no arquivo do revisao-jev (26 para 21, rotas antigas removidas)
 e +2 testes de adapter. O commit extra `701931c1` foi defesa
-antecipada do executor, não resposta a falha de teste (os fixtures
-criavam o par; nenhum teste falhava sem o guard); mantido por copiar o
-par em regime all-or-nothing. Baseline da suíte passa a ser registrado
-sempre no par (com envs / sem envs) para evitar dupla contagem.
+ antecipada do executor, não resposta a falha de teste (os fixtures
+ criavam o par; nenhum teste falhava sem o guard); mantido por copiar o
+ par em regime all-or-nothing. Baseline da suíte passa a ser registrado
+ sempre no par (com envs / sem envs) para evitar dupla contagem.
+
+**Rodada de correção dos achados 2, 3 e 4 (decisão do humano m0168:
+explicados os conceitos, ele confirmou manter a proteção e rodar a
+correção; executor: reutilizar a instância `opencode-go/gpt-6-luna`
+das Tasks 6-8; depois nova instância do rev zai-coding-plan/glm-5.3):**
+
+Correção A (achados 2 e 3, commit `fix(harnesses): avisa e testa copia
+do revisor com repositorio parcial`):
+
+- Em `src/opencode_config/harnesses/opencode.py`, emitir o aviso
+  `AVISO scripts/revisao-jev.py ou rubrica não encontrado` (mesmo
+  texto do Copilot) quando o par não está disponível no repositório:
+  uma vez em `apply` (após computar `review_scripts_available`, via
+  `write`) e uma vez em `_print_plan` (após computar
+  `review_scripts_available`, via `output`). Vale para qualquer
+  strategy: a ausência do par é fato do repositório, não do SO.
+- Dois testes unit novos com repositório sem o par:
+  1. `tests/harnesses/test_opencode.py`: `make_repository` e remoção
+     de `scripts/revisao-jev.py` e `scripts/revisao-jev-rubrica.json`;
+     `apply_adapter(repository, home, strategy=OpenCodeWindows())`
+     termina sem erro; `home/.config/opencode/scripts` não é criado;
+     o output contém o aviso e "Pronto.".
+  2. `tests/harnesses/test_copilot.py`: repositório fake sem o par
+     (estrutura mínima que os testes existentes usam); status 0;
+     `.copilot/scripts` não é criado; o output contém o aviso.
+
+Correção B (achado 4, commit `feat(agentes): restitui ressalva do
+atalho de mensagem curta`):
+
+- Em `harness-conf/AGENTS.base.md` (linha 121) e
+  `harness-conf/skills/question-orchestration/SKILL.md` (linha 159),
+  trocar `Mensagem curta vai direto.` por `Mensagem curta, de decisão
+  única e sem conteúdo de arquivo interno vai direto.` Paridade byte a
+  byte entre as duas seções mantida; a referência cruzada "Detalhes na
+  skill" não volta (a paridade a tornou redundante).
+
+Verificação da rodada: suíte `-m all` com as envs REV_JEV_* exportadas
+(esperado 1199 + 2 novos = 1201 passed; registrar também o par sem
+envs: 1200 passed + 1 failed do integration real, comportamento
+especificado); `ruff check` nos arquivos tocados; largura ≤ 120;
+bootstrap `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` com
+backup incremental em `/tmp/opencode/backup-instalacao-20261129-2/`;
+greps pós-sincronização: `Mensagem curta, de decisão única` em
+`~/.config/opencode/AGENTS.md`, `~/.copilot/AGENTS.md` e nas skills
+instaladas dos dois harnesses.
+
 
 ### Task 3: instruções de fluxo nos arquivos de regras
 
