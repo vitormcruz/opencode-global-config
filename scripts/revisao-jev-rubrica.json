@@ -1,0 +1,84 @@
+{
+  "perguntas": [
+    {
+      "id": "volume_adequado",
+      "instructions": "Is the draft short enough for a conversational decision message, with no extra text?",
+      "criteria": {
+        "true": "Every sentence serves the decision or minimal context; a requested deliverable stays on it.",
+        "false": "Extra prose or filler while the goal does not describe a requested deliverable."
+      },
+      "corte": 0.7,
+      "critica": true
+    },
+    {
+      "id": "sem_pressuposicao",
+      "instructions": "Judging only the draft, the last_user_message and the goal fields, is the draft self-contained?",
+      "criteria": {
+        "true": "Everything the reader needs appears in the draft, the last user message or the goal.",
+        "false": "The draft assumes a decision, fact or preference absent from all three fields."
+      },
+      "corte": 0.7,
+      "critica": true
+    },
+    {
+      "id": "sem_identificador_interno",
+      "instructions": "Does the draft explain internal identifiers like task numbers, session ids or file names?",
+      "criteria": {
+        "true": "Every internal identifier is contextualized; drafts with none also count as true.",
+        "false": "An internal identifier reaches the reader without saying what it refers to."
+      },
+      "corte": 0.7,
+      "critica": true
+    },
+    {
+      "id": "arquivo_interno_declarado",
+      "instructions": "If the draft mentions an internal file, does it first say what that file contains?",
+      "criteria": {
+        "true": "Every referenced internal file is summarized first; no reference also counts as true.",
+        "false": "The draft discusses an internal file without first saying what it contains."
+      },
+      "corte": 0.7,
+      "critica": true
+    },
+    {
+      "id": "uma_decisao_por_mensagem",
+      "instructions": "Does the draft ask the reader for a single decision?",
+      "criteria": {
+        "true": "Exactly one decision is asked of the reader by this draft.",
+        "false": "The draft asks the reader for two or more decisions."
+      },
+      "corte": 0.7,
+      "critica": true
+    },
+    {
+      "id": "estado_reapresentado",
+      "instructions": "If the draft opens a new decision block, does it first recap the current state in one line?",
+      "criteria": {
+        "true": "A new decision block comes after a one-line recap; drafts with no new block also count as true.",
+        "false": "A new decision block opens without recapping where things stand."
+      },
+      "corte": 0.7,
+      "critica": false
+    },
+    {
+      "id": "sintese_presente",
+      "instructions": "If the draft is long, does it end with a one-line summary of what it proposes or decides?",
+      "criteria": {
+        "true": "A long draft ends with a one-line summary; short drafts also count as true.",
+        "false": "The draft is long and ends without a one-line summary."
+      },
+      "corte": 0.7,
+      "critica": false
+    },
+    {
+      "id": "confianca_explicita",
+      "instructions": "When the draft makes a recommendation or judgement, does it state how strong its confidence is?",
+      "criteria": {
+        "true": "Every recommendation or judgement carries its confidence level; none present also counts as true.",
+        "false": "A recommendation or judgement appears without its level of confidence."
+      },
+      "corte": 0.7,
+      "critica": false
+    }
+  ]
+}
