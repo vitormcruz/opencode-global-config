@@ -2484,6 +2484,22 @@ probabilidades, veredito REVISAR para rascunho de teste (esperado) e
 exit 0. Sessões novas do OpenCode herdam as envs; a sessão corrente
 (do processo já em execução) continua no caminho B até reiniciar.
 
+**Diagnóstico do ai-memory (m0218-m0227, 2026-11-30):** o MCP
+ai-memory não conectava após a reinicialização do WSL (há ~4h).
+Causa raiz: o Docker rootless é serviço de usuário (`~/.config/
+systemd/user/docker.service`, enabled); sem login nem linger, a
+instância de usuário do systemd não existia (`/run/user/1000`
+ausente), o daemon não subia e os containers `ai-memory` e
+`ai-memory-proxy` (restart `unless-stopped`) ficavam parados com a
+porta 49374 fechada. Fix aplicado com aprovação do humano:
+`loginctl enable-linger vitor` (user-space, sem sudo, persistente).
+Validação: `Linger=yes`; docker user service active; containers de
+volta sozinhos (`ai-memory` healthy, proxy publicando
+127.0.0.1:49374); fumaça MCP respondendo (initialize JSON-RPC,
+serverInfo ai-memory 2.4.1; GET devolve 405, comportamento coberto
+por teste do repo). Sessões novas do OpenCode conectam o MCP direto;
+a corrente reconecta ao reabrir.
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
