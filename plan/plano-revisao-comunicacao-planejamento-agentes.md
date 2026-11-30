@@ -2438,6 +2438,39 @@ real); ruff e largura ≤ 120. Sem bootstrap. Executor: reutilizar a
 instância `gpt-6-luna`; depois nova instância rev
 zai-coding-plan/glm-5.3.
 
+**Execução da restituição (2026-11-30, instância `gpt-6-luna`
+reutilizada):** commit `a37b44f8` (`test(harnesses): cobre ausencia
+total do par do revisor`), 2 arquivos, +16/-6: parametrização por
+lista de faltantes com os 3 casos; assinatura `faltando: list[str]`;
+remoção em loop; fixture do Copilot cria o par e remove os faltantes.
+Escopo 88 passed (86 + 2 casos novos); suíte completa com envs 1205
+passed, 1 skipped, 31 deselected, 1 warning; sem envs 1204 passed
++ 1 failed (integration real, especificado); ruff ok; largura ≤ 120;
+worktree limpa; sem bootstrap.
+
+**Revisão da restituição (2026-11-30, nova instância rev
+zai-coding-plan/glm-5.3): APROVADO COM RESSALVAS, 1 achado de
+melhoria, 0 bloqueantes.** Aderência integral (3 casos por teste,
+remoção em loop, asserts intactos, zero produção, commit único,
+88/88 no escopo reexecutado pelo revisor, ruff, largura, HEAD e tree
+conferidos; pirâmide do escopo 84,1% unit / 15,9% integration).
+Achado único: registro da evidência da suíte completa desta rodada
+faltava no plano; resolvido por este próprio registro. Critério de
+parada aplicado: nenhum achado futuro de melhoria gera rodada.
+
+**ENCERRAMENTO da linha do revisor via Jev (2026-11-30):** todas as
+tasks do plano Jev executadas, revisadas e aprovadas (Tasks 1-8,
+rodada de correção, micro-correções). Instalação do humano
+sincronizada (OpenCode e Copilot, Linux/WSL; o Windows provisiona na
+próxima execução do bootstrap naquela plataforma). Pendências
+registradas, sem rodada: teste do caso "par parcial" no Windows
+nativo (teste unit cobre via strategy injetada; conferência em
+máquina real fica como observação); push de todos os commits locais
+SÓ com confirmação explícita do humano; pergunta m0056 (Claude Code);
+teste prático com smart-planner em sessão nova; insumo do devflow
+(Task 6 antiga, Fase 3); decisão do humano sobre o plugin quota
+(aviso pré-conhecido da suíte).
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
