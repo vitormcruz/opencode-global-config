@@ -2420,6 +2420,24 @@ parciais são mais fortes contra a regressão provável `all` para
 decisão do humano: restituir o caso "ambos" ou registrar como
 observação.
 
+**Restituição do caso "ambos ausentes" (decisão do humano m0200: seguiu
+a recomendação; critério de parada acordado: após esta rodada, achado
+futuro de melhoria fica registrado como pendência, sem rodada):**
+mudar a parametrização dos dois testes para lista de faltantes com os
+casos `["revisao-jev.py"]`, `["revisao-jev-rubrica.json"]` e
+`["revisao-jev.py", "revisao-jev-rubrica.json"]`; remover do
+repositório do fixture todos os arquivos da lista do caso; asserts
+inalterados. No teste do Copilot, o fixture passa a criar o par e o
+teste remove os faltantes (uniformização com o teste OpenCode). Sem
+mudança em produção. Commit único
+`test(harnesses): cobre ausencia total do par do revisor` (só os 2
+arquivos de teste). Verificação: escopo `tests/harnesses/` (esperado
+88 passed: 86 + 2 casos novos) + suíte completa em background (com
+envs: esperado 1205 passed; sem envs: 1204 + 1 failed do integration
+real); ruff e largura ≤ 120. Sem bootstrap. Executor: reutilizar a
+instância `gpt-6-luna`; depois nova instância rev
+zai-coding-plan/glm-5.3.
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
