@@ -2471,6 +2471,19 @@ teste prático com smart-planner em sessão nova; insumo do devflow
 (Task 6 antiga, Fase 3); decisão do humano sobre o plugin quota
 (aviso pré-conhecido da suíte).
 
+**Pós-encerramento (m0210, 2026-11-30):** push autorizado pelo
+humano e executado (`d8e086fb..b505a646`, 57 commits). Configuração
+do ambiente do humano para o Jev: envs `REV_JEV_API_KEY` (chave do
+Console do OpenCode, extraída do auth.json sem exibição),
+`REV_JEV_ENDPOINT` (endpoint do Console) e `REV_JEV_MODEL`
+(`jev-1.13-free`) acrescentadas ao final do `~/.bashrc` (após o
+early-return de shell não interativo; valem em shell interativo,
+padrão do repo igual ao `OPENCODE_ENABLE_EXA`). Fumaça real validada
+com env injetado via subprocess: Jev respondeu as 8 perguntas com
+probabilidades, veredito REVISAR para rascunho de teste (esperado) e
+exit 0. Sessões novas do OpenCode herdam as envs; a sessão corrente
+(do processo já em execução) continua no caminho B até reiniciar.
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
