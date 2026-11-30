@@ -528,16 +528,21 @@ def test_opencode_windows_copies_only_review_script_pair(
 @pytest.mark.unit
 @pytest.mark.parametrize(
     "faltando",
-    ["revisao-jev.py", "revisao-jev-rubrica.json"],
+    [
+        ["revisao-jev.py"],
+        ["revisao-jev-rubrica.json"],
+        ["revisao-jev.py", "revisao-jev-rubrica.json"],
+    ],
 )
 def test_opencode_windows_warns_when_review_script_pair_is_missing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     fake_winreg: FakeWinreg,
-    faltando: str,
+    faltando: list[str],
 ) -> None:
     repository = make_repository(tmp_path)
-    (repository / "scripts" / faltando).unlink()
+    for nome in faltando:
+        (repository / "scripts" / nome).unlink()
     home = tmp_path / "home"
     home.mkdir()
     intercept_broadcast(monkeypatch)

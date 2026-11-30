@@ -707,13 +707,17 @@ def test_copilot_adapter_copies_only_review_script_pair(
 @pytest.mark.unit
 @pytest.mark.parametrize(
     "faltando",
-    ["revisao-jev.py", "revisao-jev-rubrica.json"],
+    [
+        ["revisao-jev.py"],
+        ["revisao-jev-rubrica.json"],
+        ["revisao-jev.py", "revisao-jev-rubrica.json"],
+    ],
 )
 def test_copilot_adapter_warns_when_review_script_pair_is_missing(
     monkeypatch: pytest.MonkeyPatch,
     fake_repo,
     tmp_path: Path,
-    faltando: str,
+    faltando: list[str],
 ) -> None:
     repository = fake_repo(
         {
@@ -726,7 +730,8 @@ def test_copilot_adapter_warns_when_review_script_pair_is_missing(
             "scripts/revisao-jev-rubrica.json": '{"perguntas": []}\n',
         }
     )
-    (repository / "scripts" / faltando).unlink()
+    for nome in faltando:
+        (repository / "scripts" / nome).unlink()
 
     status, output, error = run_adapter(
         monkeypatch,
