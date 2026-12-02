@@ -261,6 +261,37 @@ não implementa o fluxo descrito:
   impacto, também para o Copilot, da saída dos seis arquivos de apoio da pasta de
   agentes. Fala do humano: "Mas sobre os arquivos, tem que ver o impacto para o
   copilot também." Encaminhado ao `eng-software` na retomada do planejamento.
+- D10 (devflow, 2026-12-02; responde P5; detalhe de implementação, sem efeito
+  para o humano): o script interno mantém o entrypoint de console
+  `opencode-iniciar-diretrizes` em `[project.scripts]`, documentado como interno e
+  executado só pelos agentes. Não é ponto de entrada do humano (D8). Será citado
+  na apresentação do plano e pode ser contestado na aprovação.
+- D11 (humano, 2026-12-02; confirma o formato do ajuste dos adapters): a mudança
+  é no repositório, e o Bootstrap, reexecutado pelo humano, arruma a máquina.
+  Ninguém edita a configuração da máquina à mão. Os dois adapters (OpenCode e
+  Copilot) são ajustados no mesmo ciclo para apontar para a pasta nova; o adapter
+  Copilot também remove, com backup, as duas subpastas antigas dentro de
+  `~/.copilot/agents/` na execução do Bootstrap. O humano rejeitou o nome
+  `curadoria` para a pasta nova (P6). Fala do humano: "ok, mas não gostei da
+  pasta onde vc moveu os arquivos de template, eles são templates, não são
+  curadoria, não entendi a mudança."
+  Lição de comunicação: a análise do comportamento do Copilot CLI (aviso de
+  frontmatter) gerou confusão; apresentar mudanças sempre como "o que muda no
+  repositório"   seguido de "o que o Bootstrap faz na próxima execução".
+- D12 (humano, 2026-12-02; responde P6): os seis arquivos de apoio vão para duas
+  pastas irmãs de `agents`, `commands` e `skills` dentro de `harness-conf/`:
+  `harness-conf/templates/` (os três modelos de documentos de diretrizes) e
+  `harness-conf/references/` (os três textos de consulta). O nome `curadoria`
+  deixa de ser usado na pasta e nos destinos. Os dois adapters instalam as duas
+  pastas nos dois harnesses (OpenCode: symlink no Linux/WSL e cópia no Windows;
+  Copilot: cópia para os destinos correspondentes em `~/.copilot/`), e o adapter
+  Copilot remove com backup as duas subpastas antigas dentro de
+  `~/.copilot/agents/` (D11). Fala do humano: "pode ser essas duas pastas".
+- D13 (humano, 2026-12-02; responde P4): no acionamento direto do curador (sem
+  Devflow), o curador pede o aval do humano uma vez antes de executar o script
+  de inicialização, porque o script cria arquivos e, em seguida, o curador faz
+  o commit inicial no repositório do humano. Fala do humano: "sim, pede antes."
+  A Task 8 fica desbloqueada.
 
 ## Mapa de modelos
 
@@ -322,20 +353,24 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 
 ## Architecture Decisions
 
-Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7, D8 e D9).
-P1, P2 e P3 estão decididas; só P4 (aval no acionamento direto) e P5 (forma de
-invocação do script interno) seguem em `## Perguntas`. Nomes de pasta e de
-script podem ser ajustados na aprovação do plano.
+Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7 a D13).
+P1 a P6 estão decididas (D7, D8, D9, D10, D12 e D13). Os nomes das duas pastas
+(`harness-conf/templates/` e `harness-conf/references/`) e o do script interno
+podem ser contestados na aprovação do plano.
 
-- **AD-1: arquivos de apoio fora de `agents/`.** Os três templates e as três
-  referências mudam, por `git mv`, para `harness-conf/curadoria/templates/` e
-  `harness-conf/curadoria/references/`. Fundamento: o OpenCode carrega como
-  agente todo `**/*.md` sob `agent/` ou `agents/` (glob `{agent,agents}/**/*.md`,
-  segue symlink, inclui dotfiles), sem mecanismo de exclusão, e o ID sai do
-  caminho (`default-artifacts/doc-readme-template`). Confirmado no código do
-  OpenCode (`packages/opencode/src/config/agent.ts`) e na lista de agentes desta
-  sessão. Só um diretório fora de `agents/` resolve. Layout igual nos dois
-  harnesses, para o agente citar o caminho de um só jeito.
+- **AD-1: arquivos de apoio fora de `agents/`, em duas pastas irmãs** (D12).
+  Os três templates mudam, por `git mv`, para `harness-conf/templates/`; as três
+  referências, para `harness-conf/references/`. As duas são irmãs de `agents`,
+  `commands` e `skills` dentro de `harness-conf/`. Fundamento: o OpenCode
+  carrega como agente todo `**/*.md` sob `agent/` ou `agents/` (glob
+  `{agent,agents}/**/*.md`, segue symlink, inclui dotfiles), sem mecanismo de
+  exclusão, e o ID sai do caminho (`default-artifacts/doc-readme-template`).
+  Confirmado no código do OpenCode (`packages/opencode/src/config/agent.ts`) e
+  na lista de agentes desta sessão. Nenhum loader do OpenCode lê `templates/`
+  nem `references/`: `config.ts` só varre `{agent,agents}`, `{command,commands}`
+  e `{plugin,plugins}`, e `skill.ts` só `{skill,skills}`. O nome `curadoria`
+  foi rejeitado pelo humano (D11): os arquivos são templates, não curadoria.
+  Layout igual nos dois harnesses, para o agente citar o caminho de um só jeito.
   - Alternativa "virar skill": rejeitada neste ciclo. Muda o mapa de permissões
     de skills, os testes de partição do Copilot e a natureza dos arquivos
     (recurso de leitura, não instrução); revisão maior que o pedido.
@@ -347,36 +382,55 @@ script podem ser ajustados na aprovação do plano.
     com aviso, sem entrar na lista de agentes (confirmado por documentação e
     relatos de terceiros; verificação manual pendente). O destino fora de
     `agents/` resolve nos dois harnesses; detalhes em `## Impacto no Copilot`.
-- **AD-2: adapter OpenCode ganha o destino `curadoria`.** Symlink no Linux/WSL e
-  cópia sincronizada no Windows, como os demais diretórios. Fonte ausente vira
-  aviso e não interrompe (mesmo tratamento do par do revisor), para as árvores
-  sintéticas dos testes existentes seguirem verdes. No Windows, `sync_path` já
-  espelha `agents/` e remove as subpastas antigas, com backup.
-- **AD-3: adapter Copilot lê de `harness-conf/curadoria/`.** As duas funções de
-  cópia (`_sync_default_artifacts` e `_sync_agent_references`, `copilot.py:802-845`)
-  viram uma, com destino `~/.copilot/curadoria/`, fora da pasta que o Copilot CLI
-  varre. A limpeza das pastas antigas `~/.copilot/agents/default-artifacts` e
+- **AD-2: adapter OpenCode ganha dois destinos, `templates` e `references`.**
+  Um par `(fonte, destino)` a mais para cada pasta em `_POSIX_DESTINATIONS` e
+  `_WINDOWS_DESTINATIONS` (`opencode.py:49-62` e `76-90`), no mesmo mecanismo de
+  `agents`, `commands` e `skills`: symlink no Linux/WSL e cópia sincronizada no
+  Windows. O plano impresso já percorre a lista de destinos (`opencode.py:564`),
+  sem código novo para listar. Fonte ausente: checagem explícita antes de
+  materializar, com `AVISO harness-conf/<pasta> nao encontrado`, saída 0 e
+  nenhum destino criado, porque `link_one` criaria symlink quebrado
+  (`lib/sync.py:138-150`) e `sync_path` levantaria `FileNotFoundError`. É o que
+  mantém verdes as árvores sintéticas dos testes existentes, que só criam
+  `agents`, `commands` e `skills` (`tests/harnesses/test_opencode.py:23-26`).
+  No Windows, `sync_path` já substitui `agents/` por cópia integral, com backup,
+  e com isso remove as subpastas antigas. No Linux/WSL, `agents/` é symlink para
+  o repo: o `git mv` da Task 1 já tira os arquivos da lista.
+- **AD-3: adapter Copilot lê de `harness-conf/templates/` e
+  `harness-conf/references/`** (D12). As duas funções de cópia mantêm o papel,
+  cada uma com fonte e destino novos: `_sync_default_artifacts`
+  (`copilot.py:802-822`) lê `harness-conf/templates/` e grava em
+  `~/.copilot/templates/`; `_sync_agent_references` (`825-845`) lê
+  `harness-conf/references/` e grava em `~/.copilot/references/`. As duas
+  passam a receber `copilot_dir` no lugar de `agents_dir`. `_print_plan`
+  (`1008-1014`) anuncia os dois destinos novos e a remoção dos antigos. Nenhuma
+  das duas pastas é nome reservado do Copilot CLI: a referência oficial dos
+  itens de `~/.copilot` não lista `templates` nem `references`. A limpeza das
+  pastas antigas `~/.copilot/agents/default-artifacts` e
   `~/.copilot/agents/references` é um passo próprio (`backup_copy` seguido de
-  `remove_path`, em toda execução), porque `_prune_orphan_agents` só poda
-  `*.agent.md` da raiz. Mesmo código no Linux/WSL e no Windows: o adapter Copilot
-  não tem strategy por SO e não usa `sync_path` para agentes.
+  `remove_path`, em toda execução, no mesmo ponto da ordem em `run`), porque
+  `_prune_orphan_agents` só poda `*.agent.md` da raiz. Mesmo código no Linux/WSL
+  e no Windows: o adapter Copilot não tem strategy por SO e não usa `sync_path`
+  para agentes.
 - **AD-4: caminho dos templates citado de forma explícita no agente.** Hoje o
   curador diz "mesmo diretório deste agente", e o harness não informa ao agente
   o próprio caminho. Não existe um caminho só válido nos dois harnesses: cada um
-  materializa `curadoria/` no seu diretório de configuração. O texto novo lista
-  os caminhos por harness e SO e manda ler o primeiro que existir, porque o
-  conteúdo é o mesmo em todos (mesma fonte, `harness-conf/curadoria/`):
-  `~/.config/opencode/curadoria/` (OpenCode, Linux/WSL),
-  `%USERPROFILE%\.config\opencode\curadoria\` (OpenCode, Windows),
-  `~/.copilot/curadoria/` (Copilot, Linux/WSL) e
-  `%USERPROFILE%\.copilot\curadoria\` (Copilot, Windows). Padrão já usado pelo
-  `AGENTS.base.md` para o script do Revisor de Comunicação.
+  materializa as duas pastas no seu diretório de configuração. O texto novo
+  define uma **pasta base** por harness e SO e dois nomes fixos, `templates/` e
+  `references/`; o agente usa a primeira pasta base que existir, porque o
+  conteúdo é o mesmo em todas (fonte única `harness-conf/`). Pastas base:
+  `~/.config/opencode/` (OpenCode, Linux/WSL),
+  `%USERPROFILE%\.config\opencode\` (OpenCode, Windows), `~/.copilot/` (Copilot,
+  Linux/WSL) e `%USERPROFILE%\.copilot\` (Copilot, Windows). O agente lê
+  `<pasta base>/templates/<arquivo>` e `<pasta base>/references/<arquivo>`.
+  Padrão já usado pelo `AGENTS.base.md` para o script do Revisor de Comunicação.
+  O texto literal está na seção de mudanças de conteúdo.
 - **AD-5: script novo `opencode-iniciar-diretrizes`** (módulo
   `src/opencode_config/cli/iniciar_diretrizes.py`), interno: executado só pelos
   agentes e sem lugar entre os pontos de entrada do humano, que continuam sendo
   Devflow e curador (D8). Mantém o entrypoint de console em
   `[project.scripts]`, porque o pacote é instalado em ambiente próprio e
-  `python -m` não estaria ao alcance do agente (forma de invocação em P5). O
+  `python -m` não estaria ao alcance do agente (entrypoint mantido, D10). O
   comando antigo `opencode-scaffold-mapa` é removido neste ciclo (Task 12),
   depois da checagem de referências; o registro histórico em `docs/changes/`
   fica. Fundamento para não evoluir o antigo: os templates inline dele são
@@ -385,7 +439,7 @@ script podem ser ajustados na aprovação do plano.
   novo tem outra forma: roda no diretório corrente, sem flags de caminho, e não
   commita.
 - **AD-6: fonte única dos templates.** O script novo lê
-  `harness-conf/curadoria/templates/` pela raiz do checkout
+  `harness-conf/templates/` pela raiz do checkout
   (`Path(__file__).resolve().parents[3]`), padrão já usado por bootstrap,
   adapters e agregador; o bootstrap instala o pacote em modo editable pelo pipx.
   Nenhuma cópia de template dentro de `src/`.
@@ -400,9 +454,13 @@ script podem ser ajustados na aprovação do plano.
   committer único e passam a incluir o curador; o frontmatter do curador não
   muda (`bash: allow` já cobre `git` e a skill `git-workflow-and-versioning` é
   global), só a descrição.
-- **AD-8: "ausente" é distinto de "lacuna".** A verificação do curador separa
-  artefato ausente (projeto sem Diretrizes) de artefato presente com lacuna.
-  Ausente abre o caminho de inicialização; lacuna mantém a pergunta atual.
+- **AD-8: "ausente" é distinto de "lacuna"; a inicialização exige aval.** A
+  verificação do curador separa artefato ausente (projeto sem Diretrizes) de
+  artefato presente com lacuna. Ausente abre o caminho de inicialização, que só
+  roda com aval do humano: quando quem acionou já deu o aval (a pergunta do
+  Devflow), o curador não pede de novo; quando não deu (acionamento do curador
+  sem Devflow), o curador pede uma vez e só executa depois do "sim" (D13). Sem
+  aval, reporta a ausência e retorna. Lacuna mantém a pergunta atual.
 - **AD-9: o comando não cria `testes-produto/`.** Scripts de suíte continuam
   nascendo da entrevista; a regra "PROIBIDO criar script antes da entrevista"
   do curador fica intacta.
@@ -419,12 +477,12 @@ verificação inicial. Campo sem decisão está marcado `(a definir)`.
   na raiz do repositório-alvo (diretório corrente), só por agentes (D8); o
   humano não digita esse comando.
 - **RP-02 Arquivos criados.** `docs/README.md` a partir de
-  `curadoria/templates/doc-readme-template.md`;
+  `harness-conf/templates/doc-readme-template.md`;
   `docs/specs/testes/testes-validacao-produto.md` a partir de
-  `curadoria/templates/testes-validacao-produto-template.md`; a seção
+  `harness-conf/templates/testes-validacao-produto-template.md`; a seção
   `## Diretrizes e Regras de Produto` anexada ao `AGENTS.md` a partir de
-  `curadoria/templates/diretrizes-regras-produto-agents-md-template.md` (cria o
-  `AGENTS.md` se estiver ausente).
+  `harness-conf/templates/diretrizes-regras-produto-agents-md-template.md`
+  (cria o `AGENTS.md` se estiver ausente).
 - **RP-03 Substituições.** `<nome do projeto>` vira o nome do diretório do
   repositório. O comentário HTML inicial `<!-- TEMPLATE: ... -->` é removido das
   cópias.
@@ -452,8 +510,12 @@ verificação inicial. Campo sem decisão está marcado `(a definir)`.
   desenvolvimento.
 - **RP-10 Responsável pelo commit inicial:** o `curador-produto` (D7), com o
   escopo de RP-06.
-- **RP-11 Aval do humano antes de executar o comando no acionamento direto:**
-  `(a definir)`, ver `## Perguntas`.
+- **RP-11 Aval do humano antes de executar o comando** (D13): o script só roda
+  depois de um "sim" do humano. Com Devflow, a pergunta do Devflow vale como
+  aval e o curador executa sem pedir de novo. No acionamento do curador sem
+  Devflow, o curador exibe a mensagem de artefatos ausentes, pede o aval uma
+  vez e espera a resposta: com "sim", executa; sem "sim", reporta a ausência e
+  retorna, sem criar arquivo nem commit.
 
 ## Task List
 
@@ -475,16 +537,51 @@ conferido na revisão.
   - Descrição (frontmatter): sai "Nunca commita alterações."; entra o gatilho
     "em projeto sem Diretrizes, inicializa o repositório a partir dos templates
     e só então personaliza por entrevista" e a permissão de commit limitada a
-    documentação e especificação. Nenhuma chave nova no frontmatter.
-  - Caminhos: passa a citar os templates e as referências em
-    `curadoria/templates/` e `curadoria/references/`, nos caminhos por harness
-    e SO de AD-4, lendo o primeiro que existir. O comportamento não muda.
-  - Ausência de artefatos (hoje: exibe a mensagem e retorna): passa a exibir a
-    mensagem, obter o aval do humano quando ainda não houver (pendente, P4),
-    executar o script de inicialização, fazer o stage só dos caminhos listados
-    na saída e o commit inicial com a mensagem fixa, ler os três arquivos
-    criados e só então abrir a entrevista de personalização. Artefato presente
-    com lacuna segue como hoje.
+    documentação e especificação. Nenhuma chave nova no frontmatter. Texto
+    literal novo das duas últimas linhas da descrição:
+    > Em projeto sem Diretrizes, inicializa o repositório a partir dos
+    > templates, faz o commit inicial e só então personaliza por entrevista.
+    > Commita só a documentação e a especificação que editou. (PT-BR)
+  - Caminhos: bloco novo, com o texto literal abaixo, antes da primeira seção
+    do trabalho de curadoria (a que contém "Template default"); substitui
+    "mesmo diretório deste agente" e as citações de `default-artifacts/` e
+    `agents/references/`:
+    > **Onde ficam os templates e as referências**: nas subpastas `templates/`
+    > e `references/` da pasta de configuração do harness. Use a primeira pasta
+    > base que existir: `~/.config/opencode/` (OpenCode em Linux ou WSL),
+    > `%USERPROFILE%\.config\opencode\` (OpenCode em Windows), `~/.copilot/`
+    > (Copilot CLI em Linux ou WSL) ou `%USERPROFILE%\.copilot\` (Copilot CLI
+    > em Windows). O conteúdo é o mesmo em todas. Neste documento, `templates/`
+    > e `references/` são subpastas dessa pasta base; o caminho é conhecido,
+    > não procure com file_search.
+    Os demais pontos passam a citar só o caminho relativo à pasta base:
+    `templates/doc-readme-template.md`,
+    `templates/testes-validacao-produto-template.md`,
+    `templates/diretrizes-regras-produto-agents-md-template.md`,
+    `references/interface-testes-produto.md`,
+    `references/mensagens-curadoria.md` e
+    `references/principios-documentacao.md`. As duas proibições sobre os
+    templates ficam: "PROIBIDO ignorar os templates: leia `templates/` antes de
+    criar qualquer conteúdo" e "PROIBIDO usar file_search para localizar os
+    templates: o caminho é conhecido". O comportamento não muda.
+  - Ausência de artefatos (hoje: exibe a mensagem e retorna): a seção
+    "Detectar ausência de artefatos" recebe o texto literal abaixo (D13):
+    > Se a Especificação do Produto, a especificação de Testes de Validação de
+    > Produto ou a subseção **Testes de Validação de Produto** no `AGENTS.md`
+    > não existirem, exiba a seção "Artefatos de produto ausentes" de
+    > `references/mensagens-curadoria.md`. Copie o corpo literal; a subseção
+    > "Pedido de aval" vai junto só quando quem o acionou ainda não deu o aval.
+    > Sem aval, reporte a ausência ao solicitante e retorne.
+    >
+    > Com o aval, execute `opencode-iniciar-diretrizes` na raiz do
+    > repositório-alvo. Faça o stage só dos caminhos listados na saída do
+    > script e o commit com a mensagem fixa
+    > `docs(diretrizes): inicializa Diretrizes e Regras de Produto a partir dos
+    > templates`. Se o script recusar ou falhar, mostre a saída ao humano e
+    > pare. Depois do commit, leia os três arquivos criados e abra a
+    > personalização por entrevista. Artefato presente com lacuna segue como
+    > hoje (seção "Artefatos de produto ou testes não encontrado(s)").
+    O pedido de aval é uma vez só, e o script só roda depois do "sim".
   - Personalização (novo): em vez de construir seção por seção do zero, parte
     do que o script escreveu. Em projeto com código, identifica plataforma e
     forma de desenvolvimento pelo que já existe (manifestos e configurações de
@@ -511,15 +608,34 @@ conferido na revisão.
     agnosticismo veta ("acionado diretamente", "quando chamado" e similares) e
     sem caminho de spec do projeto (`docs/README.md`). O teste de agnosticismo
     passa a descartar o nome da skill também para este arquivo.
-- `harness-conf/agents/references/mensagens-curadoria.md` (vira
-  `curadoria/references/`): a mensagem de artefatos ausentes é reescrita. Passa
-  a dizer que o projeto não tem as Diretrizes, qual é o próximo passo
-  (inicializar o repositório a partir dos templates, com commit inicial, e
-  personalizar numa entrevista curta) e o que a personalização vai perguntar;
-  o pedido de aval para inicializar depende de P4 (pendente). Mantém: citar o
-  curador, explicar os três artefatos, não citar caminho antigo de spec. Mesmas
-  restrições de redação do curador (termos e frases vetadas pelo teste de
-  agnosticismo).
+- `harness-conf/references/mensagens-curadoria.md` (sai de
+  `harness-conf/agents/references/`): ganha a seção nova, para artefato
+  ausente, com o texto literal abaixo (D13). A seção atual ("Artefatos de
+  produto ou testes não encontrado(s)") fica como está e passa a valer só para
+  artefato presente com lacuna.
+  > ## Artefatos de produto ausentes
+  >
+  > Este projeto ainda não tem as **Diretrizes e Regras de Produto**: faltam a
+  > **Especificação do Produto**, a especificação de **Testes de Validação de
+  > Produto** e a referência a ela no `AGENTS.md`. Sem esses artefatos, eu
+  > (`curador-produto`) não tenho critério objetivo para validar aderência.
+  >
+  > **O que posso fazer agora:** inicializar as Diretrizes a partir dos
+  > templates e personalizar o resultado com você. A inicialização cria os três
+  > artefatos e faz um commit inicial, `docs(diretrizes)`, no repositório. A
+  > personalização é uma entrevista curta, e cada seção só é editada depois da
+  > sua aprovação. Vou perguntar: plataforma e linguagem, forma de
+  > desenvolvimento, operações de lint, especialidades de teste que se aplicam
+  > e destino da documentação.
+  >
+  > ### Pedido de aval
+  >
+  > Posso inicializar as Diretrizes agora? Responda "sim" para eu executar a
+  > inicialização e abrir a entrevista. Se preferir seguir sem as Diretrizes
+  > agora, eu registro a lacuna e a tarefa segue sem essa validação.
+  Mantém na seção nova: citar o curador, explicar os três artefatos, não citar
+  caminho de spec do projeto. Mesmas restrições de redação do curador (termos e
+  frases vetadas pelo teste de agnosticismo).
 - `harness-conf/agents/devflow.md`
   - Verificação inicial: o retorno do curador distingue "ausente" de "lacuna".
     Para ausente, a pergunta ao humano passa a ser se deseja inicializar as
@@ -550,22 +666,26 @@ conferido na revisão.
     para manter os testes que os fixam.
 - `docs/specs/framework-desenvolvimento-agentico.md`
   - Os três links "Consultar template" passam a apontar para
-    `curadoria/templates/`.
+    `harness-conf/templates/`.
   - Contrato 1 (Diretrizes e Regras de Produto) e passos 1.1 e 1.2 ganham o
-    caminho "artefatos ausentes: o curador inicializa pelo script a partir dos
-    templates, faz o commit inicial e personaliza por entrevista".
+    caminho "artefatos ausentes: com aval do humano, o curador inicializa pelo
+    script a partir dos templates, faz o commit inicial e personaliza por
+    entrevista".
   - Premissas, item 1 (linhas 288-297): sai "O `eng-software` é o único
     committer do Fluxo" e sai `curador-produto` da lista de especialistas que
     só editam; entra a regra dos dois committers, com a mesma redação de
     `devflow.md`. A frase sobre `git push` com confirmação explícita do humano
     fica.
 - `AGENTS.md` (este repo): o caminho `harness-conf/agents/default-artifacts/`
-  vira `harness-conf/curadoria/templates/`. A frase sobre artefatos gerados e
-  a evolução por escopo próprio fica igual.
-- `README.md`: a estrutura do repositório e os destinos do Copilot CLI passam a
-  citar `curadoria/`; a seção de dependências cita o script novo como instalado
-  pelo bootstrap e interno (executado pelos agentes).
-- `curadoria/templates/testes-validacao-produto-template.md`: na seção
+  vira `harness-conf/templates/`; a frase sobre artefatos gerados e a evolução
+  por escopo próprio fica igual. Na seção "Configuração Global dos Harnesses",
+  a lista de destinos do adapter OpenCode ganha `templates` e `references`
+  (de seis para oito destinos de `harness-conf/`).
+- `README.md`: a estrutura do repositório e os destinos dos dois adapters
+  passam a citar `templates/` e `references/` (a lista de links do OpenCode
+  inclui as duas pastas); a seção de dependências cita o script novo como
+  instalado pelo bootstrap e interno (executado pelos agentes).
+- `harness-conf/templates/testes-validacao-produto-template.md`: na seção
   Especialidades, uma frase diz que as operações de lint dependem da plataforma
   e da forma de desenvolvimento e são definidas na personalização, em
   **Ferramentas** por especialidade. Nada mais muda nos templates.
@@ -575,16 +695,19 @@ conferido na revisão.
 #### Task 1: mover os seis arquivos e reapontar o curador (M)
 
 **Descrição:** `git mv` de `agents/default-artifacts/*.md` para
-`curadoria/templates/` e de `agents/references/*.md` para
-`curadoria/references/`. O curador passa a citar os caminhos novos de forma
-explícita (AD-4). Guarda nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
+`harness-conf/templates/` e de `agents/references/*.md` para
+`harness-conf/references/` (D12). O curador passa a citar os caminhos novos de
+forma explícita (AD-4; texto literal na seção de mudanças de conteúdo). Guarda
+nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
 
 **Critérios de aceitação:**
-- [ ] Nenhum `.md` em subpasta de `harness-conf/agents/`; os seis arquivos
-      existem em `harness-conf/curadoria/`.
-- [ ] `curador-produto.md` cita `curadoria/templates/` e `curadoria/references/`
-      com caminho por harness e SO; nenhuma ocorrência de `default-artifacts`
-      ou `agents/references`.
+- [ ] Nenhum `.md` em subpasta de `harness-conf/agents/`; os três templates
+      existem em `harness-conf/templates/` e as três referências em
+      `harness-conf/references/`.
+- [ ] `curador-produto.md` tem o bloco "Onde ficam os templates e as
+      referências", com a pasta base por harness e SO, e cita os seis arquivos
+      por caminho relativo; nenhuma ocorrência de `default-artifacts`,
+      `agents/references` ou "mesmo diretório deste agente".
 - [ ] Teste novo guarda a ausência de `.md` em subpastas de `agents/` (red-green).
 - [ ] Nenhum backtick de palavra com hífen que não seja agente nem skill (o
       teste de consistência trata como referência órfã).
@@ -602,8 +725,10 @@ explícita (AD-4). Guarda nova: nenhum `.md` em subpasta de `harness-conf/agents
 #### Task 2: atualizar os documentos que fixam o caminho antigo (S)
 
 **Descrição:** `AGENTS.md`, `README.md` e os três links do Framework apontam
-para `curadoria/`. Os testes que leem os templates pelo caminho antigo são
-reapontados, com o conteúdo das asserções intacto.
+para `harness-conf/templates/` e `harness-conf/references/`; a lista de
+destinos dos dois adapters, nesses documentos, ganha as duas pastas. Os testes
+que leem os templates e as referências pelo caminho antigo são reapontados,
+com o conteúdo das asserções intacto.
 
 **Critérios de aceitação:**
 - [ ] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md docs/specs/ tests/` sem resultado.
@@ -619,17 +744,27 @@ reapontados, com o conteúdo das asserções intacto.
 `docs/specs/framework-desenvolvimento-agentico.md`, `tests/scaffold/test_mapa_produto.py`.
 **Tamanho:** S.
 
-#### Task 3: adapter OpenCode materializa `curadoria/` (M)
+#### Task 3: adapter OpenCode materializa `templates/` e `references/` (M)
 
-**Descrição:** novo destino `("harness-conf/curadoria", "curadoria")` nas duas
-strategies; linha no plano impresso; fonte ausente vira `AVISO` e segue.
+**Descrição:** dois destinos novos, `("harness-conf/templates", "templates")` e
+`("harness-conf/references", "references")`, em `_POSIX_DESTINATIONS` e
+`_WINDOWS_DESTINATIONS` (`opencode.py:49-62` e `76-90`), no mesmo mecanismo de
+`agents`, `commands` e `skills` (AD-2). Fonte ausente: checagem explícita antes
+de materializar, com `AVISO harness-conf/<pasta> nao encontrado`, no plano
+impresso e na aplicação, porque `link_one` criaria symlink quebrado e
+`sync_path` levantaria `FileNotFoundError`.
 
 **Critérios de aceitação:**
-- [ ] Linux/WSL: `~/.config/opencode/curadoria` é symlink para `harness-conf/curadoria`.
-- [ ] Windows: `curadoria/` é cópia sincronizada; subpastas antigas somem de `agents/`.
-- [ ] Fonte ausente: `AVISO harness-conf/curadoria nao encontrado`, saída 0,
-      nenhum destino criado.
-- [ ] Plano impresso lista o destino.
+- [ ] Linux/WSL: `~/.config/opencode/templates` e `~/.config/opencode/references`
+      são symlinks para `harness-conf/templates` e `harness-conf/references`.
+- [ ] Windows: as duas pastas são cópia sincronizada; as subpastas antigas
+      somem de `agents/`, com backup da cópia anterior.
+- [ ] Fonte ausente (árvore sem `harness-conf/templates/`): `AVISO
+      harness-conf/templates nao encontrado`, saída 0, nenhum destino criado e
+      nenhum symlink quebrado; o mesmo vale para `references`.
+- [ ] Plano impresso lista os dois destinos, ou o aviso quando a fonte falta.
+- [ ] Testes novos (red-green): os dois symlinks no Linux/WSL, as duas cópias
+      no Windows e a fonte ausente sem destino criado.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/harnesses/test_opencode.py -m unit`
@@ -640,33 +775,37 @@ strategies; linha no plano impresso; fonte ausente vira `AVISO` e segue.
 `tests/harnesses/test_opencode.py`.
 **Tamanho:** M.
 
-#### Task 4: adapter Copilot lê de `curadoria/` e limpa o legado (M)
+#### Task 4: adapter Copilot lê de `templates/` e `references/` e limpa o legado (M)
 
-**Descrição:** as duas funções de cópia (`_sync_default_artifacts` e
-`_sync_agent_references`, `copilot.py:802-845`) viram uma, com fonte
-`harness-conf/curadoria/` e destino `~/.copilot/curadoria/`, fora da pasta que o
-Copilot CLI varre. A limpeza das pastas antigas em `~/.copilot/agents/` vira um
-passo próprio (backup e remoção, em toda execução), porque `_prune_orphan_agents`
-(`531-556`) só poda `*.agent.md` da raiz; ocupa o mesmo ponto da ordem em `run`.
-`_print_plan` (`1008-1014`) troca as duas linhas pela cópia de `curadoria/` e
-pela remoção dos destinos obsoletos. Mesmo código no Linux/WSL e no Windows.
+**Descrição:** as duas funções de cópia mantêm o papel, com fonte e destino
+novos (AD-3): `_sync_default_artifacts` (`copilot.py:802-822`) lê
+`harness-conf/templates/` e grava em `~/.copilot/templates/`;
+`_sync_agent_references` (`825-845`) lê `harness-conf/references/` e grava em
+`~/.copilot/references/`; as duas recebem `copilot_dir` no lugar de
+`agents_dir`. A limpeza das pastas antigas em `~/.copilot/agents/` vira um
+passo próprio (backup e remoção, em toda execução), porque
+`_prune_orphan_agents` (`531-556`) só poda `*.agent.md` da raiz; ocupa o mesmo
+ponto da ordem em `run`. `_print_plan` (`1008-1014`) anuncia os dois destinos
+novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
 
 **Critérios de aceitação:**
-- [ ] `~/.copilot/curadoria/templates/*.md` e `~/.copilot/curadoria/references/*.md`
-      existem após a sincronização.
+- [ ] `~/.copilot/templates/*.md` e `~/.copilot/references/*.md` existem após
+      a sincronização (três arquivos em cada).
 - [ ] `~/.copilot/agents/default-artifacts` e `~/.copilot/agents/references`
       não existem após a sincronização; cópia em `~/.config/copilot-backup/<carimbo>/`;
       segunda execução sem erro.
-- [ ] Nenhum `.md` em subpasta de `~/.copilot/agents/` ao fim da execução.
-- [ ] Fonte ausente: `AVISO harness-conf/curadoria nao encontrado`, saída 0,
-      nenhum destino criado.
-- [ ] Plano impresso cita o destino novo e a remoção dos destinos obsoletos.
+- [ ] Nenhum `.md` em subpasta de `~/.copilot/agents/` ao fim da execução; os
+      `*.agent.md` convertidos continuam na raiz.
+- [ ] Fonte ausente: `AVISO harness-conf/templates nao encontrado` (o mesmo
+      texto para `references`), saída 0, nenhum destino criado.
+- [ ] Plano impresso cita os dois destinos novos e a remoção dos antigos.
+- [ ] `~/.copilot/referencias/skills/` (skills de domínio) não é tocada.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/harnesses/test_copilot.py -m unit`
 - [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/copilot.py`
-- [ ] Manual (checkpoint A): após o bootstrap, `ls ~/.copilot/agents` sem
-      subpastas e `~/.copilot/curadoria/` presente.
+- [ ] Manual (checkpoint A, humano): `ls ~/.copilot/templates ~/.copilot/references`
+      com três arquivos em cada e `ls ~/.copilot/agents` sem subpastas.
 
 **Dependências:** Task 1.
 **Arquivos prováveis:** `src/opencode_config/harnesses/copilot.py`,
@@ -677,16 +816,19 @@ pela remoção dos destinos obsoletos. Mesmo código no Linux/WSL e no Windows.
 - [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/scaffold tests/cli tests/test_agents_md.py -m unit`
       verde; `.venv/bin/ruff check src tests` limpo.
 - [ ] Rodar `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` na máquina:
-      `~/.config/opencode/agents/` sem subpastas e `~/.config/opencode/curadoria/`
-      presente (sem o adapter, o curador não acha os templates).
+      `~/.config/opencode/agents/` sem subpastas; `~/.config/opencode/templates/`
+      e `~/.config/opencode/references/` presentes (sem o adapter, o curador
+      não acha os templates).
 - [ ] O mesmo bootstrap configura o Copilot CLI: `~/.copilot/agents/` sem
-      subpastas, `~/.copilot/curadoria/` presente e backup das pastas antigas em
-      `~/.config/copilot-backup/`.
+      subpastas, `~/.copilot/templates/` e `~/.copilot/references/` presentes e
+      backup das pastas antigas em `~/.config/copilot-backup/`.
 - [ ] Humano: reiniciar o OpenCode e confirmar que os seis nomes saíram da
       lista de agentes.
 - [ ] Humano: verificação manual no Copilot CLI (roteiro em `## Impacto no
-      Copilot`, item a): `/agent` sem os identificadores antigos e sem aviso de
-      frontmatter no início da sessão.
+      Copilot`, item a): pastas novas com três arquivos cada e `/agent` sem os
+      identificadores antigos; o aviso de frontmatter é opcional.
+- [ ] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md
+      docs/specs/ harness-conf/ src/ tests/` sem resultado.
 - [ ] Humano: revisar antes de iniciar a Fase B.
 
 ### Fase B — Escopo 2: curadoria parte de um repositório inicializado
@@ -723,8 +865,7 @@ Task 12 (uma mudança por commit no `pyproject.toml`).
 - [ ] Manual: ensaio em `/tmp/opencode/` (diretório vazio, repositório com
       código, repetição), conferindo `git status --short` e `git log`.
 
-**Dependências:** Task 1, Task 12. D7 e D8 decididas; forma de invocação em P5
-(não bloqueia).
+**Dependências:** Task 1, Task 12. D7, D8 e D10 decididas; sem bloqueio.
 **Arquivos prováveis:** `pyproject.toml`, `src/opencode_config/cli/iniciar_diretrizes.py`,
 `tests/cli/test_iniciar_diretrizes.py`, `README.md`.
 **Tamanho:** M.
@@ -739,7 +880,7 @@ e entram em **Ferramentas** por especialidade (RP-09). Teste novo guarda a frase
 - [ ] Testes: `.venv/bin/pytest tests/scaffold/test_mapa_produto.py -m unit`
 
 **Dependências:** Task 2.
-**Arquivos prováveis:** `harness-conf/curadoria/templates/testes-validacao-produto-template.md`,
+**Arquivos prováveis:** `harness-conf/templates/testes-validacao-produto-template.md`,
 `tests/scaffold/test_mapa_produto.py`.
 **Tamanho:** S.
 
@@ -754,41 +895,47 @@ cada comportamento; o teste `test_curador_produto_never_commits` é substituído
 **Critérios de aceitação:**
 - [ ] Descrição cita a inicialização, a personalização e a permissão de commit
       de documentação; nenhuma ocorrência de "Nunca commita" no arquivo.
-- [ ] Seção de ausência: mensagem, aval (pendente, P4), script, stage dos
-      caminhos listados, commit inicial com a mensagem fixa, leitura do que foi
-      escrito, entrevista de personalização.
+- [ ] Seção de ausência: mensagem (seção nova de
+      `references/mensagens-curadoria.md`), aval pedido uma vez só quando quem o
+      acionou ainda não deu (D13), script, stage dos caminhos listados, commit
+      inicial com a mensagem fixa, leitura do que foi escrito, entrevista de
+      personalização.
 - [ ] Personalização: detecção em projeto com código, pergunta ao humano sem
       sinal, perguntas básicas com plataforma, forma de desenvolvimento e lint;
       cada seção editada vira um commit de documentação.
 - [ ] Regra 1 limita o commit a documentação e especificação, proíbe código,
       `git add -A`, `--no-verify`, amend e push; restrição de bash libera o
       script e o `git` de stage e commit.
-- [ ] Caminhos citados por harness e SO (AD-4), lendo o primeiro que existir.
+- [ ] Bloco "Onde ficam os templates e as referências" com a pasta base por
+      harness e SO (AD-4), usando a primeira que existir; os seis arquivos
+      citados por caminho relativo.
 - [ ] O texto não nomeia o Devflow (usa "quem o acionou") e não usa os termos
       e frases vetados pelo teste de agnosticismo.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
 
-**Dependências:** Task 5, Task 8. D7 decidida; P4 bloqueia só o trecho do aval.
+**Dependências:** Task 5, Task 8. D7 e D13 decididas; sem bloqueio.
 **Arquivos prováveis:** `harness-conf/agents/curador-produto.md`,
 `tests/agents/test_curador_produto.py`, `tests/agents/test_workflow_consistency.py`,
 `tests/agents/test_boilerplate_consistency.py`, `tests/agents/test_agnosticismo_agentes.py`.
 **Tamanho:** M.
 
-#### Task 8: reescrever a mensagem de artefatos ausentes (S)
+#### Task 8: mensagem de artefatos ausentes com pedido de aval (S)
 
-**Descrição:** a mensagem de `curadoria/references/mensagens-curadoria.md` é
-reescrita como descrito acima. Testes da mensagem atualizados: os de caminho e
-os das frases fixadas; os dois que não dependem de frase continuam.
+**Descrição:** a seção nova "Artefatos de produto ausentes", com a subseção
+"Pedido de aval", entra em `harness-conf/references/mensagens-curadoria.md`
+com o texto literal da seção de mudanças de conteúdo (D13). A seção atual fica,
+para lacuna, e os testes das frases fixadas continuam sem mudança. Só o teste
+de caminho muda; um teste novo fixa que a seção de ausência contém o pedido de
+aval e que a seção de lacuna não oferece inicialização.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents/test_curador_produto.py -m unit`
 - [ ] Manual: ler a mensagem como o humano a vê, fora do plano.
 
-**Dependências:** Task 1. BLOQUEADA por decisão pendente: P4 (aval no
-acionamento direto) define o pedido de aval dentro da mensagem.
-**Arquivos prováveis:** `harness-conf/curadoria/references/mensagens-curadoria.md`,
+**Dependências:** Task 1. Desbloqueada por D13.
+**Arquivos prováveis:** `harness-conf/references/mensagens-curadoria.md`,
 `tests/agents/test_curador_produto.py`.
 **Tamanho:** S.
 
@@ -907,16 +1054,19 @@ afetada. Nenhum teste é removido sem substituto; teste de código removido sai
 junto com ele e tem substituto na spec do script novo.
 
 - `tests/agents/test_curador_produto.py` (linhas 138-171, 199, 246, 283,
-  443-469): troca de caminho (`default-artifacts` vira `curadoria/templates`;
-  `agents/references` vira `curadoria/references`). A asserção "proibido
-  ignorar os default-artifacts" vira "proibido ignorar os templates" (spec
-  afetada: o nome do diretório muda). Em
-  `test_mensagens_curadoria_documents_separate_test_spec`, as frases fixadas
-  ("referências para esses documentos", "índice das suítes") dão lugar às da
-  mensagem nova (spec afetada: a mensagem muda por decisão humana).
+  443-469): troca de caminho (`default-artifacts/` vira `templates/` e
+  `agents/references/` vira `references/`, ambos na raiz de `harness-conf/`;
+  as linhas 138, 140 e 144 seguem a citação relativa nova do curador). A
+  asserção "proibido ignorar os default-artifacts" vira "proibido ignorar os
+  templates" (spec afetada: o nome do diretório muda). Os testes das frases
+  fixadas da mensagem (linhas 459 e 461) continuam sem mudança, porque a
+  seção atual fica no arquivo para lacuna; acréscimo de um teste para a seção
+  de ausência e o pedido de aval (spec afetada: conteúdo novo por decisão
+  humana D13).
 - `tests/agents/test_executores_instrucoes.py` (94, 97): só caminho.
-- `tests/agents/test_agnosticismo_agentes.py` (141-142): só caminho. Sem isso,
-  os arquivos sairiam da checagem em silêncio, porque a função filtra por
+- `tests/agents/test_agnosticismo_agentes.py` (141-142): só caminho
+  (`harness-conf/templates/*` e `harness-conf/references/*`). Sem isso, os
+  arquivos sairiam da checagem em silêncio, porque a função filtra por
   existência.
 - `tests/scaffold/test_mapa_produto.py` (371-657): só caminho; as asserções de
   conteúdo dos templates ficam intactas. Fora disso, a saída do comando antigo
@@ -925,14 +1075,20 @@ junto com ele e tem substituto na spec do script novo.
   e o guarda de `tests/cli/test_entrypoints.py`).
 - `tests/cli/test_scaffold_mapa_curadoria.py`: sai inteiro com o módulo (4
   testes; mesma spec e mesmo substituto do item anterior).
-- `tests/harnesses/test_copilot.py` (585 e 643-661): a árvore sintética cria
-  `harness-conf/agents/` sem a subpasta antiga (a asserção do teste não depende
-  dela); `test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets`
-  muda de nome e passa a afirmar `.copilot/curadoria/templates/` e
-  `.copilot/curadoria/references/` mais a remoção das pastas antigas (spec
-  afetada: o destino muda por AD-3, decisão do plano). Testes novos: limpeza
-  com backup (padrão de `test_copilot_adapter_prunes_orphan_managed_agents`),
-  fonte ausente com aviso e nenhum `.md` em subpasta de `agents/`.
+- `tests/harnesses/test_copilot.py` (585 e 643-661): a árvore sintética passa
+  a criar `harness-conf/templates/` e `harness-conf/references/` no lugar da
+  subpasta antiga; `test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets`
+  muda de nome e passa a afirmar `.copilot/templates/doc-readme-template.md` e
+  `.copilot/references/mensagens-curadoria.md`, mais a remoção das pastas
+  antigas (spec afetada: o destino muda por AD-3, decisão humana D12). Testes
+  novos: limpeza com backup (padrão de
+  `test_copilot_adapter_prunes_orphan_managed_agents`), fonte ausente com
+  aviso e nenhum `.md` em subpasta de `agents/`.
+- `tests/harnesses/test_opencode.py` (23-26, 99-106, 478-492): asserções
+  atuais sem mudança; `make_repository` ganha as duas pastas novas e testes
+  novos afirmam os dois destinos, no Linux/WSL e no Windows, e a fonte ausente
+  sem destino criado (spec afetada: destinos novos por AD-2, decisão humana
+  D12).
 - `tests/agents/test_workflow_consistency.py`: `_NON_AGENT_NON_SKILL_TERMS`
   ganha o nome do script novo, porque o regex de backticks o trataria como
   skill inexistente. Nenhuma outra mudança: `_collect_agent_names` e
@@ -993,17 +1149,25 @@ carrega uma situação: "confirmado no repo" (código ou arquivo local),
   `default-artifacts--doc-readme-template` na lista): eles só apareceriam se o
   arquivo tivesse frontmatter válido. Efeito provável hoje no Copilot: aviso de
   frontmatter a cada início de sessão, sem agentes fantasmas na lista.
-- Pendente de verificação manual (humano, Copilot CLI nesta máquina, antes e
-  depois do checkpoint A):
-  1. Abrir o Copilot CLI em qualquer repositório e observar o início da sessão:
-     aparece o aviso `custom agent markdown frontmatter is malformed`? Quantas
-     vezes?
-  2. Digitar `/agent` e procurar os identificadores `default-artifacts--*` e
-     `references--*` (seis no total). Esperado antes e depois: ausentes.
-  3. Opcional, para provar a rejeição:
-     `copilot --agent default-artifacts--doc-readme-template --prompt "olá"`;
-     esperado: agente não encontrado.
-  Depois do checkpoint A: aviso ausente e identificadores ausentes.
+- Pendente de verificação manual (humano, nesta máquina, antes e depois do
+  checkpoint A). A verificação principal é das pastas; a do aviso de frontmatter
+  é opcional.
+  1. Antes do checkpoint A: em `~/.copilot/agents/` existem as subpastas
+     `default-artifacts/` e `references/`, com três `.md` cada
+     (`ls ~/.copilot/agents`).
+  2. Depois do bootstrap do checkpoint A: existem `~/.copilot/templates/` (três
+     arquivos) e `~/.copilot/references/` (três arquivos); as duas subpastas
+     antigas não existem mais em `~/.copilot/agents/`; os agentes convertidos
+     (`*.agent.md`) continuam na raiz de `~/.copilot/agents/`
+     (`ls ~/.copilot/templates ~/.copilot/references ~/.copilot/agents`).
+  3. No Copilot CLI, `/agent` não lista nenhum arquivo de apoio, antes nem
+     depois (procurar `default-artifacts--*` e `references--*`).
+  4. Opcional: observar se o Copilot CLI imprime algum aviso de frontmatter no
+     início da sessão, antes e depois (`custom agent markdown frontmatter is
+     malformed`).
+  Windows: não há verificação empírica a partir desta máquina (WSL). Os itens 1
+  e 2 valem para `%USERPROFILE%\.copilot\` quando o humano rodar o bootstrap no
+  Windows.
 
 ### b. Adapter Copilot e testes (Task 4)
 
@@ -1017,59 +1181,74 @@ carrega uma situação: "confirmado no repo" (código ou arquivo local),
 - Confirmado no repo: `tests/harnesses/test_copilot.py:585` cria a fonte
   `agents/default-artifacts` numa árvore sintética (a asserção do teste não
   depende dela); `643-661` fixa os destinos antigos. Ambos mudam com a Task 4.
-- Task 4 confirmada, com três correções de detalhe: (1) a limpeza das pastas
-  antigas é um passo próprio, com backup, em toda execução; (2) o destino
-  `~/.copilot/curadoria/` fica fora da pasta varrida pelo CLI; (3) a frase
-  anterior do plano "sync_path espelha no Windows" não vale para o Copilot e
-  foi corrigida em AD-3 e nos riscos. A versão Copilot do curador já executa
-  `git` e o script (`bash: allow` vira `execute`, `copilot.py:335-338`).
+- Task 4 confirmada, com quatro correções de detalhe: (1) a limpeza das pastas
+  antigas é um passo próprio, com backup, em toda execução; (2) os destinos
+  `~/.copilot/templates/` e `~/.copilot/references/` ficam fora da pasta
+  varrida pelo CLI e não são nomes reservados (a referência oficial dos itens
+  de `~/.copilot` não lista nenhum dos dois); (3) a frase anterior do plano
+  "sync_path espelha no Windows" não vale para o Copilot e foi corrigida em
+  AD-3 e nos riscos; (4) `~/.copilot/referencias/` já existe como destino de
+  skills de domínio (`copilot.py:481`), nome próximo do novo `references/`:
+  sem colisão, e a Task 4 fixa que a pasta antiga não é tocada. A versão
+  Copilot do curador já executa `git` e o script (`bash: allow` vira
+  `execute`, `copilot.py:335-338`).
 
 ### c. Caminho citado nas instruções do curador (AD-4)
 
 - Não existe um caminho só válido nos dois harnesses e nos dois sistemas: cada
-  harness materializa `curadoria/` no próprio diretório de configuração.
+  harness materializa as duas pastas no próprio diretório de configuração. As
+  instruções definem a pasta base por harness e SO; os nomes fixos são
+  `templates/` e `references/`:
 
-| Harness | Sistema | Caminho |
+| Harness | Sistema | Pasta base |
 |---|---|---|
-| OpenCode | Linux/WSL | `~/.config/opencode/curadoria/` |
-| OpenCode | Windows | `%USERPROFILE%\.config\opencode\curadoria\` |
-| Copilot CLI | Linux/WSL | `~/.copilot/curadoria/` |
-| Copilot CLI | Windows | `%USERPROFILE%\.copilot\curadoria\` |
+| OpenCode | Linux/WSL | `~/.config/opencode/` |
+| OpenCode | Windows | `%USERPROFILE%\.config\opencode\` |
+| Copilot CLI | Linux/WSL | `~/.copilot/` |
+| Copilot CLI | Windows | `%USERPROFILE%\.copilot\` |
 
-- O conteúdo é o mesmo nos quatro (fonte única `harness-conf/curadoria/`,
-  AD-6), depois do bootstrap. As instruções listam os caminhos por harness e SO
-  e mandam ler o primeiro que existir, no padrão do `AGENTS.base.md` para o
-  script do Revisor de Comunicação (`AGENTS.base.md:104-107`). Nenhum teste
-  proíbe citar harness ou caminho em texto de agente; `smart-planner-v2.md` já
-  cita caminhos por harness.
+- O conteúdo é o mesmo nos quatro casos (fonte única `harness-conf/templates/`
+  e `harness-conf/references/`, AD-6), depois do bootstrap. As instruções
+  mandam usar a primeira pasta base que existir, no padrão do `AGENTS.base.md`
+  para o script do Revisor de Comunicação (`AGENTS.base.md:104-107`). O texto
+  literal está na seção de mudanças de conteúdo. Nenhum teste proíbe citar
+  harness ou caminho em texto de agente; `smart-planner-v2.md` já cita caminhos
+  por harness.
 - Risco residual: se um harness ficar sem bootstrap depois de o repo mudar, o
-  caminho dele serve conteúdo antigo. Mitigação: o checkpoint A exige o
-  bootstrap, que configura todos os harnesses instalados.
+  caminho dele serve conteúdo antigo, ou nenhum. Mitigação: o checkpoint A exige
+  o bootstrap, que configura todos os harnesses instalados.
 
 ### d. Máquinas já configuradas
 
-- Linux/WSL: na primeira execução do adapter depois da mudança, as pastas
-  `~/.copilot/agents/default-artifacts` e `~/.copilot/agents/references` vão
-  para `~/.config/copilot-backup/<carimbo>/` e são removidas; a cópia nova vai
-  para `~/.copilot/curadoria/`. No OpenCode, `agents/` é symlink para o repo,
-  então o `git mv` da Task 1 já tira os arquivos da lista; nada a limpar.
-- Windows: mesmo código e mesma ordem; a cópia vai para
-  `%USERPROFILE%\.copilot\curadoria\` e as pastas antigas em
-  `%USERPROFILE%\.copilot\agents\` vão para
-  `%USERPROFILE%\.config\copilot-backup\<carimbo>\`. No OpenCode do Windows, a
-  cópia de `agents/` é espelhada pelo adapter e as subpastas antigas saem com
-  backup (Task 3). Não há verificação empírica do Windows nesta máquina (WSL).
+- Copilot, Linux/WSL: na primeira execução do adapter depois da mudança, as
+  pastas `~/.copilot/agents/default-artifacts` e `~/.copilot/agents/references`
+  vão para `~/.config/copilot-backup/<carimbo>/` e são removidas; as cópias
+  novas vão para `~/.copilot/templates/` e `~/.copilot/references/`. Ninguém
+  edita a máquina à mão: o bootstrap reexecutado pelo humano faz a troca (D11).
+- Copilot, Windows: mesmo código e mesma ordem; as cópias vão para
+  `%USERPROFILE%\.copilot\templates\` e `%USERPROFILE%\.copilot\references\`, e
+  as pastas antigas em `%USERPROFILE%\.copilot\agents\` vão para
+  `%USERPROFILE%\.config\copilot-backup\<carimbo>\`. Não há verificação
+  empírica do Windows a partir desta máquina (WSL).
+- OpenCode, Linux/WSL: `agents/` é symlink para o repo, então o `git mv` da
+  Task 1 já tira os arquivos da lista; nada a limpar. As duas pastas novas
+  viram symlinks criados pelo adapter (Task 3).
+- OpenCode, Windows: `agents/` é cópia sincronizada; o adapter substitui a
+  cópia pela árvore nova, com backup, e as subpastas antigas saem; as duas
+  pastas novas são copiadas (Task 3). Sem verificação empírica a partir desta
+  máquina.
 - Relato de terceiros sem resolução (issue github/copilot-cli#452, 2026-02,
   CLI 0.0.406): no Windows, agentes não carregavam de
   `C:\Users\USERNAME\.copilot\agents\*.agent.md`. É anterior a este ciclo e fora
-  do escopo; não muda o tratamento, porque o curador lê os templates pelo
-  caminho de `curadoria/`, que não depende da descoberta de agentes.
+  do escopo; não muda o tratamento, porque o curador lê os templates pela
+  pasta base de AD-4, que não depende da descoberta de agentes.
 
 ### e. Conduta
 
 O tratamento previsto para o Copilot (Task 4) se confirma; só detalhes foram
 corrigidos, sem mudança de escopo ou comportamento. Nada precisou voltar ao
-devflow por esta análise.
+devflow por esta análise. A troca do nome `curadoria` pelas duas pastas irmãs
+veio do humano (D12) e já está refletida nos itens acima.
 
 ### Fontes
 
@@ -1089,6 +1268,15 @@ devflow por esta análise.
    arquivo da lista): https://github.com/addyosmani/agent-skills/issues/258
 8. Issue github/copilot-cli#2187 (todo `.md` em `agents/` é carregado; sem
    exclusão suportada): https://github.com/github/copilot-cli/issues/2187
+9. OpenCode, `packages/opencode/src/config/config.ts` (globs de agentes,
+   comandos e plugins; nenhum loader para `templates` ou `references`):
+   https://github.com/anomalyco/opencode/blob/46f243fe/packages/opencode/src/config/config.ts
+10. OpenCode, commit do glob de skills `{skill,skills}/**/SKILL.md` em
+   `skill.ts`:
+   https://github.com/anjanpoonacha/opencode/commit/b9ef09a0f4e8c96b4549352b53a64cee4be32aa7
+11. GitHub Copilot CLI command reference (identificador de agente formado pelo
+   caminho relativo a `agents`, com `--`):
+   https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference
 
 ## Risks and Mitigations
 
@@ -1097,17 +1285,38 @@ devflow por esta análise.
 - **Curador não acha os templates após a mudança** (alto). Mitigação: caminho
   explícito por harness e SO no agente, lendo o primeiro que existir; bootstrap
   rodado no checkpoint A.
-- **Máquina sem o adapter reexecutado** (médio). Sem `curadoria/` materializada,
-  o curador falha ao ler. Mitigação: o checkpoint A exige o bootstrap, que
-  configura todos os harnesses instalados.
+- **Máquina sem o adapter reexecutado** (médio). Sem `templates/` e
+  `references/` materializadas no diretório de configuração do harness, o
+  curador falha ao ler; e as subpastas antigas continuam em `~/.copilot/agents/`
+  e na cópia de `agents/` do OpenCode no Windows. Ninguém edita a máquina à
+  mão (D11): a troca só acontece no bootstrap reexecutado pelo humano.
+  Mitigação: o checkpoint A exige o bootstrap, que configura todos os harnesses
+  instalados; verificação manual das pastas antes e depois.
+- **Nome de pasta nova colide com pasta reservada de um harness** (baixo).
+  `templates` e `references` não aparecem nos loaders do OpenCode nem na lista
+  oficial dos itens de `~/.copilot`; `~/.copilot/referencias/` já existe como
+  destino de skills de domínio e tem outro nome. Mitigação: fontes 9, 10 e 2 de
+  `## Impacto no Copilot`; teste fixa que `~/.copilot/referencias/skills/` não é
+  tocada; `/agent` conferido no checkpoint A.
 - **Cópias antigas em `~/.copilot/agents/`** (baixo). Mitigação: passo próprio
   de limpeza com backup no adapter Copilot, em qualquer SO (a poda de órfãos
   só trata `*.agent.md` da raiz); teste novo fixa a remoção.
 - **Comportamento do Copilot confirmado só por documentação** (médio). O aviso
   de frontmatter e a ausência dos seis na lista não foram observados nesta
-  máquina, e o Windows tem relato sem resolução (issue #452). Mitigação: o
-  destino fora de `agents/` resolve nos dois casos (listado ou rejeitado);
-  verificação manual no checkpoint A.
+  máquina, e o Windows tem relato sem resolução (issue #452). Mitigação: os
+  destinos fora de `agents/` resolvem nos dois casos (listado ou rejeitado);
+  verificação manual no checkpoint A, com a das pastas como principal.
+- **Destinos novos no Windows sem verificação empírica** (médio). O adapter
+  Copilot usa o mesmo código nos dois sistemas, mas o OpenCode do Windows troca
+  o mecanismo (cópia sincronizada em vez de symlink), e esta máquina só roda
+  WSL. Mitigação: testes da strategy Windows em `tests/harnesses/test_opencode.py`
+  (478-492) e o bootstrap rodado pelo humano no Windows no checkpoint A, com a
+  checagem das duas pastas em `%USERPROFILE%\.config\opencode\` e
+  `%USERPROFILE%\.copilot\`.
+- **Curador pede o aval duas vezes, ou executa sem aval** (médio). Com Devflow,
+  a pergunta do Devflow vale como aval; no acionamento direto, o curador pede
+  uma vez. Mitigação: texto literal da seção de ausência e da subseção "Pedido
+  de aval" (D13); teste guarda a redação; o `rev` confere o texto.
 - **Commit feito pelo curador engole arquivo alheio** (alto). O commit passa de
   um script para um agente. Mitigação: o script lista os caminhos criados e a
   regra manda fazer stage só deles; proibição de `git add -A`, `--no-verify`,
@@ -1154,7 +1363,20 @@ devflow por esta análise.
     dois escopos (inalterada). Papel: planejador. Motivo: incorporar D7, D8 e D9
     e fazer a análise de impacto no Copilot pedida pelo humano; o contexto do
     plano segue confiável. P4 continua aberta e não é premissa desta retomada.
-  - Próximo passo: devolver a esta instância a decisão de P4, quando decidida.
+  - 2026-12-02 | Resultado da retomada: a plataforma abriu sessão nova
+    `ses_dc783a276ffeICSaX675XA2pgT` (o id retornado difere do registrado; o
+    apelido de task usado não retomou a sessão antiga), com briefing autocontido
+    do estado persistido. Tratar `ses_dc783a276ffeICSaX675XA2pgT` como a
+    instância corrente do planejador. Último handoff: D7, D8 e D9 incorporadas,
+    `## Impacto no Copilot` registrada, checkpoint `78d8735b`, P5 acrescentada,
+    Task 8 bloqueada por P4.
+  - Próximo passo: retomar `ses_dc783a276ffeICSaX675XA2pgT` (task_id de retomada é
+    o id retornado pelo tool) com a decisão de P4, quando decidida.
+  - 2026-12-02 | Nova retomada decidida: REUTILIZAR `ses_dc783a276ffeICSaX675XA2pgT`.
+    Unidade de trabalho: plano de implementação dos dois escopos (inalterada).
+    Papel: planejador. Motivo: incorporar D11, D12 e D13 (nome das pastas,
+    formato do ajuste dos adapters, aval no acionamento direto); o último
+    handoff foi concluído com checkpoint e o contexto segue confiável.
 - 2026-12-01 | PLANEJAMENTO | Análise de requisitos de segurança do plano | sec
   - Instância: a criar. Decisão: criar. Motivo: papel diferente do planejador.
   - Último handoff: nenhum.
@@ -1182,14 +1404,24 @@ instâncias quando o subagente não a enxerga.
   - Resultado: D7, D8 e D9 registradas; P4 aberta; pedido de análise de impacto
     no Copilot roteado ao `eng-software` na retomada da mesma instância.
 - 2026-12-02 | PLANEJAMENTO | eng-software
-  - Instância: `ses_dcba17c67ffexjRQhQMphaOm9p`. Modelo: `zai-coding-plan/glm-5.4`.
+  - Instância: `ses_dc783a276ffeICSaX675XA2pgT` (sessão aberta na retomada;
+    corrigido pelo devflow). Modelo: `zai-coding-plan/glm-5.4`.
     Esforço: medium.
   - Resultado: D7, D8 e D9 incorporadas (AD-3, AD-4, AD-5 e AD-7 reescritas;
     AD-10 removida; Tasks 4, 5, 7, 9 e 10 reescritas; Task 11 removida; Task 12
     criada para a saída do comando antigo); `## Impacto no Copilot` registrada
     (Task 4 confirmada, sem mudança de escopo); riscos, mudanças de conteúdo e
     mudanças de teste atualizados; P5 acrescentada; P4 aberta e Task 8
-    bloqueada; checkpoint desta retomada informado no retorno ao devflow.
+    bloqueada; checkpoint `78d8735b` (só o Arquivo de Planejamento, sem push).
+- 2026-12-02 | PLANEJAMENTO | eng-software
+  - Instância: `ses_dc783a276ffeICSaX675XA2pgT`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: retomada com D11, D12 e D13 incorporadas; o nome `curadoria` foi
+    substituído por `harness-conf/templates/` e `harness-conf/references/`
+    (AD-1 a AD-4, AD-6, RP-02, Tasks 1 a 4, mudanças de conteúdo e de testes,
+    `## Impacto no Copilot` e riscos); Task 8 desbloqueada com o pedido de aval
+    (RP-11, AD-8); checkpoint desta retomada (só o Arquivo de Planejamento, sem
+    push).
 
 ## Perguntas
 
@@ -1197,7 +1429,7 @@ instâncias quando o subagente não a enxerga.
   arquivos de apoio não-agente; templates como produto; script de inicialização;
   fluxo de projeto vazio. Encaminhada para a finalização, por decisão humana.
   Insumo para a Finalização: registrar em `docs/README.md` os elementos
-  "Templates de Diretrizes" (`harness-conf/curadoria/templates/`) e "Comando de
+  "Templates de Diretrizes" (`harness-conf/templates/`) e "Comando de
   inicialização de Diretrizes" (`src/opencode_config/cli/iniciar_diretrizes.py`),
   mais a convenção de lint da RP-09.
 - **P1 Commit inicial no repositório alvo. DECIDIDA em 2026-12-01 (ver D7):**
@@ -1236,7 +1468,9 @@ instâncias quando o subagente não a enxerga.
   apoio fora de `agents/`, o comando novo, a fonte única dos templates e o
   commit feito pelo comando (AD-1, AD-5, AD-6, AD-7), com asserção executável.
   Sem ADR, a Task 11 sai do plano.
-- **P4 Aval do humano antes de executar o comando no acionamento direto.** Pelo
+- **P4 Aval do humano antes de executar o comando no acionamento direto.
+  DECIDIDA em 2026-12-02 (ver D13):** pedir o aval uma vez antes de executar.
+  A proposta abaixo fica como histórico.** Pelo
   Devflow, a pergunta do Devflow já decide. No acionamento direto, o curador
   pede o aval uma vez antes de executar, ou executa sem pedir, como a fala
   "simplesmente emitir a mensagem e executar" sugere? Recomendação: pedir o
@@ -1250,6 +1484,18 @@ instâncias quando o subagente não a enxerga.
   Python da instalação? Recomendação: manter o entrypoint, executado só pelos
   agentes e fora dos pontos de entrada do humano. A Task 5 segue com o
   entrypoint até a decisão; não bloqueia as demais.
+  DECIDIDA em 2026-12-02 pelo devflow, como detalhe de implementação (ver D10):
+  manter o entrypoint.
+- **P6 Nome da pasta nova que recebe os seis arquivos de apoio. DECIDIDA em
+  2026-12-02 (ver D12):** duas pastas irmãs, `harness-conf/templates/` e
+  `harness-conf/references/`. A proposta e a alternativa ficam como histórico.
+  - Proposta original do plano: `harness-conf/curadoria/` (`templates/` e
+  `references/`). O humano rejeitou o nome `curadoria` (D11): os arquivos são
+  templates. Proposta do devflow apresentada ao humano: duas pastas irmãs de
+  `agents`, `commands` e `skills`, `harness-conf/templates/` (os três modelos) e
+  `harness-conf/references/` (os três textos de consulta). Alternativa: uma
+  pasta só, `harness-conf/templates/`, com os seis. Afeta AD-1 a AD-4, AD-6,
+  Tasks 1 a 4 e a seção `## Impacto no Copilot`.
 
 ## Evidências de Testes — PLANEJAMENTO
 
@@ -1272,3 +1518,7 @@ em `## Evidências de Testes — TESTES`.
   Task 11 (ADR-0014) removida e Task 12 (saída do comando antigo) criada;
   Task 4 detalhada; `## Impacto no Copilot` criada; riscos, mudanças de conteúdo
   e de testes atualizados; P5 acrescentada.
+- 2026-12-02: Retomada do `eng-software` (glm-5.4): D11, D12 e D13 incorporadas;
+  nome `curadoria` substituído por `harness-conf/templates/` e
+  `harness-conf/references/`; Task 8 desbloqueada com o pedido de aval;
+  `## Impacto no Copilot` e riscos atualizados.
