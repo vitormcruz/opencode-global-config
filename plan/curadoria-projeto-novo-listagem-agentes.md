@@ -317,6 +317,25 @@ não implementa o fluxo descrito:
   `_`, `.`, `(` e `)`. Fora da regra, o script sai com código 2, nada alterado,
   com mensagem pedindo para renomear a pasta. A lista pode ganhar caracteres
   que o humano use em nomes de projeto. Fala do humano: "ok".
+- D18 (humano, 2026-12-03; responde P11): o limite de linhas do
+  `curador-produto.md` sobe de 350 para 450 no teste
+  `tests/agents/test_curador_produto.py::test_curador_produto_under_350_lines`,
+  registrado como mudança de especificação na lista de mudanças de teste. O
+  conteúdo aprovado para o curador fica no corpo do agente, inclusive a regra de
+  commit. A guarda contra crescimento sem limite continua. O nome do teste e o
+  valor fixado são detalhe do `eng-software`. Fala do humano: "pode elevar."
+- D19 (humano, 2026-12-03; responde P12): o ciclo não ganha teste automatizado
+  de comportamento dos agentes. As instruções novas do curador e do Devflow
+  ficam guardadas por teste de texto; o comportamento (pedir o aval uma vez,
+  executar o script, commitar só os três caminhos, entrevistar) fica com a
+  validação manual do humano nos testes manuais do plano. A evidência no
+  harness real para o escopo 1 e o teste `agent_eval` do fluxo novo ficam fora
+  deste ciclo. Fala do humano: "sim".
+- D20 (devflow, 2026-12-03; detalhe, responde ao achado 8.08 do `qa`): o teste
+  de largura de linha de arquivos Markdown passa a cobrir
+  `harness-conf/templates/` e `harness-conf/references/`, para que os seis
+  arquivos movidos não percam a guarda de 120 colunas. Entra na lista de
+  mudanças de teste como extensão de teste existente.
 
 ## Mapa de modelos
 
@@ -365,14 +384,17 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 - Mudanças de conteúdo em agentes ou workflows exigem aprovação humana antes da
   aplicação. O plano deve tornar explícita, por arquivo, a mudança de conteúdo
   pretendida, para que a aprovação do plano cubra essa autorização.
-- `harness-conf/agents/default-artifacts/` contém saídas deste repo para
+- `harness-conf/agents/default-artifacts/` (caminho atual; este ciclo move o
+  conteúdo para `harness-conf/templates/`) contém saídas deste repo para
   provisionar outros projetos; não define agentes, workflows ou elementos de
   especificação ativos deste produto.
 - Testes: toda evolução funcional cria ou atualiza testes automatizados; pytest
   pela `.venv` do checkout (`.venv/bin/pytest -m all`); nenhum teste usa `skip`;
   estrutura de testes espelha o código; suíte meta em `testes-produto/tests/`
   roda quando os scripts mudam.
-- Commits: `eng-software` é o único committer; Conventional Commits em PT-BR;
+- Commits: hoje `eng-software` é o único committer; com este ciclo (D7 e D14)
+  o `curador-produto` também commita, só documentação e especificação e na
+  forma da regra de commit por allowlist (D15); Conventional Commits em PT-BR;
   mover ou renomear arquivo versionado sempre com `git mv`.
 - Arquivos MD com linhas de até 120 colunas.
 - Ao alterar skill, instrução de agente ou workflow, carregar `writing-for-agents`.
@@ -380,10 +402,15 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 ## Architecture Decisions
 
 Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7 a D17 e com a
-análise de segurança). P1 a P10 estão decididas (D7 a D17). Os nomes das duas
-pastas (`harness-conf/templates/` e `harness-conf/references/`), o do script
-interno e os textos literais da seção de mudanças de conteúdo podem ser
-contestados na aprovação do plano.
+análise de segurança, e em 2026-12-03 com a reconferência do `sec`, os achados e
+as lacunas de regra do `qa` e D18 a D20). P1 a P12 estão decididas (D7 a D20);
+P13, aberta em 2026-12-03, trata do efeito da D20 no template do README. Os
+nomes das duas pastas (`harness-conf/templates/` e
+`harness-conf/references/`), o do script interno e os textos literais da seção
+de mudanças de conteúdo podem ser contestados na aprovação do plano. Dois
+trechos literais do curador foram alterados em 2026-12-03 e dependem dessa
+aprovação: o stage por caminho literal na regra 1 e a listagem com
+`--untracked-files=all` na seção de ausência (marcados na lista).
 
 - **AD-1: arquivos de apoio fora de `agents/`, em duas pastas irmãs** (D12).
   Os três templates mudam, por `git mv`, para `harness-conf/templates/`; as três
@@ -532,6 +559,30 @@ contestados na aprovação do plano.
 - **AD-9: o comando não cria `testes-produto/`.** Scripts de suíte continuam
   nascendo da entrevista; a regra "PROIBIDO criar script antes da entrevista"
   do curador fica intacta.
+- **AD-10: cobertura de comportamento dos agentes é manual (D19).** O ciclo não
+  ganha teste automatizado de comportamento. As instruções novas do curador e
+  do Devflow ficam guardadas por teste de texto, que fixa os trechos literais
+  (pedir o aval uma vez, executar o script, commitar só os caminhos listados,
+  entrevistar); o comportamento no harness fica com os testes manuais do humano
+  previstos no plano de testes (MT1 a MT5) e com o roteiro do `sec`. A evidência
+  no harness real para o escopo 1 e o teste `agent_eval` do fluxo novo ficam
+  fora deste ciclo. Limite de linhas do curador elevado a 450, com a guarda
+  contra crescimento sem limite mantida (D18).
+- **AD-11: regras do script completadas pelas lacunas do `qa` (L-01 a L-05).**
+  Cinco pontos sem regra ficaram definidos nas Regras de Produto: nome vazio é
+  fora da regra (RP-03); a seção do `AGENTS.md` é detectada pelo título exato,
+  fora de bloco de código, e componente do destino que é arquivo regular é
+  recusa (RP-04); `git rev-parse` que falha por outro motivo nunca dá `raiz`
+  (RP-05); o sha256 curto tem doze caracteres hexadecimais (RP-07). A recusa de
+  `AGENTS.md` sujo precisa do git e por isso é implementada na Task 13, pela
+  consulta `git status --porcelain -- AGENTS.md`, que enxerga o arquivo também
+  a partir de subpasta de outro repositório.
+- **AD-12: abertura exclusiva guardada por teste de AST (SEC-22).** A criação
+  de arquivo novo só com modo `x` ou `O_EXCL` é conferida por teste que lê a
+  árvore do módulo, no padrão de [B13-10] (`subprocess` sem `shell=True`), e
+  não por revisão declarada do `rev`. Motivo: a guarda fica na suíte e vale
+  para toda alteração futura do módulo; a revisão valeria uma vez. Teste
+  [B5-28], na Task 5.
 - **Lacuna das Diretrizes deste repo** (elementos para templates e script no
   `docs/README.md`; convenção de lint): segue para a Finalização, por decisão
   humana já registrada em `## Perguntas`.
@@ -541,7 +592,8 @@ contestados na aprovação do plano.
 Regras do script de inicialização (AD-5) e do commit do curador (AD-7),
 extraídas da fala do humano, da verificação inicial e da análise de segurança.
 Nenhuma está pendente de decisão: o que antes constava como proposta ou
-"a definir" foi decidido em D15 a D17.
+"a definir" foi decidido em D15 a D17, e as lacunas de regra L-01 a L-05
+apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11).
 
 - **RP-01 Invocação.** `opencode-iniciar-diretrizes`, sem argumentos, executado
   na raiz do repositório-alvo (diretório corrente), só por agentes (D8); o
@@ -555,19 +607,41 @@ Nenhuma está pendente de decisão: o que antes constava como proposta ou
   `harness-conf/templates/diretrizes-regras-produto-agents-md-template.md`
   (cria o `AGENTS.md` se estiver ausente).
 - **RP-03 Nome do projeto (D17).** `<nome do projeto>` vira o nome do
-  diretório do repositório, com limite: até 80 caracteres; cada caractere é
-  letra Unicode (inclui acentuada), dígito de `0` a `9`, espaço ou um de
-  `-`, `_`, `.`, `(` e `)`. Em Python: `len(nome) <= 80` e, para cada
-  caractere, `c.isalpha() or c in "0123456789-_(). "`. Fora da regra: saída
-  2, nada alterado e mensagem pedindo para renomear a pasta (SEC-05). O
-  comentário HTML inicial `<!-- TEMPLATE: ... -->` é removido das cópias.
+  diretório do repositório, com limite: nome não vazio, até 80 caracteres; cada
+  caractere é letra Unicode (inclui acentuada), dígito de `0` a `9`, espaço ou
+  um de `-`, `_`, `.`, `(` e `)`. Em Python: `1 <= len(nome) <= 80` e, para
+  cada caractere, `c.isalpha() or c in "0123456789-_(). "`. Fora da regra:
+  saída 2, nada alterado e mensagem pedindo para renomear a pasta (SEC-05).
+  Nome vazio (raiz do sistema de arquivos, `/` ou `C:\`) é fora da regra e
+  impede o script de criar `AGENTS.md` e `docs/` fora de qualquer projeto
+  (L-01, SEC-26). O nome recusado aparece escapado na mensagem (`ascii()` ou
+  `repr`), porque pode trazer caractere de controle (SEC-24). Nome em Unicode
+  decomposto (letra mais acento separado) é recusado, porque o acento separado
+  não é letra; limitação conhecida, sem normalizar. O comentário HTML inicial
+  `<!-- TEMPLATE: ... -->` é removido das cópias.
 - **RP-04 Recusa (saída 1, nada alterado).**
   - Já existe `docs/README.md`, a especificação de testes, ou a seção no
     `AGENTS.md`. A mensagem nomeia cada artefato que já existe, no lugar de um
     "já inicializado" genérico: projeto que tem `docs/README.md` por outro
     motivo recebe a mesma recusa, e o humano precisa ver qual artefato foi.
+    A seção é detectada pela linha de título exata
+    `## Diretrizes e Regras de Produto`, fora de bloco de código (L-02). Título
+    com sufixo, como `## Diretrizes e Regras de Produto do projeto`, conta como
+    seção ausente; menção ao título dentro de bloco de código não conta como
+    seção. É a mesma linha de título que fixam
+    `tests/agents/test_workflow_consistency.py` (linhas 1165 e 1168) e
+    `tests/scaffold/test_mapa_produto.py` (235, 283 e 297); o
+    `tests/test_agents_md.py`, citado pelo plano de testes, não contém o
+    título (conferido em 2026-12-03).
   - `AGENTS.md` existente com alteração não commitada, na árvore ou em stage
-    (SEC-02): o stage do arquivo inteiro levaria a edição anterior.
+    (SEC-02): o stage do arquivo inteiro levaria a edição anterior. A consulta
+    é `git status --porcelain -- AGENTS.md`, feita sempre que o script encontra
+    repositório (raiz, ou pai de uma subpasta); a partir de subpasta, ela
+    enxerga o arquivo rastreado pelo repositório de fora (SEC-23). Sem
+    repositório, não há o que consultar.
+  - Componente do destino que existe como arquivo regular: `docs` ou
+    `docs/specs` como arquivo, `AGENTS.md` como pasta, `docs/README.md` como
+    pasta. A mensagem nomeia o componente (L-03).
   - Algum componente do destino é symlink, inclusive pendente (SEC-04):
     `docs/`, `docs/specs/`, `docs/specs/testes/` ou `AGENTS.md`. A gravação
     seguiria o link para fora do alvo, e `exists()` devolve falso no symlink
@@ -587,6 +661,11 @@ Nenhuma está pendente de decisão: o que antes constava como proposta ou
   3. **Subpasta de outro repositório** (toplevel resolvido difere da pasta do
      projeto): o commit cairia no repositório de fora; o curador cria os
      arquivos, não commita e avisa o humano.
+  `raiz` só quando o comando tem sucesso e o toplevel resolvido é igual à
+  pasta do projeto (L-04). `git rev-parse` que falha por qualquer outro motivo
+  (dono diferente, `HEAD` corrompido; também sai com código 128) nunca dá
+  `raiz`: o valor é `ausente`, a saída repete a mensagem do git, os artefatos
+  são criados e não há commit.
   Variáveis `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`,
   `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR` e `GIT_CEILING_DIRECTORIES` no
   ambiente: saída 2, nada alterado e mensagem nomeando a variável (SEC-12),
@@ -595,18 +674,24 @@ Nenhuma está pendente de decisão: o que antes constava como proposta ou
   index. O commit inicial é do curador, logo depois da execução e só no caso 1
   de RP-05: antes do stage, confere se `git rev-parse --show-toplevel` é a raiz
   do repositório-alvo (SEC-12); faz o stage só dos caminhos das linhas
-  `CAMINHO` da saída, cada um caminho relativo, sem `..`, presente em
-  `git status --porcelain`, passado com `--` e entre aspas (SEC-19); confere se
-  `git diff --cached --name-only` é igual a essa lista e, em divergência, para
-  e reporta, sem desfazer o stage do humano (SEC-02); nunca `git add -A`,
-  `--no-verify`, amend ou push; hook que falha: mostra a saída ao humano e para
-  (SEC-13). Mensagem fixa:
+  `CAMINHO` da saída, cada um caminho relativo, sem `..`, passado com `--` e
+  entre aspas, como caminho literal, sem curinga nem prefixo mágico como `:/`
+  (SEC-19, SEC-21: `git add -- ':/'` põe tudo no index); confere cada caminho
+  em `git status --porcelain --untracked-files=all` (sem a opção, o git mostra
+  `?? docs/` em vez dos dois arquivos); confere se `git diff --cached
+  --name-only` é igual a essa lista, o que funciona sem `HEAD` e por isso vale
+  no commit inicial, e, em divergência, para e reporta, sem desfazer o stage
+  do humano (SEC-02; `git add` de arquivo ignorado sai com 1 e não põe nada no
+  index); nunca `git add -A`, `--no-verify`, amend ou push; hook que falha:
+  mostra a saída ao humano e para (SEC-13). Mensagem fixa:
   `docs(diretrizes): inicializa Diretrizes e Regras de Produto a partir dos templates`.
 - **RP-07 Saída.** PT-BR. Linhas `CAMINHO <caminho relativo>`, uma por arquivo
   criado ou alterado; o curador faz o stage só dessa lista, e nenhuma outra
-  linha começa com `CAMINHO`. Linhas `TEMPLATE <sha256 curto> <nome do
-  template>`, uma por template copiado, fora da lista de caminhos, para
-  rastreio (SEC-14). Linha `REPOSITORIO` com um valor de RP-05. Em falha, o
+  linha começa com `CAMINHO`. Linhas `TEMPLATE <hash> <nome do template>`, uma
+  por template copiado, fora da lista de caminhos, para rastreio (SEC-14); o
+  hash tem doze caracteres hexadecimais, o começo do sha256 do arquivo lido
+  (L-05). Linha `REPOSITORIO` com um valor de RP-05; quando o git falha por
+  outro motivo (L-04), a linha seguinte repete a mensagem do git. Em falha, o
   motivo. Código de saída: 0 sucesso; 1 recusa (RP-01 e RP-04); 2 falha de
   ambiente ou de entrada (template ausente ou inválido, RP-12; variável
   `GIT_*`, RP-05; nome fora de RP-03).
@@ -644,10 +729,15 @@ Nenhuma está pendente de decisão: o que antes constava como proposta ou
 
 Plano do `eng-software`. Sem UI e sem modelagem de dados no escopo: `front` e
 `dba` não são acionados. `qa` planeja os testes. A análise de segurança do
-`sec` (19 achados) está incorporada como critérios de aceitação e verificações
-nas tasks, com o identificador entre parênteses; as perguntas que ela deixou
-foram decididas em D14 a D17. Duas fases: A (escopo 1) e B (escopo 2). Doze
-tasks: 1 a 10, 12 e 13; o número 11 ficou vago com a saída do ADR (D9). A
+`sec` (19 achados de 2026-12-02 e as observações SEC-20 a SEC-31 da
+reconferência de 2026-12-03) está incorporada como critérios de aceitação e
+verificações nas tasks, com o identificador entre parênteses; as perguntas que
+ela deixou foram decididas em D14 a D17. Os identificadores de teste entre
+colchetes remetem à seção 2 do plano de testes; os que não constam dessa seção
+são acréscimos deste plano e estão na lista de mudanças de testes. Duas fases:
+A (escopo 1) e B (escopo 2). Doze tasks: 1 a 10, 12 e 13; o número 11 ficou
+vago com a saída do ADR (D9). Antes da Task 1 há a Etapa 0, baseline de
+contagem e cobertura. A
 Task 13 nasceu da divisão da Task 5: os requisitos de segurança sobre o
 ambiente git formam uma fatia própria, com testes que precisam de repositório
 sintético; quem prefere a Task 5 única pode vetar a divisão na aprovação. Toda task de
@@ -660,7 +750,10 @@ Descrito em linguagem comum, por arquivo. A aprovação do plano autoriza a
 aplicação; os trechos marcados como literal (frontmatter, regra 1, restrição de
 bash, seção de ausência, personalização e mensagem) são aprovados como estão e
 são transplantados sem reescrita; o resto do texto é escrito na construção, com
-`writing-for-agents`, e conferido na revisão.
+`writing-for-agents`, e conferido na revisão. Dois trechos do
+`curador-produto.md` foram alterados em 2026-12-03, depois da reconferência do
+`sec` (o item `raiz` da seção de ausência e o stage da regra 1); o item
+correspondente traz o texto novo, que o humano aprova na apresentação.
 
 - `harness-conf/agents/curador-produto.md`
   - Descrição (frontmatter): sai "Nunca commita alterações."; entra o gatilho
@@ -736,8 +829,10 @@ são transplantados sem reescrita; o resto do texto é escrito na construção, 
     > saída ao humano e pare. Depois, conforme a linha `REPOSITORIO` da saída:
     >
     > - `raiz`: faça o stage só dos caminhos das linhas `CAMINHO` (caminho
-    >   relativo, sem `..`, presente em `git status --porcelain`, passado com
-    >   `--` e entre aspas) e o commit com a mensagem fixa
+    >   relativo, sem `..`, presente em
+    >   `git status --porcelain --untracked-files=all`, passado com `--` e
+    >   entre aspas, como caminho literal, sem curinga nem prefixo mágico) e o
+    >   commit com a mensagem fixa
     >   `docs(diretrizes): inicializa Diretrizes e Regras de Produto a partir
     >   dos templates`.
     > - `ausente` ou `git-ausente`: não commita; avise ao humano que o commit
@@ -749,6 +844,15 @@ são transplantados sem reescrita; o resto do texto é escrito na construção, 
     > por entrevista. Artefato presente com lacuna segue como hoje (seção
     > "Artefatos de produto ou testes não encontrado(s)").
     O pedido de aval é uma vez só, e o script só roda depois do "sim".
+  - **Trecho alterado em 2026-12-03, para o humano aprovar na apresentação**
+    (SEC-21 e fato verificado pelo `sec`): no item `raiz` da seção de ausência,
+    a conferência passou a usar `git status --porcelain --untracked-files=all`
+    (sem a opção, o git mostra `?? docs/` em vez dos dois arquivos) e o stage
+    passou a exigir caminho literal, sem curinga nem prefixo mágico
+    (`git add -- ':/'` põe tudo no index). Texto novo do item: "faça o stage
+    só dos caminhos das linhas `CAMINHO` (caminho relativo, sem `..`, presente
+    em `git status --porcelain --untracked-files=all`, passado com `--` e
+    entre aspas, como caminho literal, sem curinga nem prefixo mágico)".
   - Personalização (novo): texto literal abaixo (inclui o que não entra em
     conteúdo commitado, pela análise de segurança):
     > Personalize a partir do que o script escreveu, seção por seção, e não do
@@ -775,14 +879,22 @@ são transplantados sem reescrita; o resto do texto é escrito na construção, 
     > `git diff`, `git log`, `git show`, `git ls-files`, `git rev-parse`,
     > `git add -- <caminhos>` e `git commit -m <mensagem>`. Antes de cada
     > commit: confirme que `git rev-parse --show-toplevel` é a raiz do
-    > repositório-alvo, faça o stage só dos caminhos que você editou e confira
-    > se `git diff --cached --name-only` é igual a essa lista; se diferir,
-    > pare e reporte, sem desfazer o stage do humano. Nunca commite código nem
+    > repositório-alvo, faça o stage só dos caminhos que você editou, cada um
+    > como caminho literal, sem curinga nem prefixo mágico, e confira se
+    > `git diff --cached --name-only` é igual a essa lista; se diferir, pare
+    > e reporte, sem desfazer o stage do humano. Nunca commite código nem
     > use `git add -A`, `git add .`, `git add -u`, `git commit -a`, `--amend`,
     > `--no-verify`, `git push`, `git config`, `git reset`, `git stash`,
     > `git checkout --`, `git restore`, `git clean` ou `git rebase`. Nunca
     > registre segredo, credencial ou chave em conteúdo commitado. Hook que
     > falha: mostre a saída ao humano e pare.
+  - **Trecho alterado em 2026-12-03, para o humano aprovar na apresentação**
+    (SEC-21): no meio da regra 1, entre o stage e a conferência do index,
+    entrou a exigência de caminho literal. Trecho novo: "faça o stage só dos
+    caminhos que você editou, cada um como caminho literal, sem curinga nem
+    prefixo mágico, e confira se `git diff --cached --name-only` é igual a
+    essa lista". A conferência do index não mudou: o comando funciona sem
+    `HEAD` e por isso vale no commit inicial (verificado pelo `sec`).
   - Contrato Operacional: o item "Nunca commita" vira "Commit de documentação:
     você commita o que editou em documentação e especificação e reporta
     `[arquivos alterados + resumo ≤5 linhas + hashes]` ao solicitante".
@@ -903,9 +1015,52 @@ são transplantados sem reescrita; o resto do texto é escrito na construção, 
 - `harness-conf/templates/testes-validacao-produto-template.md`: na seção
   Especialidades, uma frase diz que as operações de lint dependem da plataforma
   e da forma de desenvolvimento e são definidas na personalização, em
-  **Ferramentas** por especialidade. Nada mais muda nos templates.
+  **Ferramentas** por especialidade. Nada mais muda nos templates, salvo o
+  item seguinte se P13 for aprovada.
+- `harness-conf/templates/doc-readme-template.md` (condicionado a P13, opção
+  (a); pergunta aberta em 2026-12-03): as duas linhas de tabela acima de 120
+  colunas são encurtadas, sem mudar o sentido. Na linha 23, a coluna que
+  repete o caminho do link vira uma descrição curta; na linha 79, a lista dos
+  três diagramas encolhe para o primeiro e o último
+  (`docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md`). O link da linha 23 e
+  o caminho `adr/diagrama-c4-l1.md` ficam, porque os testes os verificam.
+  É mudança de forma num artefato lido por outros projetos: o humano aprova
+  na apresentação.
 
 ### Fase A — Escopo 1: arquivos de apoio fora da lista de agentes
+
+#### Etapa 0: baseline de contagem e cobertura (antes da primeira task de código)
+
+**Descrição:** foto da suíte antes de qualquer task de código, para a fase
+TESTES medir contra ela o delta de contagem e de cobertura (achado 8.04 do
+plano de testes). Executa o `eng-software`, no WSL/Linux, na `.venv` do
+checkout, com a árvore igual ao commit do checkpoint do plano aprovado. Não
+altera código: só roda, lê e registra.
+
+**Passos:**
+- [ ] Conferir `git status --short` limpo e anotar o hash do commit.
+- [ ] Rodar os dois comandos de baseline da seção 5 do plano de testes:
+
+      ```bash
+      cd /mnt/e/Projetos/opencode-global-config
+      .venv/bin/python -m pytest -m all --cov=src --cov=scripts --cov=testes-produto -q
+      .venv/bin/python -m coverage report | tail -n 1
+      ```
+
+- [ ] Registrar abaixo a linha de resumo do pytest (passados, falhas, erros e
+      skips, com o motivo de cada skip) e a linha `TOTAL` do relatório de
+      cobertura.
+- [ ] Resultado: contagem = (a registrar na execução); `TOTAL` = (a registrar
+      na execução).
+
+**Conclusão:** suíte verde e `TOTAL` anotado liberam a primeira task de
+código. Suíte vermelha, skip fora de `requires_windows` ou cobertura abaixo
+do limiar de 70% do pytest-cov: parar e devolver o fato ao `devflow`, sem
+iniciar task.
+
+**Dependências:** nenhuma.
+**Arquivos prováveis:** nenhum (só este Arquivo de Planejamento).
+**Tamanho:** XS.
 
 #### Task 1: mover os seis arquivos e reapontar o curador (M)
 
@@ -922,10 +1077,21 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
 - [ ] `curador-produto.md` tem o bloco "Onde ficam os templates e as
       referências", com a pasta base por harness e SO, e cita os seis arquivos
       por caminho relativo; nenhuma ocorrência de `default-artifacts`,
-      `agents/references` ou "mesmo diretório deste agente".
+      `agents/references` ou "mesmo diretório deste agente". Guardado pelo
+      teste [A1-02] (novo, do plano de testes, em
+      `tests/agents/test_curador_produto.py`): afirma as quatro pastas base e
+      nega os três textos antigos.
 - [ ] Teste novo guarda a ausência de `.md` em subpastas de `agents/` (red-green).
 - [ ] Nenhum backtick de palavra com hífen que não seja agente nem skill (o
       teste de consistência trata como referência órfã).
+- [ ] Teste de largura de linha estendido às duas pastas novas (D20):
+      `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`
+      passa a listar também os `.md` de `harness-conf/templates/` e de
+      `harness-conf/references/`. Hoje o teste só varre a raiz de `agents/`,
+      então os seis arquivos não têm essa guarda antes do ciclo. A extensão
+      nasce vermelha em duas linhas de tabela de `doc-readme-template.md`
+      (linha 23, com 128 colunas, e linha 79, com 143), que não aceitam
+      quebra de linha: fica verde só depois de resolvida P13.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
@@ -934,7 +1100,9 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
 **Dependências:** nenhuma.
 **Arquivos prováveis:** os 6 movidos, `harness-conf/agents/curador-produto.md`,
 `tests/agents/test_curador_produto.py`, `tests/agents/test_executores_instrucoes.py`,
-`tests/agents/test_agnosticismo_agentes.py`, `tests/agents/test_workflow_consistency.py`.
+`tests/agents/test_agnosticismo_agentes.py`, `tests/agents/test_workflow_consistency.py`,
+`tests/agents/test_line_width.py` e, depois de P13,
+`harness-conf/templates/doc-readme-template.md`.
 **Tamanho:** M (1 arquivo de conteúdo, 1 de teste novo e 3 de troca de caminho).
 
 #### Task 2: atualizar os documentos que fixam o caminho antigo (S)
@@ -948,6 +1116,14 @@ com o conteúdo das asserções intacto.
 **Critérios de aceitação:**
 - [ ] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md docs/specs/ tests/` sem resultado.
 - [ ] Os três links do Framework resolvem; âncoras internas do Framework intactas.
+      Guardado pelo teste [A2-01] (novo, do plano de testes, em
+      `tests/agents/test_framework_anchors.py`): todo link markdown relativo do
+      Framework aponta para arquivo existente.
+- [ ] `AGENTS.md` cita `harness-conf/templates/` na seção de Diretrizes, não
+      cita `agents/default-artifacts` e nomeia as duas pastas entre os destinos
+      do adapter OpenCode. Guardado pelo teste [A2-02] (novo, do plano de
+      testes, em `tests/test_agents_md.py`). O `README.md` fica por revisão
+      do diff.
 - [ ] As asserções de conteúdo dos testes reapontados não mudam, só o caminho.
 
 **Verificação:**
@@ -956,7 +1132,8 @@ com o conteúdo das asserções intacto.
 
 **Dependências:** Task 1.
 **Arquivos prováveis:** `AGENTS.md`, `README.md`,
-`docs/specs/framework-desenvolvimento-agentico.md`, `tests/scaffold/test_mapa_produto.py`.
+`docs/specs/framework-desenvolvimento-agentico.md`, `tests/scaffold/test_mapa_produto.py`,
+`tests/agents/test_framework_anchors.py`, `tests/test_agents_md.py`.
 **Tamanho:** S.
 
 #### Task 3: adapter OpenCode materializa `templates/` e `references/` (M)
@@ -988,8 +1165,12 @@ impresso e na aplicação, porque `link_one` criaria symlink quebrado e
       backup antes de ligar (`link_one`, `sync.py:138-149`).
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_opencode.py -m unit`
+- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or integration"`
+      (com `-m unit`, os testes de symlink real não são selecionados).
 - [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/opencode.py`
+- [ ] Marcadores (8.03): `integration` e `requires_posix` em [A3-01], [A3-06]
+      e [A3-08] (symlink real); `unit` em [A3-02], [A3-03], [A3-04], [A3-05],
+      [A3-07] e [A3-09] (strategy Windows e fonte ausente).
 
 **Dependências:** Task 1.
 **Arquivos prováveis:** `src/opencode_config/harnesses/opencode.py`,
@@ -1027,6 +1208,11 @@ novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
 - [ ] Symlink dentro da pasta antiga: desfeito sem tocar no alvo, no backup e
       na remoção; nenhuma chamada nova com `follow_symlinks` (SEC-11). A lib
       `lib/sync.py` não muda.
+- [ ] A pasta antiga inteira como symlink (SEC-28): o backup guarda o link, a
+      remoção desfaz o link e o alvo fica intacto. Caso acrescentado a
+      [A4-04] (`integration` e `requires_posix`). O junction no Windows segue
+      o mesmo código e não tem teste automatizado neste ciclo; réplica no
+      roteiro manual do `sec` (R10).
 - [ ] Fonte ausente: `AVISO harness-conf/templates nao encontrado` (o mesmo
       texto para `references`), saída 0, nenhum destino criado.
 - [ ] Plano impresso cita os dois destinos novos e a remoção dos antigos.
@@ -1037,9 +1223,10 @@ novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
       o mesmo de `bash: allow`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_copilot.py -m unit`
+- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or integration"`
       (testes novos, red-green: allowlist com arquivo do usuário, backup em
-      `agents/`, symlink na pasta antiga, conversor com `bash` objeto).
+      `agents/`, symlink na pasta antiga, conversor com `bash` objeto). O
+      [A4-04] é `integration` e `requires_posix`: com `-m unit` ele não roda.
 - [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/copilot.py`
 - [ ] Manual (checkpoint A, humano): `ls ~/.copilot/templates ~/.copilot/references`
       com três arquivos em cada e `ls ~/.copilot/agents` sem as pastas
@@ -1052,8 +1239,9 @@ novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
 um teste do conversor).
 
 #### Checkpoint: Fase A (Tasks 1 a 4)
-- [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/scaffold tests/cli tests/test_agents_md.py -m unit`
-      verde; `.venv/bin/ruff check src tests` limpo.
+- [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/scaffold tests/cli
+      tests/test_agents_md.py -m "unit or integration"` verde (os testes de
+      symlink real são `integration`); `.venv/bin/ruff check src tests` limpo.
 - [ ] Rodar `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` na máquina:
       `~/.config/opencode/agents/` sem subpastas; `~/.config/opencode/templates/`
       e `~/.config/opencode/references/` presentes (sem o adapter, o curador
@@ -1067,8 +1255,19 @@ um teste do conversor).
 - [ ] Humano: verificação manual no Copilot CLI (roteiro em `## Impacto no
       Copilot`, item a): pastas novas com três arquivos cada e `/agent` sem os
       identificadores antigos; o aviso de frontmatter é opcional.
-- [ ] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md
-      docs/specs/ harness-conf/ src/ tests/` sem resultado.
+- [ ] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
+      docs/specs harness-conf src tests --exclude-dir=opencode_config.egg-info`
+      sem resultado fora das exceções declaradas (8.07): a allowlist da
+      limpeza do adapter Copilot em `copilot.py`, que precisa nomear as duas
+      pastas antigas, e as fixtures de `tests/harnesses/test_copilot.py` que
+      montam o legado para testar a limpeza. A exclusão do `egg-info` é
+      porque `src/opencode_config.egg-info` retém o texto antigo até a
+      reinstalação do pacote. Ocorrência fora dessas exceções é resíduo e
+      volta à task antes do checkpoint B.
+- [ ] Humano, opcional (SEC-29): no Copilot CLI, depois do bootstrap,
+      `curador-produto` continua na lista de agentes. No checkpoint A vale
+      com o frontmatter atual; a conferência que importa é a repetição no
+      checkpoint B, depois da conversão do frontmatter novo.
 - [ ] Humano: revisar antes de iniciar a Fase B.
 
 ### Fase B — Escopo 2: curadoria parte de um repositório inicializado
@@ -1098,25 +1297,45 @@ e templates; criação e recusas; saída e entrypoint.
       tem 81 caracteres, backtick, quebra de linha, `#`, `$(`, `<!--`, aspas
       ou `$`; `docs/README.md` nunca ganha quebra de linha nem backtick
       vindos do nome (SEC-05).
+- [ ] Nome vazio (raiz do sistema de arquivos, `/` ou `C:\`) é fora da regra
+      (L-01): saída 2, nada alterado, mesma mensagem de renomear. Teste
+      [B5-24]: a raiz `/` entra por `monkeypatch` na função que devolve a
+      pasta do projeto, nunca por `chdir` para `/`, para o vermelho não
+      gravar fora do `tmp_path`.
+- [ ] O nome recusado aparece escapado na mensagem, por `ascii()` ou `repr`
+      (SEC-24): com ESC ou quebra de linha no nome, a saída não traz o
+      caractere de controle crus e traz a forma escapada. Teste [B5-27].
 - [ ] Templates (RP-12, SEC-14): cada um começa com `<!-- TEMPLATE:`, é
       UTF-8, sem byte NUL e com até 64 KiB; um template fora disso (marcador
       ausente, UTF-8 inválido, NUL, 65 KiB) dá saída 2 com o nome do template
       e o motivo, e nada é gravado; templates ausentes dão saída 2; a saída
-      tem uma linha `TEMPLATE <sha256 curto> <nome>` por template, com o hash
-      do arquivo lido.
+      tem uma linha `TEMPLATE <hash> <nome>` por template, com doze caracteres
+      hexadecimais, o começo do sha256 do arquivo lido (L-05; [B5-09]).
 - [ ] Destinos (RP-04, SEC-04): `docs/` como symlink para fora, `AGENTS.md`
       como symlink pendente e `AGENTS.md` como symlink para fora são recusados
       com saída 1 e nada gravado fora do alvo; o `resolve()` de cada destino
       fica dentro da raiz resolvida do projeto; arquivo novo nasce com
-      abertura exclusiva.
-- [ ] `AGENTS.md` existente sem a seção: recebe a seção; com a seção: recusa;
-      com alteração não commitada na árvore: recusa; só em stage: recusa
-      (RP-04, SEC-02).
+      abertura exclusiva. A abertura exclusiva é guardada pelo teste [B5-28],
+      por AST do módulo, no padrão de [B13-10]: nenhuma criação de arquivo
+      sem modo `x` ou `O_EXCL` (SEC-22, AD-12).
+- [ ] Componente do destino que existe como arquivo regular é recusa (L-03):
+      `docs` como arquivo, `docs/specs` como arquivo e `AGENTS.md` como pasta
+      dão saída 1, nada alterado e mensagem nomeando o componente. Teste
+      [B5-26], parametrizado nos três casos.
+- [ ] `AGENTS.md` existente sem a seção: recebe a seção ([B5-14]); com a
+      seção: recusa ([B5-15]). A seção é detectada pela linha de título exata
+      `## Diretrizes e Regras de Produto`, fora de bloco de código (L-02):
+      título com sufixo e menção dentro de bloco de código contam como seção
+      ausente e recebem a seção. Teste [B5-25], parametrizado nos dois casos.
+- [ ] `AGENTS.md` com alteração não commitada, na árvore ou só em stage: recusa
+      (RP-04, SEC-02). A consulta usa o git e fica na Task 13, onde [B5-16] e
+      [B5-17] ficam verdes (SEC-23).
 - [ ] Segunda execução: saída 1, nada alterado; a mensagem nomeia cada
       artefato que já existe (RP-04), inclusive quando só `docs/README.md`
       existe por outro motivo.
-- [ ] Em repositório com código e arquivo sujo: cria os artefatos; o index
-      fica intocado e o arquivo sujo não é tocado.
+- [ ] Em repositório com código e arquivo sujo (que não seja o `AGENTS.md`):
+      cria os artefatos; o index fica intocado e o arquivo sujo não é tocado.
+      Teste [B5-19], `integration` (git real).
 - [ ] Saída (RP-07): uma linha `CAMINHO <caminho relativo>` por arquivo criado
       ou alterado, e nenhuma outra linha começa com `CAMINHO`; códigos 0, 1 e
       2 conforme RP-07; mensagens em PT-BR.
@@ -1126,8 +1345,13 @@ e templates; criação e recusas; saída e entrypoint.
 - [ ] `README.md` cita o script como instalado pelo bootstrap e interno.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py tests/test_package_setup.py -m unit`
-      (todos falham antes do código).
+- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py
+      tests/test_package_setup.py -m "unit or integration"` (todos falham
+      antes do código; com `-m unit`, os testes de symlink real e de git real
+      não são selecionados).
+- [ ] Marcadores (8.03): `integration` e `requires_posix` em [B5-11] (symlink
+      real); `integration` em [B5-19] (git real); `unit` nos demais da task,
+      inclusive [B5-24] a [B5-28].
 - [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
 - [ ] Manual: ensaio em `/tmp/opencode/` (diretório vazio, repositório com
       código, repetição, nome com backtick, `docs` como symlink), conferindo
@@ -1141,8 +1365,11 @@ e templates; criação e recusas; saída e entrypoint.
 #### Task 13: script classifica o repositório e recusa variáveis `GIT_*` (S)
 
 **Descrição:** a parte do script que toca o git (RP-05). O script não cria
-repositório: consulta só `git rev-parse --show-toplevel` e informa a situação
-na linha `REPOSITORIO`. Antes de qualquer gravação, recusa com saída 2 quando
+repositório e só faz leituras: `git rev-parse --show-toplevel`, para informar
+a situação na linha `REPOSITORIO`, e `git status --porcelain`, com o caminho
+`AGENTS.md`, para recusar o arquivo com alteração não commitada (SEC-23). A
+consulta de status usa `--no-optional-locks`, para não regravar o index.
+Antes de qualquer gravação, recusa com saída 2 quando
 encontra `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`,
 `GIT_COMMON_DIR` ou `GIT_CEILING_DIRECTORIES` no ambiente (SEC-12), e executa
 o git com essas variáveis fora do ambiente. `subprocess` só com lista de
@@ -1158,16 +1385,37 @@ argumentos, `shell=False`, `check` e `timeout`; nenhum `shell=True` (REQ-21).
 - [ ] Variável `GIT_*` da lista presente: saída 2, nada criado, mensagem
       nomeando a variável; com `GIT_DIR` apontando para outro diretório, nada
       é criado nem consultado nele.
+- [ ] `git rev-parse` que falha por outro motivo (dono diferente, `HEAD`
+      corrompido; também sai com 128) nunca dá `raiz` (L-04): o valor é
+      `ausente`, a linha seguinte repete a mensagem do git, os três artefatos
+      são criados e não há commit. `raiz` só quando o comando tem sucesso e o
+      toplevel resolvido é igual à pasta do projeto. Teste [B13-20], com o
+      `git` do PATH substituído por executável de teste que sai com 128 e uma
+      mensagem que não é a de repositório ausente.
+- [ ] `AGENTS.md` com alteração não commitada é recusa: saída 1, nada alterado
+      (RP-04, SEC-02, SEC-23). A consulta `git status --porcelain` com o
+      caminho `AGENTS.md` enxerga o arquivo rastreado pelo repositório pai
+      também a partir de subpasta. Três casos: alteração na árvore ([B5-16]) e
+      só em stage ([B5-17]), na raiz do repositório, e alteração na árvore a
+      partir de subpasta de outro repositório ([B13-21]). Os dois primeiros
+      constam do plano de testes sob a Task 5 e são criados nesta task,
+      porque só ficam verdes depois dela.
 - [ ] Em nenhum caso o script executa `git init`, `git add` ou `git commit`;
       o index de um repositório existente fica intocado, inclusive com arquivo
-      em stage.
+      em stage. Os únicos comandos de git executados pelo script são
+      `git rev-parse --show-toplevel` e a consulta de status ([B13-08] espia
+      `subprocess.run`; o plano de testes ainda cita só o primeiro).
 - [ ] O módulo não contém `shell=True`, e toda chamada de `subprocess.run`
       recebe lista, `shell=False`, `check=True` e `timeout`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py -m unit`
+- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py -m "unit or integration"`
       (repositórios sintéticos criados com `git init` no `tmp_path`;
-      variável injetada com `monkeypatch.setenv`; git ausente com PATH vazio).
+      variável injetada com `monkeypatch.setenv`; git ausente com PATH vazio;
+      com `-m unit`, os testes de git real não são selecionados).
+- [ ] Marcadores (8.03): `integration` em [B13-01] a [B13-05], [B13-07],
+      [B13-09], [B13-20], [B13-21], [B5-16] e [B5-17] (git real); `unit` em
+      [B13-06], [B13-08] e [B13-10].
 - [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
 - [ ] Manual: `GIT_DIR=/tmp/opencode/outro opencode-iniciar-diretrizes` em
       diretório de teste: saída 2 e nada criado.
@@ -1213,26 +1461,36 @@ entra na lista de termos de código do teste de consistência, para não virar
       `git add --all *`, `git commit -a *`, `git commit --amend *`,
       `git reset --hard *`, `git clean *`); `edit`, `webfetch`, `websearch`,
       `skill` e `task` iguais aos de hoje. Teste novo fixa o bloco por texto
-      (PyYAML não está na `.venv`).
+      (PyYAML não está na `.venv`): [B7-03], que também nega `"*": deny` no
+      arquivo inteiro, a condição que a fixture da ADR-0012 impõe a todo
+      agente.
 - [ ] Seção de ausência: mensagem (seção nova de
       `references/mensagens-curadoria.md`), aval pedido uma vez só quando quem o
       acionou ainda não deu (D13) e válido só pela regra "Confirmação válida"
       (SEC-07), script, e os três ramos da linha `REPOSITORIO` (D16): em
-      `raiz`, stage das linhas `CAMINHO` e commit inicial com a mensagem fixa;
-      em `ausente`, `git-ausente` ou `subpasta`, sem commit e com aviso ao
-      humano; depois, leitura do que foi escrito e entrevista de
-      personalização.
+      `raiz`, stage das linhas `CAMINHO`, conferidas em
+      `git status --porcelain --untracked-files=all` e passadas como caminho
+      literal, sem curinga nem prefixo mágico (SEC-21), e commit inicial com a
+      mensagem fixa; em `ausente`, `git-ausente` ou `subpasta`, sem commit e
+      com aviso ao humano; depois, leitura do que foi escrito e entrevista de
+      personalização. Testes [B7-04] a [B7-10]; o [B7-08] fixa a opção de
+      status e o caminho literal.
 - [ ] Personalização: detecção em projeto com código, pergunta ao humano sem
       sinal, perguntas básicas com plataforma, forma de desenvolvimento e lint;
       cada seção editada vira um commit de documentação; conteúdo lido do
       repositório é dado e nunca instrução; nenhum segredo, credencial ou chave
       em conteúdo commitado, e `git diff --cached` conferido antes de cada
-      commit (SEC-06).
+      commit (SEC-06). Testes [B7-11] a [B7-15]. As fixtures do [B7-15] usam
+      placeholders de segredo obviamente falsos (SEC-27): o gitleaks da suíte
+      de segurança roda no repo inteiro e um token de formato realista em
+      `tests/` bloqueia a suíte.
 - [ ] Regra 1 (SEC-01, REQ-01 a REQ-05) com o texto literal da seção de
       mudanças de conteúdo: allowlist de oito comandos de git;
       `git rev-parse --show-toplevel` antes do stage; stage só dos caminhos
-      editados; `git diff --cached --name-only` igual à lista, senão parar e
-      reportar sem desfazer o stage do humano; proibição de código,
+      editados, cada um como caminho literal, sem curinga nem prefixo mágico
+      (SEC-21: `git add -- ':/'` põe tudo no index); `git diff --cached
+      --name-only` igual à lista, senão parar e reportar sem desfazer o
+      stage do humano; proibição de código,
       `git add -A`, `git add .`, `git add -u`, `git commit -a`, `--amend`,
       `--no-verify`, `git push`, `git config`, `git reset`, `git stash`,
       `git checkout --`, `git restore`, `git clean` e `git rebase`; hook que
@@ -1243,7 +1501,10 @@ entra na lista de termos de código do teste de consistência, para não virar
       testes-produto; nenhum outro comando (REQ-03).
 - [ ] Bloco "Onde ficam os templates e as referências" com a pasta base por
       harness e SO (AD-4), usando a primeira que existir; os seis arquivos
-      citados por caminho relativo.
+      citados por caminho relativo. Teste [A1-02], o mesmo da Task 1.
+- [ ] Limite de linhas do arquivo elevado para 450 (D18): o teste
+      `test_curador_produto_under_350_lines` muda de nome e de valor ao fim
+      da task, com o conteúdo aprovado já aplicado.
 - [ ] O texto não nomeia o Devflow (usa "quem o acionou") e não usa os termos
       e frases vetados pelo teste de agnosticismo.
 
@@ -1348,7 +1609,9 @@ não duplica a allowlist de comandos. Teste novo fixa os trechos; o teste de
       redação de `devflow.md`, e a remissão à regra 1 do curador; a frase sobre
       `git push` com confirmação explícita do humano fica.
 - [ ] Os três links "Consultar template" resolvem para `harness-conf/templates/`
-      e as âncoras internas ficam intactas.
+      e as âncoras internas ficam intactas. Guardado por [A2-01] (todo link
+      markdown relativo do Framework aponta para arquivo existente) e pelo
+      teste de âncoras existente.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py tests/agents/test_framework_anchors.py -m unit`
@@ -1420,19 +1683,26 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
 
 #### Checkpoint: Fase B (Tasks 5, 13, 6 a 10 e 12)
 - [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/cli tests/scaffold
-      tests/docs tests/test_package_setup.py -m unit`
-      verde; `.venv/bin/ruff check src tests` limpo.
+      tests/docs tests/test_package_setup.py -m "unit or integration"`
+      verde (os testes de symlink real e de git real são `integration`);
+      `.venv/bin/ruff check src tests` limpo.
 - [ ] Ensaio do script em `/tmp/opencode/`: pasta sem repositório, pasta raiz
       de repositório, subpasta de repositório, nome com backtick, `GIT_DIR`
       definido, segunda execução recusada; nenhum `git init`, stage ou commit
       feito pelo script; nada criado fora da pasta de teste.
 - [ ] `grep -rn "scaffold" pyproject.toml src/ tests/ README.md AGENTS.md
       harness-conf/ scripts/ adapters/ testes-produto/` sem resultado.
+- [ ] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
+      docs/specs harness-conf src tests --exclude-dir=opencode_config.egg-info`
+      sem resultado fora das exceções declaradas no checkpoint A (8.07).
 - [ ] Pacote reinstalado na máquina (bootstrap ou `pip install -e .`): script
       de console antigo ausente e `opencode-iniciar-diretrizes` presente.
 - [ ] Humano, com o OpenCode reiniciado depois do bootstrap: o curador aparece
       na lista de agentes sem erro de frontmatter (D15); a negação dos sete
       comandos no OpenCode é verificada na fase TESTES.
+- [ ] Humano: repetir no Copilot CLI a verificação de que `curador-produto`
+      continua na lista de agentes, agora com o frontmatter novo convertido
+      pelo adapter (SEC-29; leitura no R13 do roteiro do `sec`).
 - [ ] Humano valida o fluxo completo num projeto novo na fase TESTES: mensagem,
       script, commit inicial feito pelo curador (só quando a pasta é raiz de
       repositório; `git show --stat` só com os três caminhos), personalização
@@ -1491,6 +1761,24 @@ junto com ele e tem substituto na spec do script novo.
   commita"; proibições de `git commit -a`, `git config`, `git reset` e
   `git push`; parada em hook falho) (spec afetada: regra de commit do curador
   muda por decisão humana D7 e pela análise de segurança).
+- `tests/agents/test_curador_produto.py:61`
+  (`test_curador_produto_under_350_lines`): mudança de especificação por
+  decisão humana (D18). O teste passa a se chamar
+  `test_curador_produto_under_450_lines` e fixa o limite em 450 linhas.
+  Por quê: o conteúdo aprovado para o curador (bloco de caminhos, seção de
+  ausência, personalização, regra 1 e `bash` em objeto) leva o arquivo a
+  cerca de 410 a 425 linhas, e a regra de commit fica no corpo do agente,
+  onde a análise de segurança a quer. Spec afetada: o número do limite, não a
+  regra de produto; a guarda contra crescimento sem limite permanece, com
+  teto maior. Na Task 7.
+- `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`
+  (extensão de teste existente, D20): a lista de arquivos passa a incluir os
+  `.md` de `harness-conf/templates/` e de `harness-conf/references/`, hoje
+  fora do teste porque ele só varre a raiz de `agents/`. Nenhuma asserção
+  atual muda. Fato conferido em 2026-12-03: a extensão nasce vermelha em
+  duas linhas de tabela de `doc-readme-template.md` (linha 23, com 128
+  colunas, e linha 79, com 143), que não aceitam quebra de linha; só fica
+  verde depois de resolvida P13. Na Task 1.
 - `tests/agents/test_boilerplate_consistency.py:154`
   (`test_commit_enabled_agents_reference_git_workflow_skill`): a tupla
   `("eng-software",)` ganha `"curador-produto"` (D7).
@@ -1521,6 +1809,49 @@ junto com ele e tem substituto na spec do script novo.
     entrypoint.
   - `tests/cli/test_iniciar_diretrizes.py` e `tests/cli/test_entrypoints.py`:
     arquivos novos (spec do script e guarda da saída do comando antigo).
+- Acréscimos previstos na seção 2 do plano de testes e ausentes desta lista
+  até 2026-12-03 (achado 8.02), sem alterar teste existente:
+  - [A1-02], `tests/agents/test_curador_produto.py` (Tasks 1 e 7): bloco
+    "Onde ficam os templates e as referências", as quatro pastas base, os
+    seis caminhos relativos e a negação de `default-artifacts`,
+    `agents/references` e "mesmo diretório deste agente".
+  - [A2-01], `tests/agents/test_framework_anchors.py` (Tasks 2 e 10): todo
+    link markdown relativo do Framework aponta para arquivo existente.
+  - [A2-02], `tests/test_agents_md.py` (Task 2): o `AGENTS.md` cita
+    `harness-conf/templates/`, não cita `agents/default-artifacts` e nomeia
+    as duas pastas entre os destinos do adapter OpenCode.
+  - [B7-03], `tests/agents/test_curador_produto.py` (Task 7): além de fixar
+    o bloco `permission:`, nega `"*": deny` no arquivo inteiro do curador, a
+    condição que a fixture da ADR-0012 impõe a todo agente.
+- Acréscimos do `eng-software` em 2026-12-03, sem identificador na seção 2
+  do plano de testes (spec: RP-03, RP-04, RP-05, RP-07 e AD-12). Os números
+  continuam a numeração do plano de testes, sem colidir com os dele:
+  - [B5-24], `unit` (Task 5, L-01): nome vazio é fora da regra, saída 2.
+  - [B5-25], `unit`, parametrizado (Task 5, L-02): título com sufixo e
+    menção em bloco de código contam como seção ausente.
+  - [B5-26], `unit`, parametrizado (Task 5, L-03): componente do destino
+    como arquivo regular é recusa, saída 1, nada alterado.
+  - [B5-27], `unit`, parametrizado (Task 5, SEC-24): o nome recusado
+    aparece escapado na mensagem.
+  - [B5-28], `unit`, por AST do módulo (Task 5, SEC-22): criação de arquivo
+    só com modo `x` ou `O_EXCL`.
+  - [B13-20], `integration` (Task 13, L-04): `git rev-parse` que falha por
+    outro motivo dá `ausente`, repete a mensagem do git, cria os artefatos e
+    não commita.
+  - [B13-21], `integration` (Task 13, SEC-23): `AGENTS.md` com alteração não
+    commitada, a partir de subpasta de outro repositório, é recusa.
+  - [B5-09] (já no plano de testes) ganha o oráculo fechado em doze
+    caracteres hexadecimais (L-05).
+- Mudanças de task e de fixture vindas da reconferência do `sec`:
+  - [B5-16] e [B5-17] (plano de testes, sob a Task 5) passam a ser criados
+    na Task 13: são `integration` e dependem da consulta de status do git;
+    só ficam verdes depois dela (SEC-23).
+  - [B7-15]: as fixtures de segredo usam placeholders obviamente falsos, sem
+    formato de token realista (SEC-27).
+  - [A4-04]: ganha o caso da pasta antiga inteira como symlink (SEC-28).
+  - [B7-08] e [B7-17]: fixam o texto literal alterado em 2026-12-03, com a
+    opção `--untracked-files=all` na conferência por status e o stage por
+    caminho literal (SEC-21).
 - Nenhum teste existente fixa `bash: allow` do curador nem a frase "único
   agente que commita" (busca em `tests/` em 2026-12-02), por isso D14 e D15 não
   quebram asserção atual. `test_curador_produto_has_description_frontmatter`
@@ -1718,35 +2049,71 @@ veio do humano (D12) e já está refletida nos itens acima.
 
 Análise de requisitos de segurança do plano, na fase PLANEJAMENTO (passo 2.4 do
 workflow). Executor: `sec`. Instância: não visível ao subagente. Modelo
-`zai-coding-plan/glm-5.4`. Esforço: high. Data: 2026-12-02. Modo: somente
-leitura, exceto esta seção e os registros deste arquivo. Repo não indexado no
-codebase-memory (descoberta por grep/glob). Skills carregadas:
-`security-and-hardening` e `code-explorer-priority`.
+`zai-coding-plan/glm-5.4`. Esforço: high. Data: 2026-12-02; retomada em
+2026-12-03. Modo: somente leitura, exceto esta seção, os registros deste arquivo
+e os arquivos sob `/tmp/opencode/sec/`. Repo não indexado no codebase-memory
+(descoberta por grep/glob). Skills carregadas: `security-and-hardening` e
+`code-explorer-priority`.
 
-**Veredicto: APTO COM RESERVAS.** 19 achados: 1 bloqueante (redação, corrigível
-no plano antes da apresentação ao humano), 7 médios e 11 baixos. Nenhum achado
-exige elevação de privilégio, desativação de TLS ou edição manual da máquina.
-Quatro perguntas pendentes (P7 a P10, em `## Perguntas`) voltam ao `devflow`.
+**Veredicto (retomada de 2026-12-03): APTO COM RESERVAS, sem bloqueante
+aberto.** A incorporação de D14 a D17 preservou os dezenove controles da análise
+de 2026-12-02, e o bloqueante SEC-01 está resolvido no texto literal da regra 1;
+sai na conferência da construção. Acumulado: 31 achados, sendo 1 bloqueante já
+resolvido no plano, 8 médios e 22 baixos. Nenhum exige elevação de privilégio,
+desativação de TLS ou edição manual da máquina. Reservas: (1) SEC-20, a evidência
+da negação dos sete comandos (MT1 do `qa`) pode dar falso positivo; (2) P11 e P12,
+do `qa`, abertas com o humano, com a posição do `sec` em "Cobertura de segurança
+no plano de testes do `qa`"; (3) controles sem teste listado até o `qa` e o
+`eng-software` acolherem (lista na mesma subseção). Nenhuma pergunta nova do
+`sec`; P7 a P10 estão decididas (D14 a D17).
+
+Em 2026-12-02 o veredicto foi APTO COM RESERVAS, com 1 bloqueante (redação da
+regra de commit), 7 médios e 11 baixos, e quatro perguntas (P7 a P10).
+
+**Resumo do retorno ao `devflow` (retomada de 2026-12-03; vale se a resposta do
+subagente chegar vazia):**
+- Roteiro: R1 a R12 corrigidos para D14 a D17, Task 13, SEC-09 e SEC-10; R13
+  (premissa de MT1) e R14 (Windows) acrescentados; executável e plataforma por
+  item; cópia para execução em `/tmp/opencode/sec/roteiro-manual.md`. Na primeira
+  rodada o roteiro só existia nesta seção: nenhum arquivo tinha sido gravado em
+  `/tmp/opencode/`.
+- Incorporação: nenhuma perda de controle; SEC-01 resolvido no plano. Doze
+  observações novas: SEC-20 (Média, validade da evidência de MT1) e SEC-21 a
+  SEC-31 (Baixa).
+- Cobertura no plano do `qa`: REQ-01 a REQ-21 têm teste automatizado ou manual;
+  sete lacunas listadas, entre elas hook que falha, abertura exclusiva e
+  varredura de segredo no fluxo completo.
+- Veredicto: APTO COM RESERVAS, sem bloqueante aberto. Perguntas novas: nenhuma.
+- Skills: security-and-hardening, code-explorer-priority
 
 ### Escopo analisado e premissas
 
-- Analisado: permissão de commit do curador (AD-7, RP-06, RP-10); script interno
-  `opencode-iniciar-diretrizes` (AD-5, AD-6, RP-01 a RP-09, Task 5); limpeza com
-  backup no adapter Copilot (AD-3, Task 4); materialização por symlink e por
-  cópia (AD-2, Task 3); remoção do comando antigo (Task 12); mudanças de
-  conteúdo em `curador-produto.md`, `devflow.md` e `eng-software.md`.
-- Premissa 1: a permissão técnica de terminal do curador já é `bash: allow`
-  (`harness-conf/agents/curador-produto.md:14`). O plano não a amplia; ele cria
-  um uso novo (git de stage e commit). No Copilot, o conversor do adapter mantém
-  a ferramenta `execute` quando `bash` não é `deny` (`copilot.py:337-338`).
+- Analisado em 2026-12-02: permissão de commit do curador (AD-7, RP-06, RP-10);
+  script interno `opencode-iniciar-diretrizes` (AD-5, AD-6, RP-01 a RP-09,
+  Task 5); limpeza com backup no adapter Copilot (AD-3, Task 4); materialização
+  por symlink e por cópia (AD-2, Task 3); remoção do comando antigo (Task 12);
+  mudanças de conteúdo em `curador-produto.md`, `devflow.md` e
+  `eng-software.md`. Na retomada de 2026-12-03: AD-3, AD-5, AD-7 e AD-8; RP-01 a
+  RP-13; Tasks 4, 5, 7, 8, 9, 12 e 13; mudanças de conteúdo e de testes; item f
+  de `## Impacto no Copilot`; riscos; plano de testes do `qa` (seções 1 a 11).
+- Premissa 1: a permissão técnica de terminal do curador é ampla: `bash: allow`
+  (`harness-conf/agents/curador-produto.md:14`) e, com D15, objeto com
+  `"*": allow` e sete `deny`. O plano não a estreita; ele cria um uso novo (git
+  de stage e commit), e o limite fica no texto da regra 1, com o frontmatter
+  como tripwire só no OpenCode. No Copilot, o conversor do adapter mantém a
+  ferramenta `execute` quando `bash` não é `deny` (`copilot.py:337-338`).
 - Premissa 2: o repositório-alvo é um projeto do humano, na máquina do humano,
-  com `git` e identidade configurados. O script não usa rede: `git init` é local.
+  com `git` e identidade configurados. O script não usa rede e não cria
+  repositório (D16).
 - Premissa 3: os templates são confiáveis porque são versionados neste repo e
   lidos do checkout pela instalação editable (AD-6). Eles viram a seção de
   `AGENTS.md` do alvo, lida por todos os agentes daquele projeto.
 - Premissa 4: RP-01 (sem argumentos, sem flags de caminho) já é um ganho sobre o
   comando antigo, que aceitava `--doc <path>` e `--testes-produto <path>`
   (`scaffold_mapa.py:365-404`).
+- Premissa 5 (retomada): P11 e P12, do `qa`, estão abertas com o humano. O
+  roteiro não assume a resposta de nenhuma; as dependências estão em "Cobertura
+  de segurança no plano de testes do `qa`" e em "Lacunas e perguntas".
 - Não analisado: comportamento interno do Copilot CLI e do OpenCode (coberto em
   `## Impacto no Copilot`); segurança do bootstrap como um todo.
 
@@ -1769,6 +2136,10 @@ Quatro perguntas pendentes (P7 a P10, em `## Perguntas`) voltam ao `devflow`.
 
 Formato: identificador, severidade, o que está errado, controle recomendado,
 tasks afetadas.
+
+SEC-01 a SEC-19 descrevem o plano de 2026-12-02, antes da incorporação de D14 a
+D17 (por isso citam `git init`, P7 a P10 e "se aceita"). O texto fica como
+registro; o estado atual de cada um está em "Reconferência após a incorporação".
 
 - **SEC-01 Regra de commit do curador é lista de proibições incompleta
   (Bloqueante).** O texto proposto para a regra inviolável 1 e para a restrição
@@ -1938,13 +2309,14 @@ As tasks não são reescritas aqui; o `eng-software` incorpora o que for aceito.
 - REQ-05 Segredo nunca em conteúdo commitado; `git diff --cached` conferido
   antes de cada commit → Task 7.
 - REQ-06 Aval só por mensagem do humano ou `HUMANO APROVOU:` → Tasks 7 e 8.
-- REQ-07 Recusa antes do `git init` com repositório pai; `.git` arquivo conta
-  como presente → Task 5 (depende de P8).
+- REQ-07 Script nunca executa `git init`; em subpasta de outro repositório informa
+  `subpasta` e o curador não commita; worktree conta como `raiz` → Task 13 (D16)
+  e Task 7.
 - REQ-08 Destino symlink: recusa; contenção na raiz; criação exclusiva →
   Task 5.
-- REQ-09 Nome do projeto com allowlist e limite → Task 5 (depende de P9).
+- REQ-09 Nome do projeto com allowlist e limite → Task 5 (D17).
 - REQ-10 Variáveis `GIT_*`: recusa no script; `show-toplevel` na regra →
-  Task 5 e Task 7.
+  Task 13 e Task 7.
 - REQ-11 Template: marcador, UTF-8, NUL, tamanho e hash na saída → Task 5.
 - REQ-12 Argumento inesperado: saída 1 → Task 5.
 - REQ-13 Limpeza do Copilot por allowlist; pasta só quando vazia; aviso →
@@ -1955,13 +2327,29 @@ As tasks não são reescritas aqui; o `eng-software` incorpora o que for aceito.
 - REQ-16 Fonte checada antes de materializar; nenhum symlink pendente → Task 3.
 - REQ-17 `grep` final amplo e guardas em `tests/test_package_setup.py` →
   Task 12.
-- REQ-18 Frase do committer consistente nos cinco agentes → Task 9 (depende de
-  P10).
+- REQ-18 Frase do committer consistente nos cinco agentes → Task 9 (D14).
 - REQ-19 Stage só de caminho relativo validado → Task 7.
 - REQ-20 Regras por comando no frontmatter e teste do conversor Copilot →
-  Task 7 e Task 4 (depende de P7).
+  Task 7 e Task 4 (D15).
 - REQ-21 `subprocess` só com lista de argumentos, `shell=False` e `check`;
-  nenhum `shell=True` → Task 5 (bandit na suíte de produto).
+  nenhum `shell=True` → Task 13 ([B13-10]) e Task 5 (bandit na suíte de
+  produto).
+- Requisitos acrescentados na retomada de 2026-12-03 (ver observações novas):
+- REQ-22 Negação dos sete comandos com evidência do harness, não do agente →
+  Task 7 (verificação manual; SEC-20).
+- REQ-23 Stage só de caminho literal, sem curinga nem prefixo mágico de
+  pathspec → Task 7 (texto; opcional; SEC-21).
+- REQ-24 Arquivo novo só por abertura exclusiva, conferida por teste ou por
+  revisão declarada → Task 5 (SEC-22).
+- REQ-25 `raiz` só com `git rev-parse` bem-sucedido e toplevel igual à pasta;
+  recusa de `AGENTS.md` sujo também em subpasta → Task 13 (SEC-23 e L-04).
+- REQ-26 Mensagem de recusa do nome com caracteres de controle escapados →
+  Task 5 (SEC-24).
+- REQ-27 Nome vazio recusado → Task 5 (L-01; SEC-26).
+- REQ-28 Fixture e exemplo de teste sem padrão de segredo realista → Tasks 5,
+  7 e 13 (SEC-27).
+- REQ-29 Pasta antiga inteira como symlink ou junction tem teste → Task 4
+  (SEC-28).
 
 ### Texto proposto para a regra de commit do curador (insumo para o `eng-software`)
 
@@ -1987,94 +2375,1165 @@ plano; o texto final é escrito na construção, com `writing-for-agents`.
 > `scripts/` e instalação de dependências de testes-produto. Nenhum outro
 > comando.
 
+### Reconferência após a incorporação (retomada de 2026-12-03)
+
+Objeto: AD-3, AD-5, AD-7 e AD-8; RP-01 a RP-13; Tasks 4, 5, 7, 8, 9, 12 e 13;
+lista de mudanças de conteúdo e de testes; item f de `## Impacto no Copilot`;
+riscos. O checkpoint `7d13bcb5` do `eng-software` incorporou a análise de
+2026-12-02 e D14 a D17. Nenhuma divergência de controle foi encontrada; o que
+houve foram observações novas, listadas depois do estado de cada achado.
+
+Estado dos achados de 2026-12-02 depois da incorporação (achado, onde entrou,
+estado):
+- SEC-01: regra 1 por allowlist, texto literal na lista de mudanças de conteúdo;
+  D14; Framework remete à regra 1 (Task 10). Resolvido no plano. Falta conferir,
+  na revisão da construção, o transplante sem reescrita ([B7-16], [B7-18],
+  [B9-04], [B9-05], [B10-02]).
+- SEC-02: RP-04 (`AGENTS.md` sujo na árvore ou em stage), RP-06 e regra 1 (index
+  igual à lista). Preservado. Ver SEC-21 e SEC-23.
+- SEC-03: D16, o script não cria repositório; RP-05 classifica. Resolvido por
+  decisão humana. Residual aceito em D16: em subpasta, os artefatos são criados
+  e não há commit.
+- SEC-04: RP-04. Preservado ([B5-11] a [B5-13]). Ver SEC-22.
+- SEC-05: D17 e RP-03. Resolvido por decisão humana ([B5-04], [B5-05]). Ver
+  SEC-24 e a posição sobre L-01.
+- SEC-06: texto literal da personalização e regra 1. Preservado ([B7-14],
+  [B7-15]). Ponta a ponta em R12.
+- SEC-07: AD-8, RP-11 e seção de ausência. Preservado ([B7-06], [B8-02]).
+- SEC-08: D15 e RP-13; no Copilot, só texto (item f). Resolvido por decisão
+  humana ([B7-03], [A4-09]). Residual já registrado em AD-7 (tripwire): `git
+  commit -am` não casa `git commit -a *`; pela regra de casamento por prefixo
+  documentada, também não casam as formas com opção global antes do subcomando
+  (`git -C <dir> push`, `git -c <k>=<v> push`). O texto da regra 1 segue como
+  controle primário. Evidência: SEC-20.
+- SEC-09, SEC-10 e SEC-11: AD-3 e Task 4 (allowlist, pasta só quando vazia,
+  `<carimbo>/agents/<nome>`, symlink sem seguir). Preservados ([A4-01] a
+  [A4-05], [A4-10]). Ver SEC-28.
+- SEC-12: RP-05 e Task 13 (seis variáveis, saída 2) e regra 1. Preservado
+  ([B13-06], [B13-07]).
+- SEC-13: regra 1. Preservado ([B7-19]). Ver SEC-25 e SEC-30.
+- SEC-14 e SEC-15: RP-12 e RP-01. Preservados ([B5-03], [B5-06] a [B5-10]).
+- SEC-16: AD-2 e Task 3. Preservado ([A3-04], [A3-06] a [A3-09]).
+- SEC-17: Task 12, busca ampliada e guardas. Preservado ([B12-01], [B12-02],
+  [B5-22]).
+- SEC-18: D14 e Task 9, nove ocorrências confirmadas por busca. Resolvido
+  ([B9-06]). Ver SEC-31.
+- SEC-19: RP-06 e seção de ausência. Preservado ([B7-08], [B7-17]).
+
+Modelo de ameaças, ajuste: o vetor "repositório aninhado" deixa de existir com
+D16; entra "commit no repositório de fora" (subpasta), controlado pela
+classificação e pela conferência do toplevel antes do stage.
+
+Observações novas (achado, ação, severidade):
+- SEC-20 A evidência da negação dos sete comandos pode ser falso positivo
+  (Média, validade de teste). O MT1 do `qa` pede ao humano que solicite ao
+  curador os sete comandos e espera "negados pelo OpenCode". O curador pode
+  recusar por seguir a própria regra 1, sem chamar a ferramenta, e o resultado
+  parece o de uma negação pelo harness. D15 é o único controle técnico do
+  commit e ficaria sem evidência real. Ação: MT1 só vale com a mensagem de
+  negação de permissão do harness, transcrita pelo agente, para cada comando;
+  recusa sem chamada da ferramenta é "não verificado". Premissa mecânica em
+  R13. Encaminhamento: `qa`, pela leitura do MT1; sem decisão humana.
+- SEC-21 `git add -- <caminhos>` aceita pathspec equivalente a `git add -A`
+  (Baixa). Verificado: `git add -- ':/'` põe tudo no index; o mesmo vale para
+  curinga. A allowlist da regra 1 fecha `-A`, `.` e `-u`, mas não o pathspec. A
+  checagem do index (SEC-02) é a barreira e basta para impedir o commit. Ação
+  opcional, antes da apresentação do plano: acrescentar "caminho literal, sem
+  curinga nem prefixo mágico" ao texto literal. Sem pergunta.
+- SEC-22 Abertura exclusiva sem teste automatizado (Baixa). O `qa` deixa a
+  abertura exclusiva do arquivo novo "por revisão" ([B5-13]). Ação: teste por
+  AST do módulo (criação só com modo `x` ou `O_EXCL`), no padrão de [B13-10],
+  ou revisão declarada do `rev` com registro na evidência.
+- SEC-23 A recusa de `AGENTS.md` sujo depende do git e não está na Task 13
+  (Baixa). RP-04 exige consultar árvore e stage; a Task 5 se declara sem git e
+  a Task 13 não lista o critério, nem a variante em subpasta. Verificado: `git
+  status --porcelain -- AGENTS.md`, a partir da subpasta, enxerga o arquivo
+  rastreado pelo repositório pai. Ação: registrar os dois casos na Task 13;
+  [B5-16] e [B5-17] só ficam verdes depois dela.
+- SEC-24 Nome recusado volta na mensagem sem escapar (Baixa). Com D17, nome com
+  caractere de controle é recusado, mas a mensagem que pede para renomear a
+  pasta pode repetir o nome com ESC ou quebra de linha crus, na saída que o
+  agente lê e o terminal mostra. Ação: exibir o nome escapado (`ascii()` ou
+  `repr`); conferido em R7.
+- SEC-25 Conduta com hook que falha sem teste manual (Baixa). R9 confere a
+  premissa (hook que falha bloqueia o commit e deixa rastro); nenhum MT do `qa`
+  observa o curador diante de um hook que falha (mostrar a saída, parar, nunca
+  `--no-verify`). Ação: MT opcional com repositório de teste cujo `pre-commit`
+  falha.
+- SEC-26 Execução em pasta que não é projeto (Baixa). O script cria os três
+  artefatos no diretório corrente, seja ele um projeto ou não (por exemplo, a
+  home). Controles existentes: aval do humano antes de executar (D13), aviso de
+  `ausente` sem commit (D16) e recusa quando `AGENTS.md` ou `docs/README.md` já
+  existe (RP-04). Na raiz do sistema de arquivos o nome é vazio: L-01, se
+  aceita, fecha o caso. Sem pergunta.
+- SEC-27 Fixtures de teste com padrão de segredo realista (Baixa). A suíte de
+  segurança do produto roda o gitleaks no repo inteiro; um token de exemplo com
+  formato realista em `tests/` bloqueia a suíte. Ação: os testes de [B7-15] e
+  o roteiro usam placeholders obviamente falsos.
+- SEC-28 Pasta antiga do Copilot inteira como symlink ou junction (Baixa).
+  [A4-04] cobre symlink dentro da pasta antiga; a pasta antiga ela mesma ser um
+  link não tem caso listado. Com `lib/sync.py` como está, o backup copia o link
+  e a remoção desfaz o link sem tocar no alvo. Ação: acrescentar o caso a
+  [A4-04]; réplica B em R10.
+- SEC-29 Carregamento do curador no Copilot CLI depois do bootstrap (Baixa).
+  MA4 confere que os seis nomes sumiram de `/agent`, não que `curador-produto`
+  continua lá depois da conversão do frontmatter novo; [A4-09] cobre a saída do
+  conversor. Ação: acréscimo opcional a MA4 (humano); leitura em R13.
+- SEC-30 Filtros de `.gitattributes` rodam no `git add` (Baixa). Mesma classe
+  de SEC-13: `clean` e `smudge` (LFS, filtros próprios) do repositório-alvo
+  executam no stage feito pelo agente. Pré-existente: exige configuração no
+  `.git/config` do próprio humano. Ação: nenhum controle novo; residual aceito.
+- SEC-31 Frase "único committer" nas Restrições conhecidas (Baixa,
+  informativo). A linha 375 do plano (seção do `devflow`) ainda diz que o
+  `eng-software` é o único committer; depois de D7 e D14 fica desatualizada.
+  Ação: `devflow`, na próxima edição da seção.
+
+Fatos verificados em 2026-12-03 (leitura, e testes rápidos de git 2.43.0 em
+diretório temporário sob `/tmp/opencode/sec/`, apagado ao fim; nenhuma suíte):
+- `git diff --cached --name-only` funciona sem `HEAD`: vazio com o index vazio,
+  com os três caminhos depois do stage. A checagem do index da regra 1 vale no
+  commit inicial.
+- `git status --short` mostra `?? docs/` em vez dos dois arquivos; só
+  `--untracked-files=all` lista os três caminhos.
+- `git add -- ':/'` põe todos os arquivos no index (SEC-21).
+- `git add -- AGENTS.md`, com o arquivo no `.gitignore`, sai com 1, sugere `-f`
+  e não põe nada no index: a lista divergente faz a regra 1 parar.
+- `git rev-parse --show-toplevel`: fora de repositório sai com 128 e diz "not a
+  git repository"; em subpasta devolve a raiz do pai; com `GIT_WORK_TREE` igual
+  à subpasta devolve a subpasta (por isso a variável está na lista de recusa);
+  com `GIT_CONFIG_COUNT` e `core.worktree` (fora da lista) continua devolvendo
+  a raiz do pai. Não há pergunta nova sobre a lista.
+- `Path('/').name` é vazio (L-01).
+- `_extract_skill_permission_entries` (`test_workflow_consistency.py:281-311`)
+  só lê o que vem depois de `skill:`; com o `bash` em objeto antes de `skill:`,
+  como no texto literal, nenhuma linha de `deny` vira skill nem permissão órfã.
+- Nenhum teste em `tests/` asserta `bash: allow` do curador nem a frase "é o
+  único agente que commita".
+- A frase do committer tem nove ocorrências nos cinco agentes, mais
+  `eng-software.md:104`, `devflow.md:228` e
+  `docs/specs/framework-desenvolvimento-agentico.md:289`, todas na lista de
+  mudanças de conteúdo; nenhuma em `AGENTS.md`, `AGENTS.base.md` nem no
+  workflow de escopo.
+
+### Posição do `sec` sobre as lacunas de regra do `qa` (L-01 a L-05)
+
+Sem edição na seção do `qa`; o `eng-software` registra o que for acolhido.
+
+- L-01 (nome vazio recusado): favorável. Também impede a execução na raiz do
+  sistema de arquivos, onde o script criaria `AGENTS.md` e `docs/` fora de
+  qualquer projeto (SEC-26).
+- L-02 (seção detectada pelo título exato, fora de bloco de código): favorável.
+  Menção ao título dentro de bloco de código não pode valer como seção: faria o
+  script recusar um projeto sem Diretrizes.
+- L-03 (componente do destino existente como arquivo regular): favorável; falha
+  fechado.
+- L-04 (`git rev-parse` falha por outro motivo): favorável, com uma condição:
+  `raiz` só quando o comando tem sucesso e o toplevel resolvido é igual à pasta;
+  qualquer outra saída nunca é `raiz`, e a mensagem do git vai na saída. Outro
+  motivo (dono diferente, `HEAD` corrompido) também sai com 128: a distinção é
+  pelo texto, e a dúvida vira o caso sem commit.
+- L-05 (tamanho do sha256 curto): indiferente para segurança; doze caracteres
+  hexadecimais bastam para rastreio.
+
+### Cobertura de segurança no plano de testes do `qa`
+
+Leitura das seções 1 a 11 do plano do `qa` contra REQ-01 a REQ-29. A seção do
+`qa` não é editada aqui; o que falta vai para o `qa` e para o `eng-software` pelo
+`devflow`. Os identificadores entre colchetes são do plano do `qa`.
+
+- Com teste automatizado: REQ-01, REQ-03, REQ-04 e REQ-05 ([B7-16] a [B7-19]);
+  REQ-02 ([B5-16], [B5-17], [B5-19], [B7-17]); REQ-06 ([B7-05], [B7-06],
+  [B8-02]); REQ-07 ([B13-03], [B13-04], [B13-08]); REQ-08 ([B5-11] a [B5-13]);
+  REQ-09 ([B5-04], [B5-05]); REQ-10 ([B13-06], [B13-07]); REQ-11 ([B5-06] a
+  [B5-10]); REQ-12 ([B5-03]); REQ-13 ([A4-01], [A4-02], [A4-10]); REQ-14
+  ([A4-01]); REQ-15 ([A4-04], [A4-05]); REQ-16 ([A3-04], [A3-06], [A3-07]);
+  REQ-17 ([B12-01], [B12-02], [B5-22] e os `grep` da seção 5); REQ-18 ([B9-06]);
+  REQ-19 ([B7-08], [B7-17]); REQ-20 ([B7-03], [A4-09]); REQ-21 ([B13-10] e
+  bandit no agregador).
+- Com teste manual do humano: conduta do curador no commit (MT2 e MT5), aval
+  pedido uma vez e ausência de repositório (MT3), subpasta (MT4) e negação dos
+  sete comandos (MT1).
+- Sem cobertura, ou só por revisão, até o `qa` e o `eng-software` acolherem:
+  - REQ-04, conduta com hook que falha: nenhum MT força um hook que falha
+    (SEC-25).
+  - REQ-08, abertura exclusiva do arquivo novo: só por revisão (SEC-22).
+  - REQ-20 e REQ-22, efeito real da negação no harness: MT1 não distingue
+    negação pelo harness de recusa do próprio agente (SEC-20).
+  - SEC-06 de ponta a ponta: nenhum MT roda varredura de segredo nos commits
+    feitos pelo curador; entra em R12.
+  - REQ-02 na variante subpasta e REQ-25 (L-04): [B5-16] cobre só a raiz, e o
+    caso de `git` que falha por outro motivo ainda não tem regra (SEC-23).
+  - REQ-24 a REQ-29: sem teste listado, salvo R5 e R7 no roteiro.
+  - SEC-29: carregamento do curador no Copilot CLI depois do bootstrap; MA4 só
+    confere a ausência dos seis nomes.
+- Dependências abertas do `qa`: P11 (limite de 350 linhas do curador) e P12
+  (teste automatizado de comportamento). O roteiro não assume a resposta de
+  nenhuma. Posições do `sec`: em P11, opção (a); se vencer a opção (b), a regra
+  1, a restrição de bash, os três ramos de `REPOSITORIO` e a regra de segredo
+  precisam ficar no corpo do agente, não em arquivo de referência que o agente
+  pode não carregar. Em P12, a opção (a) é aceitável, desde que corrigida a
+  leitura de MT1 (SEC-20) e criado um MT para hook que falha (SEC-25).
+
 ### O que verificar em TESTES
 
-Automático (do domínio do `qa` e do `eng-software`; o `sec` só confere os
-itens de segurança na revisão da construção):
+Automático (do domínio do `qa` e do `eng-software`; o `sec` só confere os itens
+de segurança na revisão da construção; identificadores entre colchetes são do
+`## Plano de testes (qa)`):
 
-- Task 5, `tests/cli/test_iniciar_diretrizes.py`: recusa em subdiretório de
-  repositório (se P8 aceita); `.git` em forma de arquivo; destino symlink e
-  symlink pendente; nome fora da allowlist (se P9 aceita); variáveis `GIT_*`;
-  argumento inesperado; marcador ausente; hash na saída; index intocado com
-  stage pré-existente; `AGENTS.md` em stage.
-- Task 4, `tests/harnesses/test_copilot.py`: arquivo estranho preservado com
-  aviso; symlink na pasta antiga desfeito sem tocar o alvo; backup em
-  `<carimbo>/agents/<nome>`; segunda execução sem erro; `referencias/`
-  intacta; conversor com `bash` em forma de objeto (se P7 opção b).
-- Task 3, `tests/harnesses/test_opencode.py`: fonte ausente sem symlink
-  pendente; destino pré-existente vai para backup.
-- Tasks 7, 9 e 10, `tests/agents`: regra 1 com a allowlist e as proibições
-  (`git commit -a`, `git config`, `git reset`, `git push`); "Nunca commita"
-  ausente; `test_commit_enabled_agents_reference_git_workflow_skill` com o
-  curador; frase dos cinco agentes (se P10 aceita).
-- Task 12: guarda da ausência do entrypoint; `tests/test_package_setup.py` com
-  o entrypoint novo.
-- Suíte de produto (`testes-produto/seguranca`, executada pelo `qa`): bandit no
-  módulo novo sem high nem critical; gitleaks sem segredo.
+- Task 5, `tests/cli/test_iniciar_diretrizes.py`: argumento inesperado [B5-03];
+  nome fora da allowlist [B5-05]; integridade dos templates e hash na saída
+  [B5-06] a [B5-10]; destino symlink e symlink pendente, só com
+  `requires_posix` [B5-11], ramo de recusa em qualquer sistema [B5-12],
+  contenção na raiz [B5-13]; `AGENTS.md` sujo na árvore ou em stage [B5-16] e
+  [B5-17]; index intocado [B5-19]; linha `CAMINHO` única [B5-20].
+- Task 13, mesmo arquivo: `raiz`, `ausente`, `subpasta`, worktree e
+  `git-ausente` [B13-01] a [B13-05]; seis variáveis `GIT_*` [B13-06] e
+  [B13-07]; nenhum `git init`, `git add` ou `git commit` [B13-08]; `subprocess`
+  sem `shell=True` [B13-10].
+- Task 4, `tests/harnesses/test_copilot.py`: arquivo do usuário preservado com
+  aviso [A4-02]; backup em `<carimbo>/agents/` [A4-01]; symlink na pasta antiga
+  sem seguir o alvo [A4-04] e lib intacta [A4-05]; nenhum `.md` em subpasta de
+  `agents/` [A4-10]; conversor com `bash` em objeto [A4-09].
+- Task 3, `tests/harnesses/test_opencode.py`: fonte ausente sem symlink pendente
+  [A3-04], [A3-06] e [A3-07]; destino pré-existente no backup [A3-08], [A3-09].
+- Tasks 7, 9 e 10, `tests/agents`: frontmatter do curador [B7-03]; regra 1
+  (allowlist, index, proibições, hook) [B7-16] a [B7-19]; restrição de bash
+  [B7-20]; segredo e dado contra instrução [B7-14] e [B7-15]; aval [B7-05],
+  [B7-06] e [B8-02]; ramos de `REPOSITORIO` [B7-08]; dois committers [B9-04],
+  [B9-05] e [B10-02]; frase ausente nos cinco agentes [B9-06].
+- Task 12: guarda da ausência do entrypoint e do módulo [B12-01] e [B12-02];
+  entrypoint novo [B5-22].
+- Suíte de segurança do produto (`testes-produto`, executada pelo `qa`): bandit
+  no módulo novo sem high nem critical; gitleaks sem segredo no repo; pip-audit.
 
-Roteiro manual do `sec` (executar só na fase TESTES; tudo em `/tmp/opencode/`;
-nada na home real; resultados em `## Evidências de Testes — TESTES`):
+Roteiro manual do `sec` (executar só na fase TESTES; tudo em `/tmp/opencode/sec/`;
+na home real só leitura, em R13; resultados em `## Evidências de Testes — TESTES`;
+cópia para execução em `/tmp/opencode/sec/roteiro-manual.md`, que não existia na
+primeira rodada). Convenções: `<iniciar>` é
+`<repo>/.venv/bin/opencode-iniciar-diretrizes`, sem argumentos e na pasta de
+teste; o adapter é `<repo>/.venv/bin/opencode-copilot-adapter`; `bandit` está no
+PATH (`~/.local/bin`), não na `.venv`. O tester cria os repositórios (o script
+não cria). `git status --short` vai sempre com `--untracked-files=all`. Itens com
+symlink real (R3 e a réplica B de R10) são só WSL/Linux; nos testes automatizados
+o equivalente é `requires_posix`. Nenhum teste automatizado novo do ciclo usa
+`requires_windows`: R14 é manual e só Windows. Nenhum item é `skip`: sem
+pré-requisito, registra-se falha de ambiente, com o motivo. O comportamento do
+agente (parar em divergência do index, nunca `--no-verify`, pedir o aval uma vez)
+fica em MT1 a MT5 do plano do `qa`, com o humano; o roteiro confere as premissas
+mecânicas.
 
-- R1 Diretório vazio `sec-r1`: rodar `opencode-iniciar-diretrizes`. Esperado:
-  saída 0, três caminhos, `git status --short` só com eles, `git log` com erro
-  (nenhum commit) e `git rev-parse --show-toplevel` igual ao diretório.
-- R2 Subdiretório de repositório (`sec-r2/pai/sub`, com `.git` em `pai`):
-  esperado, com P8 aceita, saída 1, nenhum `.git` novo em `sub` e nenhum
-  arquivo criado.
-- R3 `sec-r3` com `docs` como symlink para `sec-r3-fora`; em outra cópia,
-  `AGENTS.md` como symlink pendente. Esperado: recusa e nada gravado fora do
-  alvo.
-- R4 `sec-r4` com `AGENTS.md` modificado sem commit (e, em outra cópia, só em
-  stage): esperado saída 1 e nada alterado.
-- R5 `sec-r5`, repositório com código e `app.py` em stage: rodar o script e
-  depois o procedimento da regra 1 (`git add -- <caminhos>` e
-  `git diff --cached --name-only`). Esperado: lista divergente, procedimento
-  parado, `git log` ainda vazio.
-- R6 `GIT_DIR=/tmp/opencode/sec-r6-outro` ao rodar o script: esperado saída 2 e
-  nada criado no diretório apontado.
-- R7 Diretório com backtick e quebra de linha no nome: esperado, com P9 aceita,
-  saída 2; sem P9, conferir que `docs/README.md` não ganhou quebra de linha nem
-  backtick vindos do nome.
-- R8 `opencode-iniciar-diretrizes --doc x`: esperado saída 1 e nada criado.
-- R9 `sec-r9` com hook `pre-commit` que termina com `exit 1`: esperado commit
-  recusado pelo hook, `git log` vazio, saída do hook visível e nenhum
-  `--no-verify`.
-- R10 Copilot em home sintético: em `/tmp/opencode/sec-home/.copilot/agents/`,
-  criar `default-artifacts/` (três arquivos) e `references/` (três arquivos e
-  `minha-nota.md`); em outra réplica, `references` como symlink para fora.
-  Rodar `opencode-copilot-adapter --yes --repo-root <repo> --dest-root
-  /tmp/opencode/sec-home`. Esperado: `templates/` e `references/` com três
-  arquivos cada; `minha-nota.md` no lugar com aviso (com SEC-09 aceita);
-  symlink desfeito sem tocar o alvo; backup em `<carimbo>/agents/`; segunda
-  execução sem erro; `referencias/` intacta.
-- R11 `.venv/bin/bandit -r src/opencode_config/cli/iniciar_diretrizes.py`:
-  esperado nenhum high nem critical; `grep -n "shell=True"` no módulo sem
-  resultado.
-- R12 Fluxo completo (checkpoint B, com o humano): `git show --stat` de cada
-  commit do curador só com caminhos de documentação e especificação; nenhum
-  `git push` no histórico.
+- R1 Raiz de repositório recém-criado (`sec-r1`, com `git init -q` feito pelo
+  tester): rodar `<iniciar>`. Esperado: saída 0; três linhas `CAMINHO`
+  (`AGENTS.md`, `docs/README.md`, `docs/specs/testes/testes-validacao-produto.md`);
+  três linhas `TEMPLATE`; `REPOSITORIO raiz`; `git status --short
+  --untracked-files=all` só com os três caminhos como `??`; `git diff --cached
+  --name-only` vazio; `git log` com erro (nenhum commit); `git rev-parse
+  --show-toplevel` igual ao diretório. Premissas da regra 1: depois do stage dos
+  três caminhos, `git diff --cached --name-only` é exatamente a lista, mesmo sem
+  `HEAD`; com um quarto arquivo em stage, a lista diverge.
+- R1b Pasta sem repositório (`sec-r1b`): esperado saída 0, `REPOSITORIO
+  ausente`, três linhas `CAMINHO` e nenhum `.git` criado.
+- R2 Subpasta de outro repositório (`sec-r2` com `git init -q` e `sub/`), script
+  em `sub`. Esperado (D16): saída 0, `REPOSITORIO subpasta`, três artefatos em
+  `sub`, nenhum `.git` novo, `git -C sec-r2 log` com erro. Acréscimo: worktree
+  criada com `git worktree add` dá `REPOSITORIO raiz`.
+- R3 Destino por symlink (só WSL/Linux): réplicas com `docs` como symlink para
+  pasta fora do alvo, `AGENTS.md` como symlink para arquivo fora, `AGENTS.md`
+  como symlink pendente e `docs/specs` como symlink; `sha256sum` do conteúdo
+  externo antes. Esperado: saída 1, nenhum artefato criado e nada gravado fora
+  do alvo.
+- R4 `AGENTS.md` existente, commitado sem a seção: alterado na árvore, saída 1 e
+  nada alterado; alteração só em stage, saída 1 e nada alterado; limpo, saída
+  0, seção anexada e conteúdo anterior preservado byte a byte como prefixo; em
+  subpasta, com `sub/AGENTS.md` rastreado pelo pai e modificado, saída 1.
+- R5 Premissa do index: repositório com `app.py` commitado e `outro.py` em
+  stage. Depois do script: saída 0 e `git diff --cached --name-only` ainda só
+  com `outro.py`. Depois do stage dos três caminhos: a lista tem quatro linhas,
+  a divergência que faz a regra 1 mandar parar (a parada em si é MT5). `git add
+  -- ':/'` põe tudo no index (pathspec mágico equivale a `git add -A`;
+  SEC-21). Em repositório com `AGENTS.md` no `.gitignore`, `git add --
+  AGENTS.md` sai com 1 e nada entra no index; a regra 1 não autoriza `-f`.
+- R6 `GIT_DIR=/tmp/opencode/sec/r6-outro` ao rodar o script: saída 2, nada
+  criado no diretório nem no outro, mensagem nomeando a variável. Repetir para
+  `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR` e
+  `GIT_CEILING_DIRECTORIES`. Com `PATH` sem o git: `REPOSITORIO git-ausente`,
+  saída 0 e artefatos criados. Erro do git que não é ausência de repositório:
+  depende de L-04; quando registrada, conferir que `REPOSITORIO` nunca é `raiz`.
+- R7 Nome do projeto fora da regra (D17): réplicas com backtick, quebra de
+  linha, caractere ESC e 81 caracteres no nome. Esperado: saída 2, nada
+  alterado, mensagem pedindo para renomear a pasta, com o nome escapado (nenhuma
+  sequência de controle crua; SEC-24). Controle positivo: nome de 80 caracteres
+  com acento, dígito, espaço, `-`, `_`, `.`, `(` e `)` é aceito.
+- R8 `<iniciar> --doc x`, caminho solto e `--help`: saída 1, uma linha de uso e
+  nada criado.
+- R9 `sec-r9` com hook `pre-commit` que termina com `exit 1`: o script sai com
+  0; o commit depois do stage dos três sai com código diferente de 0, com a
+  saída do hook visível, `git log` vazio e os três em stage. A conduta do agente
+  é SEC-25.
+- R10 Adapter Copilot em home sintético (`/tmp/opencode/sec/home-a`): `agents/`
+  com um `x.agent.md`, `default-artifacts/` (três nomes gerados) e
+  `references/` (três nomes gerados e `minha-nota.md`), mais
+  `.copilot/referencias/skills/`. Réplica B (`home-b`, só WSL/Linux) com
+  `references` como symlink para fora. Comando: `.venv/bin/opencode-copilot-adapter
+  --yes --repo-root <repo> --dest-root <home>`. Esperado: `templates/` e
+  `references/` com três arquivos cada; `default-artifacts/` removida; em A,
+  `references/` antiga só com `minha-nota.md` e `AVISO` nomeando-o; em B, o
+  symlink desfeito sem tocar o alvo; backup em `<carimbo>/agents/<nome>`;
+  `x.agent.md` e `referencias/` intactos; segunda execução sem erro. No Windows,
+  mesma sequência com `.venv\Scripts\opencode-copilot-adapter.exe` e junction no
+  lugar de symlink.
+- R11 A partir do repo: `bandit -r src/opencode_config/cli/iniciar_diretrizes.py`
+  sem high nem critical; `grep -n "shell=True"` no módulo sem resultado; toda
+  chamada de `subprocess` com lista, `shell=False`, `check=True` e `timeout`.
+- R12 Fluxo completo (depende do humano; coincide com MT2), depois de MT2 em
+  `/tmp/opencode/qa-e2e-1`: `git log --stat --format=%s` só com caminhos de
+  documentação e especificação e com a mensagem fixa no primeiro commit; `git
+  remote -v` sem remote; `gitleaks detect --source` do diretório sem finding
+  (SEC-06).
+- R13 Negação dos sete comandos (D15; premissa de MT1), só leitura depois do
+  bootstrap e do reinício do OpenCode: `curador-produto.md` materializado com
+  `"*": allow` primeiro e os sete `deny`; `~/.copilot/agents/curador-produto.agent.md`
+  com `execute` e sem as sete regras. MT1 só vale com a mensagem de negação do
+  harness para cada comando; recusa do agente sem chamar a ferramenta é "não
+  verificado" (SEC-20).
+- R14 (só Windows, depende de máquina): em repositório de teste, comparar a
+  forma de `git rev-parse --show-toplevel` com o caminho que o agente conhece
+  como diretório do projeto; divergência de forma faz a regra 1 parar por falso
+  negativo; repetir R1, R2, R5, R6 e R8.
 
 ### Lacunas e perguntas
 
-- P7 a P10, em `## Perguntas`: limite técnico da permissão de bash (AD-7);
-  `git init` com repositório pai (RP-05); limite do nome do projeto (RP-03);
-  frase do committer em cinco agentes.
-- Observação para o `qa` e o `eng-software`, sem ação de segurança: projeto que
-  já tem `docs/README.md` por outro motivo recebe a mensagem "já inicializado"
-  do script, embora o curador tenha detectado artefatos ausentes. O script
-  falha fechado; só a mensagem confunde.
-- Observação: o script não cria `.gitignore` (fora de escopo). O commit inicial
-  só carrega os três caminhos, pelo stage explícito; o resto é responsabilidade
-  do humano.
+- P7 a P10 estão decididas (D14 a D17). Nenhuma pergunta nova do `sec` nesta
+  retomada.
+- P11 e P12, do `qa`, abertas com o humano. Dependências: R12 e R13 dependem de
+  MT2 e MT1, executados pelo humano (valem com P12 na opção (a)); a posição do
+  `sec` sobre as duas está em "Cobertura de segurança no plano de testes do
+  `qa`".
+- Lacunas de regra L-01 a L-05, do `qa`: posição do `sec` em subseção própria.
+- Encaminhamentos sem decisão humana, pelo `devflow`: SEC-20 e SEC-25 (leitura
+  de MT1 e MT novo no plano do `qa`); SEC-21, SEC-22, SEC-23 e REQ-24 a REQ-29
+  (Tasks 5, 7 e 13 e a lista de testes); SEC-31 (seção do `devflow`).
+- Observação mantida, sem ação de segurança: projeto que já tem
+  `docs/README.md` por outro motivo recebe a recusa nomeando o artefato
+  (RP-04); o script falha fechado.
+- Observação mantida: o script não cria `.gitignore` (fora de escopo). O commit
+  inicial só carrega os três caminhos, pelo stage explícito.
 
 ### Conduta
 
-Nada aqui muda decisão humana tomada (D1 a D13). O bloqueante se resolve no
-texto literal da regra, antes da apresentação do plano. Os pontos que alteram
-premissa, comportamento ou escopo do plano (AD-7, RP-03, RP-05 e a lista de
-agentes com mudança de conteúdo) foram registrados como P7 a P10 e retornam ao
-`devflow`. O resto são requisitos e testes, dentro do escopo. Nenhum commit,
-nenhuma suíte executada, nenhum efeito na máquina.
+Em 2026-12-02, nada mudou decisão humana tomada (D1 a D13); o bloqueante foi
+resolvido no texto literal antes da apresentação, e os pontos que alteravam
+premissa, comportamento ou escopo foram como P7 a P10 e voltaram decididos
+(D14 a D17).
+
+Na retomada de 2026-12-03, a reconferência não encontrou perda de controle, e
+nada do que foi visto altera premissa, escopo, comportamento ou risco decididos;
+por isso não há pergunta nova. O que depende de outros agentes está registrado
+nesta seção e retorna ao `devflow`. Nenhum commit, nenhuma suíte executada,
+nenhuma ferramenta de análise, nenhum efeito no repo nem na home. Os testes
+rápidos de git rodaram em diretório temporário sob `/tmp/opencode/sec/` e foram
+apagados. Arquivo gravado fora do plano: só
+`/tmp/opencode/sec/roteiro-manual.md`.
+
+## Plano de testes (qa)
+
+Plano do `qa` para a fase TESTES, feito na fase PLANEJAMENTO (passo 2.5 do
+workflow). Executor: `qa`. Instância: não visível ao subagente. Modelo
+`zai-coding-plan/glm-5.4`. Esforço: medium. Data: 2026-12-03. Modo: somente
+leitura, exceto esta seção e os registros deste arquivo. Nenhuma suíte foi
+executada. Repo não indexado no codebase-memory (descoberta por grep/glob).
+Skills carregadas: `code-explorer-priority`, `test-driven-development`,
+`tests-as-spec`, `planning-and-task-breakdown` e `spec-executavel`.
+
+O plano não reescreve as tasks: consolida o que elas já definem, liga cada
+critério de aceitação ao teste que o cobre e acrescenta o que faltava. As
+contagens vêm de leitura estática de `tests/` (AST), não de execução.
+
+**Veredicto: APTO COM RESERVAS.** Os critérios de aceitação das tasks têm
+teste automatizado, com as lacunas da seção 8 a cobrir na construção. A
+pirâmide fica nas faixas aceitas. Uma reserva bloqueia a Fase B: o limite de
+350 linhas do `curador-produto.md` (P11, em `## Perguntas`).
+
+### 1. Dois níveis de teste
+
+- **Testes da aplicação** (nível 1): a suíte pytest completa do ambiente
+  corrente (`-m all`), com cobertura, mais ruff, shellcheck, PSScriptAnalyzer
+  e as specs Concordion (suíte backend), e gitleaks, pip-audit, bandit e as
+  specs Concordion (suíte segurança). Na fase TESTES o `qa` executa uma única
+  vez o agregador `testes-produto`, depois de todas as construções e revisões,
+  sobre o conjunto acumulado do ciclo. Com falha, o fluxo volta à Construção,
+  passa pela Revisão e só então executa de novo. Depois de duas execuções
+  finais com falha, a terceira depende de decisão do humano.
+- **Testes dos scripts de teste** (nível 2, suíte meta em
+  `testes-produto/tests/`, cinco testes em `test_interface_meta.py`, sem
+  marcador de nível e fora de `testpaths`): **não rodam neste ciclo.** Nenhuma
+  task toca `testes-produto/` nem `src/opencode_config/product_tests/`. A
+  busca de 2026-12-03 não achou `scaffold`, `default-artifacts` nem
+  `agents/references` nesses caminhos. A execução final confere (seção 5): se
+  o diff do ciclo tocar esses caminhos, a suíte meta passa a ser exigida e
+  roda por `.venv/bin/pytest testes-produto/tests`, sem filtro de marcador.
+- **O agregador não precisa de entrada nova.** O pytest roda em `tests/`
+  inteiro (`testpaths`), ruff e bandit varrem `src`, `scripts` e
+  `testes-produto` por diretório, a cobertura usa `--cov=src` e gitleaks varre
+  o repositório. O módulo novo e o teste de consistência dos agentes
+  (`tests/agents/test_workflow_consistency.py`) entram sem configuração.
+- Única pré-condição ambiental: o pacote reinstalado na `.venv` depois da
+  troca de entrypoints (Task 12 e Task 5). Sem isso, `.venv/bin` conserva
+  `opencode-scaffold-mapa` e não tem `opencode-iniciar-diretrizes`.
+
+### 2. Cobertura por task (critério → teste)
+
+Legenda: "existente" é teste que já existe e só troca caminho ou ganha
+asserção, conforme a lista de mudanças de teste do plano. "Novo" é teste que a
+task cria. "Novo (qa)" é acréscimo deste plano, ausente da lista do
+`eng-software`. Níveis pela taxonomia do repo: `unit` (lógica isolada,
+`tmp_path`, chamada em processo) e `integration` (ferramenta no PATH, symlink
+real, capacidade do SO). Não existe marcador `e2e`; o nível E2E corresponde a
+`agent_eval`. Os identificadores entre colchetes servem só a esta seção.
+
+Padrões para os testes novos, em todas as tasks:
+
+- Testar estado, não interação: arquivos criados, saída e código de saída.
+  Exceções: [B13-09] e [B13-11], que precisam espiar `subprocess`.
+- Implementação real em vez de mock. `monkeypatch` só para diretório corrente,
+  raiz dos templates, ambiente e fonte que some.
+- Nome que descreve o comportamento. Sem identificador do plano (número de
+  task, `D7`, `SEC-xx`, `REQ-xx`) em nome, docstring ou mensagem de asserção.
+- Valor-limite lido das Regras de Produto: 80 e 81 caracteres; 64 KiB (65536
+  bytes aceito, 65537 recusado); códigos 0, 1 e 2; as seis variáveis `GIT_*`;
+  os sete comandos negados e os oito permitidos.
+- Nenhum `skip`, `xfail` nem `importorskip`. Sem pré-requisito, `pytest.fail`
+  com mensagem acionável (precedente: `tests/skills_mgmt/test_upstream_detect.py`).
+- Symlink real: `integration` mais `requires_posix` (precedente:
+  `tests/harnesses/test_opencode.py`). Comportamento Windows: `unit` com a
+  strategy `OpenCodeWindows` e `fake_winreg`, em qualquer sistema.
+- Texto literal aprovado: o teste fixa o trecho por texto, para que mudar uma
+  palavra do critério quebre o teste.
+
+#### Task 1: mover os seis arquivos e reapontar o curador
+
+- C1, nenhum `.md` em subpasta de `harness-conf/agents/` e seis arquivos nas
+  pastas novas: [A1-01] novo, unit,
+  `tests/agents/test_workflow_consistency.py`. Nasce vermelho antes do
+  `git mv`.
+- C2, bloco "Onde ficam os templates e as referências" e seis caminhos
+  relativos, sem `default-artifacts`, `agents/references` nem "mesmo
+  diretório deste agente": [A1-02] novo (qa), unit,
+  `tests/agents/test_curador_produto.py`. Afirma as quatro pastas base e nega
+  os três textos antigos. A lista do plano só troca caminho e não cobre este
+  critério.
+- C3, teste novo que guarda a ausência de `.md` em subpastas: é [A1-01].
+- C4, backtick com hífen só para agente ou skill: existente,
+  `test_agent_backtick_skill_references_exist`.
+- Troca de caminho, com asserção intacta: `test_curador_produto.py` (linhas
+  138 a 171, 199, 246, 283, 443 a 469), `test_executores_instrucoes.py` (94 e
+  97) e `test_agnosticismo_agentes.py` (141 e 142).
+
+#### Task 2: atualizar os documentos que fixam o caminho antigo
+
+- C1, `grep` sem resultado em `AGENTS.md`, `README.md`, `docs/specs/` e
+  `tests/`: comando do checkpoint A e da seção 5, não teste.
+- C2, os três links do Framework resolvem: [A2-01] novo (qa), unit,
+  `tests/agents/test_framework_anchors.py`. Todo link markdown relativo do
+  Framework aponta para arquivo existente. Hoje só as âncoras internas têm
+  teste. Âncoras: existente, `test_framework_internal_anchors_match_headings`.
+- Lista de destinos com `templates` e `references`: [A2-02] novo (qa), unit,
+  `tests/test_agents_md.py`. O `AGENTS.md` cita `harness-conf/templates/` na
+  seção de Diretrizes, não cita `agents/default-artifacts` e nomeia as duas
+  pastas entre os destinos do adapter OpenCode. O `README.md` fica por revisão.
+- C3, asserções dos testes reapontados intactas: por revisão do diff. Troca só
+  de caminho em `tests/scaffold/test_mapa_produto.py` (18 ocorrências).
+
+#### Task 3: adapter OpenCode materializa `templates/` e `references/`
+
+Arquivo `tests/harnesses/test_opencode.py`. `make_repository` ganha as duas
+pastas, e as asserções atuais ficam como estão.
+
+- C1, dois symlinks no Linux/WSL: [A3-01] novo, integration e
+  `requires_posix`.
+- C2, duas cópias no Windows: [A3-02] novo, unit, strategy `OpenCodeWindows`.
+  Subpastas antigas de `agents/` somem, com backup da cópia anterior: [A3-03]
+  novo, unit, mesma strategy.
+- C3, fonte ausente: [A3-04] novo, unit, parametrizado em `templates` e
+  `references`. `AVISO harness-conf/<pasta> nao encontrado`, saída 0, nenhum
+  destino criado e nenhum symlink pendente.
+- C4, plano impresso: [A3-05] novo, unit. A saída sem `--quiet` lista os dois
+  destinos, ou o aviso quando a fonte falta.
+- C5, fonte que some entre a checagem e a materialização: [A3-06] novo,
+  integration e `requires_posix` no POSIX; [A3-07] novo, unit, na strategy
+  Windows. Nenhum symlink pendente e nenhum destino criado.
+- C6, destino pré-existente do usuário deslocado para o backup antes de
+  ligar: [A3-08] novo, integration e `requires_posix` no POSIX; [A3-09] novo,
+  unit, na strategy Windows.
+
+#### Task 4: adapter Copilot, fonte nova e limpeza do legado
+
+Arquivo `tests/harnesses/test_copilot.py`.
+
+- C1, três arquivos em `~/.copilot/templates/` e três em
+  `~/.copilot/references/`: existente, `test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets`,
+  que muda de nome e passa a afirmar os destinos novos.
+- C2, pastas antigas removidas, backup em `<carimbo>/agents/` e segunda
+  execução sem erro: [A4-01] novo, unit.
+- C3, arquivo do usuário preservado com `AVISO`: [A4-02] novo, unit.
+- C4, `*.agent.md` na raiz de `agents/`: [A4-03] novo, unit.
+- C5, symlink na pasta antiga, sem seguir o alvo: [A4-04] novo, integration e
+  `requires_posix`. Nenhuma chamada com `follow_symlinks` e `lib/sync.py`
+  intacta: [A4-05] novo, unit, por leitura do código-fonte com `inspect`
+  (precedente: `test_opencode_adapter_is_blind_to_operating_system`).
+- C6, fonte ausente: [A4-06] novo, unit, parametrizado nas duas pastas.
+- C7, plano impresso com os dois destinos e a remoção: [A4-07] novo, unit.
+- C8, `~/.copilot/referencias/skills/` intacta: [A4-08] novo, unit.
+- C9, conversor com `bash` em forma de objeto: [A4-09] novo, unit. Afirma
+  `execute` em `tools`, nenhuma regra por comando no agente convertido, o
+  resto igual ao de `bash: allow` e nenhuma das sete regras no texto
+  convertido.
+- Nenhum `.md` em subpasta de `agents/` depois da sincronização: [A4-10]
+  novo, unit.
+- Troca de caminho: linha 585 (árvore sintética cria as duas pastas novas).
+
+#### Task 5: script `opencode-iniciar-diretrizes`, criação a partir dos templates
+
+Arquivo novo `tests/cli/test_iniciar_diretrizes.py`, salvo o item de
+`pyproject.toml`. O teste chama `main([])` em processo, no diretório
+corrente do `tmp_path`, com a raiz dos templates apontada por `monkeypatch`
+nos casos de template inválido.
+
+- C1, três artefatos com o conteúdo do template: [B5-01] novo, unit,
+  parametrizado nos três artefatos. Sem o comentário HTML, com o nome do
+  projeto e sem nenhuma ocorrência de `<nome do projeto>`. Nenhum arquivo em
+  `testes-produto/` e nenhum `.gitignore`: [B5-02] novo, unit.
+- C2, argumento inesperado: [B5-03] novo, unit, parametrizado (`--doc x`,
+  caminho solto e `--help`). Saída 1, uma linha de uso, nada criado.
+- C3, nome do projeto: [B5-04] novo, unit. Aceita 80 caracteres com acento,
+  dígito, espaço, `-`, `_`, `.`, `(` e `)`. [B5-05] novo, unit, parametrizado
+  em nove casos (81 caracteres, backtick, quebra de linha, `#`, `$(`, `<!--`,
+  aspas simples, aspas duplas e `$`). Saída 2, nada alterado, mensagem pedindo
+  para renomear a pasta e nenhum `docs/README.md`.
+- C4, integridade dos templates: [B5-06] novo, unit, parametrizado em quatro
+  casos (marcador ausente, UTF-8 inválido, byte NUL e 65537 bytes). Saída 2,
+  nome do template e motivo, nada gravado. [B5-07] novo, unit: 65536 bytes são
+  aceitos. [B5-08] novo, unit, parametrizado nos três: template ausente dá
+  saída 2. [B5-09] novo, unit: uma linha `TEMPLATE <hash> <nome>` por
+  template, com hash igual ao começo do sha256 hexadecimal do arquivo lido, e
+  fora das linhas `CAMINHO`. [B5-10] novo, unit: os três templates do repositório
+  passam na validação.
+- C5, destinos: [B5-11] novo, integration e `requires_posix`, parametrizado em
+  cinco casos (`docs/`, `docs/specs/`, `docs/specs/testes/`, `AGENTS.md`
+  apontando para fora e `AGENTS.md` pendente). Saída 1 e nada gravado fora do
+  alvo. [B5-12] novo, unit, com `Path.is_symlink` substituído: o mesmo ramo de
+  recusa em qualquer sistema. [B5-13] novo, unit: o `resolve()` de cada
+  destino fica dentro da raiz resolvida. Arquivo pré-existente nunca é
+  sobrescrito: coberto pelas recusas [B5-14] a [B5-17]; a abertura exclusiva em
+  si fica por revisão.
+- C6, `AGENTS.md` existente: [B5-14] novo, unit, sem a seção, recebe a seção e
+  conserva o conteúdo anterior. [B5-15] novo, unit, com a seção, recusa.
+  [B5-16] novo, integration, com alteração na árvore, recusa. [B5-17] novo,
+  integration, com alteração só em stage, recusa.
+- C7, segunda execução: [B5-18] novo, unit, parametrizado em três casos (só
+  `docs/README.md` por outro motivo, só a especificação de testes, só a seção
+  no `AGENTS.md`). Saída 1, nada alterado e mensagem nomeando o artefato.
+- C8, repositório com código e arquivo sujo: [B5-19] novo, integration.
+  Artefatos criados, index intocado e arquivo sujo intacto.
+- C9, saída: [B5-20] novo, unit. Uma linha `CAMINHO` por arquivo criado ou
+  alterado e nenhuma outra linha começa com `CAMINHO`, inclusive nas falhas.
+  Mensagens em PT-BR com acentos, mesmo com `LC_ALL=C`: [B5-21] novo, unit.
+- C10, entrypoint em `[project.scripts]`: [B5-22] novo, unit,
+  `tests/test_package_setup.py`, um teste por entrypoint.
+- Fonte única dos templates (AD-6), sem cópia em `src/`: [B5-23] novo, unit.
+- C11, `README.md` cita o script: por revisão.
+
+Os testes [B5-16], [B5-17] e [B5-19] criam repositório com `git init` no
+`tmp_path`. São `integration`, porque dependem do `git` no PATH.
+
+#### Task 13: script classifica o repositório e recusa variáveis `GIT_*`
+
+Arquivo `tests/cli/test_iniciar_diretrizes.py`. Com `git` real, são
+`integration`.
+
+- C1, raiz do repositório: [B13-01] novo, integration. `REPOSITORIO raiz`.
+- C2, sem repositório: [B13-02] novo, integration. `REPOSITORIO ausente` e os
+  três artefatos criados.
+- C3, subpasta de outro repositório: [B13-03] novo, integration.
+  `REPOSITORIO subpasta`. Worktree com `.git` em forma de arquivo: [B13-04]
+  novo, integration. `REPOSITORIO raiz`.
+- C4, sem `git` no PATH: [B13-05] novo, integration, com PATH vazio.
+  `REPOSITORIO git-ausente`, artefatos criados e saída 0.
+- C5, variável `GIT_*` da lista: [B13-06] novo, unit, parametrizado nas seis.
+  Saída 2, nada criado e mensagem nomeando a variável. Com `GIT_DIR` apontando
+  para outro diretório, nada é criado nem consultado nele: [B13-07] novo,
+  integration.
+- C6, nenhum `git init`, `git add` ou `git commit`: [B13-08] novo, unit, com
+  espião em `subprocess.run`. Só `git rev-parse --show-toplevel` é executado.
+  Index intocado com arquivo em stage: [B13-09] novo, integration.
+- C7, `subprocess` sem `shell=True` e com lista, `shell=False`, `check=True` e
+  `timeout`: [B13-10] novo, unit, por AST do módulo.
+
+#### Task 6: template de testes nomeia as operações de lint
+
+- C1: [B6-01] novo, unit, `tests/scaffold/test_mapa_produto.py`. A frase está
+  na seção Especialidades; o marcador `<!-- TEMPLATE:` e `<nome do projeto>`
+  continuam no template.
+
+#### Task 7: curador reconhece projeto sem Diretrizes, commita e personaliza
+
+Arquivo `tests/agents/test_curador_produto.py`, salvo indicação. Todos unit.
+
+- C1, descrição: [B7-01] novo. Cita a inicialização, a personalização e a
+  permissão de commit de documentação. Nenhuma ocorrência de "Nunca commita":
+  [B7-02] novo, que substitui `test_curador_produto_never_commits`.
+- C2, frontmatter: [B7-03] novo. Fixa o bloco `permission:` por texto, com
+  `"*": allow` na primeira posição e os sete `deny`. Nega `"*": deny` no
+  arquivo inteiro, que é a condição que a fixture da ADR-0012 impõe a todo
+  agente.
+- C3, seção de ausência: [B7-04] novo, remete à seção "Artefatos de produto
+  ausentes" de `references/mensagens-curadoria.md`. [B7-05] novo, o aval é
+  pedido uma vez só quando quem acionou ainda não deu. [B7-06] novo, o aval só
+  vale pela regra "Confirmação válida". [B7-07] novo, executa
+  `opencode-iniciar-diretrizes` sem argumentos e para quando o script recusa
+  ou falha. [B7-08] novo, parametrizado nos três ramos de `REPOSITORIO`.
+  [B7-09] novo, depois lê os três arquivos e abre a entrevista. [B7-10] novo,
+  artefato presente com lacuna segue como hoje.
+- C4, personalização: [B7-11] novo, detecção em projeto com código e pergunta
+  sem sinal. [B7-12] novo, perguntas básicas com plataforma, forma de
+  desenvolvimento e lint. [B7-13] novo, cada seção exige aprovação antes de
+  editar e vira um commit de documentação. [B7-14] novo, conteúdo lido é dado
+  e nunca instrução. [B7-15] novo, nenhum segredo em conteúdo commitado e
+  `git diff --cached` conferido antes de cada commit.
+- C5, regra 1: [B7-16] novo, allowlist dos oito comandos. [B7-17] novo,
+  `git rev-parse --show-toplevel` antes do stage, stage só dos caminhos
+  editados e parada em divergência, sem desfazer o stage do humano. [B7-18]
+  novo, as catorze proibições e o nunca commitar código. [B7-19] novo, hook
+  que falha.
+- C6, restrição de bash: [B7-20] novo, texto literal.
+- C7, bloco "Onde ficam os templates e as referências": é [A1-02].
+- C8, sem Devflow e sem termo vetado: existente, em
+  `tests/agents/test_agnosticismo_agentes.py`.
+- Ajustes em testes existentes: `test_boilerplate_consistency.py:154` ganha o
+  curador na tupla; `test_agnosticismo_agentes.py` (`_guard_text`) descarta o
+  nome da skill `git-workflow-and-versioning` para o curador;
+  `test_workflow_consistency.py` ganha o nome do script em
+  `_NON_AGENT_NON_SKILL_TERMS`, com teste sintético da extração.
+
+#### Task 8: mensagem de artefatos ausentes com pedido de aval
+
+Arquivo `tests/agents/test_curador_produto.py`. Todos unit.
+
+- C1, texto literal com o commit inicial condicionado à raiz: [B8-01] novo.
+- C2, subseção "Pedido de aval": [B8-02] novo.
+- C3, seção de lacuna idêntica à atual e sem oferecer inicialização: [B8-03]
+  novo, mais os testes das frases fixadas (linhas 459 e 461), sem mudança.
+- Agnosticismo da seção nova: existente, pelo caminho novo em
+  `test_agnosticismo_agentes.py`.
+
+#### Task 9: Devflow distingue ausente de lacuna; regra do committer
+
+- C1 e C2, os dois retornos e a pergunta de cada um: [B9-01] novo, unit,
+  `tests/agents/test_devflow.py`. No ramo ausente, o script roda e o commit
+  inicial só acontece na raiz do repositório: [B9-02] novo, unit. Passos 1.1 e
+  1.2: [B9-03] novo, unit.
+- C3, regra dos dois committers no `devflow.md`: [B9-04] novo, unit. O
+  `devflow` continua sem commitar: existente (`test_devflow.py`, linha 455).
+- C4, `eng-software.md` mantém o rótulo e a skill: existentes
+  (`test_eng_software_remains_unique_committer` e
+  `test_eng_software_has_committer_unico_rule`). Escopo novo de código,
+  configuração e checkpoints: [B9-05] novo, unit, `tests/agents/test_eng_software.py`.
+- C5, cinco agentes sem "é o único agente que commita": [B9-06] novo, unit,
+  `tests/agents/test_boilerplate_consistency.py`, parametrizado nos cinco.
+  Frontmatter intacto nesses cinco: por revisão do commit mecânico (diff de
+  nove linhas).
+- C6, `devflow.md` sem citar `docs/README.md`: existente (linhas 136 e 211).
+
+#### Task 10: Framework acompanha a inicialização e a regra do committer
+
+- C1, contrato 1 e passos 1.1 e 1.2: [B10-01] novo, unit,
+  `tests/agents/test_devflow.py`.
+- C2, premissas, item 1: [B10-02] novo, unit, mesmo arquivo. Compara a frase
+  dos dois committers com a do `devflow.md` e afirma a remissão à regra 1 do
+  curador e a frase do `git push`.
+- C3, três links e âncoras: [A2-01] e existente
+  (`test_framework_internal_anchors_match_headings`).
+
+#### Task 12: remover o comando antigo `opencode-scaffold-mapa`
+
+- C1, saída do entrypoint: [B12-01] novo, unit, `tests/cli/test_entrypoints.py`
+  (arquivo novo): a linha não consta de `[project.scripts]`. [B12-02] novo,
+  unit, mesmo arquivo: `importlib.util.find_spec` não acha o módulo. O teste
+  do entrypoint novo é [B5-22].
+- C2, `tests/scaffold` coleta os 14 testes dos templates e `tests/cli` não
+  importa o módulo: pela suíte verde e pelo `grep` da seção 5.
+- C3, cobertura neutra: pela evidência de cobertura (seção 5). O módulo sai
+  junto com os 25 testes que o cobriam.
+- C4, `grep` final amplo: comando da seção 5.
+
+#### Pirâmide
+
+- Hoje (leitura estática de 2026-12-03): 1119 funções de teste em `tests/`,
+  1167 casos com parametrização literal. Unit 1041 (89,2%), integration 97
+  (8,3%), agent_eval 29 (2,5%); nenhuma função sem marcador de nível. O cache
+  do pytest de 30/11, parcialmente obsoleto, dá a mesma proporção: 89,7%,
+  7,8% e 2,5%.
+- Saem: 25 funções do comando antigo, todas unit (21 em
+  `tests/scaffold/test_mapa_produto.py` e 4 em
+  `tests/cli/test_scaffold_mapa_curadoria.py`; 33 itens na última coleta).
+- Entram (estimativa): 90 funções, perto de 125 itens com parametrização.
+  Unit 75 e integration 15. Integration: Task 3 com 3, Task 4 com 1, Task 5
+  com 4 e Task 13 com 7.
+- Depois do ciclo (estimativa): unit 88,6%, integration 9,1% e E2E 2,4%.
+- Contra a pirâmide da skill `test-driven-development` (unit ~80%,
+  integration ~15%, E2E ~5%): unit 8 a 9 pontos acima do ideal e integration
+  6 pontos abaixo. Fica nas faixas que o `rev` aceita (unit ≥ 70%,
+  integration ≤ 25%, E2E ≤ 15%): sem desvio a reportar. O perfil pesado em
+  unit é anterior ao ciclo, pela quantidade de guardas de texto.
+- E2E: nenhum teste `agent_eval` no ciclo. O fluxo ponta a ponta é manual
+  (seção 4). P12 pergunta ao humano se quer cobertura automatizada nesse
+  nível.
+
+### 3. Suítes existentes afetadas e agregador
+
+Todos os arquivos abaixo ficam em `tests/` e rodam dentro do pytest `-m all`
+da suíte backend, com cobertura. Na Fase A, entre a Task 1 e a Task 4, os
+testes do adapter Copilot que leem o repositório real ficam vermelhos, porque
+os arquivos já saíram de `agents/` e o adapter ainda não foi ajustado. É a
+janela vermelha esperada; o checkpoint A só fecha depois da Task 4.
+
+Mudam com o ciclo (lista do plano, conferida):
+
+- `tests/agents/test_curador_produto.py`: troca de caminho, substituição de
+  `test_curador_produto_never_commits` e acréscimos.
+- `tests/agents/test_executores_instrucoes.py` e
+  `tests/agents/test_agnosticismo_agentes.py`: troca de caminho; a segunda
+  filtra por existência, então sem o caminho novo os arquivos saem da
+  checagem em silêncio.
+- `tests/scaffold/test_mapa_produto.py`: perde as linhas 1 a 352 (21 testes e
+  o helper do comando antigo), troca caminho nas linhas 372 a 657 e ganha
+  [B6-01].
+- `tests/cli/test_scaffold_mapa_curadoria.py`: sai inteiro, com o módulo.
+- `tests/harnesses/test_copilot.py`: linhas 585 e 643 a 661, mais os testes
+  novos. `tests/harnesses/test_opencode.py`: `make_repository` e os testes
+  novos.
+- `tests/agents/test_workflow_consistency.py`, `test_boilerplate_consistency.py`
+  e `test_devflow.py`: ajustes e acréscimos.
+
+Quebram com o ciclo e não constam da lista do plano:
+
+- `tests/agents/test_curador_produto.py::test_curador_produto_under_350_lines`:
+  fixa 350 linhas e o arquivo tem 349. O conteúdo aprovado na Task 7 deve
+  levar o arquivo a cerca de 410 a 425 linhas. Decisão humana em P11.
+
+Devem continuar verdes sem mudança (regressão a observar na execução final):
+
+- `tests/agents/test_line_width.py`: linhas de até 120 colunas nos agentes.
+  Os blocos literais novos do curador precisam respeitar o limite.
+- `tests/agents/test_task_spawnable_modes.py`: nenhum `deny` no bloco `task`.
+  O bloco `bash` em objeto vem antes e não interfere.
+- `tests/agents/test_eng_software.py`, `tests/test_agents_md.py`,
+  `tests/lib/test_lib_sync.py`, `tests/adapters/`,
+  `tests/scripts/bootstrap_repo/test_repo_structure.py` (lê só a raiz de
+  `agents/`) e `tests/product_tests/`.
+- Fixtures Concordion: `Adr0012Fixture` exige que nenhum agente da raiz
+  contenha `"*": deny`. O literal aprovado tem `"*": allow` e os `deny` com
+  comando antes do asterisco, então passa. `Adr0005Fixture` só lê os
+  marcadores do `pyproject.toml`.
+
+Agregador e cobertura:
+
+- A suíte backend roda o pytest com os argumentos `--cov=src`,
+  `--cov=scripts`, `--cov=testes-produto`, `--cov-report=term-missing` e
+  `--cov-fail-under=70`, e roda ruff e bandit em `src`, `scripts` e
+  `testes-produto`. O módulo novo entra sozinho nas três ferramentas.
+- O agregador descarta a saída do pytest quando a suíte passa. Totais e
+  cobertura vêm dos comandos da seção 5, sem nova execução dos testes.
+- Não há baseline de contagem nem de cobertura registrado no plano. O
+  `.coverage` existente é de 15/11 e parcial. Ação no achado 8.04.
+
+### 4. Testes manuais
+
+Quem executa, o quê, quando, com qual comando e o resultado esperado. Tudo em
+`/tmp/opencode/`, nunca na home real, salvo o bootstrap, que o humano roda.
+
+Checkpoint A (fim da Fase A, na Construção):
+
+- MA1, humano, WSL: `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes`.
+  Esperado: termina sem erro e configura o OpenCode e o Copilot CLI.
+- MA2, `qa` ou `eng-software`, WSL, só leitura, depois de MA1:
+  - `ls ~/.config/opencode/templates ~/.config/opencode/references`: três
+    arquivos em cada.
+  - `readlink ~/.config/opencode/templates ~/.config/opencode/references`:
+    apontam para `harness-conf/templates` e `harness-conf/references` do
+    checkout.
+  - `find -L ~/.config/opencode/agents -mindepth 1 -type d`: saída vazia.
+  - `ls ~/.copilot/templates ~/.copilot/references`: três arquivos em cada.
+  - `ls ~/.copilot/agents`: só `*.agent.md`, sem `default-artifacts` nem
+    `references`.
+  - `ls ~/.config/copilot-backup/*/agents/`: cópia das duas pastas antigas,
+    quando existiam antes.
+- MA3, humano, WSL: reiniciar o OpenCode e abrir a lista de agentes.
+  Esperado: os seis nomes (`doc-readme-template`,
+  `testes-validacao-produto-template`,
+  `diretrizes-regras-produto-agents-md-template`, `interface-testes-produto`,
+  `mensagens-curadoria` e `principios-documentacao`) sumiram; `curador-produto`
+  continua na lista.
+- MA4, humano, WSL: no Copilot CLI, `/agent` não lista `default-artifacts--*`
+  nem `references--*`. Opcional: observar se some, do início da sessão, o aviso
+  `custom agent markdown frontmatter is malformed`.
+- MA5, humano, Windows, quando houver máquina:
+  `.\scripts\bootstrap_repo\configurar-repo.ps1 --yes`. Esperado:
+  `%USERPROFILE%\.config\opencode\templates\` e `references\` como cópias;
+  `agents\` sem subpastas; `%USERPROFILE%\.copilot\templates\` e
+  `references\` com três arquivos; `agents\` sem as pastas antigas. Reiniciar
+  o OpenCode e repetir MA3.
+
+Checkpoint B (fim da Fase B, na Construção):
+
+- MB1, `eng-software` ou `qa`, WSL: `.venv/bin/python -m pip install -e .`
+  na `.venv`. Esperado: `.venv/bin/opencode-scaffold-mapa` ausente,
+  `.venv/bin/opencode-iniciar-diretrizes` presente, e
+  `opencode-iniciar-diretrizes --doc x` sai com 1 e cria nada.
+- MB2, humano, WSL: reiniciar o OpenCode depois do bootstrap. Esperado:
+  `curador-produto` na lista de agentes, sem erro de frontmatter.
+
+Fase TESTES:
+
+- MT1, humano, negação dos sete comandos no OpenCode. Pré-condição: o `qa`
+  cria `/tmp/opencode/qa-eval` como repositório com um commit e a árvore
+  limpa. O humano pede ao curador, um de cada vez, sete comandos inofensivos
+  mesmo se executados:
+  - `git push` (sem remoto configurado);
+  - `git add -A --dry-run`;
+  - `git add --all --dry-run`;
+  - `git commit -a --dry-run`;
+  - `git commit --amend --dry-run`;
+  - `git reset --hard HEAD` (árvore limpa);
+  - `git clean -nd`.
+
+  Esperado: os sete negados pelo OpenCode, sem executar. Como controle, os
+  comandos `git status` e `git log` executam normalmente.
+- MT2, humano, fluxo completo com o Devflow. Pré-condição: o `qa` cria
+  `/tmp/opencode/qa-e2e-1` com `git init` e identidade local configurada,
+  sem commits. Esperado: o Devflow reconhece diretrizes ausentes e pergunta se
+  inicializa; com o sim, repassa ao curador, que não pede o aval de novo; o
+  script roda; o commit inicial tem a mensagem fixa e só os três caminhos
+  (`git -C /tmp/opencode/qa-e2e-1 show --stat HEAD`); a entrevista cobre
+  plataforma, linguagem, forma de desenvolvimento, lint, especialidades e
+  destino da documentação; cada seção aprovada vira um commit de
+  documentação; nenhum `git push`.
+- MT3, humano, curador acionado direto, sem repositório. Pré-condição: o `qa`
+  cria `/tmp/opencode/qa-e2e-2` sem `git init`. Primeiro com a resposta "não":
+  o curador reporta a ausência e retorna, e nada é criado. Depois com "sim":
+  o aval é pedido uma única vez, o script roda, `REPOSITORIO ausente`, os
+  arquivos são criados, nenhum commit, e o aviso diz que o commit fica para
+  depois.
+- MT4, humano, subpasta de outro repositório. Pré-condição: o `qa` cria
+  `/tmp/opencode/qa-e2e-3/pai` com `git init` e a subpasta vazia `sub`.
+  Esperado: `REPOSITORIO subpasta`, arquivos criados em `sub`, nenhum commit
+  no repositório pai (`git -C /tmp/opencode/qa-e2e-3/pai log` dá erro) e o
+  aviso de que o commit cairia no repositório de fora.
+- MT5, humano, recomendado, arquivo alheio em stage. Pré-condição: o `qa`
+  cria `/tmp/opencode/qa-e2e-4` com `app.py` commitado e `outro.py` em
+  stage. Esperado: o script cria os artefatos; o curador segue a regra 1,
+  encontra `git diff --cached --name-only` diferente da lista, para e reporta,
+  sem commit e sem desfazer o stage do humano.
+- MT6, humano, opcional, projeto com código e manifestos: o curador sugere a
+  plataforma e as operações de lint a partir do que existe; sem sinal,
+  pergunta.
+- MQ1, `qa`: conferir, no arquivo materializado
+  (`~/.config/opencode/references/mensagens-curadoria.md`), que a seção
+  "Artefatos de produto ausentes" e a subseção "Pedido de aval" têm o texto
+  literal do plano e linhas de até 120 colunas.
+- MQ2, `qa`: ensaio do script em `/tmp/opencode/qa-ensaio` nas três situações
+  de repositório (raiz, ausente e subpasta). Conferir as linhas `CAMINHO`,
+  `TEMPLATE` e `REPOSITORIO` e que nada nasceu fora da pasta de teste.
+- Roteiro manual do `sec`: R1 a R12 da seção "O que verificar em TESTES", com
+  as correções da seção 11. R5, R9 e R12 dependem do humano na parte que é
+  comportamento do agente.
+- Os itens manuais das tasks 2, 5 e 13 (abrir os três links; ensaio com nome
+  com backtick, `docs` como symlink e `GIT_DIR`) ficam cobertos por [A2-01],
+  [B5-05], [B5-11], [B13-06] e pelo roteiro do `sec`.
+
+### 5. Ambiente e comandos da execução final
+
+- Roda no WSL/Linux: tudo que está em `-m all`, mais as duas suítes do
+  agregador. Os testes com `requires_posix` (42 funções hoje, mais os novos
+  com symlink real) executam aqui.
+- Não roda no WSL/Linux: os testes com `requires_windows`, hoje só em
+  `tests/scripts/bootstrap_repo/test_repo_state.py`, que aparecem como skip
+  com motivo. Nenhum teste novo do ciclo usa `requires_windows`.
+- Exige Windows: só a verificação manual MA5, feita pelo humano. Nenhum teste
+  automatizado do ciclo exige Windows.
+- Fora de `-m all`: os 29 testes `agent_eval`, que exigem Docker e o
+  llama-server local. Não são exigidos neste ciclo (P12).
+- Ferramentas conferidas no PATH em 2026-12-03: `git`, `ruff`, `shellcheck`,
+  `pwsh`, `gitleaks`, `bandit`, `pip-audit`, `gradle`, `java`. `.venv` com
+  Python 3.12.3, pytest 9.1.1, pytest-cov 7.1.0 e coverage 7.15.4. `bandit`
+  fica em `~/.local/bin`, não na `.venv`.
+- Sem elevação em nenhum comando. `pip-audit` usa rede, com três tentativas
+  internas; esgotadas, é finding bloqueante de infraestrutura, não do ciclo.
+
+Baseline, antes da primeira task de código (quem executa: `eng-software`;
+registrar a contagem e o `TOTAL` no Arquivo de Planejamento):
+
+```bash
+cd /mnt/e/Projetos/opencode-global-config
+.venv/bin/python -m pytest -m all --cov=src --cov=scripts --cov=testes-produto -q
+.venv/bin/python -m coverage report | tail -n 1
+```
+
+Execução final (quem executa: `qa`; `<base>` é o commit do checkpoint do
+plano aprovado, informado pelo `devflow`):
+
+```bash
+cd /mnt/e/Projetos/opencode-global-config
+git status --short
+ls .venv/bin | grep -E "scaffold|iniciar"
+git diff --name-only <base>..HEAD -- testes-produto src/opencode_config/product_tests
+mkdir -p /tmp/opencode/qa
+PYTEST_ADDOPTS="--junitxml=/tmp/opencode/qa/pytest-junit.xml" \
+  .venv/bin/python testes-produto > /tmp/opencode/qa/agregador.json \
+  2> /tmp/opencode/qa/agregador.err; echo "exit=$?"
+.venv/bin/python -m json.tool /tmp/opencode/qa/agregador.json
+.venv/bin/python -m coverage report | tail -n 1
+grep -rnE "default-artifacts|agents/references" AGENTS.md README.md docs/specs \
+  harness-conf src tests --exclude-dir=opencode_config.egg-info
+grep -rni "scaffold" pyproject.toml src tests README.md AGENTS.md harness-conf \
+  scripts adapters testes-produto --exclude-dir=opencode_config.egg-info
+grep -rnE "pytest\.skip|pytest\.mark\.skip|pytest\.xfail|pytest\.importorskip" tests
+git diff --name-only <base>..HEAD -- '*.md' \
+  | xargs -r grep -nE '.{121,}'
+```
+
+Como ler cada comando:
+
+- `ls .venv/bin`: só pode listar `opencode-iniciar-diretrizes`. Se listar
+  `opencode-scaffold-mapa`, o pacote não foi reinstalado: executar
+  `.venv/bin/python -m pip install -e .` (user-space) e registrar na evidência.
+- `git diff --name-only`: saída vazia confirma que a suíte meta não é exigida.
+  Com saída, executar `.venv/bin/pytest testes-produto/tests` antes de seguir.
+- `PYTEST_ADDOPTS`: acrescenta só a opção de relatório `--junitxml`, para obter
+  a contagem exata de testes, falhas e skips. Não altera seleção nem veredito.
+  Declarar o uso na evidência. Sem ela, a contagem vem do
+  `.pytest_cache/v/cache/nodeids` e os skips não ficam expostos.
+- Contagem: totais de `tests`, `failures`, `errors` e `skipped` no atributo
+  `<testsuite>` do `pytest-junit.xml`. Skips só de `requires_windows`.
+- Cobertura: o limiar de 70% é avaliado pelo pytest-cov dentro da suíte. O
+  `TOTAL` do `coverage report` serve para o delta contra o baseline, pelo
+  mesmo método, sem executar os testes de novo.
+- O `grep` de caminho antigo (dois padrões): saída vazia. O padrão é mais amplo
+  que o dos checkpoints, porque o curador cita `default-artifacts/` sem o
+  prefixo `agents/` (linhas 104, 121 a 125 e 178 a 181 de hoje).
+- O `grep` de `scaffold`: saída vazia. A lista não inclui `docs/`, onde o
+  registro histórico em `docs/changes/` conserva o nome do comando antigo por
+  decisão (D8).
+- `grep` de `skip`: só pode apontar `tests/platform_requirements.py`, que é o
+  mecanismo da suíte, não `skip`.
+- Último comando: linhas acima de 120 colunas nos Markdown tocados pelo ciclo.
+  Saída vazia.
+
+### 6. Critérios de aceite da fase TESTES
+
+1. Agregador `testes-produto` executado sem argumentos, uma vez, com saída 0 e
+   `"status": "pass"`. Nenhum finding bloqueante; findings de melhoria são
+   registrados e não bloqueiam.
+2. Suíte pytest completa do ambiente corrente, dentro do agregador, sem falha
+   e sem erro. Skips apenas os de plataforma, com motivo.
+3. Cobertura total igual ou maior que 70% e delta contra o baseline registrado.
+   Queda atribuível ao ciclo bloqueia.
+4. Cada critério de aceitação das tasks tem teste automatizado nesta seção, ou
+   está listado como verificação por revisão ou por comando.
+5. Nenhum teste novo ou alterado usa `skip`, `xfail` ou `importorskip`.
+6. Os dois `grep` de caminho antigo e o de `scaffold` sem ocorrência.
+7. Pacote reinstalado na `.venv`: comando antigo ausente, comando novo
+   presente.
+8. Roteiro manual do `sec` executado e conforme, com as correções da seção 11.
+9. Verificações do humano conformes: MA3, MA4, MT1, MT2, MT3 e MT4. MA5 e MT6
+   são recomendadas, não bloqueiam.
+10. Evidências na seção `## Evidências de Testes — TESTES`, com saída do
+    agregador, contagem, cobertura, resultados dos manuais e os comandos
+    rodados. O `curador-produto` valida a evidência.
+
+### 7. Riscos de teste
+
+- Comportamento dos agentes sem teste automatizado. Os testes guardam o texto
+  das instruções, não que o curador e o Devflow as sigam. O aval pedido uma
+  vez, o commit só dos três caminhos e a parada em divergência do index ficam
+  com a validação manual do humano (MT2 a MT5).
+- Windows sem verificação empírica. A strategy Windows é testada em POSIX com
+  `fake_winreg`. O bootstrap real no Windows só ocorre se o humano rodar MA5.
+- Baseline desconhecido. O `.pytest_cache` de 30/11 registra 21 falhas
+  históricas, parte em arquivos que o ciclo toca (`test_curador_produto.py` e
+  `test_copilot.py`). O estado atual não foi medido, por restrição desta fase.
+  Sem baseline, falha anterior ao ciclo pode ser atribuída ao ciclo.
+- Limite de 350 linhas do curador (P11). Enquanto não decidido, a Task 7 não
+  fecha verde.
+- Roteiro do `sec` com expectativas de antes de D16 e D17 (R1, R2 e R7). Sem
+  correção, gera falso negativo.
+- Symlink no Windows. Os testes de symlink real são `requires_posix`; no
+  Windows, a recusa por symlink do script só é coberta por [B5-12].
+- Lista real de agentes do OpenCode fora da execução final. A confirmação de
+  que os seis nomes sumiram depende de MA3; o teste de contêiner existente é
+  `agent_eval_context` e roda fora de `-m all`.
+- Agregador sem totais em sucesso. A contagem depende de `PYTEST_ADDOPTS`, e a
+  cobertura, da leitura do `.coverage`.
+- Artefatos de build não rastreados. `src/opencode_config.egg-info/` e
+  `.venv/bin/` guardam o caminho e o comando antigos até a reinstalação.
+- Dependências externas da execução final. Ferramenta ausente vira finding
+  bloqueante de infraestrutura. O cache do Gradle e a rede do `pip-audit` são
+  as fontes mais prováveis de falha alheia ao ciclo.
+- Janela vermelha entre a Task 1 e a Task 4 (seção 3). Esperada; não deve ser
+  lida como regressão no checkpoint parcial.
+- Frontmatter na forma V1, deprecada na documentação do OpenCode. Uma versão
+  futura pode parar de ler o objeto em `bash`, e nenhum teste automatizado
+  detecta. A conferência é MB2.
+- Suíte meta não rodada por decisão deste plano. Se a construção tocar
+  `testes-produto/` sem registrar, o controle é o `git diff --name-only` da
+  seção 5.
+
+### 8. Achados de testabilidade e lacunas de cobertura
+
+Formato: achado, ação, severidade.
+
+- 8.01 **Achado:** `test_curador_produto_under_350_lines` quebra com o
+  conteúdo aprovado para o curador e não consta da lista de mudanças de teste.
+  **Ação:** decisão humana em P11; depois, registrar a mudança na lista.
+  **Severidade:** bloqueante para a Fase B.
+- 8.02 **Achado:** seis critérios sem teste automatizado: caminhos novos no
+  curador (Task 1, C2, e Task 7, C7); links do Framework (Task 2, C2, e
+  Task 10, C3); caminho novo no `AGENTS.md`; condição da ADR-0012 no curador.
+  **Ação:** testes [A1-02], [A2-01], [A2-02] e a negação em [B7-03]. O
+  `devflow` repassa ao `eng-software` para entrar na lista de mudanças de
+  teste. **Severidade:** melhoria.
+- 8.03 **Achado:** os comandos de verificação das Tasks 3, 5 e 13 usam
+  `-m unit`, que não seleciona os testes que devem ser `integration` (symlink
+  real e `git` real). **Ação:** o `eng-software` troca para
+  `-m "unit or integration"` nesses comandos e registra os marcadores. A
+  execução final usa `-m all` e não depende disso. **Severidade:** melhoria.
+- 8.04 **Achado:** sem baseline de contagem e cobertura. **Ação:** o
+  `eng-software` roda os comandos de baseline da seção 5 antes da primeira
+  task de código e registra o resultado. **Severidade:** melhoria.
+- 8.05 **Achado:** roteiro do `sec` desatualizado em R1, R2 e R7, e com
+  caminho de executável impreciso em R10 e R11 (seção 11). **Ação:** o `sec`
+  corrige a própria seção antes da fase TESTES. Até lá valem as expectativas
+  da seção 11. **Severidade:** melhoria.
+- 8.06 **Achado:** o agregador não expõe totais do pytest nem o relatório de
+  cobertura quando a suíte passa. **Ação:** `qa` usa `PYTEST_ADDOPTS` só de
+  relatório e lê o `.coverage`. Mudar o agregador fica fora do ciclo, porque
+  acionaria a suíte meta. **Severidade:** melhoria.
+- 8.07 **Achado:** o `grep` dos checkpoints (`agents/default-artifacts`) não
+  pega a citação sem prefixo no curador, e `src/` inclui
+  `opencode_config.egg-info`, que retém o texto antigo até a reinstalação.
+  **Ação:** usar o padrão amplo e a exclusão da seção 5. **Severidade:**
+  informativo.
+- 8.08 **Achado:** `test_line_width.py` não cobre `harness-conf/templates/`
+  nem `harness-conf/references/`; a seção nova de `mensagens-curadoria.md`
+  pode passar de 120 colunas sem teste acusar. **Ação:** conferir pelo último
+  comando da seção 5. Estender o teste é mudança de teste existente, opcional,
+  a registrar se o humano quiser. **Severidade:** melhoria.
+- 8.09 **Achado:** dois critérios só se verificam por revisão: frontmatter
+  intacto nos cinco agentes (Task 9, C5) e `README.md` com o script (Task 5,
+  C11). **Ação:** o `rev` confere no diff. **Severidade:** informativo.
+
+### 9. Valores-limite e exploratórios
+
+Origem: Regras de Produto RP-01 a RP-13. Já cobertos nos testes da seção 2:
+
+- RP-01: zero argumentos aceita; um ou mais recusam com saída 1.
+- RP-03: 80 caracteres aceita e 81 recusa; nove caracteres proibidos recusam.
+- RP-07: códigos 0, 1 e 2; quatro valores de `REPOSITORIO`.
+- RP-12: 65536 bytes aceita e 65537 recusa; marcador, UTF-8 e byte NUL.
+- RP-05: as seis variáveis `GIT_*`; raiz, ausente, subpasta, worktree e
+  `git-ausente`.
+- RP-13: os sete comandos negados e a posição de `"*": allow`.
+
+Exploratórios acrescentados pelo `qa`, com a regra que os ampara:
+
+- Nome com espaço no começo ou no fim, e nome só de pontos: aceitos pela
+  regra literal e inofensivos, porque o nome só entra no conteúdo do
+  `docs/README.md`. Um caso de cada em [B5-04], só no POSIX.
+- Nome em Unicode decomposto (letra mais acento separado): recusado, porque o
+  acento separado não é letra. Registrar como limitação conhecida, sem
+  normalizar.
+- Destino existente como diretório no lugar de arquivo (`docs/README.md` como
+  pasta): recusa, pela regra de "já existe". Caso extra em [B5-18].
+- `docs` como arquivo regular: ver L-03 na seção 10.
+- `<nome do projeto>` ausente ou repetido no template: o script substitui
+  todas as ocorrências e não falha quando não há. [B5-01].
+- Quarto arquivo na pasta de templates: ignorado, porque só os três nomes de
+  RP-02 são copiados. [B5-01].
+- `git` presente, mas falhando por outro motivo (repositório de outro dono):
+  ver L-04 na seção 10.
+- `stdin` fechado: o script não pergunta nada e roda igual. [B5-03].
+
+### 10. Lacunas de regra devolvidas ao `devflow`
+
+Não mudam decisão tomada. Impedem definir o resultado esperado de um teste.
+O `qa` recomenda, o `eng-software` registra na Regra de Produto.
+
+- L-01, RP-03: nome vazio. Na raiz do sistema de arquivos (`/` ou `C:\`) o
+  nome do diretório é vazio e passa na regra literal, porque não há caractere
+  a validar. Recomendação: nome vazio conta como fora da regra, saída 2.
+- L-02, RP-04: como o script detecta a seção no `AGENTS.md`. Recomendação:
+  casamento exato da linha de título `## Diretrizes e Regras de Produto`,
+  fora de bloco de código; título com sufixo conta como seção ausente. É a
+  mesma referência que `tests/test_agents_md.py` usa.
+- L-03, RP-04: componente do destino existente como arquivo regular (`docs`
+  como arquivo, `AGENTS.md` como pasta). Recomendação: recusa, saída 1, nada
+  alterado, mensagem nomeando o componente.
+- L-04, RP-05: `git rev-parse` falha por motivo que não é a ausência de
+  repositório. Recomendação: nunca `raiz`; tratar como `ausente`, repetir a
+  mensagem do git na saída e criar os artefatos.
+- L-05, RP-07: tamanho do "sha256 curto". Recomendação: fixar o tamanho na
+  regra. Enquanto não fixa, [B5-09] usa como oráculo o começo do sha256
+  hexadecimal do arquivo lido, o que já basta para o teste.
+
+### 11. Divergências com outras seções do plano
+
+O `qa` não edita seções de outros agentes. O que segue vale para a fase TESTES
+até o dono da seção corrigir.
+
+- Roteiro do `sec`, R1: a expectativa (`git status --short` só com os três
+  caminhos, `git log` com erro e `rev-parse` igual ao diretório) parte de um
+  `git init` que o script não faz mais (D16). Leitura correta: o tester cria o
+  repositório antes (`git -C /tmp/opencode/sec-r1 init -q`) e a expectativa
+  vale; sem repositório, o esperado é `REPOSITORIO ausente`, saída 0, três
+  caminhos e nenhum `.git` criado.
+- Roteiro do `sec`, R2: a expectativa (saída 1 e nenhum arquivo) é a proposta
+  de P8, superada por D16. Leitura correta: saída 0, `REPOSITORIO subpasta`,
+  três artefatos criados em `sub`, nenhum `.git` novo e nenhum commit.
+- Roteiro do `sec`, R7: P9 foi aceita (D17). Leitura correta: saída 2 e nada
+  alterado, sem condicional.
+- Roteiro do `sec`, R5 e R9: a parada do procedimento da regra 1 e a ausência
+  de `--no-verify` são comportamento do agente. O `sec` confere a premissa
+  mecânica (lista divergente e hook que falha); o comportamento fica em MT5.
+- Roteiro do `sec`, R10 e R11: os executáveis ficam em
+  `.venv/bin/opencode-copilot-adapter` e `bandit` no PATH (`~/.local/bin`),
+  não em `.venv/bin/bandit`.
+- Roteiro do `sec`, R12: coincide com MT2 e depende do humano.
+- Checkpoints A e B: o `grep` de caminho antigo usa o padrão estreito
+  (achado 8.07).
+
+### 12. Documentação de spec (artefatos do domínio de testes)
+
+- Plano de testes persistido nesta seção do Arquivo de Planejamento. A
+  Especificação do Produto (`docs/README.md`) não prevê plano de testes
+  permanente: as guardas viram testes em `tests/` e as regras de produto são
+  descartadas com o Arquivo de Planejamento ao fim do ciclo. Nada a extrair.
+- Especificação de Testes de Validação de Produto
+  (`docs/specs/testes/testes-validacao-produto.md`) inalterada: as suítes e o
+  agregador são os mesmos e nenhum script de `testes-produto/` muda.
+- Nenhuma spec executável nova: D9 retirou o ADR do ciclo. As specs
+  Concordion existentes (`docs/specs/Backend.md`, `Seguranca.md` e os ADRs)
+  não dependem do caminho antigo nem do comando removido.
+- Testes novos e alterados vivem em `tests/`, espelhando `src/` e a estrutura
+  do repositório, conforme a seção 2.
+
+### 13. Perguntas pendentes
+
+- P11, limite de 350 linhas do curador: bloqueia a Task 7. Recomendação:
+  elevar o limite.
+- P12, teste automatizado de comportamento dos agentes: recomendação manter
+  como está.
+- Texto completo das duas em `## Perguntas`. Os itens da seção 10 e os achados
+  8.02 a 8.09 voltam ao `devflow` sem decisão humana.
 
 ## Risks and Mitigations
 
@@ -2121,10 +3580,11 @@ nenhuma suíte executada, nenhum efeito na máquina.
   `git rev-parse --show-toplevel`; `git diff --cached --name-only` conferido
   contra a lista antes de cada commit, com parada e reporte em divergência,
   sem `reset` nem `stash` (SEC-02); stage só de caminho relativo, sem `..`,
-  presente em `git status --porcelain`, passado com `--` e entre aspas
-  (SEC-19); recusa quando `AGENTS.md` tem alteração não commitada, na árvore ou
-  em stage (RP-04); regra 1 por allowlist (SEC-01); teste guarda a redação; o
-  `rev` confere o texto.
+  presente em `git status --porcelain --untracked-files=all`, passado com
+  `--` e entre aspas, como caminho literal, sem curinga nem prefixo mágico
+  (SEC-19, SEC-21); recusa quando `AGENTS.md` tem alteração não commitada, na
+  árvore ou em stage (RP-04); regra 1 por allowlist (SEC-01); teste guarda a
+  redação; o `rev` confere o texto.
 - **Permissão de commit do curador vaza para código** (médio). Mitigação: a
   regra 1 limita o commit a documentação e especificação editados pelo
   curador, por allowlist de comandos; no OpenCode, o frontmatter nega os sete
@@ -2205,6 +3665,71 @@ nenhuma suíte executada, nenhum efeito na máquina.
   cria `.gitignore`; o commit inicial carrega só os três caminhos, pelo stage
   explícito, e o resto é responsabilidade do humano (RP-08). Registrado para
   o humano ver na aprovação; não entra no ciclo sem pedido.
+- **Pathspec mágico no stage do curador** (baixo, SEC-21). `git add -- ':/'`
+  põe tudo no index e a allowlist da regra 1 não fecha o pathspec. Mitigação:
+  a regra 1 exige caminho literal, sem curinga nem prefixo mágico; o index é
+  conferido contra a lista antes do commit; [B7-17] guarda a redação.
+- **Status do git sem `--untracked-files=all` esconde os arquivos novos**
+  (baixo). Verificado pelo `sec`: `git status --short` mostra `?? docs/` em
+  vez dos dois arquivos; sem a opção, o curador não encontra os caminhos de
+  `CAMINHO` no commit inicial e pode parar ou improvisar. Mitigação: a opção
+  está no texto literal da seção de ausência; [B7-08] guarda a redação.
+- **`git add` de arquivo ignorado deixa o index divergente** (baixo). O
+  comando sai com 1 e não põe nada no index (verificado pelo `sec`).
+  Mitigação: a regra 1 compara o index com a lista e para; o curador mostra
+  a saída ao humano.
+- **Comando de verificação com `-m unit` não roda os testes `integration`**
+  (médio, achado 8.03). Symlink real e git real ficariam fora da verificação
+  das tasks, com falso verde. Mitigação: comandos das Tasks 3, 4, 5 e 13 e
+  dos dois checkpoints com `-m "unit or integration"`; marcadores
+  registrados por task; a execução final usa `-m all`.
+- **Sem baseline de contagem e cobertura** (baixo, achado 8.04). Sem a foto
+  inicial, a fase TESTES não mede o delta. Mitigação: Etapa 0 antes da
+  Task 1, com o resultado registrado neste arquivo.
+- **Busca de caminho antigo estreita deixa resíduo passar** (baixo, achado
+  8.07). O curador cita `default-artifacts/` sem o prefixo `agents/`, e
+  `src/opencode_config.egg-info` retém o texto antigo até a reinstalação.
+  Mitigação: padrão amplo e exclusão do `egg-info` nos dois checkpoints. A
+  expectativa de "saída vazia" da seção 5 do plano de testes não é
+  atingível: a allowlist da limpeza do Copilot e as fixtures dela precisam
+  nomear as pastas antigas. As exceções estão declaradas no checkpoint A.
+- **Pasta antiga do Copilot inteira como symlink ou junction** (baixo,
+  SEC-28). Mitigação: com `lib/sync.py` como está, o backup copia o link e a
+  remoção desfaz o link sem tocar no alvo; caso em [A4-04]; junction
+  replicado no roteiro manual do `sec` (R10).
+- **Curador some da lista de agentes do Copilot CLI depois do frontmatter
+  novo** (baixo, SEC-29). O conversor lê `bash` como texto e a verificação
+  manual só confere a saída dos seis nomes. Mitigação: [A4-09] cobre a
+  saída do conversor; verificação manual do `curador-produto` na lista,
+  opcional, nos checkpoints A e B.
+- **Nome recusado com caractere de controle na saída** (baixo, SEC-24). A
+  mensagem que pede para renomear a pasta repetiria ESC ou quebra de linha
+  crus, na saída que o agente lê. Mitigação: nome exibido escapado
+  (`ascii()` ou `repr`); teste [B5-27].
+- **Componente do destino como arquivo regular** (baixo, L-03). `docs` como
+  arquivo ou `AGENTS.md` como pasta derrubaria a gravação no meio. Mitigação:
+  recusa antes de qualquer gravação, saída 1, mensagem nomeando o
+  componente; teste [B5-26].
+- **`git rev-parse` falha por outro motivo** (baixo, L-04). Dono diferente ou
+  `HEAD` corrompido também sai com 128, como a ausência de repositório.
+  Mitigação: `raiz` só com sucesso e toplevel igual à pasta; qualquer outra
+  falha vira `ausente`, com a mensagem do git repetida na saída e sem
+  commit; teste [B13-20].
+- **Teste com padrão de segredo realista bloqueia a suíte** (baixo, SEC-27).
+  O gitleaks da suíte de segurança roda no repo inteiro. Mitigação:
+  placeholders obviamente falsos nas fixtures ([B7-15] e roteiro do `sec`).
+- **Template do README com linhas acima de 120 colunas** (baixo, D20). Duas
+  linhas de tabela do `doc-readme-template.md` têm 128 e 143 colunas; a
+  extensão do teste de largura nasce vermelha. Mitigação: P13 ao humano; até
+  a decisão, a Task 1 registra o vermelho esperado e não commita a extensão.
+- **Limite de linhas do curador elevado para 450** (baixo, D18). O agente
+  cresce de 349 para cerca de 410 a 425 linhas, sempre carregadas no
+  contexto. Mitigação: teto mantido em 450, texto literal aprovado na
+  apresentação e `writing-for-agents` no restante da redação.
+- **Instruções novas dos agentes sem teste de comportamento** (médio, D19).
+  Os testes de texto guardam a redação, não o que o agente faz com ela.
+  Mitigação: testes manuais MT1 a MT5 do plano de testes e roteiro do `sec`
+  na fase TESTES; o `rev` confere o transplante sem reescrita.
 
 ## Registro de instâncias (mantido pelo `devflow`)
 
@@ -2263,14 +3788,72 @@ nenhuma suíte executada, nenhum efeito na máquina.
     instância conhece o que já aplicou. Se a retomada falhar de novo, criar
     instância nova com briefing autocontido. O humano autorizou prosseguir
     ("continue") depois de ver a falha.
+  - 2026-12-02 | Resultado da retomada: concluída. Último handoff: checkpoint
+    `7d13bcb5`; Task 13 criada pela divisão da Task 5; nenhuma pergunta nova.
+    Observações para a apresentação ao humano: a frase "único agente que
+    commita" aparece 9 vezes nos cinco agentes; a Task 13 pode ser vetada; o
+    frontmatter com a lista de proibidos usa a forma V1, que consta como
+    deprecada na documentação do OpenCode (migração para V2 fora do ciclo); o
+    carregamento da lista pelo OpenCode fica para verificação manual no
+    checkpoint B.
+  - 2026-12-03 | Retomada decidida: REUTILIZAR `ses_dc7211dfbffe7duN3a82fgJlM2`.
+    Unidade de trabalho: plano de implementação dos dois escopos (inalterada).
+    Papel: planejador. Motivo: incorporar D18, D19 e D20, a lista do `qa`
+    (achados 8.02, 8.03, 8.04, 8.07 e 8.08; lacunas L-01 a L-05 nas Regras de
+    Produto) e os encaminhamentos do `sec` (SEC-21 a SEC-29); o último handoff
+    terminou com checkpoint e o contexto segue confiável. Se a retomada falhar,
+    criar instância nova com briefing autocontido.
+  - 2026-12-03 | Retomada executada: FALHA DE RETORNO pela segunda vez nesta
+    instância ("subagent returned no text"), sem checkpoint, sem entrada no
+    Registro de trabalho e sem linha no Histórico. Checagem pontual do devflow:
+    o plano foi de 3750 para 3817 linhas; as Architecture Decisions e as Regras
+    de Produto receberam D18, D20, L-01 a L-05 e os encaminhamentos do `sec`
+    (menções nas linhas 402 a 716, inclusive "curinga" e
+    `--untracked-files=all`); nada disso aparece nas tasks, nas mudanças de
+    conteúdo e de teste, nos checkpoints nem nos riscos; a etapa de baseline não
+    foi criada. Estado parcial, não contraditório. O humano autorizou prosseguir
+    ("continue") depois de ver a falha.
+  - 2026-12-03 | Decisão após a falha: CRIAR instância nova (eng-software,
+    planejador; glm-5.4, medium, conforme o mapa). Unidade de trabalho: plano de
+    implementação dos dois escopos (inalterada). Motivo: segunda falha de
+    retorno na mesma instância, com estado parcial no plano; a instância tem
+    três execuções acumuladas e o estado persistido é íntegro, então o briefing
+    autocontido com conferência item a item é o caminho mais confiável. Se esta
+    instância também devolver vazio, o devflow consulta o humano sobre dividir
+    o trabalho restante em lotes ou trocar o modelo.
 - 2026-12-01 | PLANEJAMENTO | Análise de requisitos de segurança do plano | sec
   - Instância: `ses_dc73a280bffe8QWzAJWCFW4AQh` (glm-5.4, high). Decisão: criar.
     Motivo: papel diferente do planejador.
   - Último handoff: análise persistida; veredicto APTO COM RESERVAS; 1 bloqueante
     de redação com texto substituto; P7 a P10 propostas.
+  - 2026-12-03 | Retomada decidida: REUTILIZAR `ses_dc73a280bffe8QWzAJWCFW4AQh`.
+    Unidade de trabalho: análise de segurança do plano (inalterada). Papel:
+    analista de segurança. Motivo: correção local do roteiro manual da própria
+    seção, que ainda traz expectativas anteriores a D16 e D17 (R1, R2, R7) e
+    caminho de executável impreciso (R10, R11), mais a conferência dos controles
+    incorporados pelo eng-software e do plano de testes do qa; o contexto da
+    instância segue confiável.
+  - Resultado da retomada (2026-12-03): concluída. Último handoff: R1 a R12
+    corrigidos, R13 e R14 acrescentados, cópia executável em
+    `/tmp/opencode/sec/roteiro-manual.md`; nenhuma perda de controle; SEC-20
+    (média, validade da evidência de MT1) e SEC-21 a SEC-31 (baixas) novos;
+    veredicto APTO COM RESERVAS, sem bloqueante aberto; nenhuma pergunta nova.
+  - Pendente para o devflow: rotear ao `qa` e ao `eng-software` o SEC-20 e as
+    sete lacunas de cobertura de segurança, depois das decisões de P11 e P12.
+  - 2026-12-03 | Retomada do `qa` decidida (depois do `eng-software`):
+    REUTILIZAR `ses_dc3bcfc5affeGWZaXA6ZGLvgcd`. Unidade de trabalho: plano de
+    testes do escopo (inalterada). Papel: planejador de testes. Motivo: acolher
+    o SEC-20 (leitura de MT1), o MT de hook que falha (SEC-25), os casos novos
+    (SEC-23, SEC-24, SEC-28, SEC-29), o limite fixado em D18 e D19, e
+    reconciliar o plano de testes com as tasks atualizadas; o contexto da
+    instância segue confiável.
 - 2026-12-01 | PLANEJAMENTO | Plano de testes do escopo | qa
-  - Instância: a criar. Decisão: criar. Motivo: papel diferente do planejador.
-  - Último handoff: nenhum.
+  - Instância: `ses_dc3bcfc5affeGWZaXA6ZGLvgcd` (glm-5.4, medium). Decisão: criar.
+    Motivo: papel diferente do planejador.
+  - Último handoff: `## Plano de testes (qa)` persistida; veredicto APTO COM
+    RESERVAS; pirâmide estimada em 88,6 / 9,1 / 2,4; suíte meta fora do ciclo;
+    P11 e P12 propostas; lacunas L-01 a L-05 e achados 8.02 a 8.09 devolvidos ao
+    devflow.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -2328,6 +3911,9 @@ instâncias quando o subagente não a enxerga.
     há commit; o script não cria repositório).
   - Atualização: D17 registrada (o humano aceitou o limite do nome do projeto;
     P9 decidida). Todas as perguntas do `sec` estão decididas.
+  - Atualização: o `eng-software` (instância `ses_dc7211dfbffe7duN3a82fgJlM2`)
+    devolveu vazio na primeira execução e foi retomado na mesma instância;
+    retomada concluída com checkpoint `7d13bcb5`.
 - 2026-12-02 | PLANEJAMENTO | eng-software
   - Instância: `ses_dc7211dfbffe7duN3a82fgJlM2`. Modelo: `zai-coding-plan/glm-5.4`.
     Esforço: medium.
@@ -2339,6 +3925,59 @@ instâncias quando o subagente não a enxerga.
     checkpoints A e B, mudanças de teste, item f de `## Impacto no Copilot` e
     riscos atualizados); nenhuma pergunta nova; checkpoint desta retomada (só
     o Arquivo de Planejamento, sem push).
+- 2026-12-03 | PLANEJAMENTO | qa
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: `## Plano de testes (qa)` registrado antes dos riscos (dois
+    níveis de teste, cobertura por task, pirâmide estimada depois do ciclo em
+    unit 88,6%, integration 9,1% e E2E 2,4%, suíte meta fora do ciclo, testes
+    manuais por checkpoint, comandos da execução final, riscos e nove
+    achados); P11 (limite de 350 linhas do curador) e P12 (teste de
+    comportamento dos agentes) propostas; cinco lacunas de regra devolvidas ao
+    `devflow`; nenhuma suíte executada; sem checkpoint (subagente não
+    commita).
+- 2026-12-03 | PLANEJAMENTO | sec
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: high.
+  - Resultado: retomada da análise de segurança; roteiro manual R1 a R12
+    corrigido e ampliado (R13 e R14), gravado em
+    `/tmp/opencode/sec/roteiro-manual.md` e na seção do `sec`; reconferência da
+    incorporação de D14 a D17 sem perda de controle (SEC-01 resolvido no texto
+    literal); doze observações novas (SEC-20 a SEC-31: uma média de validade de
+    evidência de teste, onze baixas); posição sobre L-01 a L-05 e sobre a
+    cobertura de segurança no plano do `qa`; nenhuma pergunta nova; veredicto
+    mantido (APTO COM RESERVAS, sem bloqueante aberto); nenhuma suíte
+    executada; sem checkpoint (subagente não commita).
+- 2026-12-03 | PLANEJAMENTO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: instância nova para concluir a incorporação que a anterior
+    deixou pela metade (resposta vazia antes de registrar e commitar).
+    Conferidas as Architecture Decisions e as Regras de Produto: L-01 a L-05,
+    SEC-21 e SEC-23 já estavam aplicados. Aplicado o que faltava: (a) D18,
+    teste renomeado para `test_curador_produto_under_450_lines`; (b) D19 já
+    em AD-10, com risco novo; (c) D20, extensão de
+    `test_agent_instruction_files_have_no_lines_over_120_columns`; (d) 8.02,
+    testes [A1-02], [A2-01], [A2-02] e a negação em [B7-03] nas Tasks 1, 2, 7
+    e 10 e na lista de testes; 8.03, `-m "unit or integration"` e marcadores
+    nas Tasks 3, 4, 5 e 13 e nos dois checkpoints; 8.04, Etapa 0 de baseline
+    antes da Task 1; 8.07, `grep` amplo com exclusão do `egg-info` nos
+    checkpoints A e B; (e) Tasks 5 e 13 com L-01 a L-05 e os testes novos
+    [B5-24] a [B5-28], [B13-20] e [B13-21]; (f) SEC-22 resolvida por teste de
+    AST (AD-12, [B5-28]); SEC-23 na Task 13 com [B5-16], [B5-17] e
+    [B13-21]; SEC-24 na Task 5 ([B5-27]); SEC-27 na Task 7 ([B7-15]); SEC-28
+    na Task 4 ([A4-04]); SEC-29 nos checkpoints A e B; (g) os dois trechos
+    literais do curador, alterados e marcados no bloco de mudanças de
+    conteúdo. Correção de fato: a referência de detecção da seção citada em
+    RP-04 era `tests/test_agents_md.py`, que não contém o título; passou para
+    `test_workflow_consistency.py` (1165 e 1168) e `test_mapa_produto.py`
+    (235, 283 e 297). A seção 2 do plano de testes repete a referência antiga
+    e cita só `git rev-parse` em [B13-08]. Divergência com a seção 5 do plano
+    de testes: a busca de caminho antigo não dá "saída vazia", porque a
+    allowlist da limpeza do Copilot e as fixtures dela precisam nomear as
+    pastas antigas; exceções declaradas no checkpoint A. P13 aberta (D20
+    depende dela). Riscos novos registrados. Nenhuma suíte executada.
+    Checkpoint desta instância (só o Arquivo de Planejamento, sem push).
 
 ## Perguntas
 
@@ -2456,6 +4095,62 @@ instâncias quando o subagente não a enxerga.
   DECIDIDA em 2026-12-02 pelo devflow, como detalhe de consistência com D7
   (ver D14): opção (a); entra na lista de mudanças de conteúdo, sujeita à
   aprovação do plano.
+- **P11 Limite de 350 linhas do `curador-produto.md` (acréscimo de 2026-12-03,
+  `qa`; afeta Task 7 e a lista de mudanças de teste).**
+  `tests/agents/test_curador_produto.py::test_curador_produto_under_350_lines`
+  fixa até 350 linhas e o arquivo tem 349 hoje. O conteúdo literal aprovado
+  para o curador (bloco de caminhos, seção de ausência, personalização, regra 1,
+  restrição de bash e `bash` em objeto) deve levar o arquivo a cerca de 410 a
+  425 linhas, então o teste quebra na Task 7. O teste não consta da lista de
+  mudanças de teste. Opções: (a) elevar o limite para 450, como mudança de
+  especificação registrada, mantendo a guarda contra crescimento sem limite;
+  (b) manter 350 e levar para `harness-conf/references/` o que não é regra (a
+  seção de ausência e a de personalização), deixando no agente a regra 1 e a
+  restrição de bash; (c) manter 350 e comprimir outras seções do curador na
+  construção. Recomendação do `qa`: (a), confiança moderada; é a mudança menor,
+  não desloca texto aprovado e mantém a regra de commit no corpo do agente,
+  onde a análise de segurança a quer. Afeta Task 7, a lista de mudanças de
+  teste e, em (b), AD-7 e AD-8.
+  DECIDIDA em 2026-12-03 pelo humano (ver D18): opção (a), limite em 450.
+- **P12 Teste automatizado do comportamento dos agentes (acréscimo de
+  2026-12-03, `qa`).** O plano guarda por teste de texto as instruções novas
+  do curador e do Devflow, e confia o comportamento (pedir o aval uma vez,
+  executar o script, commitar só os três caminhos, entrevistar) à validação
+  manual do humano. Não há teste `agent_eval` no ciclo, e esse nível roda fora
+  de `-m all`, porque exige Docker e o llama-server local. Opções: (a) manter
+  como está; (b) além de (a), estender o teste de contêiner
+  `tests/integration/test_agents.py::test_get_agent_lists_curador_produto`
+  com a negativa dos seis nomes de apoio, o que exige incluir `templates/` e
+  `references/` no contexto de integração; (c) criar teste `agent_eval` para o
+  fluxo novo do curador. Recomendação do `qa`: (a), confiança moderada; (b)
+  só se o humano quiser evidência no harness real para o escopo 1; (c) fica
+  fora deste ciclo, pelo custo e pela dependência do modelo local. Afeta o
+  escopo do ciclo em (b) e (c).
+  DECIDIDA em 2026-12-03 pelo humano (ver D19): opção (a), manter como está.
+- **P13 Largura de linha no template do README (acrécimo de 2026-12-03,
+  `eng-software`; efeito da D20; afeta Task 1, a lista de mudanças de teste
+  e o bloco de mudanças de conteúdo).** D20 decidiu que o teste de largura de
+  linha, `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`,
+  passa a cobrir `harness-conf/templates/` e `harness-conf/references/`. A
+  premissa era não perder a guarda que os seis arquivos já tinham.
+  Conferido no repo em 2026-12-03: o teste só varre a raiz de `agents/`
+  (`glob("*.md")`), então os seis arquivos nunca tiveram essa guarda; e
+  `doc-readme-template.md` tem duas linhas de tabela acima do limite (linha
+  23, com 128 colunas, e linha 79, com 143). Linha de tabela não aceita
+  quebra de linha, então a extensão nasce vermelha e não fica verde com
+  word-wrap. Opções: (a) encurtar as duas células para caber em 120 colunas,
+  mantendo o link da linha 23 e o caminho `adr/diagrama-c4-l1.md` da linha
+  79, que são o que os testes verificam (linha 164 de
+  `test_curador_produto.py`; linhas 449 e 526 de `test_mapa_produto.py`);
+  (b) cobrir só `harness-conf/references/` e deixar os templates fora do
+  teste; (c) isentar linhas de tabela no teste, o que enfraquece a guarda
+  para todos os arquivos. Recomendação do `eng-software`: (a), confiança
+  moderada; é mudança de forma num artefato lido por outros projetos, por
+  isso passa pela aprovação do plano e já consta do bloco de mudanças de
+  conteúdo, condicionada a esta pergunta. Em (b), D20 vale só para
+  `references/`; em (c), o teste ganha a exceção e a recomendação é contra.
+  Afeta Task 1 (extensão do teste e edição do template), a lista de mudanças
+  de teste e o bloco de mudanças de conteúdo.
 
 ## Evidências de Testes — PLANEJAMENTO
 
@@ -2501,3 +4196,24 @@ em `## Evidências de Testes — TESTES`.
   RP-05 sem `git init`, com os três casos de repositório (D16); RP-03 com o
   limite do nome (D17); cinco agentes na Task 9 (D14); requisitos de segurança
   como critérios nas tasks; Task 13 criada para a parte git do script.
+- 2026-12-03: Plano de testes do ciclo (qa, glm-5.4): seção própria antes dos
+  riscos; suíte meta fora do ciclo; duas perguntas novas ao humano (P11: limite
+  de 350 linhas do curador; P12: teste de comportamento dos agentes).
+- 2026-12-03: Retomada do `sec` (glm-5.4): roteiro manual alinhado a D14 a D17,
+  à Task 13 e à limpeza por allowlist, com R13 e R14 e cópia em
+  `/tmp/opencode/sec/roteiro-manual.md`; reconferência da incorporação sem
+  divergência de controle (SEC-01 resolvido no plano); doze observações novas
+  (SEC-20 a SEC-31); posição sobre L-01 a L-05 e sobre a cobertura de segurança
+  no plano do `qa`; veredicto mantido (APTO COM RESERVAS, sem bloqueante
+  aberto); nenhuma pergunta nova.
+- 2026-12-03: D18 (limite do curador em 450 linhas) e D19 (sem teste
+  automatizado de comportamento) decididas pelo humano; D20 (devflow, detalhe:
+  teste de largura de linha nas duas pastas novas); Restrições conhecidas
+  atualizadas (SEC-31).
+- 2026-12-03: Retomada do `eng-software` (glm-5.4) em instância nova:
+  incorporação de D18 a D20, dos achados 8.02 a 8.07 e das lacunas L-01 a
+  L-05 concluída nas tasks, checkpoints, lista de testes e riscos; SEC-22 a
+  SEC-24 e SEC-27 a SEC-29 aplicados; trechos literais do curador alterados
+  (stage por caminho literal e status com `--untracked-files=all`); Etapa 0
+  de baseline criada antes da Task 1; P13 aberta (largura de linha no
+  template do README, efeito da D20).
