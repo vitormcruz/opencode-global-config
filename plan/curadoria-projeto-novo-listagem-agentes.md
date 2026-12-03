@@ -331,11 +331,21 @@ não implementa o fluxo descrito:
   validação manual do humano nos testes manuais do plano. A evidência no
   harness real para o escopo 1 e o teste `agent_eval` do fluxo novo ficam fora
   deste ciclo. Fala do humano: "sim".
-- D20 (devflow, 2026-12-03; detalhe, responde ao achado 8.08 do `qa`): o teste
-  de largura de linha de arquivos Markdown passa a cobrir
-  `harness-conf/templates/` e `harness-conf/references/`, para que os seis
-  arquivos movidos não percam a guarda de 120 colunas. Entra na lista de
-  mudanças de teste como extensão de teste existente.
+- D20 (devflow, 2026-12-03; detalhe, responde ao achado 8.08 do `qa`; premissa
+  corrigida por D21): o teste de largura de linha de arquivos Markdown passa a
+  cobrir `harness-conf/templates/` e `harness-conf/references/`. A intenção
+  registrada era preservar uma guarda que se supunha existente. A conferência
+  do `eng-software` mostrou que o teste só varre a raiz de `agents/`, então os
+  seis arquivos nunca tiveram essa guarda e a extensão é guarda nova. O efeito
+  colateral, duas linhas de tabela do modelo do README acima do limite, foi
+  decidido pelo humano em D21.
+- D21 (humano, 2026-12-03; responde P13): o teste de largura de linha cobre os
+  seis arquivos de apoio, e o modelo do README de especificação
+  (`harness-conf/templates/doc-readme-template.md`) tem duas células de tabela
+  encurtadas para caber em 120 colunas, mantendo o link da linha 23 e o caminho
+  `adr/diagrama-c4-l1.md` da linha 79, que outros testes verificam. A edição do
+  modelo consta do bloco de mudanças de conteúdo, com o texto antes e depois,
+  e o humano confere o texto na apresentação do plano. Fala do humano: "sim".
 
 ## Mapa de modelos
 
@@ -403,14 +413,15 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 
 Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7 a D17 e com a
 análise de segurança, e em 2026-12-03 com a reconferência do `sec`, os achados e
-as lacunas de regra do `qa` e D18 a D20). P1 a P12 estão decididas (D7 a D20);
-P13, aberta em 2026-12-03, trata do efeito da D20 no template do README. Os
-nomes das duas pastas (`harness-conf/templates/` e
+as lacunas de regra do `qa` e D18 a D21). P1 a P13 estão decididas (D7 a D21).
+Os nomes das duas pastas (`harness-conf/templates/` e
 `harness-conf/references/`), o do script interno e os textos literais da seção
 de mudanças de conteúdo podem ser contestados na aprovação do plano. Dois
 trechos literais do curador foram alterados em 2026-12-03 e dependem dessa
 aprovação: o stage por caminho literal na regra 1 e a listagem com
-`--untracked-files=all` na seção de ausência (marcados na lista).
+`--untracked-files=all` na seção de ausência (marcados na lista). As duas
+células do modelo do README encurtadas por D21 também vão à apresentação,
+com o texto antes e depois na lista.
 
 - **AD-1: arquivos de apoio fora de `agents/`, em duas pastas irmãs** (D12).
   Os três templates mudam, por `git mv`, para `harness-conf/templates/`; as três
@@ -1015,17 +1026,42 @@ correspondente traz o texto novo, que o humano aprova na apresentação.
 - `harness-conf/templates/testes-validacao-produto-template.md`: na seção
   Especialidades, uma frase diz que as operações de lint dependem da plataforma
   e da forma de desenvolvimento e são definidas na personalização, em
-  **Ferramentas** por especialidade. Nada mais muda nos templates, salvo o
-  item seguinte se P13 for aprovada.
-- `harness-conf/templates/doc-readme-template.md` (condicionado a P13, opção
-  (a); pergunta aberta em 2026-12-03): as duas linhas de tabela acima de 120
-  colunas são encurtadas, sem mudar o sentido. Na linha 23, a coluna que
-  repete o caminho do link vira uma descrição curta; na linha 79, a lista dos
-  três diagramas encolhe para o primeiro e o último
-  (`docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md`). O link da linha 23 e
-  o caminho `adr/diagrama-c4-l1.md` ficam, porque os testes os verificam.
-  É mudança de forma num artefato lido por outros projetos: o humano aprova
-  na apresentação.
+  **Ferramentas** por especialidade. Nada mais muda neste template.
+- `harness-conf/templates/doc-readme-template.md` (D21; para o humano conferir
+  na apresentação): duas linhas de tabela são encurtadas para caber em 120
+  colunas, que é a guarda que o teste de largura passa a ter sobre as duas
+  pastas. Mudança de forma, sem mudar o sentido: o link da linha 23 e o
+  caminho `adr/diagrama-c4-l1.md` da linha 79 ficam, porque os testes os
+  verificam. Na linha 23, a coluna Documento deixa de repetir o caminho do
+  link e passa a dar a pasta, como as linhas 19, 24 e 25 da mesma tabela; na
+  linha 79, a lista dos três diagramas vira do primeiro ao último, com a
+  mesma redação da linha 26. Texto antes e depois, um sob o outro:
+
+  Linha 23, ANTES (128 colunas):
+
+  ```text
+  | [Testes de Validação de Produto](specs/testes/testes-validacao-produto.md) | `docs/specs/testes/testes-validacao-produto.md` |
+  ```
+
+  Linha 23, DEPOIS (101 colunas):
+
+  ```text
+  | [Testes de Validação de Produto](specs/testes/testes-validacao-produto.md) | `docs/specs/testes/` |
+  ```
+
+  Linha 79, ANTES (143 colunas):
+
+  ```text
+  | Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
+  ```
+
+  Linha 79, DEPOIS (107 colunas):
+
+  ```text
+  | Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md a diagrama-c4-l3.md |
+  ```
+
+  Aplicada na Task 1, junto com a extensão do teste de largura.
 
 ### Fase A — Escopo 1: arquivos de apoio fora da lista de agentes
 
@@ -1088,10 +1124,17 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
       `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`
       passa a listar também os `.md` de `harness-conf/templates/` e de
       `harness-conf/references/`. Hoje o teste só varre a raiz de `agents/`,
-      então os seis arquivos não têm essa guarda antes do ciclo. A extensão
-      nasce vermelha em duas linhas de tabela de `doc-readme-template.md`
-      (linha 23, com 128 colunas, e linha 79, com 143), que não aceitam
-      quebra de linha: fica verde só depois de resolvida P13.
+      então os seis arquivos não têm essa guarda antes do ciclo: a extensão
+      é guarda nova. Ciclo vermelho e verde do próprio teste: vermelho com as
+      duas violações de `doc-readme-template.md` (linha 23, com 128 colunas,
+      e linha 79, com 143, que não aceitam quebra de linha) e verde logo
+      depois da edição das duas células (D21), na mesma task.
+- [ ] Duas células de `harness-conf/templates/doc-readme-template.md`
+      encurtadas (D21), com o texto antes e depois da seção de mudanças de
+      conteúdo: linha 23 passa a 101 colunas e linha 79 a 107. O link
+      `[Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)`
+      e o caminho `adr/diagrama-c4-l1.md` ficam, e os 14 testes dos
+      templates seguem verdes sem mudança.
 
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
@@ -1099,11 +1142,12 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
 
 **Dependências:** nenhuma.
 **Arquivos prováveis:** os 6 movidos, `harness-conf/agents/curador-produto.md`,
+`harness-conf/templates/doc-readme-template.md`,
 `tests/agents/test_curador_produto.py`, `tests/agents/test_executores_instrucoes.py`,
 `tests/agents/test_agnosticismo_agentes.py`, `tests/agents/test_workflow_consistency.py`,
-`tests/agents/test_line_width.py` e, depois de P13,
-`harness-conf/templates/doc-readme-template.md`.
-**Tamanho:** M (1 arquivo de conteúdo, 1 de teste novo e 3 de troca de caminho).
+`tests/agents/test_line_width.py`.
+**Tamanho:** M (dois arquivos de conteúdo, dois de teste novo ou estendido e
+três de troca de caminho).
 
 #### Task 2: atualizar os documentos que fixam o caminho antigo (S)
 
@@ -1777,8 +1821,10 @@ junto com ele e tem substituto na spec do script novo.
   fora do teste porque ele só varre a raiz de `agents/`. Nenhuma asserção
   atual muda. Fato conferido em 2026-12-03: a extensão nasce vermelha em
   duas linhas de tabela de `doc-readme-template.md` (linha 23, com 128
-  colunas, e linha 79, com 143), que não aceitam quebra de linha; só fica
-  verde depois de resolvida P13. Na Task 1.
+  colunas, e linha 79, com 143), que não aceitam quebra de linha; fica
+  verde com o encurtamento das duas células (D21), na mesma task. Os outros
+  cinco arquivos já cabem no limite: a linha mais larga tem 97 colunas.
+  Na Task 1.
 - `tests/agents/test_boilerplate_consistency.py:154`
   (`test_commit_enabled_agents_reference_git_workflow_skill`): a tupla
   `("eng-software",)` ganha `"curador-produto"` (D7).
@@ -3718,10 +3764,12 @@ até o dono da seção corrigir.
 - **Teste com padrão de segredo realista bloqueia a suíte** (baixo, SEC-27).
   O gitleaks da suíte de segurança roda no repo inteiro. Mitigação:
   placeholders obviamente falsos nas fixtures ([B7-15] e roteiro do `sec`).
-- **Template do README com linhas acima de 120 colunas** (baixo, D20). Duas
-  linhas de tabela do `doc-readme-template.md` têm 128 e 143 colunas; a
-  extensão do teste de largura nasce vermelha. Mitigação: P13 ao humano; até
-  a decisão, a Task 1 registra o vermelho esperado e não commita a extensão.
+- **Template do README com linhas acima de 120 colunas** (baixo, D20 e
+  D21). Duas linhas de tabela do `doc-readme-template.md` têm 128 e 143
+  colunas, e a extensão do teste de largura nasce vermelha nelas. Mitigação:
+  as duas células encurtadas na Task 1, com o texto antes e depois na
+  apresentação; o link e o caminho que os testes verificam ficam, e a
+  maior largura restante dos seis arquivos é 111 colunas.
 - **Limite de linhas do curador elevado para 450** (baixo, D18). O agente
   cresce de 349 para cerca de 410 a 425 linhas, sempre carregadas no
   contexto. Mitigação: teto mantido em 450, texto literal aprovado na
@@ -3821,6 +3869,20 @@ até o dono da seção corrigir.
     autocontido com conferência item a item é o caminho mais confiável. Se esta
     instância também devolver vazio, o devflow consulta o humano sobre dividir
     o trabalho restante em lotes ou trocar o modelo.
+  - 2026-12-03 | Spawn executado: instância `ses_dc2aae061ffexCbQWxJdoj6b2s`
+    (glm-5.4, medium). Resultado: concluída. Último handoff: checkpoint
+    `6d8c1863`; itens a, b, d, e, f e g aplicados; item c (D20) registrado com
+    efeito não previsto (o teste de largura nunca cobriu os seis arquivos; a
+    extensão nasce vermelha em duas linhas de tabela do modelo do README) e
+    virou P13; três notas para o `qa` (referência de detecção da seção em L-02,
+    [B13-08] admite `git status`, exceções da busca de caminho antigo). Tratar
+    `ses_dc2aae061ffexCbQWxJdoj6b2s` como a instância corrente do planejador.
+  - 2026-12-03 | Retomada decidida: REUTILIZAR `ses_dc2aae061ffexCbQWxJdoj6b2s`.
+    Unidade de trabalho: plano de implementação dos dois escopos (inalterada).
+    Papel: planejador. Motivo: acolher D21 (descondicionar Task 1, lista de
+    mudanças de teste e bloco de mudanças de conteúdo) e fazer o checkpoint;
+    correção local delimitada, com o último handoff concluído e checkpoint
+    feito, então o contexto segue confiável.
 - 2026-12-01 | PLANEJAMENTO | Análise de requisitos de segurança do plano | sec
   - Instância: `ses_dc73a280bffe8QWzAJWCFW4AQh` (glm-5.4, high). Decisão: criar.
     Motivo: papel diferente do planejador.
@@ -3978,6 +4040,22 @@ instâncias quando o subagente não a enxerga.
     pastas antigas; exceções declaradas no checkpoint A. P13 aberta (D20
     depende dela). Riscos novos registrados. Nenhuma suíte executada.
     Checkpoint desta instância (só o Arquivo de Planejamento, sem push).
+- 2026-12-03 | PLANEJAMENTO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: retomada com D21 (P13 decidida pela opção (a)). Task 1
+    descondicionada: extensão do teste de largura às duas pastas e edição
+    das duas células de `doc-readme-template.md`, com o ciclo vermelho e
+    verde do próprio teste; lista de mudanças de teste e bloco de mudanças de
+    conteúdo atualizados, com o texto antes e depois das duas linhas, um sob
+    o outro; Architecture Decisions e riscos sem menção a P13 em aberto.
+    Largura conferida por cálculo, sem suíte: depois da edição as linhas
+    ficam com 101 e 107 colunas e nenhum dos seis arquivos passa de 120
+    (maior largura restante, 111), então a extensão nasce verde logo depois
+    da edição do modelo. Testes existentes conferidos por leitura: só o link
+    da linha 23 e o destino do link da linha 26 são fixados, e ficam.
+    Nenhuma pergunta nova. Checkpoint desta retomada (só o Arquivo de
+    Planejamento, sem push).
 
 ## Perguntas
 
@@ -4151,6 +4229,8 @@ instâncias quando o subagente não a enxerga.
   `references/`; em (c), o teste ganha a exceção e a recomendação é contra.
   Afeta Task 1 (extensão do teste e edição do template), a lista de mudanças
   de teste e o bloco de mudanças de conteúdo.
+  DECIDIDA em 2026-12-03 pelo humano (ver D21): opção (a), cobrir os seis e
+  encurtar as duas células.
 
 ## Evidências de Testes — PLANEJAMENTO
 
@@ -4217,3 +4297,11 @@ em `## Evidências de Testes — TESTES`.
   (stage por caminho literal e status com `--untracked-files=all`); Etapa 0
   de baseline criada antes da Task 1; P13 aberta (largura de linha no
   template do README, efeito da D20).
+- 2026-12-03: D21 decidida pelo humano (teste de largura nos seis arquivos e
+  duas células do modelo do README encurtadas); premissa de D20 corrigida;
+  segunda falha de retorno da instância antiga do `eng-software` registrada no
+  Registro de instâncias.
+- 2026-12-03: Retomada do `eng-software` (glm-5.4) com D21 (P13 decidida):
+  Task 1 descondicionada, com a extensão do teste de largura às duas pastas
+  e o encurtamento de duas células do modelo do README, texto antes e depois
+  no bloco de mudanças de conteúdo; nenhuma pergunta nova.
