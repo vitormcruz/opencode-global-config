@@ -27,6 +27,11 @@ arquivo registra apenas as decisões e as tasks da correção.
   "perda de confiança no contexto" no Framework (significa
   confiabilidade).
 
+- D2 (aprovada pelo humano em m1070, 2026-12-04): a pergunta de volume
+  (`volume_adequado`) da rubrica deixa de reprovar e passa a aviso. Ela
+  continua sendo feita e registrada; o veredito passa a ignorá-la. As
+  regras globais de concisão continuam valendo para o agente.
+
 ## Lista de tasks
 
 _Pendente: preencher após a resolução das decisões abertas._
@@ -37,7 +42,5 @@ _Pendente._
 
 ## Questões abertas
 
-- Q1: a pergunta de volume da rubrica deve deixar de reprovar (virar
-  aviso)?
 - Q2: o protocolo deve limitar a uma chamada do revisor por mensagem,
   enviar após a correção sem revalidar e omitir o processo de revisão?
