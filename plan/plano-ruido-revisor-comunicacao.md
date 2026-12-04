@@ -31,6 +31,16 @@ arquivo registra apenas as decisões e as tasks da correção.
   (`volume_adequado`) da rubrica deixa de reprovar e passa a aviso. Ela
   continua sendo feita e registrada; o veredito passa a ignorá-la. As
   regras globais de concisão continuam valendo para o agente.
+  **Reaberta em m1074:** o humano contrapôs um limiar em três faixas
+  (piso reprova, meio avisa, 0,7 aprova) para todas as perguntas, mais
+  limite de 3 chamadas do revisor por mensagem. A simulação no log
+  (50 chamadas, 0 aprovações na regra atual) mostrou que nenhum piso
+  entre 0,10 e 0,50 aprova alguma mensagem, porque em média só 2 de 7
+  perguntas ficam em 0,7 ou mais. D2 fica suspensa até a definição da
+  regra de volume.
+- D3 (aprovada pelo humano em m1090, 2026-12-04): manter como estão as
+  perguntas `sem_identificador_interno`, `arquivo_interno_declarado`,
+  `sem_pressuposicao` e `uma_decisao_por_mensagem`.
 
 ## Lista de tasks
 
