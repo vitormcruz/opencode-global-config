@@ -2500,6 +2500,26 @@ serverInfo ai-memory 2.4.1; GET devolve 405, comportamento coberto
 por teste do repo). Sessões novas do OpenCode conectam o MCP direto;
 a corrente reconecta ao reabrir.
 
+**Investigação do ruído do revisor Jev (m0029, 2026-12-03):** o
+humano reportou mensagem com meta-discurso sobre a revisão, vinda da
+sessão "DevFlow: modelo simples ou frontier?". Fatos: a sessão rodou
+com `glm-5.3-flash` e o agente genérico `build` (não o `devflow`).
+Log do revisor (`~/.local/state/opencode/revisao-jev.jsonl`): 47
+chamadas desde a instalação, de todas as sessões e modelos, com ZERO
+aprovações; `volume_adequado` reprovou 43/47 (mediana 0,26, corte
+0,7); `sem_identificador_interno` oscilou 0,44/0,25/0,17 em três
+versões quase iguais; `confianca_explicita` foi 0,34 sem a frase de
+confiança e 0,98 com ela. Na sessão reportada o agente chamou o
+revisor três vezes na primeira resposta e duas na segunda, apesar do
+protocolo de uma passada, e narrou o processo ao humano. Causa raiz:
+critério de volume inexequível (nunca aprova) somado a protocolo que
+não limita a uma chamada nem proíbe comentar a revisão; modelo fraco
+amplifica. A expressão "confiança alta" em toda recomendação vem da
+regra global (AGENTS.base.md, linha 59) reforçada pelo critério
+homólogo da rubrica. Pendente de decisão do humano: plano de correção
+(volume como aviso, chamada única, silêncio sobre o processo) e a
+regra da confiança (decisão separada).
+
 
 
 ### Task 3: instruções de fluxo nos arquivos de regras
