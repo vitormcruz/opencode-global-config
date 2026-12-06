@@ -32,6 +32,20 @@ def test_agents_references_product_guidelines(repo_root: Path) -> None:
 
 
 @pytest.mark.unit
+def test_agents_md_lists_templates_and_references_for_opencode(
+    repo_root: Path,
+) -> None:
+    agents = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+    configuration = agents.split("## Configuração Global dos Harnesses", 1)[1]
+    guidelines = agents.split("## Diretrizes e Regras de Produto", 1)[1]
+
+    assert "harness-conf/templates/" in guidelines
+    assert "agents/" + "default-artifacts" not in agents
+    assert "`templates`" in configuration
+    assert "`references`" in configuration
+
+
+@pytest.mark.unit
 def test_agents_references_specialty_tests_without_copying_spec(
     repo_root: Path,
 ) -> None:

@@ -18,8 +18,9 @@ Repo com as configuracoes globais do OpenCode para este usuario/maquina.
 O que é copiado/sincronizado para os harnesses (OpenCode, Copilot CLI)
 vive em `harness-conf/`:
 
-- `harness-conf/agents/` — definições de agentes (+ `default-artifacts/`
-  e `references/`)
+- `harness-conf/agents/` — definições de agentes
+- `harness-conf/templates/` — modelos de documentos
+- `harness-conf/references/` — textos de consulta
 - `harness-conf/skills/` — skills (locais e importadas de upstream)
 - `harness-conf/commands/` — comandos
 - `harness-conf/opencode.json` — configuração do OpenCode
@@ -73,6 +74,8 @@ No Linux/WSL, o `configurar-repo.sh` cria links simbolicos em
 `~/.config/opencode`:
 
 - `~/.config/opencode/agents` -> `harness-conf/agents`
+- `~/.config/opencode/templates` -> `harness-conf/templates`
+- `~/.config/opencode/references` -> `harness-conf/references`
 - `~/.config/opencode/commands` -> `harness-conf/commands`
 - `~/.config/opencode/opencode.json` -> `harness-conf/opencode.json`
 - `~/.config/opencode/dcp.jsonc` -> `harness-conf/dcp.jsonc`
@@ -93,8 +96,8 @@ e a execução paralela de chamadas independentes.
 Se ja existir algo nesses destinos, o script move o conteudo anterior para um
 backup em `~/.config/opencode-backup/<timestamp>` antes de recriar os links.
 
-No Windows, os seis destinos de `harness-conf/` (agents, commands,
-skills, `opencode.json`, `dcp.jsonc`,
+No Windows, os oito destinos de `harness-conf/` (agents, commands,
+skills, templates, references, `opencode.json`, `dcp.jsonc`,
 `dcp-prompts/context-limit-nudge.md`) sao materializados como copia
 sincronizada em `%USERPROFILE%\.config\opencode` a cada execucao do
 bootstrap, com backup do conteudo divergente. Divergencias entre
@@ -387,8 +390,8 @@ Destinos sincronizados pelo Copilot CLI:
 - `harness-conf/skills/*/` cobertas por deny global no mesmo mapa
   → `~/.copilot/referencias/skills/` (23 skills de domínio no mapa atual),
   fora da descoberta automática
-- `harness-conf/agents/default-artifacts/` →
-  `~/.copilot/agents/default-artifacts/`
+- `harness-conf/templates/` → `~/.copilot/templates/`
+- `harness-conf/references/` → `~/.copilot/references/`
 - `harness-conf/AGENTS.base.md` → `~/.copilot/AGENTS.md`
 
 A classificação usa as regras `permission.skill` globais, inclusive wildcards.

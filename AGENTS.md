@@ -29,10 +29,10 @@ bash ./scripts/bootstrap_repo/configurar-repo.sh --yes
 - Este repo é o fonte de verdade das configs globais dos harnesses
   (OpenCode, Copilot CLI).
 - No Linux/WSL, o adapter OpenCode cria links em `~/.config/opencode`
-  apontando para `harness-conf/` (`agents`, `commands`, `skills`,
-  `opencode.json`, `dcp.jsonc`,
+  apontando para `harness-conf/` (`agents`, `commands`, `skills`, `templates`,
+  `references`, `opencode.json`, `dcp.jsonc`,
   `dcp-prompts/context-limit-nudge.md`) e para `scripts/` (infra do
-  repo, na raiz). No Windows, materializa cópia sincronizada dos seis
+  repo, na raiz). No Windows, materializa cópia sincronizada dos oito
   destinos de `harness-conf/` em `%USERPROFILE%\.config\opencode` a
   cada execução.
 - O `AGENTS.md` global é gerado pelo adapter (arquivo regular: base +
@@ -231,7 +231,7 @@ mudanças neste repo.
 - Neste projeto, `docs/README.md` é a Especificação do Produto e integra as
   Diretrizes e Regras de Produto, fonte de verdade dos elementos de
   especificação ativos.
-- `harness-conf/agents/default-artifacts/` contém artefatos gerados por este
+- `harness-conf/templates/` contém artefatos gerados por este
   projeto para provisionar e orientar outros projetos. Eles são saídas deste
   repositório, mas não definem os agentes, workflows ou elementos de
   especificação ativos deste produto.

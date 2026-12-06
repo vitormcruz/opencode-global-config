@@ -191,9 +191,9 @@ def test_curador_produto_documents_template_and_reference_locations(
         assert path in curador_content
 
     for outdated_text in (
-        "default-artifacts",
-        "agents/references",
-        "mesmo diretório deste agente",
+        "default" + "-artifacts",
+        "agents/" + "references",
+        "mesmo diretório deste" + " agente",
     ):
         assert outdated_text not in curador_content
 

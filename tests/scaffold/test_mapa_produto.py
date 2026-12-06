@@ -387,7 +387,7 @@ def test_default_artifacts_contains_key_elements(
     repo_root: Path,
 ) -> None:
     template = (
-        repo_root / "harness-conf" / "agents/default-artifacts/doc-readme-template.md"
+        repo_root / "harness-conf" / "templates/doc-readme-template.md"
     ).read_text(encoding="utf-8")
 
     for element in (
@@ -405,7 +405,7 @@ def test_default_artifacts_contains_specs_destination(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf" / "agents/default-artifacts/doc-readme-template.md"
+        repo_root / "harness-conf" / "templates/doc-readme-template.md"
     ).read_text(encoding="utf-8")
 
     assert "docs/specs/" in content
@@ -417,7 +417,7 @@ def test_testes_produto_template_declares_specialty_contract(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/testes-validacao-produto-template.md"
+        / "harness-conf/templates/testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
 
     assert "# Testes de Validação de Produto" in content
@@ -440,7 +440,7 @@ def test_doc_readme_template_references_separate_test_spec(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf" / "agents/default-artifacts/doc-readme-template.md"
+        repo_root / "harness-conf" / "templates/doc-readme-template.md"
     ).read_text(encoding="utf-8")
 
     assert "# Documentação do <nome do projeto>" in content
@@ -459,7 +459,7 @@ def test_doc_readme_template_declares_two_test_levels(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/"
+        / "harness-conf/templates/"
         "testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
     normalized = " ".join(content.split()).lower()
@@ -486,7 +486,7 @@ def test_doc_readme_template_declares_change_record_contract(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/doc-readme-template.md"
+        / "harness-conf/templates/doc-readme-template.md"
     ).read_text(encoding="utf-8")
     record = content.split("##### Registro de Alterações", 1)[1].split(
         "##### Modelo de Dados", 1
@@ -508,7 +508,7 @@ def test_doc_readme_template_indexes_specification_documents(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/doc-readme-template.md"
+        / "harness-conf/templates/doc-readme-template.md"
     ).read_text(encoding="utf-8")
     index = content.split(
         "## Índice dos Documentos de Especificação", 1
@@ -535,7 +535,7 @@ def test_guidelines_agents_template_covers_workflow_agents(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/"
+        / "harness-conf/templates/"
         "diretrizes-regras-produto-agents-md-template.md"
     ).read_text(encoding="utf-8")
 
@@ -560,7 +560,7 @@ def test_guidelines_agents_template_rev_instruction_declares_pyramid(
 ) -> None:
     content = (
         repo_root
-        / "harness-conf/agents/default-artifacts/"
+        / "harness-conf/templates/"
         "diretrizes-regras-produto-agents-md-template.md"
     ).read_text(encoding="utf-8")
     heading = "\n#### rev\n"
@@ -591,7 +591,7 @@ def test_interface_testes_produto_describes_standard_json_interface(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf" / "agents/references/interface-testes-produto.md"
+        repo_root / "harness-conf" / "references/interface-testes-produto.md"
     ).read_text(encoding="utf-8")
 
     assert '"status"' in content
@@ -607,23 +607,23 @@ def test_default_artifact_templates_declare_their_role(
 ) -> None:
     assert not (
         repo_root
-        / "harness-conf/agents/default-artifacts/"
+        / "harness-conf/templates/"
         "instrucoes-por-agente-template.md"
     ).exists()
 
     roles = {
-        "harness-conf/agents/default-artifacts/doc-readme-template.md": (
+        "harness-conf/templates/doc-readme-template.md": (
             "documentação do projeto-alvo que vira o readme.md da pasta de"
             " documentação"
         ),
         (
-            "harness-conf/agents/default-artifacts/"
+            "harness-conf/templates/"
             "testes-validacao-produto-template.md"
         ): (
             "especificação própria das suítes de validação do projeto-alvo"
         ),
         (
-            "harness-conf/agents/default-artifacts/"
+            "harness-conf/templates/"
             "diretrizes-regras-produto-agents-md-template.md"
         ): (
             "seção completa de diretrizes e regras de produto gravada no agents.md"
@@ -644,13 +644,13 @@ def test_default_testes_produto_artifacts_do_not_cite_plan_ids(
 ) -> None:
     plan_id_pattern = re.compile(r"\bD(?:[1-9]|1[0-2])\b")
     artifact_paths = (
-        "harness-conf/agents/default-artifacts/doc-readme-template.md",
-        "harness-conf/agents/default-artifacts/testes-validacao-produto-template.md",
+        "harness-conf/templates/doc-readme-template.md",
+        "harness-conf/templates/testes-validacao-produto-template.md",
         (
-            "harness-conf/agents/default-artifacts/"
+            "harness-conf/templates/"
             "diretrizes-regras-produto-agents-md-template.md"
         ),
-        "harness-conf/agents/references/interface-testes-produto.md",
+        "harness-conf/references/interface-testes-produto.md",
     )
     for relative_path in artifact_paths:
         content = (repo_root / relative_path).read_text(encoding="utf-8")
