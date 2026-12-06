@@ -10,6 +10,8 @@ def test_agent_instruction_files_have_no_lines_over_120_columns(
     agents_dir = repo_root / "harness-conf" / "agents"
     instruction_files = [
         *sorted(agents_dir.glob("*.md")),
+        *sorted((repo_root / "harness-conf" / "templates").glob("*.md")),
+        *sorted((repo_root / "harness-conf" / "references").glob("*.md")),
         repo_root / "harness-conf" / "AGENTS.base.md",
     ]
     violations = []

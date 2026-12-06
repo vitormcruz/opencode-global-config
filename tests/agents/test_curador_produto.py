@@ -135,13 +135,13 @@ def test_curador_produto_references_default_artifacts(
     repo_root: Path,
     curador_content: str,
 ) -> None:
-    assert "default-artifacts/doc-readme-template.md" in curador_content
+    assert "templates/doc-readme-template.md" in curador_content
     assert (
-        "default-artifacts/testes-validacao-produto-template.md"
+        "templates/testes-validacao-produto-template.md"
         in curador_content
     )
     assert (
-        "default-artifacts/diretrizes-regras-produto-agents-md-template.md"
+        "templates/diretrizes-regras-produto-agents-md-template.md"
         in curador_content
     )
     # O curador explica o papel de cada template, não só os paths.
@@ -151,13 +151,13 @@ def test_curador_produto_references_default_artifacts(
     assert "seção completa de diretrizes e regras de produto" in normalized
     product_spec = (
         repo_root
-        / "harness-conf/agents/default-artifacts/doc-readme-template.md"
+        / "harness-conf/templates/doc-readme-template.md"
     ).read_text(
         encoding="utf-8"
     )
     tests_spec = (
         repo_root
-        / "harness-conf/agents/default-artifacts/"
+        / "harness-conf/templates/"
         "testes-validacao-produto-template.md"
     ).read_text(encoding="utf-8")
     assert (
@@ -167,8 +167,35 @@ def test_curador_produto_references_default_artifacts(
     assert "testes-produto/target/" in tests_spec
     assert "harness/target/" not in tests_spec
     assert not (
-        repo_root / "harness-conf/agents/default-artifacts/testes-produto.md"
+        repo_root / "harness-conf/templates/testes-produto.md"
     ).exists()
+
+
+@pytest.mark.unit
+def test_curador_produto_documents_template_and_reference_locations(
+    curador_content: str,
+) -> None:
+    assert "Onde ficam os templates e as referências" in curador_content
+    for path in (
+        "~/.config/opencode/",
+        "%USERPROFILE%\\.config\\opencode\\",
+        "~/.copilot/",
+        "%USERPROFILE%\\.copilot\\",
+        "templates/doc-readme-template.md",
+        "templates/testes-validacao-produto-template.md",
+        "templates/diretrizes-regras-produto-agents-md-template.md",
+        "references/interface-testes-produto.md",
+        "references/mensagens-curadoria.md",
+        "references/principios-documentacao.md",
+    ):
+        assert path in curador_content
+
+    for outdated_text in (
+        "default-artifacts",
+        "agents/references",
+        "mesmo diretório deste agente",
+    ):
+        assert outdated_text not in curador_content
 
 
 @pytest.mark.unit
@@ -196,7 +223,7 @@ def test_curador_produto_prohibits_cutting_checks(
 def test_curador_produto_prohibits_ignoring_default_artifacts(
     curador_normalized: str,
 ) -> None:
-    assert "proibido ignorar os default-artifacts" in curador_normalized
+    assert "proibido ignorar os templates" in curador_normalized
 
 
 @pytest.mark.unit
@@ -243,7 +270,7 @@ def test_curador_produto_requires_static_analysis_to_cover_test_code(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf" / "agents/references/interface-testes-produto.md"
+        repo_root / "harness-conf" / "references/interface-testes-produto.md"
     ).read_text(encoding="utf-8")
     normalized = " ".join(content.split()).lower()
     assert "código de teste entra no mesmo scan" in normalized
@@ -280,7 +307,7 @@ def test_curador_produto_documents_suite_interview(
 def test_curador_produto_documents_time_budgets(
     curador_content: str,
 ) -> None:
-    assert "agents/references/interface-testes-produto.md" in curador_content
+    assert "references/interface-testes-produto.md" in curador_content
 
 
 @pytest.mark.unit
@@ -440,7 +467,7 @@ def test_mensagens_curadoria_references_curador_produto(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf/agents/references/mensagens-curadoria.md"
+        repo_root / "harness-conf/references/mensagens-curadoria.md"
     ).read_text(encoding="utf-8")
     assert "curador-produto" in content
     assert "curador-produto-editor" not in content
@@ -451,7 +478,7 @@ def test_mensagens_curadoria_documents_separate_test_spec(
     repo_root: Path,
 ) -> None:
     content = (
-        repo_root / "harness-conf/agents/references/mensagens-curadoria.md"
+        repo_root / "harness-conf/references/mensagens-curadoria.md"
     ).read_text(encoding="utf-8")
 
     assert "Testes de Validação de Produto" in content
@@ -465,7 +492,7 @@ def test_mensagens_curadoria_documents_separate_test_spec(
 @pytest.mark.unit
 def test_interface_testes_produto_reference_exists(repo_root: Path) -> None:
     assert (
-        repo_root / "harness-conf" / "agents/references/interface-testes-produto.md"
+        repo_root / "harness-conf" / "references/interface-testes-produto.md"
     ).is_file()
 
 

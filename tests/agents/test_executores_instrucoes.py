@@ -91,10 +91,10 @@ def test_specialists_return_to_caller_without_naming_devflow(
 
     silent = (
         repo_root
-        / "harness-conf/agents/default-artifacts"
+        / "harness-conf/templates"
         / "diretrizes-regras-produto-agents-md-template.md",
         repo_root
-        / "harness-conf/agents/default-artifacts"
+        / "harness-conf/templates"
         / "doc-readme-template.md",
     )
     for path in silent:

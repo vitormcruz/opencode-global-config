@@ -43,6 +43,19 @@ def _collect_agent_names(agents_dir: Path) -> set[str]:
     }
 
 
+@pytest.mark.unit
+def test_agent_subdirectories_contain_no_markdown_files(repo_root: Path) -> None:
+    agents_dir = repo_root / "harness-conf" / "agents"
+
+    markdown_files = sorted(
+        path.relative_to(repo_root)
+        for path in agents_dir.glob("**/*.md")
+        if path.parent != agents_dir
+    )
+
+    assert markdown_files == []
+
+
 def _collect_skill_names(skills_dir: Path) -> set[str]:
     """Retorna nomes de skills (diretorios com ``SKILL.md``)."""
 

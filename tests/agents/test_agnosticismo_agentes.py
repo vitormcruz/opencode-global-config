@@ -136,10 +136,10 @@ def _interaction_section(content: str) -> str:
 def _agnosticism_paths(repo_root: Path) -> list[Path]:
     """Retorna prompts e documentos lidos pelos agentes operacionais."""
 
-    agents_dir = repo_root / "harness-conf" / "agents"
+    harness_conf_dir = repo_root / "harness-conf"
     paths = [_agent_path(repo_root, name) for name in AGENT_NAMES]
-    paths += sorted((agents_dir / "references").glob("*.md"))
-    paths += sorted((agents_dir / "default-artifacts").glob("*"))
+    paths += sorted((harness_conf_dir / "references").glob("*.md"))
+    paths += sorted((harness_conf_dir / "templates").glob("*"))
     paths += [
         repo_root / "harness-conf" / "AGENTS.base.md",
         repo_root / "docs" / "specs" / "testes" / "testes-validacao-produto.md",
