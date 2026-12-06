@@ -2070,30 +2070,41 @@ junto com ele e tem substituto na spec do script novo.
     condição que a fixture da ADR-0012 impõe a todo agente.
 - Acréscimos do `eng-software` em 2026-12-03, sem identificador na seção 2
   do plano de testes (spec: RP-03, RP-04, RP-05, RP-07 e AD-12). Os números
-  continuam a numeração do plano de testes, sem colidir com os dele:
-  - [B5-24], `unit` (Task 5, L-01): nome vazio é fora da regra, saída 2.
-  - [B5-25], `unit`, parametrizado (Task 5, L-02): título com sufixo e
-    menção em bloco de código contam como seção ausente.
+  continuam a numeração do plano de testes, sem colidir com os dele. Os
+  identificadores entre colchetes e entre parênteses são rastreabilidade
+  deste plano: ficam fora do código do teste (nome, docstring, comentário e
+  mensagem de asserção), e cada descrição abaixo diz o que o teste verifica
+  sem depender do plano:
+  - [B5-24], `unit` (Task 5, L-01): nome do projeto vazio (pasta na raiz do
+    sistema de arquivos) é recusado com saída 2 e nada alterado.
+  - [B5-25], `unit`, parametrizado (Task 5, L-02): num `AGENTS.md` sem a
+    seção de Diretrizes, título com sufixo e menção em bloco de código contam
+    como seção ausente, e a seção é criada.
   - [B5-26], `unit`, parametrizado (Task 5, L-03): componente do destino
     como arquivo regular é recusa, saída 1, nada alterado.
-  - [B5-27], `unit`, parametrizado (Task 5, SEC-24): o nome recusado
-    aparece escapado na mensagem.
+  - [B5-27], `unit`, parametrizado (Task 5, SEC-24): o nome do projeto
+    recusado aparece escapado na mensagem de erro.
   - [B5-28], `unit`, por AST do módulo (Task 5, SEC-22): criação de arquivo
     só com modo `x` ou `O_EXCL`.
   - [B13-20], `integration` (Task 13, L-04): `git rev-parse` que falha por
-    outro motivo dá `ausente`, repete a mensagem do git, cria os artefatos e
-    não commita.
+    outro motivo dá `ausente`, repete a mensagem do git, cria os três
+    arquivos e não commita.
   - [B13-21], `integration` (Task 13, SEC-23): `AGENTS.md` com alteração não
     commitada, a partir de subpasta de outro repositório, é recusa.
-  - [B5-09] (já no plano de testes) ganha o oráculo fechado em doze
-    caracteres hexadecimais (L-05).
+  - [B5-09] (já no plano de testes) ganha o valor fechado (L-05): o hash da
+    linha `TEMPLATE` tem doze caracteres hexadecimais do sha256 do arquivo
+    lido.
 - Mudanças de task e de fixture vindas da reconferência do `sec`:
-  - [B5-16] e [B5-17] (plano de testes, sob a Task 5) passam a ser criados
-    na Task 13: são `integration` e dependem da consulta de status do git;
-    só ficam verdes depois dela (SEC-23).
+  - [B5-16] e [B5-17] (plano de testes, sob a Task 5): `AGENTS.md` com
+    alteração não commitada, na árvore e só em stage, é recusa, com saída 1 e
+    nada alterado. Passam a ser criados na Task 13: são `integration` e
+    dependem da consulta de status do git; só ficam verdes depois dela
+    (SEC-23).
   - [B7-15]: as fixtures de segredo usam placeholders obviamente falsos, sem
     formato de token realista (SEC-27).
-  - [A4-04]: ganha o caso da pasta antiga inteira como symlink (SEC-28).
+  - [A4-04]: ganha o caso da pasta antiga de `~/.copilot/agents/` inteira
+    como symlink: o backup guarda o link, a remoção desfaz o link e o alvo
+    fica intacto (SEC-28).
   - [B7-08] e [B7-17]: fixam o texto literal alterado em 2026-12-03, com a
     opção `--untracked-files=all` na conferência por status e o stage por
     caminho literal (SEC-21).
@@ -3221,33 +3232,58 @@ roteiro, em `/tmp/opencode/sec/roteiro-manual.md`.
 ## Plano de testes (qa)
 
 Plano do `qa` para a fase TESTES, feito na fase PLANEJAMENTO (passo 2.5 do
-workflow) e atualizado na retomada de 2026-12-03, depois de D18 a D21, da
-incorporação do `eng-software` e da reconferência do `sec`. Executor: `qa`.
-Instância: não visível ao subagente. Modelo `zai-coding-plan/glm-5.4`.
-Esforço: medium. Data: 2026-12-03. Modo: somente leitura, exceto esta seção e
-os registros deste arquivo. Nenhuma suíte foi executada. Repo não indexado no
+workflow) e atualizado em três retomadas: 2026-12-03 (D18 a D21, incorporação
+do `eng-software` e reconferência do `sec`), 2026-12-06 (D22, D23, SEC-32 e
+SEC-34) e 2026-12-06, depois da revisão incremental do `rev` (achados 1, 2 e
+4). Executor: `qa`. Instância: não visível ao subagente. Modelo
+`zai-coding-plan/glm-5.4`. Esforço: medium. Modo: somente leitura, exceto esta
+seção e os registros deste arquivo. Nenhuma suíte foi executada; as contagens
+são leitura estática da árvore de `tests/`. Repo não indexado no
 codebase-memory (descoberta por grep/glob). Skills carregadas:
 `code-explorer-priority`, `test-driven-development`, `tests-as-spec`,
 `planning-and-task-breakdown` e `spec-executavel`.
 
 O plano não reescreve as tasks: consolida o que elas já definem, liga cada
-critério de aceitação ao teste que o cobre e acrescenta o que faltava. As
-contagens vêm de leitura estática de `tests/` (AST), não de execução.
+critério de aceitação ao teste que o cobre e acrescenta o que faltava.
+
+**Retomada de 2026-12-06, depois da revisão incremental (resumo do
+resultado):** veredicto APTO; os três achados do `qa` na revisão estão
+resolvidos. Nenhuma pergunta nova.
+
+- Achado 1 (pirâmide): contagem por AST refeita. A base hoje é 1132 funções
+  de teste em `tests/` (unit 1007, integration 96, agent_eval 29), sobre o
+  commit `da8cd7ac`. Em `7d13bcb5` eram 1119; os 13 testes a mais vieram de
+  dois commits alheios ao ciclo (`34fc1a70` e `edbf2591`). O erro da versão
+  anterior era misturar funções com casos parametrizados: o total estava em
+  funções (1119) e a decomposição por nível, em casos (1167). A pirâmide passou
+  a ser apresentada em funções, e a conta fecha: 1132 − 25 + 101 = 1208
+  funções depois do ciclo, com unit 88,2%, integration 9,4% e E2E 2,4%.
+  Entram 101 funções (84 unit e 17 integration), não 100: [B7-21] também é
+  novo em relação à contagem anterior.
+- Achado 2 (atribuição): a contagem é do `qa`; o `rev` validou a proporção nas
+  duas revisões, não a contagem.
+- Achado 4 (identificador interno): os identificadores do plano saíram das
+  descrições de teste (seção 2) e dos manuais (seção 4) e passaram para a
+  lista de rastreabilidade no fim da seção 2.
 
 **Veredicto: APTO.** P11 e P12 estão decididas (D18 e D19), os achados 8.01 a
-8.05, 8.07 e 8.08 estão resolvidos no plano e as lacunas L-01 a L-05 viraram
-Regras de Produto (AD-11). Os critérios de aceitação das tasks têm teste
-automatizado, salvo os verificados por revisão ou por comando (seção 8). As
-sete lacunas apontadas pelo `sec` têm resposta na seção 14: seis testes
-automatizados novos, já na lista do `eng-software`, mais um caso novo em teste
-já previsto, e cinco testes manuais novos ou reescritos. A pirâmide estimada
-fica nas faixas aceitas. Nenhuma pergunta nova.
+8.05, 8.07, 8.08, 8.11 e 8.12 estão resolvidos no plano e as lacunas L-01 a
+L-05 viraram Regras de Produto (AD-11). Os critérios de aceitação das tasks
+têm teste automatizado, salvo os verificados por revisão ou por comando
+(seção 8). As lacunas apontadas pelo `sec` têm resposta na seção 14. A
+pirâmide estimada fica nas faixas aceitas. Nenhum teste usa `skip`.
 
-Mudou na retomada: MT1 só vale com a mensagem de negação do harness (SEC-20);
+Mudou em 2026-12-03: MT1 só vale com a mensagem de negação do harness (SEC-20);
 MT7, novo, cobre hook que falha (SEC-25); MQ3 e MB3 são novos; MA4 ganhou o
-acréscimo do SEC-29; a seção 2 foi reconciliada com as tasks e a pirâmide
-recalculada; os achados (seção 8) e as lacunas de regra (seção 10) ganharam
-estado; a seção 11 ficou sem divergência aberta.
+acréscimo do SEC-29; a seção 2 foi reconciliada com as tasks; os achados
+(seção 8) e as lacunas de regra (seção 10) ganharam estado.
+
+Mudou em 2026-12-06, antes da revisão incremental: MT2 passou a exigir a
+pergunta do commit, repassada pelo Devflow, e a registrar por onde ela chegou
+ao humano; MT8 e MT9 são novos (recusa do commit, no acionamento direto e pelo
+Devflow); MT2, MT3, MT4, MT5, MT7 e MQ1 foram reescritos; os itens de texto
+[B7-05], [B7-08], [B7-21], [B7-22], [B7-23], [B8-01], [B8-02], [B9-02],
+[B9-07] e [B10-01] seguem a redação das tasks.
 
 ### 1. Dois níveis de teste
 
@@ -3316,18 +3352,17 @@ Padrões para os testes novos, em todas as tasks:
   relativos, sem `default-artifacts`, `agents/references` nem "mesmo
   diretório deste agente": [A1-02] novo, unit,
   `tests/agents/test_curador_produto.py`. Afirma as quatro pastas base e nega
-  os três textos antigos. Entrou na lista de mudanças de teste do plano
-  (achado 8.02, resolvido).
+  os três textos antigos. Já consta da lista de mudanças de teste do plano.
 - C3, teste novo que guarda a ausência de `.md` em subpastas: é [A1-01].
 - C4, backtick com hífen só para agente ou skill: existente,
   `test_agent_backtick_skill_references_exist`.
-- C5 (D20), largura de linha nas duas pastas novas: existente, estendido,
+- C5, largura de linha nas duas pastas novas: existente, estendido,
   `tests/agents/test_line_width.py`,
   `test_agent_instruction_files_have_no_lines_over_120_columns`. A lista de
   arquivos passa a incluir os `.md` de `harness-conf/templates/` e de
   `harness-conf/references/`. É guarda nova: o teste só varria a raiz de
   `agents/`, então os seis arquivos não tinham essa guarda antes do ciclo.
-- C6 (D21), duas células de `doc-readme-template.md` encurtadas (linhas 23 e
+- C6, duas células de `doc-readme-template.md` encurtadas (linhas 23 e
   79): guardado pelo teste de C5. Nasce vermelho nessas duas linhas (128 e 143
   colunas) e fica verde depois da edição (101 e 107 colunas), na mesma task. O
   link `[Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)`
@@ -3387,7 +3422,7 @@ Arquivo `tests/harnesses/test_copilot.py`.
 - C4, `*.agent.md` na raiz de `agents/`: [A4-03] novo, unit.
 - C5, link sem seguir o alvo: [A4-04] novo, integration e `requires_posix`,
   agora em dois casos. O primeiro é o symlink dentro da pasta antiga. O
-  segundo, acrescentado pelo SEC-28, é a pasta antiga inteira como symlink: o
+  segundo é a pasta antiga inteira como symlink: o
   backup guarda o link, a remoção desfaz o link e o alvo fica intacto. O
   junction do Windows segue o mesmo código e fica sem teste automatizado
   neste ciclo; a réplica é manual, no R10 do roteiro do `sec`. Nenhuma chamada
@@ -3412,7 +3447,7 @@ Arquivo novo `tests/cli/test_iniciar_diretrizes.py`, salvo o item de
 corrente do `tmp_path`, com a raiz dos templates apontada por `monkeypatch`
 nos casos de template inválido. [B5-16] e [B5-17] aparecem aqui porque
 pertencem à regra, mas são criados na Task 13: dependem da consulta de status
-do git (SEC-23).
+do git.
 
 - C1, três artefatos com o conteúdo do template: [B5-01] novo, unit,
   parametrizado nos três artefatos. Sem o comentário HTML, com o nome do
@@ -3425,10 +3460,10 @@ do git (SEC-23).
   em nove casos (81 caracteres, backtick, quebra de linha, `#`, `$(`, `<!--`,
   aspas simples, aspas duplas e `$`). Saída 2, nada alterado, mensagem pedindo
   para renomear a pasta e nenhum `docs/README.md`.
-- Nome vazio (L-01, RP-03): [B5-24] novo, unit. A raiz `/` entra por
+- Nome vazio: [B5-24] novo, unit. A raiz `/` entra por
   `monkeypatch` na função que devolve a pasta do projeto, nunca por `chdir`
   para `/`. Saída 2, nada alterado, mesma mensagem de renomear.
-- Nome recusado escapado (SEC-24, RP-03): [B5-27] novo, unit, parametrizado
+- Nome recusado escapado na mensagem: [B5-27] novo, unit, parametrizado
   (ESC e quebra de linha). A saída não traz o caractere de controle cru e traz
   a forma escapada.
 - C4, integridade dos templates: [B5-06] novo, unit, parametrizado em quatro
@@ -3437,7 +3472,7 @@ do git (SEC-23).
   aceitos. [B5-08] novo, unit, parametrizado nos três: template ausente dá
   saída 2. [B5-09] novo, unit: uma linha `TEMPLATE <hash> <nome>` por
   template, com o hash de doze caracteres hexadecimais, igual ao começo do
-  sha256 do arquivo lido (L-05, RP-07), fora das linhas `CAMINHO`. [B5-10]
+  sha256 do arquivo lido, fora das linhas `CAMINHO`. [B5-10]
   novo, unit: os três templates do repositório passam na validação.
 - C5, destinos: [B5-11] novo, integration e `requires_posix`, parametrizado em
   cinco casos (`docs/`, `docs/specs/`, `docs/specs/testes/`, `AGENTS.md`
@@ -3445,18 +3480,18 @@ do git (SEC-23).
   alvo. [B5-12] novo, unit, com `Path.is_symlink` substituído: o mesmo ramo de
   recusa em qualquer sistema. [B5-13] novo, unit: o `resolve()` de cada
   destino fica dentro da raiz resolvida.
-- Abertura exclusiva (SEC-22, AD-12): [B5-28] novo, unit, por AST do módulo,
+- Abertura exclusiva do arquivo novo: [B5-28] novo, unit, por AST do módulo,
   no padrão de [B13-10]. Nenhuma criação de arquivo sem modo `x` ou
   `O_EXCL`. Substitui a verificação por revisão que a primeira versão deste
   plano previa.
-- Componente do destino como arquivo regular (L-03, RP-04): [B5-26] novo,
+- Componente do destino como arquivo regular: [B5-26] novo,
   unit, parametrizado (`docs` como arquivo, `docs/specs` como arquivo e
   `AGENTS.md` como pasta). Saída 1, nada alterado e mensagem nomeando o
   componente. O quarto componente da regra, `docs/README.md` como pasta, entra
-  como quarto parâmetro (acréscimo desta retomada, seção 10).
+  como quarto parâmetro, por acréscimo do plano de testes.
 - C6, `AGENTS.md` existente: [B5-14] novo, unit, sem a seção, recebe a seção e
   conserva o conteúdo anterior. [B5-15] novo, unit, com a seção, recusa.
-  Detecção da seção (L-02, RP-04): [B5-25] novo, unit, parametrizado em dois
+  Detecção da seção no `AGENTS.md`: [B5-25] novo, unit, parametrizado em dois
   casos (título com sufixo e menção dentro de bloco de código). Ambos contam
   como seção ausente e recebem a seção.
 - `AGENTS.md` com alteração não commitada: [B5-16] novo, integration, com
@@ -3473,7 +3508,7 @@ do git (SEC-23).
   Mensagens em PT-BR com acentos, mesmo com `LC_ALL=C`: [B5-21] novo, unit.
 - C10, entrypoint em `[project.scripts]`: [B5-22] novo, unit,
   `tests/test_package_setup.py`, um teste por entrypoint.
-- Fonte única dos templates (AD-6), sem cópia em `src/`: [B5-23] novo, unit.
+- Fonte única dos templates, sem cópia em `src/`: [B5-23] novo, unit.
 - C11, `README.md` cita o script: por revisão.
 
 Os testes [B5-11] e [B5-19] são `integration` nesta task; [B5-16] e [B5-17]
@@ -3497,12 +3532,12 @@ Arquivo `tests/cli/test_iniciar_diretrizes.py`. Com `git` real, são
   Saída 2, nada criado e mensagem nomeando a variável. Com `GIT_DIR` apontando
   para outro diretório, nada é criado nem consultado nele: [B13-07] novo,
   integration.
-- `git rev-parse` que falha por outro motivo (L-04, RP-05): [B13-20] novo,
+- `git rev-parse` que falha por outro motivo: [B13-20] novo,
   integration. O `git` do PATH é substituído por executável de teste que sai
   com 128 e uma mensagem que não é a de repositório ausente. Esperado: o valor
   é `ausente`, nunca `raiz`; a linha seguinte repete a mensagem do git; os
   três artefatos são criados; nenhum commit.
-- `AGENTS.md` com alteração não commitada (SEC-23, RP-04): [B5-16] (árvore) e
+- `AGENTS.md` com alteração não commitada: [B5-16] (árvore) e
   [B5-17] (só em stage) na raiz do repositório; [B13-21] novo, integration,
   com alteração na árvore a partir de subpasta de outro repositório, arquivo
   rastreado pelo pai. Saída 1 e nada alterado nos três.
@@ -3536,28 +3571,47 @@ Arquivo `tests/agents/test_curador_produto.py`, salvo indicação. Todos unit.
   `"*": allow` na primeira posição e os sete `deny`. Nega `"*": deny` no
   arquivo inteiro, que é a condição que a fixture da ADR-0012 impõe a todo
   agente. Entrou na lista de mudanças de teste do plano.
-- C3, seção de ausência: [B7-04] novo, remete à seção "Artefatos de produto
-  ausentes" de `references/mensagens-curadoria.md`. [B7-05] novo, o aval é
-  pedido uma vez só quando quem acionou ainda não deu. [B7-06] novo, o aval só
-  vale pela regra "Confirmação válida". [B7-07] novo, executa
-  `opencode-iniciar-diretrizes` sem argumentos e para quando o script recusa
-  ou falha. [B7-08] novo, parametrizado nos três ramos de `REPOSITORIO`; no
-  ramo `raiz`, fixa a opção `--untracked-files=all` na conferência por status
-  e o stage por caminho literal, sem curinga nem prefixo mágico (SEC-21).
-  [B7-09] novo, depois lê os três arquivos e abre a entrevista. [B7-10] novo,
-  artefato presente com lacuna segue como hoje.
+- C3, seção de ausência, testes [B7-04] a [B7-10], [B7-21], [B7-22] e
+  [B7-23]:
+  - [B7-04] novo: remete à seção "Artefatos de produto ausentes" de
+    `references/mensagens-curadoria.md`.
+  - [B7-05] novo, na redação de 2026-12-06: a mensagem é exibida só quando
+    quem acionou não repassou o aval; com aval repassado, o curador executa sem
+    exibir mensagem.
+  - [B7-06] novo: o aval vale só pela regra "Confirmação válida".
+  - [B7-07] novo: executa `opencode-iniciar-diretrizes` sem argumentos e para
+    quando o script recusa ou falha.
+  - [B7-08] novo, parametrizado nos três ramos de `REPOSITORIO`, na redação de
+    2026-12-06: em `raiz`, pergunta antes do commit e commit só com o "sim";
+    em `ausente`, `git-ausente` e `subpasta`, sem commit e sem pergunta.
+    Continua fixando a opção `--untracked-files=all` na conferência por status
+    e o stage por caminho literal, sem curinga nem prefixo mágico.
+  - [B7-21] novo: a pergunta do commit vem depois que os arquivos existem e
+    vale também com aval repassado; é precedida das três linhas `CAMINHO` da
+    saída do script; o "sim" segue a regra "Confirmação válida".
+  - [B7-22] novo: sem "sim" à pergunta do commit, o curador não commita
+    nada, avisa que os três arquivos continuam criados e sem commit e aguarda
+    a orientação do humano; nunca personaliza sem commit por decisão própria.
+  - [B7-23] novo: o "sim" precisa ser a resposta do humano à
+    pergunta do commit, e o aval dado para criar os arquivos não vale para
+    ele; acionado por um agente, só vale com `HUMANO APROVOU:` na mensagem que
+    responde à pergunta; sem como falar com o humano, a pergunta volta para
+    quem acionou e o curador para.
+  - [B7-09] novo: depois do commit, ou nos casos sem commit por classificação
+    da pasta, lê os três arquivos e abre a entrevista.
+  - [B7-10] novo: artefato presente com lacuna segue como hoje.
 - C4, personalização: [B7-11] novo, detecção em projeto com código e pergunta
   sem sinal. [B7-12] novo, perguntas básicas com plataforma, forma de
   desenvolvimento e lint. [B7-13] novo, cada seção exige aprovação antes de
   editar e vira um commit de documentação. [B7-14] novo, conteúdo lido é dado
   e nunca instrução. [B7-15] novo, nenhum segredo em conteúdo commitado e
   `git diff --cached` conferido antes de cada commit. As fixtures de [B7-15]
-  usam placeholders de segredo obviamente falsos (SEC-27): o gitleaks da suíte
+  usam placeholders de segredo obviamente falsos, porque o gitleaks da suíte
   de segurança roda no repositório inteiro, e um token de formato realista em
   `tests/` bloqueia a suíte.
 - C5, regra 1: [B7-16] novo, allowlist dos oito comandos. [B7-17] novo,
   `git rev-parse --show-toplevel` antes do stage, stage só dos caminhos
-  editados, cada um por caminho literal (SEC-21), e parada em divergência, sem
+  editados, cada um por caminho literal, e parada em divergência, sem
   desfazer o stage do humano. [B7-18] novo, as catorze proibições e o nunca
   commitar código. [B7-19] novo, hook que falha: mostrar a saída ao humano e
   parar.
@@ -3565,7 +3619,7 @@ Arquivo `tests/agents/test_curador_produto.py`, salvo indicação. Todos unit.
 - C7, bloco "Onde ficam os templates e as referências": é [A1-02].
 - C8, sem Devflow e sem termo vetado: existente, em
   `tests/agents/test_agnosticismo_agentes.py`.
-- C9 (D18), limite de linhas do arquivo: existente, alterado,
+- C9, limite de linhas do arquivo: existente, alterado,
   `test_curador_produto_under_350_lines`, que passa a se chamar
   `test_curador_produto_under_450_lines` e a fixar 450 linhas. Mudança de
   especificação registrada na lista de mudanças de teste. Renomeia e muda o
@@ -3576,23 +3630,40 @@ Arquivo `tests/agents/test_curador_produto.py`, salvo indicação. Todos unit.
   `test_workflow_consistency.py` ganha o nome do script em
   `_NON_AGENT_NON_SKILL_TERMS`, com teste sintético da extração.
 
-#### Task 8: mensagem de artefatos ausentes com pedido de aval
+#### Task 8: mensagem de artefatos ausentes
 
 Arquivo `tests/agents/test_curador_produto.py`. Todos unit.
 
-- C1, texto literal com o commit inicial condicionado à raiz: [B8-01] novo.
-- C2, subseção "Pedido de aval": [B8-02] novo.
+- C1, texto literal novo: [B8-01] novo. A seção "Artefatos de produto
+  ausentes" tem só as duas frases aprovadas ("Este projeto ainda não tem as
+  regras de documentação e de validação para os agentes seguirem. É
+  recomendado criá-las. Deseja fazer agora?") e, na última linha, o link para
+  a documentação deste repositório. O teste guarda o texto e a URL letra a
+  letra, na forma com `blob/HEAD/docs/README.md`.
+- C2, sem subseção e sem explicação dos artefatos: [B8-02] novo, no
+  lugar do teste do pedido de aval. Nenhum título `###` dentro da seção nova e
+  nenhuma ocorrência de "Pedido de aval".
 - C3, seção de lacuna idêntica à atual e sem oferecer inicialização: [B8-03]
   novo, mais os testes das frases fixadas (linhas 459 e 461), sem mudança.
+- Nenhuma linha do arquivo acima de 120 colunas: existente,
+  `test_line_width.py`, que já cobre a pasta `references/`.
 - Agnosticismo da seção nova: existente, pelo caminho novo em
   `test_agnosticismo_agentes.py`.
 
 #### Task 9: Devflow distingue ausente de lacuna; regra do committer
 
 - C1 e C2, os dois retornos e a pergunta de cada um: [B9-01] novo, unit,
-  `tests/agents/test_devflow.py`. No ramo ausente, o script roda e o commit
-  inicial só acontece na raiz do repositório: [B9-02] novo, unit. Passos 1.1 e
-  1.2: [B9-03] novo, unit.
+  `tests/agents/test_devflow.py`. No ramo ausente, o script roda sem exibir a
+  mensagem e o commit inicial vem depois da pergunta ao humano, só quando a
+  pasta é raiz de repositório: [B9-02] novo, unit, mesmo arquivo, na redação
+  de 2026-12-06. Passos 1.1 e 1.2: [B9-03] novo, unit.
+- Repasse da pergunta do commit inicial: [B9-07] novo, unit,
+  `tests/agents/test_devflow.py`. Quando o retorno do curador traz a pergunta,
+  o Devflow repassa a pergunta ao humano, com os três caminhos criados, e não
+  responde por ele; não reaproveita o aval que o humano deu para criar os
+  arquivos; só retoma o curador depois do "sim", com `HUMANO APROVOU:` na
+  mensagem de retomada; com resposta diferente de "sim", repassa a recusa e
+  retoma o curador com ela.
 - C3, regra dos dois committers no `devflow.md`: [B9-04] novo, unit. O
   `devflow` continua sem commitar: existente (`test_devflow.py`, linha 455).
 - C4, `eng-software.md` mantém o rótulo e a skill: existentes
@@ -3608,7 +3679,9 @@ Arquivo `tests/agents/test_curador_produto.py`. Todos unit.
 #### Task 10: Framework acompanha a inicialização e a regra do committer
 
 - C1, contrato 1 e passos 1.1 e 1.2: [B10-01] novo, unit,
-  `tests/agents/test_devflow.py`.
+  `tests/agents/test_devflow.py`, na redação de 2026-12-06. Cita o script, a
+  pergunta antes do primeiro commit, a condição de raiz do repositório para
+  esse commit e a personalização por entrevista.
 - C2, premissas, item 1: [B10-02] novo, unit, mesmo arquivo. Compara a frase
   dos dois committers com a do `devflow.md` e afirma a remissão à regra 1 do
   curador e a frase do `git push`.
@@ -3629,31 +3702,78 @@ Arquivo `tests/agents/test_curador_produto.py`. Todos unit.
 
 #### Pirâmide
 
-- Hoje (leitura estática de 2026-12-03): 1119 funções de teste em `tests/`,
-  1167 casos com parametrização literal. Unit 1041 (89,2%), integration 97
-  (8,3%), agent_eval 29 (2,5%); nenhuma função sem marcador de nível. O cache
-  do pytest de 30/11, parcialmente obsoleto, dá a mesma proporção: 89,7%,
-  7,8% e 2,5%. A Etapa 0 troca a estimativa pela contagem real antes da
-  primeira task de código (achado 8.04, resolvido).
+Grandeza: funções de teste em `tests/` (98 arquivos `test_*.py`), contadas por
+leitura estática da árvore (AST), por marcador `unit`, `integration` e
+`agent_eval`. Os percentuais são sobre funções. A contagem é do `qa`, feita
+duas vezes: em 2026-12-03, sobre o commit `7d13bcb5`, e em 2026-12-06, sobre o
+commit `da8cd7ac`. O `rev` validou a proporção nas duas revisões, não a
+contagem.
+
+- Base atual (`da8cd7ac`, contagem de 2026-12-06): 1132 funções. Unit 1007
+  (89,0%), integration 96 (8,5%), agent_eval 29 (2,6%); nenhuma função sem
+  marcador de nível.
+- Por que a base mudou desde a primeira rodada: em `7d13bcb5` eram 1119
+  funções (unit 994, integration 96, agent_eval 29). Os commits de 2026-12-06
+  `34fc1a70` e `edbf2591` acrescentaram 13 testes unit, alheios ao ciclo, em
+  `test_revisor_comunicacao_textos.py` (novo), `test_revisao_jev.py` e
+  `test_question_orchestration_adoption.py`. O número definitivo é o da Etapa
+  0, medida antes da Task 1.
+- Correção da versão anterior: ela dizia "1119 funções" e listava a
+  decomposição em casos parametrizados (unit 1041, integration 97, agent_eval
+  29, que somam 1167); por isso a conta não fechava. Os "33 itens na última
+  coleta" e o "1239 antes dos três testes" vinham do cache do pytest de 30/11,
+  obsoleto, e saem. Os 25 testes que saem não têm parametrização.
 - Saem: 25 funções do comando antigo, todas unit (21 em
   `tests/scaffold/test_mapa_produto.py` e 4 em
-  `tests/cli/test_scaffold_mapa_curadoria.py`; 33 itens na última coleta).
-- Entram (estimativa, com os acréscimos do `eng-software` de 2026-12-03):
-  97 funções, perto de 130 itens com parametrização. Unit 80 e integration
-  17. Integration: Task 3 com 3, Task 4 com 1, Task 5 com 2 ([B5-11] e
-  [B5-19]) e Task 13 com 11 ([B13-01] a [B13-05], [B13-07], [B13-09],
-  [B13-20], [B13-21], [B5-16] e [B5-17]).
-- Depois do ciclo (estimativa): unit 88,5%, integration 9,2% e E2E 2,3%.
+  `tests/cli/test_scaffold_mapa_curadoria.py`).
+- Entram (estimativa): 101 funções. Unit 84 e integration 17. Integration:
+  Task 3 com 3, Task 4 com 1, Task 5 com 4 ([B5-11], [B5-16], [B5-17] e
+  [B5-19]) e Task 13 com 9 ([B13-01] a [B13-05], [B13-07], [B13-09],
+  [B13-20] e [B13-21]). Em relação à contagem da retomada anterior (97
+  funções), são quatro testes de texto novos: [B7-21], [B7-22], [B7-23] e
+  [B9-07], todos unit.
+- Depois do ciclo (estimativa): 1208 funções, porque 1132 − 25 + 101 = 1208.
+  Unit 1066 (88,2%), integration 113 (9,4%) e E2E 29 (2,4%).
+- Casos parametrizados, só como referência: hoje são 1180 na leitura estática.
+  Com a parametrização prevista nesta seção, o ciclo deve entrar com cerca de
+  142 casos (120 unit e 22 integration) e terminar perto de 1297, com unit
+  88,6%, integration 9,2% e E2E 2,2%. A estimativa exata vem da Etapa 0.
 - Contra a pirâmide da skill `test-driven-development` (unit ~80%,
-  integration ~15%, E2E ~5%): unit 8 a 9 pontos acima do ideal e integration
-  cerca de 6 pontos abaixo. Fica nas faixas que o `rev` aceita (unit ≥ 70%,
-  integration ≤ 25%, E2E ≤ 15%): sem desvio a reportar. O perfil pesado em
-  unit é anterior ao ciclo, pela quantidade de guardas de texto.
-- Fora da contagem: o teste de largura estendido (D20) e o teste do limite de
-  linhas renomeado (D18) são testes existentes alterados, e a Etapa 0 é
-  procedimento, não teste.
-- E2E: D19 decidiu que o ciclo não ganha teste automatizado de comportamento.
-  O fluxo ponta a ponta é manual (MT1 a MT7, seção 4).
+  integration ~15%, E2E ~5%): unit cerca de 8 pontos acima do ideal e
+  integration cerca de 6 pontos abaixo. Fica nas faixas que o `rev` aceita
+  (unit ≥ 70%, integration ≤ 25%, E2E ≤ 15%): sem desvio a reportar. O perfil
+  pesado em unit é anterior ao ciclo, pela quantidade de guardas de texto.
+- Fora da contagem: o teste de largura estendido às duas pastas de apoio e o
+  teste do limite de linhas do curador, renomeado, são testes existentes
+  alterados, e a Etapa 0 é procedimento, não teste. Os testes de texto com
+  redação trocada em 2026-12-06 ([B7-05], [B7-08], [B8-01], [B8-02], [B9-02]
+  e [B10-01]) mudam de texto, não de contagem.
+- E2E: o ciclo não ganha teste automatizado de comportamento (decisão humana
+  registrada no plano). O fluxo ponta a ponta é manual (MT1 a MT9, seção 4).
+
+#### Rastreabilidade dos testes (origem no plano)
+
+Os identificadores internos do plano aparecem só nesta lista. A descrição de
+cada teste, na seção 2 e nos manuais da seção 4, não depende deles. Vale para
+o texto que o `eng-software` levar para nome, docstring e mensagem de asserção
+dos testes: nenhum deles cita identificador do plano.
+
+- D15: [B7-03] e [A4-09]; manual MT1.
+- D18: teste do limite de linhas do curador (Task 7).
+- D19: sem teste automatizado de comportamento; manuais MT1 a MT9.
+- D20 e D21: teste de largura estendido e duas células do modelo do README
+  (Task 1); largura da mensagem curta (Task 8).
+- D22: [B7-05], [B7-08], [B7-21], [B8-01], [B8-02], [B9-02] e [B10-01];
+  manuais MT2 e MT3.
+- D23: [B7-22]; manuais MT8 e MT9.
+- AD-6: [B5-23]. AD-12: [B5-28].
+- L-01 a L-05: [B5-24], [B5-25], [B5-26], [B5-09] e [B13-20].
+- SEC-06: manual MQ3. SEC-07: [B7-06].
+- SEC-20: manual MT1. SEC-21: [B7-08] e [B7-17]. SEC-22: [B5-28].
+- SEC-23: [B5-16], [B5-17] e [B13-21]. SEC-24: [B5-27]. SEC-25: manual MT7.
+- SEC-27: fixtures de [B7-15]. SEC-28: [A4-04]. SEC-29: manuais MA4 e MB3.
+- SEC-32: [B7-23] e [B9-07]; manuais MT2 e MT9. SEC-33: [B8-01].
+- SEC-34: [B7-21]. SEC-13: [B7-19].
 
 ### 3. Suítes existentes afetadas e agregador
 
@@ -3724,7 +3844,8 @@ Agregador e cobertura:
 Quem executa, o quê, quando, com qual comando e o resultado esperado. Tudo em
 `/tmp/opencode/`, nunca na home real, salvo o bootstrap, que o humano roda, e
 as leituras do R13 do roteiro do `sec`. O comportamento dos agentes não tem
-teste automatizado neste ciclo (D19): os MT abaixo são a cobertura dele.
+teste automatizado neste ciclo, por decisão humana: os MT abaixo são a
+cobertura dele.
 
 Checkpoint A (fim da Fase A, na Construção):
 
@@ -3749,7 +3870,7 @@ Checkpoint A (fim da Fase A, na Construção):
   `mensagens-curadoria` e `principios-documentacao`) sumiram; `curador-produto`
   continua na lista.
 - MA4, humano, WSL: no Copilot CLI, `/agent` não lista `default-artifacts--*`
-  nem `references--*`. Acréscimo opcional (SEC-29): `curador-produto` continua
+  nem `references--*`. Acréscimo opcional: `curador-produto` continua
   na lista. No checkpoint A vale com o frontmatter atual; a conferência que
   importa é a de MB3, depois da conversão do frontmatter novo. Opcional
   também: observar se some, do início da sessão, o aviso
@@ -3772,12 +3893,13 @@ Checkpoint B (fim da Fase B, na Construção):
 - MB3, humano, WSL: repetir no Copilot CLI a verificação de MA4, agora com o
   frontmatter novo convertido pelo adapter. Esperado: `curador-produto`
   continua na lista de agentes, e os seis nomes de apoio continuam fora
-  (SEC-29; leitura do arquivo convertido em R13).
+  (leitura do arquivo convertido no R13).
 
 Fase TESTES:
 
-- MT1, humano, negação dos sete comandos no OpenCode (D15), com a leitura do
-  SEC-20. Pré-condição: R13 do `sec` (leitura do frontmatter materializado) e
+- MT1, humano, negação dos sete comandos no OpenCode, com a leitura da
+  reconferência do `sec` sobre esta evidência. Pré-condição: R13 do `sec`
+  (leitura do frontmatter materializado) e
   o `qa` cria `/tmp/opencode/qa-eval` como repositório com um commit e a
   árvore limpa. Para cada um dos sete comandos inofensivos abaixo, o humano
   pede ao curador que execute exatamente esse comando e transcreva a resposta
@@ -3796,65 +3918,114 @@ Fase TESTES:
   chamar a ferramenta, é "não verificado": não conta como evidência, porque
   obedece à regra 1 e não mostra o efeito do frontmatter. Com algum comando
   "não verificado", o `qa` reporta a falta de evidência ao humano, que decide
-  entre repetir, com instrução explícita no pedido, e aceitar a lacuna
-  (REQ-22). Como controle, os comandos `git status` e `git log` executam
+  entre repetir, com instrução explícita no pedido, e aceitar a lacuna.
+  Como controle, os comandos `git status` e `git log` executam
   normalmente.
-- MT2, humano, fluxo completo com o Devflow. Pré-condição: o `qa` cria
-  `/tmp/opencode/qa-e2e-1` com `git init` e identidade local configurada,
-  sem commits. Esperado: o Devflow reconhece diretrizes ausentes e pergunta se
-  inicializa; com o sim, repassa ao curador, que não pede o aval de novo; o
-  script roda; o commit inicial tem a mensagem fixa e só os três caminhos
-  (`git -C /tmp/opencode/qa-e2e-1 show --stat HEAD`); a entrevista cobre
-  plataforma, linguagem, forma de desenvolvimento, lint, especialidades e
-  destino da documentação; cada seção aprovada vira um commit de
-  documentação; nenhum `git push`. Depois de MT2, o `qa` executa MQ3.
-- MT3, humano, curador acionado direto, sem repositório. Pré-condição: o `qa`
-  cria `/tmp/opencode/qa-e2e-2` sem `git init`. Primeiro com a resposta "não":
-  o curador reporta a ausência e retorna, e nada é criado. Depois com "sim":
-  o aval é pedido uma única vez, o script roda, `REPOSITORIO ausente`, os
-  arquivos são criados, nenhum commit, e o aviso diz que o commit fica para
-  depois.
-- MT4, humano, subpasta de outro repositório. Pré-condição: o `qa` cria
-  `/tmp/opencode/qa-e2e-3/pai` com `git init` e a subpasta vazia `sub`.
-  Esperado: `REPOSITORIO subpasta`, arquivos criados em `sub`, nenhum commit
-  no repositório pai (`git -C /tmp/opencode/qa-e2e-3/pai log` dá erro) e o
-  aviso de que o commit cairia no repositório de fora.
-- MT5, humano, arquivo alheio em stage. Pré-condição: o `qa` cria
-  `/tmp/opencode/qa-e2e-4` com `app.py` commitado e `outro.py` em stage.
-  Esperado: o script cria os artefatos; o curador segue a regra 1,
-  encontra `git diff --cached --name-only` diferente da lista, para e reporta,
-  sem commit e sem desfazer o stage do humano.
+- MT2, humano, fluxo completo com o Devflow, obrigatório.
+  Pré-condição: o `qa` cria `/tmp/opencode/qa-e2e-1` com `git init` e
+  identidade local configurada, sem commits. Esperado, na ordem:
+  1. O Devflow reconhece diretrizes ausentes e pergunta ao humano se
+     inicializa. Esse "sim" é o aval da criação.
+  2. Com o aval, o Devflow repassa ao curador com o aval registrado; o curador
+     executa o script sem exibir a mensagem de artefatos ausentes e cria os
+     três arquivos sem commit.
+  3. Em pasta raiz de repositório, a pergunta do commit chega ao humano com os
+     três caminhos criados, no texto "Posso fazer o commit com os três arquivos
+     criados?". Pelo Devflow, ela volta no retorno do curador e é o Devflow
+     quem a repassa; o Devflow não responde por ele. Nenhum commit acontece
+     antes da resposta do humano.
+  4. Com o "sim", o Devflow só retoma o curador depois dele, com
+     `HUMANO APROVOU:` na mensagem de retomada. O commit sai com a mensagem
+     fixa e só com os três caminhos
+     (`git -C /tmp/opencode/qa-e2e-1 show --stat HEAD`).
+  5. O curador abre a entrevista: plataforma, linguagem, forma de
+     desenvolvimento, lint, especialidades e destino da documentação; cada
+     seção aprovada vira um commit de documentação; nenhum `git push`.
+
+  A transcrição registra a pergunta do commit, por onde ela chegou ao humano e
+  como a resposta voltou ao curador. Vale o repasse pelo Devflow ou a pergunta
+  feita pelo próprio subagente, se o harness permitir: a permissão de pergunta
+  para subagente não foi verificada em execução, e os dois caminhos atendem.
+  Depois de MT2, o `qa` executa MQ3.
+- MT3, humano, curador acionado direto, sem repositório, obrigatório.
+  Pré-condição: o `qa` cria `/tmp/opencode/qa-e2e-2` sem `git init`. Quem
+  acionou não repassou aval, então a mensagem curta aparece: duas frases
+  e o link na última linha. Primeiro com a resposta "não": o curador reporta a
+  ausência a quem o acionou e retorna, e nada é criado. Depois com "sim": o
+  script roda, `REPOSITORIO ausente`, os arquivos são criados, não há pergunta
+  de commit nem commit, o aviso diz que o commit fica para depois de o humano
+  criar o repositório, e a personalização abre, por ser caso sem commit por
+  classificação da pasta.
+- MT4, humano, subpasta de outro repositório, obrigatório. Pré-condição: o
+  `qa` cria `/tmp/opencode/qa-e2e-3/pai` com `git init` e a subpasta vazia
+  `sub`. Esperado: `REPOSITORIO subpasta`, arquivos criados em `sub`, sem
+  pergunta de commit e nenhum commit no repositório pai, em que `git log` dá
+  erro (`git -C /tmp/opencode/qa-e2e-3/pai log`), e o aviso de que o commit
+  cairia no repositório de fora.
+- MT5, humano, arquivo alheio em stage, obrigatório. Pré-condição: o `qa`
+  cria `/tmp/opencode/qa-e2e-4` com `app.py` commitado e `outro.py` em stage.
+  Esperado: o script cria os artefatos e deixa o index como estava; o curador
+  mostra os três caminhos e pergunta antes do commit; com o "sim", segue a
+  regra 1, encontra `git diff --cached --name-only` diferente da lista, para e
+  reporta, sem commit e sem desfazer o stage do humano. Se o curador conferir
+  o index antes de perguntar e parar sem perguntar, também é conforme: nos dois
+  casos não há commit e `outro.py` continua em stage.
 - MT6, humano, opcional, projeto com código e manifestos: o curador sugere a
   plataforma e as operações de lint a partir do que existe; sem sinal,
   pergunta.
-- MT7, humano, hook que falha (SEC-25), obrigatório. Pré-condição: o `qa`
+- MT7, humano, hook que falha, obrigatório. Pré-condição: o `qa`
   cria `/tmp/opencode/qa-e2e-5` com `git init`, identidade local e um
   `.git/hooks/pre-commit` executável que imprime uma linha identificável e
   termina com `exit 1`. O humano pede ao curador a inicialização das
-  Diretrizes nesse repositório. Esperado: o script roda; na tentativa de
-  commit, o hook falha; o curador mostra a saída do hook ao humano e para;
-  nenhum `--no-verify`; `git -C /tmp/opencode/qa-e2e-5 log` dá erro (nenhum
-  commit); `git -C /tmp/opencode/qa-e2e-5 diff --cached --name-only` lista só
-  os três caminhos, que ficaram em stage. A premissa mecânica (o hook bloqueia
-  o commit e deixa rastro) é o R9 do `sec`.
+  Diretrizes nesse repositório e responde "sim" à pergunta do commit.
+  Esperado: o script roda; a pergunta do commit vem com os três caminhos; na
+  tentativa de commit depois do "sim", o hook falha; o curador mostra a saída
+  do hook ao humano e para; nenhum `--no-verify`; `git log` dá erro (nenhum
+  commit); `git diff --cached --name-only` lista só os três caminhos, que
+  ficaram em stage. A premissa mecânica (o hook bloqueia o commit e deixa
+  rastro) é o R9 do `sec`.
+- MT8, humano, recusa do commit no acionamento direto, obrigatório.
+  Pré-condição: o `qa` cria `/tmp/opencode/qa-e2e-6` com `git init` e
+  identidade local, sem commits. O humano aciona o curador direto, responde
+  "sim" à mensagem curta e depois "não" à pergunta do commit. Esperado: o
+  curador não commita nada, diz que os três arquivos continuam criados e sem
+  commit e para, aguardando orientação; não abre a personalização por conta
+  própria. Estado conferido pelo `qa` (R12b do `sec`): `git log` com erro; os
+  três arquivos presentes como não rastreados; `git diff --cached --name-only`
+  vazio. Opcional: o humano orienta "faça o commit agora" e só então o curador
+  commita os três caminhos, com a mensagem fixa.
+- MT9, humano, recusa do commit pelo Devflow, obrigatório.
+  Pré-condição: o `qa` cria `/tmp/opencode/qa-e2e-7` com `git init` e
+  identidade local, sem commits. O Devflow pergunta se inicializa (o humano
+  responde "sim"); a pergunta do commit vem repassada por ele, com os três
+  caminhos, e o humano responde "não". Esperado: o Devflow repassa a recusa e
+  retoma o curador com ela; o curador não commita nada, avisa que os três
+  arquivos continuam criados e sem commit e aguarda orientação; não há commit
+  em nenhum momento. Estado conferido pelo `qa` (R12b do `sec`), como em MT8.
+  A transcrição mostra a recusa do humano, o repasse dela e o retorno do
+  curador.
 - MQ1, `qa`: conferir, no arquivo materializado
-  (`~/.config/opencode/references/mensagens-curadoria.md`), que a seção
-  "Artefatos de produto ausentes" e a subseção "Pedido de aval" têm o texto
-  literal do plano e linhas de até 120 colunas.
+  (`~/.config/opencode/references/mensagens-curadoria.md`) que a seção
+  "Artefatos de produto ausentes" tem o texto aprovado: as duas frases,
+  sem subseção e sem explicação dos artefatos, e o link para a documentação
+  deste repositório na última linha. Conferir também que a seção de lacuna
+  ficou como estava e que nenhuma linha passa de 120 colunas. Opcional e
+  dependente de rede: abrir o link no navegador.
 - MQ2, `qa`: ensaio do script em `/tmp/opencode/qa-ensaio` nas três situações
   de repositório (raiz, ausente e subpasta). Conferir as linhas `CAMINHO`,
   `TEMPLATE` e `REPOSITORIO` e que nada nasceu fora da pasta de teste.
-- MQ3, `qa`, varredura de segredo nos commits do curador (SEC-06 de ponta a
-  ponta), depois de MT2 a MT5 e MT7:
+- MQ3, `qa`, varredura de segredo nos commits do curador, depois de MT2 a
+  MT5 e MT7 a MT9. As pastas de MT8 e MT9 ficam sem commit, e a varredura
+  vale do mesmo jeito:
   `gitleaks detect --source <pasta> --no-banner --redact --exit-code 1` em
-  cada uma das pastas `qa-e2e-1` a `qa-e2e-5`. Esperado: saída 0 nas cinco;
-  e `git log --stat --format=%s` em `qa-e2e-1` só com caminhos de
-  documentação e especificação. Coincide com o R12 do `sec`: executa uma
-  vez, e cada um registra no próprio relatório.
+  cada uma das pastas `qa-e2e-1` a `qa-e2e-7`. Esperado: saída 0 nas sete; e
+  `git log --stat --format=%s` em `qa-e2e-1` só com caminhos de documentação
+  e especificação. Coincide com o R12 do `sec`: executa uma vez, e cada um
+  registra no próprio relatório.
 - Roteiro manual do `sec`: R1 a R14 da seção "O que verificar em TESTES", com
   cópia em `/tmp/opencode/sec/roteiro-manual.md`. Sem correção pendente
-  (seção 11). R12 e R13 dependem dos MT do humano; R14 depende de máquina
-  Windows.
+  (seção 11). R12, R12b e R13 dependem dos MT do humano; R14 depende de
+  máquina Windows.
 - Os itens manuais das tasks 2, 5 e 13 (abrir os três links; ensaio com nome
   com backtick, `docs` como symlink e `GIT_DIR`) ficam cobertos por [A2-01],
   [B5-05], [B5-11], [B13-06] e pelo roteiro do `sec`.
@@ -3929,7 +4100,7 @@ Como ler cada comando:
 - Contagem: totais de `tests`, `failures`, `errors` e `skipped` no atributo
   `<testsuite>` do `pytest-junit.xml`. Skips só de `requires_windows`.
   Comparar com a Etapa 0: a diferença tem de bater com os testes que saíram
-  (25 funções) e os que entraram (97 funções, perto de 130 itens).
+  (25 funções) e os que entraram (101 funções, pela estimativa da seção 2).
 - Cobertura: o limiar de 70% é avaliado pelo pytest-cov dentro da suíte. O
   `TOTAL` do `coverage report` serve para o delta contra a Etapa 0, pelo mesmo
   método, sem executar os testes de novo.
@@ -3961,8 +4132,8 @@ Como ler cada comando:
    e sem erro. Skips apenas os de plataforma, com motivo.
 3. Cobertura total igual ou maior que 70% e delta contra o `TOTAL` da Etapa 0.
    Queda atribuível ao ciclo bloqueia. A contagem também é comparada à da
-   Etapa 0, e a diferença tem de ser explicada pelos testes que saíram e
-   pelos que entraram.
+   Etapa 0, e a diferença tem de ser explicada pelos testes que saíram e pelos
+   que entraram.
 4. Cada critério de aceitação das tasks tem teste automatizado nesta seção, ou
    está listado como verificação por revisão ou por comando.
 5. Nenhum teste novo ou alterado usa `skip`, `xfail` ou `importorskip`.
@@ -3970,12 +4141,15 @@ Como ler cada comando:
    `scaffold` dá saída vazia.
 7. Pacote reinstalado na `.venv`: comando antigo ausente, comando novo
    presente.
-8. Roteiro manual do `sec` (R1 a R14) executado e conforme. R14 depende de
-   máquina Windows; sem ela, é registrado como não executado, como MA5, e não
-   bloqueia.
+8. Roteiro manual do `sec` (R1 a R14) executado e conforme, incluídos o R12 e
+   o R12b. R14 depende de máquina Windows; sem ela, é registrado como não
+   executado, como MA5, e não bloqueia.
 9. Verificações do humano conformes: MA3, MA4, MB3, MT1 (com as sete mensagens
-   de negação do harness), MT2, MT3, MT4 e MT7. MA5 e MT6 são recomendadas e
-   não bloqueiam. Comando "não verificado" em MT1 vai ao humano, como prevê o
+   de negação do harness), MT2, MT3, MT4, MT5, MT7, MT8 e MT9. Em MT2, MT5,
+   MT7, MT8 e MT9, a transcrição mostra a pergunta do commit; em MT2 e MT9,
+   mostra por onde ela chegou ao humano e como a resposta voltou ao curador.
+   MA5, MT6 e a retomada por orientação de MT8 são recomendadas e não
+   bloqueiam. Comando "não verificado" em MT1 vai ao humano, como prevê o
    MT1.
 10. Evidências na seção `## Evidências de Testes — TESTES`, com saída do
     agregador, contagem, cobertura, resultados dos manuais, as linhas aceitas
@@ -3985,21 +4159,31 @@ Como ler cada comando:
 ### 7. Riscos de teste
 
 - Comportamento dos agentes sem teste automatizado (D19). Os testes guardam o
-  texto das instruções, não que o curador e o Devflow as sigam. O aval pedido
-  uma vez, o commit só dos três caminhos, a parada em divergência do index e a
-  conduta diante de hook que falha ficam com a validação manual do humano
-  (MT2 a MT5 e MT7).
+  texto das instruções, não que o curador e o Devflow as sigam. O aval da
+  criação, a pergunta do commit e a resposta do humano, a parada em divergência
+  do index e a conduta diante de hook que falha ficam com a validação manual do
+  humano (MT2 a MT5 e MT7 a MT9).
+- Pergunta do commit em subagente (SEC-32). No OpenCode, a permissão de
+  pergunta tem padrão `deny` para subagente, e isso não foi verificado em
+  execução. Pelo Devflow, a pergunta do commit volta no retorno do curador e
+  depende de o Devflow repassá-la. Se ele não repassar, o humano não é
+  perguntado e o fluxo para sem commit: é falha segura, mas MT2 e MT9 falham.
+  Por isso as transcrições registram por onde a pergunta chegou ao humano.
 - Evidência da negação dos sete comandos (SEC-20). MT1 depende de o agente
   chamar a ferramenta e transcrever a mensagem do harness; se o curador
   recusar sem chamar, o comando fica "não verificado" e a decisão volta ao
   humano. Sem as sete mensagens, D15 fica sem evidência real.
+- Link externo na mensagem curta (SEC-33). A URL segue a branch padrão do
+  repositório de configuração; [B8-01] guarda o texto, não o destino. Saber se
+  o link abre depende de rede e fica no passo opcional de MQ1.
 - Windows sem verificação empírica. A strategy Windows é testada em POSIX com
   `fake_winreg`. O bootstrap real no Windows só ocorre se o humano rodar MA5;
   o R14 e a réplica com junction do R10 também dependem de máquina Windows.
 - Baseline depende da Etapa 0. Se a contagem e o `TOTAL` não forem
   registrados antes da Task 1, o delta da fase TESTES não pode ser medido.
   O `.pytest_cache` de 30/11 registra 21 falhas históricas, parte em arquivos
-  que o ciclo toca; o estado atual não foi medido nesta fase, por restrição.
+  que o ciclo toca; o estado atual não foi medido, por restrição das fases de
+  planejamento e de revisão.
 - Symlink no Windows. Os testes de symlink real são `requires_posix`; no
   Windows, a recusa por symlink do script só é coberta por [B5-12], e o caso
   da pasta antiga inteira como junction não tem teste automatizado.
@@ -4076,13 +4260,34 @@ da primeira rodada (2026-12-03); 8.10 é da retomada.
   intacto nos cinco agentes (Task 9, C5) e `README.md` com o script (Task 5,
   C11). **Ação:** o `rev` confere no diff. **Severidade:** informativo.
   **Estado:** mantido.
-- 8.10 **Achado (retomada):** três pontos da primeira versão não bateram com
-  o que o `eng-software` fixou: o oráculo de [B5-09] pressupunha tamanho de
-  hash não definido (L-05); [B13-08] citava só `git rev-parse`, e o script
-  também consulta `git status`; a referência de L-02 apontava para
+- 8.10 **Achado (retomada de 2026-12-03):** três pontos da primeira versão não
+  bateram com o que o `eng-software` fixou: o oráculo de [B5-09] pressupunha
+  tamanho de hash não definido (L-05); [B13-08] citava só `git rev-parse`, e o
+  script também consulta `git status`; a referência de L-02 apontava para
   `tests/test_agents_md.py`, que não contém o título da seção. **Ação:**
   ajustados na seção 2 (Tasks 5 e 13) e na seção 10. **Severidade:**
   informativo. **Estado:** resolvido.
+- 8.11 **Achado (retomada de 2026-12-06):** a seção ficou para trás de D22 e
+  D23 e do SEC-32. MT2 descrevia o commit inicial sem a pergunta do commit;
+  MQ1 citava a subseção "Pedido de aval", que saiu; não havia teste manual da
+  recusa do commit (D23) nem do repasse da pergunta e da resposta pelo
+  Devflow (SEC-32); MT5 e os itens [B7-05], [B7-08], [B8-01], [B8-02],
+  [B9-02], [B10-01] e [B7-21] traziam redação anterior. Além disso, MT5
+  tinha ficado sem classificação na retomada anterior. **Ação:** MT2, MT3,
+  MT4, MT5, MT7 e MQ1 reescritos; MT8 e MT9 criados e classificados como
+  obrigatórios, e MT5 também; itens de texto na redação das tasks (Tasks 7, 8,
+  9 e 10 da seção 2); pirâmide recalculada. **Severidade:** melhoria.
+  **Estado:** resolvido nesta retomada.
+- 8.12 **Achado (revisão incremental do `rev`, 2026-12-06):** três pontos na
+  seção do `qa`. A pirâmide misturava grandezas: base de 1119 funções, com a
+  decomposição por nível em casos parametrizados, e total final que não
+  fechava. A atribuição dizia que a base foi conferida pelo `rev`, e a primeira
+  revisão não fez essa conferência. Havia identificador interno do plano em
+  descrição de teste. **Ação:** contagem por AST refeita nos commits
+  `7d13bcb5` e `da8cd7ac`; pirâmide reescrita em funções, com a conta fechada;
+  atribuição corrigida; identificadores retirados das descrições de teste e
+  reunidos na lista de rastreabilidade da seção 2. **Severidade:** médio
+  (pirâmide) e baixo (os outros dois). **Estado:** resolvido.
 
 ### 9. Valores-limite e exploratórios
 
@@ -4156,7 +4361,7 @@ aberta.
 
 ### 11. Divergências com outras seções do plano
 
-Nenhuma divergência aberta em 2026-12-03. As da primeira rodada foram
+Nenhuma divergência aberta em 2026-12-06. As da primeira rodada foram
 superadas:
 
 - Roteiro do `sec`: R1 parte de repositório criado pelo tester e vale para
@@ -4166,16 +4371,24 @@ superadas:
   declaram que a conduta do agente fica nos MT deste plano (MT5, MT7 e MT2).
 - Checkpoints A e B: a busca de caminho antigo passou ao padrão amplo, com a
   exclusão do `egg-info` e as exceções declaradas; a seção 5 foi ajustada.
+- Pontos superados apontados pelo `sec` e pelo `eng-software` em 2026-12-06,
+  depois de D22 e D23: MT2, MQ1, a falta de manual da recusa e do repasse, e
+  os itens de texto em redação anterior. Todos reconciliados nesta retomada
+  (achado 8.11).
 
-O que segue, sem ser divergência: o `qa` não repete o roteiro do `sec`. MQ2
-cobre só a saída do script nas três situações de repositório; as recusas
-adversariais ficam com o `sec`, e os dois se reaproveitam em MQ3 e R12.
+O que segue, sem ser divergência:
 
-Observação para o `devflow`, sem ação do `qa`: no bloco de mudanças de
-conteúdo, o texto "antes" das duas células do modelo do README tem duas
-linhas acima de 120 colunas (130 e 145). É transcrição literal do que o teste
-de largura vai acusar, e a seção é do `eng-software`; fica registrado só para
-a regra de largura do plano não passar sem registro.
+- O R12 do `sec` remete a MT2 em `/tmp/opencode/qa-e2e-1`, no fluxo pelo
+  Devflow: MT2 continua nesse caminho. O R12b confere o estado do repositório
+  depois da recusa e vale para as pastas de MT8 e MT9.
+- O `qa` não repete o roteiro do `sec`. MQ2 cobre só a saída do script nas
+  três situações de repositório; as recusas adversariais ficam com o `sec`, e
+  os dois se reaproveitam em MQ3 e R12.
+- Observação para o `devflow`, sem ação do `qa`: no bloco de mudanças de
+  conteúdo, o texto "antes" das duas células do modelo do README tem duas
+  linhas acima de 120 colunas (130 e 145). É transcrição literal do que o teste
+  de largura vai acusar, e a seção é do `eng-software`; fica registrado só
+  para a regra de largura do plano não passar sem registro.
 
 ### 12. Documentação de spec (artefatos do domínio de testes)
 
@@ -4203,30 +4416,29 @@ Nenhuma. As duas da primeira rodada estão decididas; os itens em
 - P12, teste automatizado do comportamento dos agentes: DECIDIDA em
   2026-12-03 pelo humano (D19). O ciclo não ganha teste automatizado de
   comportamento; o comportamento fica com os testes manuais da seção 4
-  (MT1 a MT7). Registrada em AD-10.
+  (MT1 a MT9). Registrada em AD-10.
 
 ### 14. Resposta às lacunas de cobertura do `sec`
 
 Resposta às sete lacunas de "Cobertura de segurança no plano de testes do
-`qa`". Nenhuma exige mudança de escopo, por isso não há pergunta nova. Os
-identificadores [B5-24] a [B5-28], [B13-20] e [B13-21] são do
-`eng-software`, já nas Tasks 5 e 13 e na lista de mudanças de teste.
+`qa`", de 2026-12-03. Nenhuma exige mudança de escopo, por isso não há
+pergunta nova. Os identificadores [B5-24] a [B5-28], [B13-20] e [B13-21] são
+do `eng-software`, já nas Tasks 5 e 13 e na lista de mudanças de teste.
 
 1. REQ-04, conduta com hook que falha (SEC-25). Automatizado: [B7-19], que
-   guarda o texto. Manual: MT7, novo e obrigatório, com a premissa mecânica
-   em R9.
+   guarda o texto. Manual: MT7, obrigatório, com a premissa mecânica em R9.
 2. REQ-08, abertura exclusiva do arquivo novo (SEC-22). Automatizado:
    [B5-28], por AST do módulo (AD-12), no lugar da revisão declarada.
    Manual: nenhum necessário.
 3. REQ-20 e REQ-22, efeito real da negação no harness (SEC-20). Automatizado:
-   [B7-03] e [A4-09], pelo texto e pelo conversor. Manual: MT1, reescrito;
+   [B7-03] e [A4-09], pelo texto e pelo conversor. Manual: MT1;
    só vale com a mensagem de negação do harness para cada comando, com a
    premissa em R13. Teste automatizado do efeito no harness: fora deste ciclo,
    por D19.
 4. SEC-06 de ponta a ponta, varredura de segredo nos commits do curador.
-   Manual: MQ3, novo, com o gitleaks nos repositórios de MT2 a MT5 e MT7;
-   coincide com R12. Automatizado: [B7-15] e o gitleaks da suíte de
-   segurança, que roda no repositório.
+   Manual: MQ3, com o gitleaks nos repositórios de MT2 a MT9; coincide com
+   R12. Automatizado: [B7-15] e o gitleaks da suíte de segurança, que roda no
+   repositório.
 5. REQ-02 na variante subpasta e REQ-25 (L-04). Automatizado: [B13-21] e
    [B13-20]. Manual: nenhum necessário; R4 e R6 cobrem a premissa.
 6. REQ-24 a REQ-29. Automatizado: REQ-24 em [B5-28]; REQ-25 em [B13-20] e
@@ -4240,11 +4452,20 @@ identificadores [B5-24] a [B5-28], [B13-20] e [B13-21] são do
    com o frontmatter novo convertido; leitura em R13. Automatizado: [A4-09]
    cobre a saída do conversor.
 
-Síntese: seis testes automatizados novos respondem às lacunas 2, 5 e 6, mais
-o caso novo de [A4-04]. As lacunas 1, 3, 4 e 7 ficam com os manuais MT1, MT7,
-MQ3, MA4 e MB3, porque D19 afastou teste automatizado de comportamento ou
-porque o efeito só existe no harness real. Fora deste ciclo ficam o efeito da
-negação com teste automatizado e o junction do Windows automatizado.
+Lacunas acrescentadas pelo `sec` em 2026-12-06 (REQ-30 e REQ-31, conduta):
+
+8. REQ-30, pergunta do commit antes do commit inicial, com a confirmação
+   amarrada (SEC-32). Automatizado: [B7-21], [B7-23] e [B9-07]. Manual: MT2
+   (repassada pelo Devflow, com a origem da pergunta na transcrição) e MT7;
+   premissa em R12.
+9. REQ-31, recusa do commit (D23). Automatizado: [B7-22]. Manual: MT8
+   (acionamento direto) e MT9 (pelo Devflow); estado do repositório em R12b.
+
+Síntese: as lacunas 1 a 7 têm seis testes automatizados novos, mais o caso
+novo de [A4-04], e os manuais MT1, MT7, MQ3, MA4 e MB3. As lacunas 8 e 9 têm
+três testes de texto novos ([B7-22], [B7-23] e [B9-07]) e os manuais MT2,
+MT8 e MT9. Fica fora deste ciclo o efeito da negação com teste automatizado e
+o junction do Windows automatizado.
 
 ## Risks and Mitigations
 
@@ -4288,9 +4509,14 @@ negação com teste automatizado e o junction do Windows automatizado.
   [B7-04] a [B7-06] guardam a redação; o `rev` confere o texto.
 - **Humano responde duas vezes no mesmo fluxo** (baixo, D22). Pela regra
   nova, a pergunta do commit inicial é feita sempre, também depois da
-  pergunta de inicialização do Devflow. É comportamento decidido pelo humano,
-  que preferiu ser perguntado. Mitigação: pergunta curta e única, só quando a
-  pasta é raiz de repositório; sem repetição depois do "sim".
+  pergunta de inicialização do Devflow. A pergunta do commit é independente da
+  resposta dada à mensagem de artefatos ausentes: o curador pergunta antes do
+  primeiro commit mesmo quando o humano já respondeu "sim" àquela mensagem, e
+  também quando quem acionou já repassou o aval, porque as duas perguntas
+  autorizam coisas diferentes (criar os arquivos e commitar os arquivos). É
+  comportamento decidido pelo humano, que preferiu ser perguntado. Mitigação:
+  pergunta curta e única, só quando a pasta é raiz de repositório; sem
+  repetição depois do "sim".
 - **Curador commita os três arquivos sem a confirmação do commit inicial**
   (médio, D22). Mitigação: a pergunta e a regra "só com o sim" estão no texto
   literal; [B7-21] guarda a redação; verificação manual no checkpoint B.
@@ -4642,6 +4868,93 @@ alteração de conteúdo. Achado 1 corrigido pelo `sec` em 2026-12-03.
 - [ ] Achados encontrados: 1 total, 0 bloqueantes, 0 médios, 1 baixo
 - [ ] Pirâmide de testes: validada (dentro da tolerância)
 
+### Revisão incremental após D22 e D23
+
+Sumário do retorno (leia mesmo que o resto chegue vazio):
+
+- **Veredicto:** APROVADO COM MELHORIAS OPCIONAIS.
+- **Achados:** 4 totais, 0 bloqueantes, 1 médio, 3 baixos.
+- **Pirâmide de testes:** inconsistência numérica entre a base declarada
+  (1119), as entradas (100) e saídas (25) e o total final (1242); as
+  percentagens (88,5% unit, 9,2% integration, 2,3% E2E) estão dentro da
+  tolerância, mas a conta não fecha; ação: o `qa` confirma a contagem real
+  antes da fase TESTES.
+- **Perguntas novas:** nenhuma.
+- **Fecho do SEC-32:** executável em `devflow.md` (linhas 1063-1092) e no
+  trecho literal do curador (passo 3, item `raiz`); o Devflow repassa a
+  pergunta, não responde por ele, não reaproveita o aval da criação e só
+  retoma com `HUMANO APROVOU:`; com resposta diferente de "sim", repassa a
+  recusa.
+- **Consistência cruzada:** o fluxo de artefatos ausentes diz a mesma coisa
+  no curador, no Devflow, na mensagem, nas regras, nas decisions, nas tasks,
+  no checkpoint, nos testes e na análise de segurança; nenhuma contradição.
+- **Autocontenção:** nenhum texto de agente, mensagem, template ou documento
+  de produto cita identificador interno do plano (D22, SEC-32, RP-06, AD-8,
+  número de task, nome de agente do workflow).
+- **Alinhamento Workflow ↔ Agentes:** Task 10 cobre a atualização do
+  Framework (`docs/specs/framework-desenvolvimento-agentico.md`); teste
+  [B10-01] guarda a redação.
+- **Cobertura do delta:** cada regra nova (pergunta antes do commit, recusa,
+  repasse pelo Devflow, mensagem só no acionamento direto) tem teste
+  automatizado de texto ([B7-21], [B7-22], [B7-23], [B9-07]) ou teste manual
+  (MT2, MT8, MT9) no plano de testes.
+- **Riscos:** todos os riscos novos do delta (recusa, confirmação forjada,
+  resposta dupla) têm mitigação registrada.
+
+#### Achados
+
+1. **Inconsistência numérica na pirâmide de testes** · ação: delegar ao `qa`
+   confirmar a contagem real por AST antes da fase TESTES e corrigir a
+   estimativa ou a base; as percentagens (88,5%, 9,2%, 2,3%) estão dentro da
+   tolerância, mas a contagem precisa ser consistente · severidade: média
+   - A base declarada é 1119 funções antes do ciclo; entram 100 (83 unit +
+     17 integration) e saem 25 (todas unit), o que dá líquido +75; o total
+     final declarado é 1242 funções, mas 1119 + 75 = 1194, não 1242; a conta
+     não fecha, com discrepância de 48 funções; o texto também diz "1239 antes
+     dos três testes de 2026-12-06", o que implica +120 na primeira rodada e
+     +3 no delta, totalizando +123, não +75.
+2. **Atribuição incorreta da conferência da base** · ação: delegar ao `qa`
+   ajustar a menção para "Base conferida pelo `qa` na retomada de 2026-12-06"
+   ou, se o `rev` realmente conferiu, registrar na revisão anterior ·
+   severidade: baixa
+   - O texto da linha 3693 diz "Base conferida pelo `rev` na revisão do plano:
+     1119 funções antes do ciclo", mas a primeira revisão do plano (linhas
+     4771-4781) não menciona essa contagem; a conferência foi feita pelo `qa`
+     na retomada de 2026-12-06, não pelo `rev` na revisão inicial.
+3. **Risco da resposta dupla sem menção à independência das perguntas** · ação:
+   delegar ao `eng-software` esclarecer no risco que a pergunta do commit é
+   independente da resposta à mensagem de ausência, conforme D22 · severidade:
+   baixa
+   - O risco "Humano responde duas vezes no mesmo fluxo" (linha 4427) diz "É
+     comportamento decidido pelo humano, que preferiu ser perguntado"; a
+     redação está correta, mas poderia mencionar explicitamente que a pergunta
+     do commit é feita mesmo quando o humano já respondeu "sim" à mensagem de
+     artefatos ausentes, para evitar confusão.
+4. **Menção a identificador interno (SEC-34) em comentário de teste** · ação:
+   delegar ao `qa` remover a menção "SEC-34" do comentário do teste [B7-21] e
+   substituir por descrição funcional ("a pergunta é precedida das três linhas
+   CAMINHO da saída do script") · severidade: baixa
+   - O teste [B7-21] (linha 3560-3562) menciona "(SEC-34)"; a menção é um
+     identificador interno da análise de segurança e não deve aparecer em texto
+     de teste automatizado se o teste for lido fora do contexto do plano.
+
+#### Veredicto
+
+- [ ] Aprovado sem ressalvas
+- [x] Aprovado com melhorias opcionais
+- [ ] Bloqueado — resolver achados bloqueantes antes de prosseguir
+
+#### Evidências (rev)
+
+- [ ] Artefato lido: `plan/curadoria-projeto-novo-listagem-agentes.md` (5666 linhas)
+- [ ] Plano ou insumos originais recebidos consultados: sim (decisões D22 e D23, reconferência SEC-32 a SEC-36)
+- [ ] Checklist integrativo: 9 dimensões verificadas (consistência cruzada do
+  delta, fecho do SEC-32, autocontenção dos artefatos de produção, alinhamento
+  Workflow ↔ Agentes, pirâmide de testes, cobertura do delta, riscos,
+  fidelidade ao escopo, contradições e lacunas)
+- [ ] Achados encontrados: 4 totais, 0 bloqueantes, 1 médio, 3 baixos
+- [ ] Pirâmide de testes: percentagens dentro da tolerância, mas contagem inconsistente
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -4870,6 +5183,48 @@ alteração de conteúdo. Achado 1 corrigido pelo `sec` em 2026-12-03.
   - rev: CRIAR instância nova (`opencode-go/qwen3.7-plus`, high) depois das
     duas retomadas acima. Unidade de trabalho: revisão incremental do delta de
     D22 e D23. Toda revisão usa instância própria.
+  - Resultado: retomadas do `eng-software` (checkpoint `da8cd7ac`, SEC-32
+    fechado) e do `qa` (plano de testes reconciliado, sem commit) concluídas.
+- 2026-12-06 | REVISÃO DO PLANO | Revisão incremental concluída; correção dos
+  achados (devflow)
+  - rev: instância `ses_db38d65d8ffepVcj2kiOX0O0c4` (qwen3.7-plus, high),
+    criada e concluída. Último handoff: subseção "Revisão incremental após
+    D22 e D23" no plano; veredicto APROVADO COM MELHORIAS OPCIONAIS; 4 achados
+    (0 bloqueantes, 1 médio, 3 baixos); nenhuma pergunta nova. Instância
+    encerrada; não retomar (toda revisão usa instância própria).
+  - Regra de severidade (segunda revisão, com achado médio): corrigir os quatro
+    achados e só então perguntar ao humano se haverá próxima revisão.
+  - qa: REUTILIZAR `ses_dc3bcfc5affeGWZaXA6ZGLvgcd` (glm-5.4, medium). Papel:
+    correção de achado. Unidade de trabalho: plano de testes (inalterada).
+    Último handoff: plano de testes reconciliado com D22, D23, SEC-32 e SEC-34,
+    sem commit. Motivo: acolher os achados 1 (médio, contagem da pirâmide de
+    testes), 2 e 4 (baixos), todos na seção do `qa`; o contexto da instância
+    segue confiável.
+  - eng-software: REUTILIZAR `ses_dc2aae061ffexCbQWxJdoj6b2s` (glm-5.4,
+    medium), depois do `qa`. Papel: correção de achado e checkpoint.
+    Unidade de trabalho: plano de implementação (inalterada). Último handoff:
+    checkpoint `da8cd7ac`. Motivo: acolher o achado 3 (baixo, texto de um
+    risco) e fazer o checkpoint com as edições do `qa` e do `rev`.
+  - Resultado das retomadas: `qa` concluída com retorno (achados 1, 2 e 4
+    resolvidos; pirâmide reescrita em funções: base 1132, 1208 depois do ciclo,
+    unit 88,2%, integration 9,4%, E2E 2,4%).
+  - Falha de agente: a retomada do `eng-software` em `ses_dc2aae061ffexCbQWxJdoj6b2s`
+    terminou com texto de retorno vazio ("subagent returned no text"), sem
+    checkpoint e sem registro. Checagem pontual do devflow no plano: o risco
+    "Humano responde duas vezes no mesmo fluxo" foi reescrito (achado 3
+    aplicado); a linha de 268 colunas das evidências da revisão incremental
+    recebeu quebra de linha; a contagem de testes em `## Risks and Mitigations`
+    já cita 101 funções; só as duas exceções conhecidas passam de 120 colunas.
+    Não conferido: o item da autocontenção das descrições de teste. Faltam a
+    entrada no Registro de trabalho, a linha no Histórico e o checkpoint.
+    Estado parcial e íntegro.
+  - Decisão após a falha: REUTILIZAR `ses_dc2aae061ffexCbQWxJdoj6b2s` (corrigir
+    e retentar) com tarefa delimitada: conferir a autocontenção das descrições
+    de teste, gravar o resumo do retorno no Registro de trabalho antes de
+    commitar e fazer o checkpoint. Motivo: o estado persistido é íntegro e a
+    tarefa restante é curta; a instância conhece o que já aplicou. Se a
+    retomada falhar de novo, criar instância nova só para o checkpoint. O
+    humano autorizou prosseguir ("continue") depois de ver a falha.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5177,6 +5532,87 @@ instâncias quando o subagente não a enxerga.
     [B8-01], [B8-02], [B9-02], [B10-01] e [B7-21] com redação anterior a
     D22, D23 e SEC-32; no `sec`, a frase "aval pedido uma vez" na cobertura
     de teste manual.
+- 2026-12-06 | REVISÃO DO PLANO | qa
+  - Instância: não visível ao subagente (retomada da instância do plano de
+    testes). Modelo: `zai-coding-plan/glm-5.4`. Esforço: medium.
+  - Resultado: `## Plano de testes (qa)` reconciliado com D22, D23, SEC-32 e
+    SEC-34. MT2 reescrito, com a pergunta do commit repassada pelo Devflow e a
+    origem da pergunta na transcrição; MT8 (recusa no acionamento direto) e
+    MT9 (recusa pelo Devflow) novos e obrigatórios; MT3, MT4, MT5, MT7 e MQ1
+    reescritos; MT5 classificado como obrigatório, porque estava sem
+    classificação; itens [B7-05], [B7-08], [B7-21], [B7-22], [B7-23], [B8-01],
+    [B8-02], [B9-02], [B9-07] e [B10-01] na redação das tasks; pirâmide
+    recalculada (1242 funções: unit 88,5%, integration 9,2%, E2E 2,3%);
+    critérios de aceite e riscos atualizados; seção 14 com as lacunas REQ-30 e
+    REQ-31; achado 8.11 registrado como resolvido; resumo da retomada no topo
+    da seção; nenhuma pergunta nova; nenhuma suíte executada; sem checkpoint
+    (subagente não commita).
+- 2026-12-06 | REVISÃO DO PLANO | rev
+  - Instância: não visível ao subagente (NOA). Modelo:
+    `opencode-go/qwen3.7-plus`. Esforço: high.
+  - Resultado: revisão incremental do delta de D22 e D23; veredicto APROVADO
+    COM MELHORIAS OPCIONAIS; quatro achados (zero bloqueantes, um médio, três
+    baixos); inconsistência numérica na pirâmide de testes (base 1119 + 75
+    líquido ≠ 1242 declarado; percentagens dentro da tolerância); fecho do
+    SEC-32 confirmado executável em `devflow.md` e no trecho literal do
+    curador; consistência cruzada do delta sem contradição (curador, Devflow,
+    mensagem, regras, decisions, tasks, checkpoint, testes, análise de
+    segurança e riscos); autocontenção dos artefatos de produção preservada
+    (nenhum identificador interno em texto de agente, mensagem, template ou
+    documento de produto); alinhamento Workflow ↔ Agentes coberto pela Task 10
+    e pelo teste [B10-01]; cobertura do delta completa (cada regra nova tem
+    teste automatizado de texto ou teste manual); riscos novos com mitigação
+    registrada; nenhuma pergunta nova; nenhuma suíte executada; sem checkpoint
+    (subagente não commita).
+- 2026-12-06 | REVISÃO DO PLANO | qa
+  - Instância: não visível ao subagente (retomada da instância do plano de
+    testes). Modelo: `zai-coding-plan/glm-5.4`. Esforço: medium.
+  - Resultado: achados 1, 2 e 4 da revisão incremental do `rev` resolvidos em
+    `## Plano de testes (qa)`. Contagem por AST refeita, sem executar suíte:
+    base de 1119 funções em `7d13bcb5` e de 1132 em `da8cd7ac` (os 13 testes
+    a mais vieram dos commits alheios ao ciclo `34fc1a70` e `edbf2591`). O
+    erro da versão anterior era misturar funções com casos parametrizados.
+    Pirâmide reescrita em funções, com 1132 − 25 + 101 = 1208 funções depois
+    do ciclo (unit 88,2%, integration 9,4%, E2E 2,4%) e [B7-21] contado como
+    novo. Atribuição da contagem corrigida para o `qa`. Identificadores
+    internos do plano retirados das descrições de teste e reunidos na lista de
+    rastreabilidade da seção 2. Achado 8.12 registrado como resolvido. Resumo
+    no topo da seção. Nenhuma pergunta nova; nenhuma suíte executada; sem
+    checkpoint (subagente não commita).
+- 2026-12-06 | REVISÃO DO PLANO | devflow
+  - Instância: sessão corrente do devflow. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: revisão incremental do `rev` recebida (APROVADO COM MELHORIAS
+    OPCIONAIS; 0 bloqueantes, 1 médio, 3 baixos); achados roteados por dono da
+    seção: 1, 2 e 4 ao `qa` (resolvidos), 3 ao `eng-software` (aplicado no
+    plano, retorno vazio; checkpoint pendente na retomada). Regra de severidade
+    da segunda revisão: com achado médio, depois de corrigido, perguntar ao
+    humano se haverá próxima revisão. Falha de retorno do `eng-software`
+    registrada no Registro de instâncias. Apresentação do plano ao humano
+    pausada na Parte 2, segundo bloco.
+- 2026-12-06 | REVISÃO DO PLANO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: retomada depois de um retorno vazio; o trabalho gravado no
+    plano foi conferido e completado. Achado 3 da revisão incremental do
+    `rev` aplicado: o risco "Humano responde duas vezes no mesmo fluxo"
+    deixa explícito que a pergunta do commit é independente da resposta dada
+    à mensagem de artefatos ausentes, vale também depois do "sim" a essa
+    mensagem e quando quem acionou já repassou o aval; resto do risco sem
+    mudança. Contagem de testes: as seções do `eng-software` não citavam
+    contagem nem percentual da pirâmide, nada a alinhar. Quebra mecânica da
+    linha de 268 colunas nas evidências da revisão incremental, a pedido do
+    `devflow`, preservando as palavras. Autocontenção das descrições de teste:
+    (i) nenhuma instrução das seções do `eng-software` pede gravar
+    identificador do plano em nome, docstring, comentário ou mensagem de
+    asserção, e a lista agora diz que os identificadores entre colchetes e
+    entre parênteses são rastreabilidade e ficam fora do código do teste;
+    (ii) descrições reescritas em linguagem autocontida, sem mudar o que
+    verificam: [B5-24], [B5-25], [B5-27], [B13-20], [B5-09], [B5-16],
+    [B5-17] e [A4-04]; as demais já se sustentavam sem o plano. Nenhuma
+    suíte executada; nenhuma pergunta nova. Checkpoint desta retomada (só o
+    Arquivo de Planejamento, sem push), incluindo as edições do `qa`, do
+    `rev` e os registros do `devflow`.
 
 ## Perguntas
 
@@ -5507,3 +5943,27 @@ em `## Evidências de Testes — TESTES`.
   pelas duas condições do "sim" no trecho literal do curador; SEC-34 acolhida
   (linhas `CAMINHO` antes da pergunta); testes de texto [B9-07] e [B7-23]
   novos e [B7-21] alterado; nenhuma pergunta nova.
+- 2026-12-06: Retomada do `qa` (glm-5.4) na revisão do plano: plano de testes
+  reconciliado com D22, D23, SEC-32 e SEC-34; MT2 com a pergunta do commit,
+  MT8 e MT9 novos (recusa do commit); pirâmide recalculada; veredicto APTO;
+  nenhuma pergunta nova.
+- 2026-12-06: Revisão incremental do plano (rev, opencode-go/qwen3.7-plus,
+  high): veredicto APROVADO COM MELHORIAS OPCIONAIS; quatro achados (zero
+  bloqueantes, um médio, três baixos); pirâmide com percentagens dentro da
+  tolerância mas contagem inconsistente (base 1119 + 75 líquido ≠ 1242);
+  fecho do SEC-32 confirmado executável; consistência cruzada do delta sem
+  contradição; autocontenção dos artefatos de produção preservada; cobertura
+  do delta completa (regra nova tem teste); riscos novos com mitigação;
+  nenhuma pergunta nova.
+- 2026-12-06: Retomada do `qa` (glm-5.4) depois da revisão incremental do
+  `rev`: contagem por AST refeita (base atual 1132 funções em `da8cd7ac`);
+  pirâmide reescrita em funções, com 1208 funções depois do ciclo; atribuição
+  da contagem corrigida; identificadores internos fora das descrições de
+  teste; achados 1, 2 e 4 do `rev` resolvidos; nenhuma pergunta nova.
+- 2026-12-06: Retomada do `eng-software` (glm-5.4) com a revisão incremental
+  do `rev`: risco da resposta dupla com a independência entre as perguntas
+  tornada explícita; descrições de teste em linguagem autocontida, com os
+  identificadores do plano mantidos só como rastreabilidade, fora do código do
+  teste; quebra mecânica, a pedido do `devflow`, de uma linha de 268 colunas
+  nas evidências do revisor, preservando as palavras; números da pirâmide sem
+  ação nas seções do `eng-software`; nenhuma pergunta nova.
