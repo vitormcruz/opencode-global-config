@@ -1205,8 +1205,9 @@ checkout, com a árvore igual ao commit do checkpoint do plano aprovado. Não
 altera código: só roda, lê e registra.
 
 **Passos:**
-- [ ] Conferir `git status --short` limpo e anotar o hash do commit.
-- [ ] Rodar os dois comandos de baseline da seção 5 do plano de testes:
+- [x] Conferir `git status --short` limpo e anotar o hash do commit
+      `6a937d3473b3b26090a4a412bec73fb383e0671f`.
+- [x] Rodar os dois comandos de baseline da seção 5 do plano de testes:
 
       ```bash
       cd /mnt/e/Projetos/opencode-global-config
@@ -1214,11 +1215,11 @@ altera código: só roda, lê e registra.
       .venv/bin/python -m coverage report | tail -n 1
       ```
 
-- [ ] Registrar abaixo a linha de resumo do pytest (passados, falhas, erros e
+- [x] Registrar abaixo a linha de resumo do pytest (passados, falhas, erros e
       skips, com o motivo de cada skip) e a linha `TOTAL` do relatório de
       cobertura.
-- [ ] Resultado: contagem = (a registrar na execução); `TOTAL` = (a registrar
-      na execução).
+- [x] Resultado: contagem = 1218 passed, 1 skipped (tests/scripts/bootstrap_repo/
+      test_repo_state.py:278, exige Windows), 31 deselected; `TOTAL` = 87%.
 
 **Conclusão:** suíte verde e `TOTAL` anotado liberam a primeira task de
 código. Suíte vermelha, skip fora de `requires_windows` ou cobertura abaixo
@@ -1238,20 +1239,20 @@ forma explícita (AD-4; texto literal na seção de mudanças de conteúdo). Gua
 nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
 
 **Critérios de aceitação:**
-- [ ] Nenhum `.md` em subpasta de `harness-conf/agents/`; os três templates
+- [x] Nenhum `.md` em subpasta de `harness-conf/agents/`; os três templates
       existem em `harness-conf/templates/` e as três referências em
       `harness-conf/references/`.
-- [ ] `curador-produto.md` tem o bloco "Onde ficam os templates e as
+- [x] `curador-produto.md` tem o bloco "Onde ficam os templates e as
       referências", com a pasta base por harness e SO, e cita os seis arquivos
       por caminho relativo; nenhuma ocorrência de `default-artifacts`,
       `agents/references` ou "mesmo diretório deste agente". Guardado pelo
       teste [A1-02] (novo, do plano de testes, em
       `tests/agents/test_curador_produto.py`): afirma as quatro pastas base e
       nega os três textos antigos.
-- [ ] Teste novo guarda a ausência de `.md` em subpastas de `agents/` (red-green).
-- [ ] Nenhum backtick de palavra com hífen que não seja agente nem skill (o
+- [x] Teste novo guarda a ausência de `.md` em subpastas de `agents/` (red-green).
+- [x] Nenhum backtick de palavra com hífen que não seja agente nem skill (o
       teste de consistência trata como referência órfã).
-- [ ] Teste de largura de linha estendido às duas pastas novas (D20):
+- [x] Teste de largura de linha estendido às duas pastas novas (D20):
       `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`
       passa a listar também os `.md` de `harness-conf/templates/` e de
       `harness-conf/references/`. Hoje o teste só varre a raiz de `agents/`,
@@ -1260,7 +1261,7 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
       duas violações de `doc-readme-template.md` (linha 23, com 128 colunas,
       e linha 79, com 143, que não aceitam quebra de linha) e verde logo
       depois da edição das duas células (D21), na mesma task.
-- [ ] Duas células de `harness-conf/templates/doc-readme-template.md`
+- [x] Duas células de `harness-conf/templates/doc-readme-template.md`
       encurtadas (D21), com o texto antes e depois da seção de mudanças de
       conteúdo: linha 23 passa a 101 colunas e linha 79 a 107. O link
       `[Testes de Validação de Produto](specs/testes/testes-validacao-produto.md)`
@@ -1268,8 +1269,10 @@ nova: nenhum `.md` em subpasta de `harness-conf/agents/`.
       templates seguem verdes sem mudança.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
-- [ ] Análise estática: `.venv/bin/ruff check tests/agents`
+- [x] Testes: `.venv/bin/pytest tests/agents -m unit` (269 passed).
+- [x] Análise estática: Ruff nos cinco módulos alterados passou; o comando
+      completo `ruff check tests/agents` aponta F841 preexistente em
+      `tests/agents/test_smart_planner.py:286`.
 
 **Dependências:** nenhuma.
 **Arquivos prováveis:** os 6 movidos, `harness-conf/agents/curador-produto.md`,
@@ -5654,6 +5657,13 @@ instâncias quando o subagente não a enxerga.
   - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
     Esforço: low.
   - Resultado: checkpoint da construção registrado; baseline pendente.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: Etapa 0 aprovada (1218 passed, 1 skip de Windows, 31
+    deselected; cobertura total 87%). Task 1 concluída: seis arquivos movidos,
+    curador e testes atualizados; 269 testes unitários passaram. Scaffold será
+    verificado após Task 2, que atualiza os caminhos desses testes.
 
 ## Perguntas
 
@@ -6025,3 +6035,6 @@ em `## Evidências de Testes — TESTES`.
   1 a 4), antes da Revisão da Construção e do checkpoint A.
 - 2026-12-06: Checkpoint da construção da Fase A registrado pelo `eng-software`
   (`opencode-go/gpt-6-luna`, low); Etapa 0 pendente.
+- 2026-12-06: Etapa 0 e Task 1 concluídas. Baseline: 1218 passed, 1 skip de
+  Windows, 31 deselected e cobertura `TOTAL` de 87%. Task 1: seis arquivos
+  movidos e curador/testes ajustados; testes `tests/agents` unitários verdes.
