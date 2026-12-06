@@ -1292,21 +1292,22 @@ que leem os templates e as referências pelo caminho antigo são reapontados,
 com o conteúdo das asserções intacto.
 
 **Critérios de aceitação:**
-- [ ] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md docs/specs/ tests/` sem resultado.
-- [ ] Os três links do Framework resolvem; âncoras internas do Framework intactas.
+- [x] `grep -rn "agents/default-artifacts\|agents/references" AGENTS.md README.md docs/specs/ tests/` sem resultado.
+- [x] Os três links do Framework resolvem; âncoras internas do Framework intactas.
       Guardado pelo teste [A2-01] (novo, do plano de testes, em
       `tests/agents/test_framework_anchors.py`): todo link markdown relativo do
       Framework aponta para arquivo existente.
-- [ ] `AGENTS.md` cita `harness-conf/templates/` na seção de Diretrizes, não
+- [x] `AGENTS.md` cita `harness-conf/templates/` na seção de Diretrizes, não
       cita `agents/default-artifacts` e nomeia as duas pastas entre os destinos
       do adapter OpenCode. Guardado pelo teste [A2-02] (novo, do plano de
       testes, em `tests/test_agents_md.py`). O `README.md` fica por revisão
       do diff.
-- [ ] As asserções de conteúdo dos testes reapontados não mudam, só o caminho.
+- [x] As asserções de conteúdo dos testes reapontados não mudam, só o caminho.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/scaffold tests/test_agents_md.py tests/agents -m unit`
-- [ ] Manual: abrir os três links "Consultar template" do Framework.
+- [x] Testes: `.venv/bin/pytest tests/scaffold tests/test_agents_md.py tests/agents -m unit`
+- [ ] Manual: abrir os três links "Consultar template" do Framework. Pendente
+      para revisão.
 
 **Dependências:** Task 1.
 **Arquivos prováveis:** `AGENTS.md`, `README.md`,
@@ -5664,6 +5665,12 @@ instâncias quando o subagente não a enxerga.
     deselected; cobertura total 87%). Task 1 concluída: seis arquivos movidos,
     curador e testes atualizados; 269 testes unitários passaram. Scaffold será
     verificado após Task 2, que atualiza os caminhos desses testes.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: Task 2 concluída: AGENTS.md, README, Framework e testes apontam
+    para os caminhos novos; 313 testes passaram. Verificação manual dos três
+    links do Framework pendente para revisão.
 
 ## Perguntas
 
@@ -5872,6 +5879,25 @@ instâncias quando o subagente não a enxerga.
 Nenhuma evidência nesta fase. Evidências de teste são produzidas na fase TESTES,
 em `## Evidências de Testes — TESTES`.
 
+## Evidências de Testes — CONSTRUÇÃO
+
+- Baseline: `.venv/bin/python -m pytest -m all --cov=src --cov=scripts
+  --cov=testes-produto -q` — 1218 passed, 1 skipped (Windows), 31 deselected;
+  cobertura `TOTAL` de 87%. O skip foi `tests/scripts/bootstrap_repo/
+  test_repo_state.py:278` (exige Windows).
+- Task 1: `.venv/bin/pytest tests/agents -m unit -q` — 269 passed. O teste de
+  guarda novo falhou antes dos `git mv`; o teste de largura falhou antes da
+  edição do template nas linhas 23 e 79. Ruff nos cinco módulos alterados
+  passou.
+- Task 2: `.venv/bin/pytest tests/scaffold tests/test_agents_md.py tests/agents
+  -m unit -q` — 313 passed. Ruff nos módulos alterados passou. Busca por
+  caminhos antigos em `AGENTS.md`, `README.md`, `docs/specs/` e `tests/` sem
+  resultado.
+- Ruff completo de `tests/agents` sinalizou F841 preexistente em
+  `tests/agents/test_smart_planner.py:286`; arquivo fora do escopo.
+- Commits: checkpoint `6a937d34`, Task 1 `c0646e18`, registro Task 1
+  `87b62b13` e Task 2 `2fdab294`. Este registro será commitado em seguida.
+
 ## Histórico de alterações
 
 - 2026-12-01: Criação do plano (devflow, sessão glm-5.4). Verificação inicial
@@ -6038,3 +6064,8 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-06: Etapa 0 e Task 1 concluídas. Baseline: 1218 passed, 1 skip de
   Windows, 31 deselected e cobertura `TOTAL` de 87%. Task 1: seis arquivos
   movidos e curador/testes ajustados; testes `tests/agents` unitários verdes.
+- 2026-12-06: Task 2 concluída: documentos e testes reapontados; 313 testes
+  passaram. A abertura manual dos três links do Framework fica pendente para
+  revisão.
+- 2026-12-06: Evidências da CONSTRUÇÃO registradas, com baseline, resultados
+  das Tasks 1 e 2, lint, busca por caminhos antigos e hashes dos commits.
