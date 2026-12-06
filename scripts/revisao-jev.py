@@ -18,6 +18,11 @@ Sem alguma variavel obrigatoria, ou com erro de rede/HTTP/resposta, imprime
 (aprovado ou revisar), sai com exit code 0. Cada revisao e acrescentada
 ao log JSONL em ~/.local/state/opencode/revisao-jev.jsonl (override
 padrao XDG via XDG_STATE_HOME).
+
+Faixas: pergunta critica reprova abaixo de piso (padrao: igual ao corte), vira
+aviso entre piso e corte e aprova em corte ou mais. Quando a pergunta
+sintese_presente recebe 0.7 ou mais, a nota de volume_adequado sobe para no
+minimo 0.7.
 """
 
 from __future__ import annotations
@@ -42,6 +47,9 @@ ENVS_OBRIGATORIAS = (
 )
 
 CORTE_PADRAO = 0.7
+PERGUNTA_VOLUME = "volume_adequado"
+PERGUNTA_SINTESE = "sintese_presente"
+CREDITO_SINTESE = 0.7
 
 SAIDA_CODE = 0
 INDISPONIVEL_CODE = 2
@@ -58,6 +66,8 @@ class LinhaPergunta:
     id_pergunta: str
     probabilidade: float
     corte: float
+    piso: float
+    critica: bool
     aprovada: bool
 
 
@@ -85,7 +95,10 @@ def _analisar_argumentos(argv: list[str] | None) -> argparse.Namespace:
         "--rubrica",
         type=Path,
         default=rubrica_padrao,
-        help="caminho da rubrica JSON (padrao: revisao-jev-rubrica.json junto do script)",
+        help=(
+            "caminho da rubrica JSON "
+            "(padrao: revisao-jev-rubrica.json junto do script)"
+        ),
     )
     return parser.parse_args(argv)
 
@@ -185,23 +198,50 @@ def _extrair_probabilidades(
     return probabilidades
 
 
+def _aplicar_credito_da_sintese(
+    perguntas: list[dict[str, Any]], probabilidades: dict[str, float]
+) -> dict[str, float]:
+    probabilidades_com_credito = probabilidades.copy()
+    ids_perguntas = {pergunta["id"] for pergunta in perguntas}
+    if (
+        {PERGUNTA_VOLUME, PERGUNTA_SINTESE} <= ids_perguntas
+        and probabilidades[PERGUNTA_SINTESE] >= CREDITO_SINTESE
+    ):
+        probabilidades_com_credito[PERGUNTA_VOLUME] = max(
+            probabilidades[PERGUNTA_VOLUME], CREDITO_SINTESE
+        )
+    return probabilidades_com_credito
+
+
 def _avaliar(
     perguntas: list[dict[str, Any]], probabilidades: dict[str, float]
 ) -> tuple[list[LinhaPergunta], list[str], list[str]]:
+    probabilidades = _aplicar_credito_da_sintese(perguntas, probabilidades)
     linhas: list[LinhaPergunta] = []
     criticos_reprovados: list[str] = []
     avisos: list[str] = []
     for pergunta in perguntas:
         id_pergunta = pergunta["id"]
         corte = float(pergunta.get("corte", CORTE_PADRAO))
+        critica = bool(pergunta.get("critica", False))
+        piso = corte
+        if critica:
+            piso = float(pergunta.get("piso", corte))
         aprovada = probabilidades[id_pergunta] >= corte
         if not aprovada:
-            if pergunta.get("critica", False):
+            if critica and probabilidades[id_pergunta] < piso:
                 criticos_reprovados.append(id_pergunta)
             else:
                 avisos.append(id_pergunta)
         linhas.append(
-            LinhaPergunta(id_pergunta, probabilidades[id_pergunta], corte, aprovada)
+            LinhaPergunta(
+                id_pergunta,
+                probabilidades[id_pergunta],
+                corte,
+                piso,
+                critica,
+                aprovada,
+            )
         )
     return linhas, criticos_reprovados, avisos
 
@@ -211,7 +251,12 @@ def _formatar_corte(corte: float) -> str:
 
 
 def _linha_de_saida(linha: LinhaPergunta) -> str:
-    estado = "APROVADO" if linha.aprovada else "REPROVADO"
+    if linha.aprovada:
+        estado = "APROVADO"
+    elif linha.critica and linha.probabilidade >= linha.piso:
+        estado = "AVISO"
+    else:
+        estado = "REPROVADO"
     return (
         f"{linha.id_pergunta} {linha.probabilidade:.2f} "
         f"{_formatar_corte(linha.corte)} {estado}"
@@ -219,9 +264,13 @@ def _linha_de_saida(linha: LinhaPergunta) -> str:
 
 
 def _linha_veredito(criticos_reprovados: list[str], avisos: list[str]) -> str:
-    if not criticos_reprovados:
+    if not criticos_reprovados and not avisos:
         return "VEREDITO: APROVADO"
-    criterios = criticos_reprovados + [f"aviso: {id_pergunta}" for id_pergunta in avisos]
+    if not criticos_reprovados:
+        return "VEREDITO: APROVADO (avisos: " + ", ".join(avisos) + ")"
+    criterios = criticos_reprovados + [
+        f"aviso: {id_pergunta}" for id_pergunta in avisos
+    ]
     return "VEREDITO: REVISAR (criterios: " + ", ".join(criterios) + ")"
 
 

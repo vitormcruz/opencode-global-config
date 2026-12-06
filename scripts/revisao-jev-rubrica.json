@@ -2,12 +2,13 @@
   "perguntas": [
     {
       "id": "volume_adequado",
-      "instructions": "Is the draft short enough for a conversational decision message, with no extra text?",
+      "instructions": "Judge the reading effort of this draft as a conversational decision message, taking length, context, idea organization and focus together. 1.0 counts for the easiest reading effort, while 0.0 is worst. Up to about 1 short paragraph, one concept, one idea and one decision is the reference and scores near 1.0. Shorter also scores near 1.0. Adding more context to the same idea, concept or question up to two short paragraphs does not worsen the score. After that, adding more text up to 3 paragraphs starts to decrease the score, and more than 3 paragraphs decreases the score sharply. Adding up to 3 ideas and 3 questions also degrades the score, and more than that degrades it sharply.\n\nThe idea is to allow multiple questions or ideas if they are small enough to fit in smaller texts, while enforcing separation when it gets bigger, so scores near 0.7 are OK for the first, but should worsen for the latter. Also, it should be fine to extend the explanation of an idea or question, as long as there is no repetition and it does not go for too much extent. In the case a bigger explanation is necessary, the score can be greatly increased by a small summary, a paragraph of no more than 3 lines, that explains good enough the key concepts of the bigger explanation. If done right, the score can be pulled high, next to 0.7.",
       "criteria": {
-        "true": "Every sentence serves the decision or minimal context; a requested deliverable stays on it.",
-        "false": "Extra prose or filler while the goal does not describe a requested deliverable."
+        "true": "Up to one short paragraph with one idea and one decision, or a longer text whose first line summarizes it.",
+        "false": "More than three paragraphs, or many ideas and questions, without a summary at the top."
       },
-      "corte": 0.7,
+      "piso": 0.5,
+      "corte": 0.6,
       "critica": true
     },
     {
@@ -17,65 +18,38 @@
         "true": "Everything the reader needs appears in the draft, the last user message or the goal.",
         "false": "The draft assumes a decision, fact or preference absent from all three fields."
       },
-      "corte": 0.7,
-      "critica": true
-    },
-    {
-      "id": "sem_identificador_interno",
-      "instructions": "Does the draft explain internal identifiers like task numbers, session ids or file names?",
-      "criteria": {
-        "true": "Every internal identifier is contextualized; drafts with none also count as true.",
-        "false": "An internal identifier reaches the reader without saying what it refers to."
-      },
-      "corte": 0.7,
+      "piso": 0.5,
+      "corte": 0.6,
       "critica": true
     },
     {
       "id": "arquivo_interno_declarado",
-      "instructions": "If the draft mentions an internal file, does it first say what that file contains?",
+      "instructions": "Does the draft handle internal files well? It does when it names no internal file, or when it first says in a short phrase what each file it names is or contains. An internal file is a document, script or config file. Function names and other code symbols do not count as files.",
       "criteria": {
-        "true": "Every referenced internal file is summarized first; no reference also counts as true.",
-        "false": "The draft discusses an internal file without first saying what it contains."
+        "true": "No internal file is named, or each one is introduced by a short phrase saying what it is or contains.",
+        "false": "An internal document, script or config file is discussed without that introduction."
       },
-      "corte": 0.7,
+      "piso": 0.5,
+      "corte": 0.6,
       "critica": true
     },
     {
       "id": "uma_decisao_por_mensagem",
-      "instructions": "Does the draft ask the reader for a single decision?",
+      "instructions": "Does the draft ask the reader for at most one decision? A status update, an answer or a deliverable that asks for no decision also counts as yes.",
       "criteria": {
-        "true": "Exactly one decision is asked of the reader by this draft.",
+        "true": "The draft asks for one decision or none.",
         "false": "The draft asks the reader for two or more decisions."
       },
-      "corte": 0.7,
+      "piso": 0.5,
+      "corte": 0.6,
       "critica": true
     },
     {
-      "id": "estado_reapresentado",
-      "instructions": "If the draft opens a new decision block, does it first recap the current state in one line?",
-      "criteria": {
-        "true": "A new decision block comes after a one-line recap; drafts with no new block also count as true.",
-        "false": "A new decision block opens without recapping where things stand."
-      },
-      "corte": 0.7,
-      "critica": false
-    },
-    {
       "id": "sintese_presente",
-      "instructions": "If the draft is long, does it end with a one-line summary of what it proposes or decides?",
+      "instructions": "If the draft is long, does it start with a one-line summary of what it proposes or decides?",
       "criteria": {
-        "true": "A long draft ends with a one-line summary; short drafts also count as true.",
-        "false": "The draft is long and ends without a one-line summary."
-      },
-      "corte": 0.7,
-      "critica": false
-    },
-    {
-      "id": "confianca_explicita",
-      "instructions": "When the draft makes a recommendation or judgement, does it state how strong its confidence is?",
-      "criteria": {
-        "true": "Every recommendation or judgement carries its confidence level; none present also counts as true.",
-        "false": "A recommendation or judgement appears without its level of confidence."
+        "true": "A long draft starts with a one-line summary; short drafts also count as true.",
+        "false": "The draft is long and starts without a one-line summary."
       },
       "corte": 0.7,
       "critica": false

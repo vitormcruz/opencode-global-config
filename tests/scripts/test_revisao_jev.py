@@ -66,6 +66,46 @@ RUBRICA_MINIMA = {
     ]
 }
 
+RUBRICA_FAIXAS = {
+    "perguntas": [
+        {
+            "id": "criterio_critico",
+            "instructions": "Is the draft self-contained for the reader?",
+            "criteria": {"true": "yes case", "false": "no case"},
+            "piso": 0.5,
+            "corte": 0.6,
+            "critica": True,
+        },
+        {
+            "id": "criterio_aviso",
+            "instructions": "Does the draft start with a one-line summary?",
+            "criteria": {"true": "yes case", "false": "no case"},
+            "corte": 0.7,
+            "critica": False,
+        },
+    ]
+}
+
+RUBRICA_CREDITO = {
+    "perguntas": [
+        {
+            "id": "volume_adequado",
+            "instructions": "Is the draft short enough?",
+            "criteria": {"true": "yes case", "false": "no case"},
+            "piso": 0.5,
+            "corte": 0.6,
+            "critica": True,
+        },
+        {
+            "id": "sintese_presente",
+            "instructions": "Does the draft start with a one-line summary?",
+            "criteria": {"true": "yes case", "false": "no case"},
+            "corte": 0.7,
+            "critica": False,
+        },
+    ]
+}
+
 
 @pytest.fixture(autouse=True)
 def ambiente_sem_credenciais(
@@ -96,7 +136,9 @@ class _ControleHttp:
     def falhar_com(self, erro: Exception) -> None:
         self.resposta = erro
 
-    def postar(self, endpoint: str, chave: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def postar(
+        self, endpoint: str, chave: str, payload: dict[str, Any]
+    ) -> dict[str, Any]:
         self.chamadas.append(
             {"endpoint": endpoint, "chave": chave, "payload": payload}
         )
@@ -261,7 +303,9 @@ def test_nao_critica_reprovada_nao_veta_e_veredito_fica_aprovado(
     saida = capsys.readouterr().out
     assert codigo == 0
     assert "criterio_aviso 0.40 0.7 REPROVADO" in saida
-    assert saida.rstrip("\n").endswith("VEREDITO: APROVADO")
+    assert saida.rstrip("\n").endswith(
+        "VEREDITO: APROVADO (avisos: criterio_aviso)"
+    )
 
 
 @pytest.mark.unit
@@ -281,6 +325,169 @@ def test_aviso_reprovado_entra_prefixado_na_lista_do_veredito(
     assert saida.rstrip("\n").endswith(
         "VEREDITO: REVISAR (criterios: criterio_critico, aviso: criterio_aviso)"
     )
+
+
+@pytest.mark.unit
+def test_critico_abaixo_do_piso_reprova(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"criterio_critico": 0.4, "criterio_aviso": 0.9})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_FAIXAS)
+
+    codigo = jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert codigo == 0
+    assert "criterio_critico 0.40 0.6 REPROVADO" in saida
+    assert "criterio_aviso 0.90 0.7 APROVADO" in saida
+    assert saida.rstrip("\n").endswith(
+        "VEREDITO: REVISAR (criterios: criterio_critico)"
+    )
+
+
+@pytest.mark.unit
+def test_critico_entre_piso_e_corte_vira_aviso_e_nao_veta(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"criterio_critico": 0.55, "criterio_aviso": 0.9})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_FAIXAS)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert "criterio_critico 0.55 0.6 AVISO" in saida
+    assert saida.rstrip("\n").endswith(
+        "VEREDITO: APROVADO (avisos: criterio_critico)"
+    )
+
+
+@pytest.mark.unit
+def test_critico_no_corte_aprova_sem_aviso(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"criterio_critico": 0.6, "criterio_aviso": 0.9})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_FAIXAS)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert "criterio_critico 0.60 0.6 APROVADO" in saida
+    assert saida.rstrip("\n").endswith("VEREDITO: APROVADO")
+
+
+@pytest.mark.unit
+def test_critica_sem_piso_nao_tem_faixa_de_aviso(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"criterio_critico": 0.65, "criterio_aviso": 0.9})
+    )
+
+    jev.main(_argv(tmp_path))
+
+    saida = capsys.readouterr().out
+    assert "criterio_critico 0.65 0.7 REPROVADO" in saida
+    assert "AVISO" not in saida
+
+
+@pytest.mark.unit
+def test_sintese_no_topo_levanta_o_volume_para_0_7(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"volume_adequado": 0.3, "sintese_presente": 0.8})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_CREDITO)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert "volume_adequado 0.70 0.6 APROVADO" in saida
+    assert "sintese_presente 0.80 0.7 APROVADO" in saida
+    assert saida.rstrip("\n").endswith("VEREDITO: APROVADO")
+
+
+@pytest.mark.unit
+def test_sintese_fraca_nao_levanta_o_volume(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"volume_adequado": 0.3, "sintese_presente": 0.6})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_CREDITO)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert "volume_adequado 0.30 0.6 REPROVADO" in saida
+    assert "sintese_presente 0.60 0.7 REPROVADO" in saida
+    assert saida.rstrip("\n").endswith(
+        "VEREDITO: REVISAR (criterios: volume_adequado, aviso: sintese_presente)"
+    )
+
+
+@pytest.mark.unit
+def test_credito_nao_diminui_volume_alto(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"volume_adequado": 0.9, "sintese_presente": 0.8})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_CREDITO)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    saida = capsys.readouterr().out
+    assert "volume_adequado 0.90 0.6 APROVADO" in saida
+
+
+@pytest.mark.unit
+def test_log_registra_volume_depois_do_credito(
+    tmp_path: Path,
+    controle_http: _ControleHttp,
+    credencial_jev: None,
+    isolated_home: Path,
+) -> None:
+    controle_http.definir_resposta(
+        _resposta_noul({"volume_adequado": 0.3, "sintese_presente": 0.8})
+    )
+    rubrica = _rubrica_tmp(tmp_path, RUBRICA_CREDITO)
+
+    jev.main(_argv(tmp_path, rubrica=rubrica))
+
+    log = isolated_home / ".local" / "state" / "opencode" / "revisao-jev.jsonl"
+    registro = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
+    assert registro["perguntas"] == {
+        "volume_adequado": 0.7,
+        "sintese_presente": 0.8,
+    }
 
 
 @pytest.mark.unit
@@ -553,16 +760,20 @@ def test_chamada_http_real_usa_timeout_nomeado_e_bearer(
 
 
 @pytest.mark.unit
-def test_rubrica_real_tem_oito_perguntas_completas() -> None:
+def test_rubrica_real_tem_cinco_perguntas_completas() -> None:
     dados = json.loads(CAMINHO_RUBRICA.read_text(encoding="utf-8"))
     perguntas = dados["perguntas"]
 
-    assert len(perguntas) == 8
     ids = [pergunta["id"] for pergunta in perguntas]
-    assert len(set(ids)) == 8
+    assert len(perguntas) == 5
+    assert len(set(ids)) == 5
+    assert "confianca_explicita" not in ids
+    assert "estado_reapresentado" not in ids
+    assert "sem_identificador_interno" not in ids
     for pergunta in perguntas:
         assert isinstance(pergunta["id"], str) and pergunta["id"]
-        assert isinstance(pergunta["instructions"], str) and pergunta["instructions"].strip()
+        assert isinstance(pergunta["instructions"], str)
+        assert pergunta["instructions"].strip()
         assert isinstance(pergunta["corte"], float)
         assert 0.0 < pergunta["corte"] < 1.0
         assert isinstance(pergunta["critica"], bool)
@@ -573,10 +784,36 @@ def test_rubrica_real_tem_oito_perguntas_completas() -> None:
     assert criticas == {
         "volume_adequado",
         "sem_pressuposicao",
-        "sem_identificador_interno",
         "arquivo_interno_declarado",
         "uma_decisao_por_mensagem",
     }
+    for pergunta in perguntas:
+        if pergunta["critica"]:
+            assert pergunta["piso"] == 0.5
+            assert pergunta["corte"] == 0.6
+
+    por_id = {pergunta["id"]: pergunta for pergunta in perguntas}
+    volume = por_id["volume_adequado"]["instructions"]
+    assert volume.count("\n\n") == 1
+    assert "Up to about 1 short paragraph" in volume
+    assert "decreases the score sharply" in volume
+    assert "next to 0.7" in volume
+    assert por_id["sintese_presente"]["instructions"] == (
+        "If the draft is long, does it start with a one-line summary of "
+        "what it proposes or decides?"
+    )
+    assert por_id["uma_decisao_por_mensagem"]["instructions"] == (
+        "Does the draft ask the reader for at most one decision? A status "
+        "update, an answer or a deliverable that asks for no decision also "
+        "counts as yes."
+    )
+    assert por_id["arquivo_interno_declarado"]["instructions"] == (
+        "Does the draft handle internal files well? It does when it names no "
+        "internal file, or when it first says in a short phrase what each "
+        "file it names is or contains. An internal file is a document, "
+        "script or config file. Function names and other code symbols do not "
+        "count as files."
+    )
 
 
 # ---------------------------------------------------------- integration
@@ -612,5 +849,5 @@ def test_chamada_real_com_envs_genericas_configuradas(
     linhas_de_pergunta = [
         linha for linha in linhas if not linha.startswith("VEREDITO:")
     ]
-    assert len(linhas_de_pergunta) == 8
+    assert len(linhas_de_pergunta) == 5
     assert linhas[-1].startswith("VEREDITO:")
