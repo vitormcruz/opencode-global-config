@@ -1,4 +1,4 @@
-Status: REVISÃO DO PLANO
+Status: CONSTRUÇÃO
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -382,8 +382,18 @@ não implementa o fluxo descrito:
   curador não commita nada, avisa que os três arquivos continuam criados e sem
   commit e aguarda a orientação do humano. Seguir com a personalização, fazer
   o commit mais tarde ou parar são orientações dele, e o curador só prossegue
-  quando for orientado. Não existe modo de personalização sem commit por
+   quando for orientado. Não existe modo de personalização sem commit por
   decisão própria do curador.
+- D24 (humano, 2026-12-06; fala do humano: "sem revisão."; decisão exigida
+  pela regra de re-revisão, porque a segunda revisão do plano teve um achado
+  médio, já corrigido): não haverá terceira revisão do plano. O Fluxo segue
+  para o restante da apresentação do plano e para a aprovação humana antes de
+  `Status: CONSTRUÇÃO`.
+- D25 (humano, 2026-12-06; fala do humano: "sim, pode seguir."): o plano
+  apresentado na conversa está aprovado. A apresentação parte a parte foi
+  interrompida pelo humano na continuação da Parte 2 (Partes 3 a 11 não foram
+  apresentadas no formato planejado; o conteúdo delas foi decidido pelo humano
+  no ciclo, em D1 a D24). `Status: CONSTRUÇÃO`.
 
 ## Mapa de modelos
 
@@ -5225,6 +5235,33 @@ Sumário do retorno (leia mesmo que o resto chegue vazio):
     tarefa restante é curta; a instância conhece o que já aplicou. Se a
     retomada falhar de novo, criar instância nova só para o checkpoint. O
     humano autorizou prosseguir ("continue") depois de ver a falha.
+  - Resultado da retomada: concluída. Itens conferidos: descrições de oito
+    testes reescritas em linguagem autocontida ([B5-09], [B5-16], [B5-17],
+    [B5-24], [B5-25], [B5-27], [B13-20] e [A4-04]); registro do
+    `eng-software` gravado antes do commit. Último handoff: checkpoint
+    `420ed3c6` (só o Arquivo de Planejamento, sem push), com as edições do
+    `qa`, do `rev`, do `eng-software` e do `devflow`. Nenhuma pergunta nova.
+    O texto de retorno veio em italiano (derrapada do modelo); o plano está em
+    PT-BR.
+- 2026-12-06 | CONSTRUÇÃO | Plano aprovado pelo humano; início da Fase A
+  (devflow)
+  - D24 (sem terceira revisão) e D25 (plano aprovado: "sim, pode seguir.") são
+    do humano. `Status: CONSTRUÇÃO`.
+  - eng-software: CRIAR instância nova (`opencode-go/gpt-6-luna`, low, modelo de
+    execução do mapa; foreground, porque edita e roda testes). Unidade de
+    trabalho: construção da Fase A (Etapa 0 e Tasks 1 a 4, até parar antes do
+    checkpoint A). Papel: executor. Motivo para criar: mudança de papel (de
+    planejador para executor), de modelo e de unidade de trabalho. A instância
+    do planejador (`ses_dc2aae061ffexCbQWxJdoj6b2s`, glm-5.4, medium; último
+    handoff `420ed3c6`) fica como referência do plano e não é retomada para
+    executar.
+  - Roteamento decidido pelo `devflow` para a sequência da Fase A: execução
+    (Etapa 0 e Tasks 1 a 4, um commit por task) → `rev` em instância nova
+    (`opencode-go/qwen3.7-plus`, high) para a Revisão da Construção da Fase A →
+    correções pelo especialista responsável → checkpoint A com o humano
+    (reexecução do Bootstrap e conferência; o executor não roda o Bootstrap na
+    máquina do humano) → Fase B. Motivo: o humano não deve aplicar na máquina um
+    código que ainda não passou pela revisão da construção.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5613,6 +5650,10 @@ instâncias quando o subagente não a enxerga.
     suíte executada; nenhuma pergunta nova. Checkpoint desta retomada (só o
     Arquivo de Planejamento, sem push), incluindo as edições do `qa`, do
     `rev` e os registros do `devflow`.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: checkpoint da construção registrado; baseline pendente.
 
 ## Perguntas
 
@@ -5967,3 +6008,20 @@ em `## Evidências de Testes — TESTES`.
   teste; quebra mecânica, a pedido do `devflow`, de uma linha de 268 colunas
   nas evidências do revisor, preservando as palavras; números da pirâmide sem
   ação nas seções do `eng-software`; nenhuma pergunta nova.
+- 2026-12-06: D24 decidida pelo humano ("sem revisão."): não haverá terceira
+  revisão do plano depois da segunda revisão, aprovada com os quatro achados
+  corrigidos. Retomada da apresentação do plano ao humano pelo restante da
+  Fase A.
+- 2026-12-06: Apresentação do plano ao humano: na continuação da Parte 2, o
+  humano respondeu "muita coisa escrita, não li." e, à versão resumida,
+  "cara, detalhe interno de implementação não quero saber. vc tá repetindo o
+  que a gente já discutiu e o que foi planejado, o que vc vai fazer agora?".
+  O `devflow` parou a apresentação parte a parte (Partes 3 a 11 não foram
+  apresentadas no formato planejado; o conteúdo delas foi decidido pelo humano
+  no ciclo, em D1 a D24) e passou a pedir a aprovação do plano diretamente.
+- 2026-12-06: D25 decidida pelo humano ("sim, pode seguir."): plano aprovado
+  na conversa; `Status: CONSTRUÇÃO`. Instância nova do `eng-software`
+  (`opencode-go/gpt-6-luna`, low) para a construção da Fase A (Etapa 0 e Tasks
+  1 a 4), antes da Revisão da Construção e do checkpoint A.
+- 2026-12-06: Checkpoint da construção da Fase A registrado pelo `eng-software`
+  (`opencode-go/gpt-6-luna`, low); Etapa 0 pendente.
