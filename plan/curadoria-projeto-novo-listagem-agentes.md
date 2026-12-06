@@ -346,6 +346,36 @@ não implementa o fluxo descrito:
   `adr/diagrama-c4-l1.md` da linha 79, que outros testes verificam. A edição do
   modelo consta do bloco de mudanças de conteúdo, com o texto antes e depois,
   e o humano confere o texto na apresentação do plano. Fala do humano: "sim".
+- D22 (humano, 2026-12-06; contra-proposta ao texto da mensagem de artefatos
+  ausentes, apresentado na parte do curador, confirmada com "sim"; substitui a
+  regra "o aval dado uma vez cobre a inicialização e o commit"):
+  - Mensagem de artefatos ausentes (seção "Artefatos de produto ausentes" de
+    `harness-conf/references/mensagens-curadoria.md`): texto simples, literal:
+    "Este projeto ainda não tem as regras de documentação e de validação para os
+    agentes seguirem. É recomendado criá-las. Deseja fazer agora?" No fim, link
+    para a documentação deste projeto:
+    `https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md`
+    (repositório público; `HEAD` segue a branch padrão). Sai do texto a
+    explicação dos três artefatos, a lista do que a entrevista pergunta e a
+    subseção "Pedido de aval". Ajustes de forma em relação à fala do humano:
+    "criá-las" (concordância com "as regras") e ponto final no lugar das
+    vírgulas.
+  - Quando quem acionou já tem o aval do humano (o Devflow perguntou e repassou),
+    o curador não exibe a mensagem e executa direto. A mensagem aparece só no
+    acionamento direto, sem pedido prévio.
+  - O curador pergunta antes do primeiro commit, sempre, também quando acionado
+    pelo Devflow: cria os três arquivos com o script (sem commit); se a
+    classificação da pasta for `raiz`, pergunta "Posso fazer o commit com os três
+    arquivos criados?" e só commita com o "sim" do humano (regra "Confirmação
+    válida"); em `ausente`, `git-ausente` ou `subpasta`, sem commit e sem
+    pergunta, só aviso. A confirmação é pedida depois que os arquivos existem,
+    para o humano conferir o que foi criado.
+  - Falas do humano: "Se o humano já pediu para criar as diretrizes não precisa
+    criar a mensagem. Quero uma mensagem simples: [...] E no fim colocar um link
+    para a documentação deste projeto para que a pessoa leia se quiser mais
+    detalhes, o que acha?"; "O agente não tem que perguntar se vai fazer um
+    commit? Acho que, se perguntar, não tem problema. Não precisa poluir mais a
+    mensagem com isso."; diante da formulação, "sim".
 
 ## Mapa de modelos
 
@@ -412,16 +442,17 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 ## Architecture Decisions
 
 Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7 a D17 e com a
-análise de segurança, e em 2026-12-03 com a reconferência do `sec`, os achados e
-as lacunas de regra do `qa` e D18 a D21). P1 a P13 estão decididas (D7 a D21).
-Os nomes das duas pastas (`harness-conf/templates/` e
-`harness-conf/references/`), o do script interno e os textos literais da seção
-de mudanças de conteúdo podem ser contestados na aprovação do plano. Dois
-trechos literais do curador foram alterados em 2026-12-03 e dependem dessa
-aprovação: o stage por caminho literal na regra 1 e a listagem com
-`--untracked-files=all` na seção de ausência (marcados na lista). As duas
-células do modelo do README encurtadas por D21 também vão à apresentação,
-com o texto antes e depois na lista.
+análise de segurança, em 2026-12-03 com a reconferência do `sec`, os achados e
+as lacunas de regra do `qa` e D18 a D21, e em 2026-12-06 com D22). P1 a P13
+estão decididas (D7 a D21). P14, aberta em 2026-12-06, trata do que acontece
+quando o humano diz "não" à pergunta do commit inicial. Os nomes das duas
+pastas (`harness-conf/templates/` e `harness-conf/references/`), o do script
+interno e os textos literais da seção de mudanças de conteúdo podem ser
+contestados na aprovação do plano. Dependem dessa aprovação, marcados na
+lista: o stage por caminho literal na regra 1 e a listagem com
+`--untracked-files=all` (2026-12-03); as duas células do modelo do README
+encurtadas por D21, com o texto antes e depois; e, por D22, o trecho da seção
+de ausência do curador e a mensagem de artefatos ausentes.
 
 - **AD-1: arquivos de apoio fora de `agents/`, em duas pastas irmãs** (D12).
   Os três templates mudam, por `git mv`, para `harness-conf/templates/`; as três
@@ -516,11 +547,13 @@ com o texto antes e depois na lista.
   adapters e agregador; o bootstrap instala o pacote em modo editable pelo pipx.
   Nenhuma cópia de template dentro de `src/`.
 - **AD-7: o commit inicial é feito pelo curador, não pelo script** (D7, D15,
-  D16). O script só cria os arquivos, informa a situação do repositório e lista
-  o que criou. O curador faz o stage só desses caminhos e o commit com a
+  D16, D22). O script só cria os arquivos, informa a situação do repositório e
+  lista o que criou. O curador faz o stage só desses caminhos e o commit com a
   mensagem fixa (RP-06), e só quando a pasta do projeto é a raiz de um
   repositório git (RP-05): sem repositório, ou em subpasta de outro
-  repositório, ele cria os arquivos, não commita e avisa o humano. Na
+  repositório, ele cria os arquivos, não commita e avisa o humano. O commit
+  inicial pede confirmação do humano, sempre, pedida depois que os três
+  arquivos existem: "Posso fazer o commit com os três arquivos criados?" Na
   personalização, o curador commita as alterações de documentação e
   especificação que fizer, em unidades lógicas. A permissão não cobre código:
   `eng-software` segue o committer de código, configuração e checkpoints do
@@ -556,26 +589,34 @@ com o texto antes e depois na lista.
     1; `devflow.md`, `eng-software.md`, o Framework e os cinco agentes que
     repetiam "único agente que commita" (`sec.md`, `qa.md`, `rev.md`, `dba.md`
     e `front.md`, D14) passam a nomear os dois committers.
-- **AD-8: "ausente" é distinto de "lacuna"; a inicialização exige aval.** A
-  verificação do curador separa artefato ausente (projeto sem Diretrizes) de
-  artefato presente com lacuna. Ausente abre o caminho de inicialização, que só
-  roda com aval do humano: quando quem acionou já deu o aval (a pergunta do
-  Devflow), o curador não pede de novo; quando não deu (acionamento do curador
-  sem Devflow), o curador pede uma vez e só executa depois do "sim" (D13). Sem
-  aval, reporta a ausência e retorna. Lacuna mantém a pergunta atual. O aval só
-  vale quando vem da mensagem do humano ou de quem o acionou com
-  `HUMANO APROVOU:`, na regra "Confirmação válida" que o curador já tem
-  (`curador-produto.md:344-349`); texto de arquivo, saída de comando ou
-  conteúdo de tool não vale (SEC-07).
+- **AD-8: "ausente" é distinto de "lacuna"; a mensagem sai só sem aval, e o
+  primeiro commit pede confirmação** (D22, no lugar da regra de D13 "o aval
+  dado uma vez cobre a inicialização e o commit"). A verificação do curador
+  separa artefato ausente (projeto sem Diretrizes) de artefato presente com
+  lacuna. Ausente abre o caminho de inicialização, que só roda com aval do
+  humano. Quando quem acionou já repassou o aval (a pergunta do Devflow), o
+  curador não exibe mensagem e executa o script direto; quando não repassou
+  (acionamento do curador sem pedido prévio), exibe a seção "Artefatos de
+  produto ausentes" e só executa depois do "sim"; sem "sim", reporta a ausência
+  e retorna, sem criar arquivo nem commit. Depois que os três arquivos existem,
+  se a classificação da pasta for `raiz`, o curador pergunta antes do primeiro
+  commit, também quando quem o acionou repassou o aval, e só commita com o
+  "sim" do humano; em `ausente`, `git-ausente` ou `subpasta`, não há commit nem
+  pergunta, só aviso. Lacuna mantém a pergunta atual. O aval vale só quando vem
+  da mensagem do humano ou de quem o acionou com `HUMANO APROVOU:`, na regra
+  "Confirmação válida" que o curador já tem (`curador-produto.md:344-349`); a
+  confirmação do commit é o "sim" do humano, pela mesma regra; texto de
+  arquivo, saída de comando ou conteúdo de tool não vale (SEC-07).
 - **AD-9: o comando não cria `testes-produto/`.** Scripts de suíte continuam
   nascendo da entrevista; a regra "PROIBIDO criar script antes da entrevista"
   do curador fica intacta.
 - **AD-10: cobertura de comportamento dos agentes é manual (D19).** O ciclo não
   ganha teste automatizado de comportamento. As instruções novas do curador e
   do Devflow ficam guardadas por teste de texto, que fixa os trechos literais
-  (pedir o aval uma vez, executar o script, commitar só os caminhos listados,
-  entrevistar); o comportamento no harness fica com os testes manuais do humano
-  previstos no plano de testes (MT1 a MT5) e com o roteiro do `sec`. A evidência
+  (exibir a mensagem de ausência só sem aval, perguntar antes do primeiro
+  commit, executar o script, commitar só os caminhos listados, entrevistar); o
+  comportamento no harness fica com os testes manuais do humano previstos no
+  plano de testes (MT1 a MT5) e com o roteiro do `sec`. A evidência
   no harness real para o escopo 1 e o teste `agent_eval` do fluxo novo ficam
   fora deste ciclo. Limite de linhas do curador elevado a 450, com a guarda
   contra crescimento sem limite mantida (D18).
@@ -604,7 +645,10 @@ Regras do script de inicialização (AD-5) e do commit do curador (AD-7),
 extraídas da fala do humano, da verificação inicial e da análise de segurança.
 Nenhuma está pendente de decisão: o que antes constava como proposta ou
 "a definir" foi decidido em D15 a D17, e as lacunas de regra L-01 a L-05
-apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11).
+apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11). RP-06
+e RP-11 foram reescritas com D22 (2026-12-06). Voltou uma pendência: o que
+fazer quando o humano diz "não" à pergunta do commit inicial (P14, aberta em
+2026-12-06); enquanto não decide, vale só o que RP-06 diz.
 
 - **RP-01 Invocação.** `opencode-iniciar-diretrizes`, sem argumentos, executado
   na raiz do repositório-alvo (diretório corrente), só por agentes (D8); o
@@ -682,8 +726,12 @@ apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11).
   ambiente: saída 2, nada alterado e mensagem nomeando a variável (SEC-12),
   porque desviam o git para outro repositório.
 - **RP-06 Commit (curador).** O script não faz stage nem commit e não altera o
-  index. O commit inicial é do curador, logo depois da execução e só no caso 1
-  de RP-05: antes do stage, confere se `git rev-parse --show-toplevel` é a raiz
+  index. O commit inicial é do curador, só no caso 1 de RP-05 e só depois da
+  confirmação do humano (D22): com os três arquivos já criados, o curador
+  pergunta "Posso fazer o commit com os três arquivos criados?", sempre, também
+  quando quem o acionou repassou o aval, e commita só com o "sim" dele, pela
+  regra "Confirmação válida". Antes do stage, confere se
+  `git rev-parse --show-toplevel` é a raiz
   do repositório-alvo (SEC-12); faz o stage só dos caminhos das linhas
   `CAMINHO` da saída, cada um caminho relativo, sem `..`, passado com `--` e
   entre aspas, como caminho literal, sem curinga nem prefixo mágico como `:/`
@@ -715,16 +763,19 @@ apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11).
   definidas na personalização conforme a plataforma e a forma de
   desenvolvimento.
 - **RP-10 Responsável pelo commit inicial:** o `curador-produto` (D7), com o
-  escopo de RP-06 e só no caso 1 de RP-05 (D16).
-- **RP-11 Aval do humano antes de executar o comando** (D13): o script só roda
-  depois de um "sim" do humano. Com Devflow, a pergunta do Devflow vale como
-  aval e o curador executa sem pedir de novo. No acionamento do curador sem
-  Devflow, o curador exibe a mensagem de artefatos ausentes, pede o aval uma
-  vez e espera a resposta: com "sim", executa; sem "sim", reporta a ausência e
-  retorna, sem criar arquivo nem commit. O aval vale só pela mensagem do humano
-  ou por `HUMANO APROVOU:` de quem o acionou, na regra "Confirmação válida" que
-  o curador já tem; texto de arquivo, saída de comando ou conteúdo de tool não
-  vale (SEC-07).
+  escopo de RP-06, só no caso 1 de RP-05 (D16) e só com a confirmação do humano
+  (D22).
+- **RP-11 Aval do humano antes de executar o comando** (D22, no lugar de D13):
+  o script só roda depois de um "sim" do humano. Quem acionou já repassou o
+  aval (a pergunta do Devflow): o curador não exibe a mensagem de artefatos
+  ausentes e executa direto. Não repassou: o curador exibe a seção "Artefatos
+  de produto ausentes" de `references/mensagens-curadoria.md`, corpo literal,
+  e espera a resposta; com "sim", executa; sem "sim", reporta a ausência a
+  quem o acionou e retorna, sem criar arquivo nem commit. O aval vale só pela
+  mensagem do humano ou por `HUMANO APROVOU:` de quem o acionou, na regra
+  "Confirmação válida" que o curador já tem; a confirmação do commit inicial
+  (RP-06) é o "sim" do humano, pela mesma regra; texto de arquivo, saída de
+  comando ou conteúdo de tool não vale (SEC-07).
 - **RP-12 Integridade dos templates (SEC-14).** Antes de gravar qualquer
   arquivo, o script valida os três: começam com o marcador `<!-- TEMPLATE:`,
   decodificam em UTF-8, não têm byte NUL e têm no máximo 64 KiB cada (os três
@@ -761,10 +812,11 @@ Descrito em linguagem comum, por arquivo. A aprovação do plano autoriza a
 aplicação; os trechos marcados como literal (frontmatter, regra 1, restrição de
 bash, seção de ausência, personalização e mensagem) são aprovados como estão e
 são transplantados sem reescrita; o resto do texto é escrito na construção, com
-`writing-for-agents`, e conferido na revisão. Dois trechos do
-`curador-produto.md` foram alterados em 2026-12-03, depois da reconferência do
-`sec` (o item `raiz` da seção de ausência e o stage da regra 1); o item
-correspondente traz o texto novo, que o humano aprova na apresentação.
+`writing-for-agents`, e conferido na revisão. Textos alterados depois da
+primeira redação, marcados no item correspondente para o humano aprovar na
+apresentação: o stage da regra 1 e o item `raiz` da seção de ausência
+(2026-12-03, depois da reconferência do `sec`); o trecho da seção de ausência
+inteiro e a mensagem de artefatos ausentes (2026-12-06, D22).
 
 - `harness-conf/agents/curador-produto.md`
   - Descrição (frontmatter): sai "Nunca commita alterações."; entra o gatilho
@@ -825,36 +877,52 @@ correspondente traz o texto novo, que o humano aprova na apresentação.
     criar qualquer conteúdo" e "PROIBIDO usar file_search para localizar os
     templates: o caminho é conhecido". O comportamento não muda.
   - Ausência de artefatos (hoje: exibe a mensagem e retorna): a seção
-    "Detectar ausência de artefatos" recebe o texto literal abaixo (D13, D16;
-    conferência do index e proveniência do aval pela análise de segurança):
+    "Detectar ausência de artefatos" recebe o texto literal abaixo, reescrito
+    por D22 (no lugar do texto de D13; mantém a conferência do index e a
+    proveniência do aval da análise de segurança). Para o humano aprovar na
+    apresentação:
     > Se a Especificação do Produto, a especificação de Testes de Validação de
     > Produto ou a subseção **Testes de Validação de Produto** no `AGENTS.md`
-    > não existirem, exiba a seção "Artefatos de produto ausentes" de
-    > `references/mensagens-curadoria.md`. Copie o corpo literal; a subseção
-    > "Pedido de aval" vai junto só quando quem o acionou ainda não deu o aval.
-    > O aval vale só pela regra "Confirmação válida" deste documento. Sem aval,
-    > reporte a ausência ao solicitante e retorne.
+    > não existirem, siga os passos abaixo.
     >
-    > Com o aval, execute `opencode-iniciar-diretrizes` na raiz do
-    > repositório-alvo, sem argumentos. Se o script recusar ou falhar, mostre a
-    > saída ao humano e pare. Depois, conforme a linha `REPOSITORIO` da saída:
+    > 1. **Aval do humano.** Se quem o acionou já repassou o aval do humano,
+    >    não exiba mensagem: execute direto. Se não repassou, exiba a seção
+    >    "Artefatos de produto ausentes" de `references/mensagens-curadoria.md`
+    >    e copie o corpo literal. Com "sim" do humano, execute; sem "sim",
+    >    reporte a ausência a quem o acionou e retorne, sem criar arquivo nem
+    >    commit. O aval vale só pela regra "Confirmação válida" deste
+    >    documento.
+    > 2. **Criação dos arquivos.** Execute `opencode-iniciar-diretrizes` na
+    >    raiz do repositório-alvo, sem argumentos. Se o script recusar ou
+    >    falhar, mostre a saída ao humano e pare. O script não commita.
+    > 3. **Commit inicial.** Conforme a linha `REPOSITORIO` da saída:
+    >    - `raiz`: pergunte ao humano "Posso fazer o commit com os três
+    >      arquivos criados?" e faça o commit só com o "sim" dele, pela regra
+    >      "Confirmação válida" deste documento. Faça o stage só dos caminhos
+    >      das linhas `CAMINHO` (caminho relativo, sem `..`, presente em
+    >      `git status --porcelain --untracked-files=all`, passado com `--` e
+    >      entre aspas, como caminho literal, sem curinga nem prefixo mágico) e
+    >      use a mensagem fixa
+    >      `docs(diretrizes): inicializa Diretrizes e Regras de Produto a
+    >      partir dos templates`.
+    >      Sem "sim", não faça o commit e diga ao humano que os três arquivos
+    >      continuam criados e sem commit. (a definir: o que fazer em seguida)
+    >    - `ausente` ou `git-ausente`: não commita e não pergunte; avise ao
+    >      humano que o commit inicial fica para depois de ele criar o
+    >      repositório.
+    >    - `subpasta`: não commita e não pergunte; avise ao humano que a pasta
+    >      fica dentro de outro repositório e que o commit cairia nele.
+    > 4. **Personalização.** Em qualquer caso, leia os três arquivos criados e
+    >    abra a personalização por entrevista.
     >
-    > - `raiz`: faça o stage só dos caminhos das linhas `CAMINHO` (caminho
-    >   relativo, sem `..`, presente em
-    >   `git status --porcelain --untracked-files=all`, passado com `--` e
-    >   entre aspas, como caminho literal, sem curinga nem prefixo mágico) e o
-    >   commit com a mensagem fixa
-    >   `docs(diretrizes): inicializa Diretrizes e Regras de Produto a partir
-    >   dos templates`.
-    > - `ausente` ou `git-ausente`: não commita; avise ao humano que o commit
-    >   inicial fica para depois de ele criar o repositório.
-    > - `subpasta`: não commita; avise ao humano que a pasta fica dentro de
-    >   outro repositório e que o commit cairia nele.
-    >
-    > Em qualquer caso, leia os três arquivos criados e abra a personalização
-    > por entrevista. Artefato presente com lacuna segue como hoje (seção
-    > "Artefatos de produto ou testes não encontrado(s)").
-    O pedido de aval é uma vez só, e o script só roda depois do "sim".
+    > Artefato presente com lacuna segue como hoje (seção "Artefatos de
+    > produto ou testes não encontrado(s)").
+    D22 em resumo: a mensagem aparece só quando quem acionou não repassou o
+    aval; o commit inicial pede confirmação sempre, depois que os arquivos
+    existem. O marcador "(a definir ...)" do item `raiz` é a única pendência
+    do trecho: D22 não diz o que acontece quando o humano responde "não" à
+    pergunta do commit (P14). Enquanto não decide, o passo 4 vale como está
+    para os casos sem commit por classificação da pasta.
   - **Trecho alterado em 2026-12-03, para o humano aprovar na apresentação**
     (SEC-21 e fato verificado pelo `sec`): no item `raiz` da seção de ausência,
     a conferência passou a usar `git status --porcelain --untracked-files=all`
@@ -924,42 +992,37 @@ correspondente traz o texto novo, que o humano aprova na apresentação.
     passa a descartar o nome da skill também para este arquivo.
 - `harness-conf/references/mensagens-curadoria.md` (sai de
   `harness-conf/agents/references/`): ganha a seção nova, para artefato
-  ausente, com o texto literal abaixo (D13). A seção atual ("Artefatos de
-  produto ou testes não encontrado(s)") fica como está e passa a valer só para
+  ausente, com o texto literal abaixo (D22, no lugar do texto de D13; para o
+  humano conferir na apresentação). A seção atual ("Artefatos de produto ou
+  testes não encontrado(s)") fica como está e passa a valer só para
   artefato presente com lacuna.
   > ## Artefatos de produto ausentes
   >
-  > Este projeto ainda não tem as **Diretrizes e Regras de Produto**: faltam a
-  > **Especificação do Produto**, a especificação de **Testes de Validação de
-  > Produto** e a referência a ela no `AGENTS.md`. Sem esses artefatos, eu
-  > (`curador-produto`) não tenho critério objetivo para validar aderência.
+  > Este projeto ainda não tem as regras de documentação e de validação para os
+  > agentes seguirem. É recomendado criá-las. Deseja fazer agora?
   >
-  > **O que posso fazer agora:** inicializar as Diretrizes a partir dos
-  > templates e personalizar o resultado com você. A inicialização cria os três
-  > artefatos e faz um commit inicial, `docs(diretrizes)`, quando a pasta do
-  > projeto já é a raiz de um repositório git; sem repositório, os arquivos são
-  > criados e o commit fica para depois. A personalização é uma entrevista
-  > curta, e cada seção só é editada depois da sua aprovação. Vou perguntar:
-  > plataforma e linguagem, forma de desenvolvimento, operações de lint,
-  > especialidades de teste que se aplicam e destino da documentação.
-  >
-  > ### Pedido de aval
-  >
-  > Posso inicializar as Diretrizes agora? Responda "sim" para eu executar a
-  > inicialização e abrir a entrevista. Se preferir seguir sem as Diretrizes
-  > agora, eu registro a lacuna e a tarefa segue sem essa validação.
-  Mantém na seção nova: citar o curador, explicar os três artefatos, não citar
-  caminho de spec do projeto. Mesmas restrições de redação do curador (termos e
-  frases vetadas pelo teste de agnosticismo).
+  > https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md
+  A seção nova tem só isso: sai a explicação dos três artefatos, a lista do que
+  a entrevista pergunta e a subseção "Pedido de aval". O link fica em linha
+  própria, no fim, como URL pura (forma escolhida pelo `eng-software`;
+  contestável na apresentação). Ele aponta para a documentação deste
+  repositório de configuração, em `HEAD`, e quebra se o repositório for
+  renomeado ou deixar de ser público: a troca é edição de uma linha.
+  Conferido em 2026-12-06: nenhum teste nem regra de documentação do repo
+  restringe link externo em arquivo de `harness-conf/`. O teste de
+  agnosticismo só veta termos de roteamento nos arquivos de `references/`, e
+  nem o texto nem o link contêm nenhum; os caminhos de spec (`docs/readme.md`)
+  são vetados só nos agentes e no `AGENTS.base.md`.
 - `harness-conf/agents/devflow.md`
   - Verificação inicial: o retorno do curador distingue "ausente" de "lacuna".
     Para ausente, a pergunta ao humano passa a ser se deseja inicializar as
     Diretrizes agora a partir dos templates e personalizar. Com o sim, o
-    Devflow repassa ao curador com o aval registrado, e o curador executa o
-    script, faz o commit inicial quando a pasta do projeto é a raiz de um
-    repositório git (sem repositório, ou em subpasta de outro repositório, ele
-    avisa que o commit fica para depois) e abre a personalização. Para lacuna,
-    mantém a pergunta atual.
+    Devflow repassa ao curador com o aval registrado; o curador executa o
+    script sem exibir a mensagem de ausência e, com os arquivos criados,
+    pergunta ao humano antes do primeiro commit quando a pasta do projeto é a
+    raiz de um repositório git (sem repositório, ou em subpasta de outro
+    repositório, ele não commita e avisa que o commit fica para depois) e
+    abre a personalização (D22). Para lacuna, mantém a pergunta atual.
   - Passos 1.1 e 1.2 da tabela de INICIALIZAÇÃO acompanham o texto acima.
   - Arquivo de Planejamento (frase do committer, linhas 225-232): sai "único
     committer"; a frase fica "O checkpoint do arquivo é delegado ao
@@ -1005,9 +1068,10 @@ correspondente traz o texto novo, que o humano aprova na apresentação.
   - Os três links "Consultar template" passam a apontar para
     `harness-conf/templates/`.
   - Contrato 1 (Diretrizes e Regras de Produto) e passos 1.1 e 1.2 ganham o
-    caminho "artefatos ausentes: com aval do humano, o curador inicializa pelo
-    script a partir dos templates, faz o commit inicial quando a pasta do
-    projeto é a raiz de um repositório git e personaliza por entrevista".
+    caminho "artefatos ausentes: com aval do humano, o curador cria os arquivos
+    pelo script a partir dos templates, pergunta antes do primeiro commit, que
+    só acontece quando a pasta do projeto é a raiz de um repositório git, e
+    personaliza por entrevista" (D22).
   - Premissas, item 1 (linhas 288-297): sai "O `eng-software` é o único
     committer do Fluxo" e sai `curador-produto` da lista de especialistas que
     só editam; entra a regra dos dois committers, com a mesma redação de
@@ -1508,17 +1572,24 @@ entra na lista de termos de código do teste de consistência, para não virar
       (PyYAML não está na `.venv`): [B7-03], que também nega `"*": deny` no
       arquivo inteiro, a condição que a fixture da ADR-0012 impõe a todo
       agente.
-- [ ] Seção de ausência: mensagem (seção nova de
-      `references/mensagens-curadoria.md`), aval pedido uma vez só quando quem o
-      acionou ainda não deu (D13) e válido só pela regra "Confirmação válida"
-      (SEC-07), script, e os três ramos da linha `REPOSITORIO` (D16): em
-      `raiz`, stage das linhas `CAMINHO`, conferidas em
-      `git status --porcelain --untracked-files=all` e passadas como caminho
-      literal, sem curinga nem prefixo mágico (SEC-21), e commit inicial com a
-      mensagem fixa; em `ausente`, `git-ausente` ou `subpasta`, sem commit e
-      com aviso ao humano; depois, leitura do que foi escrito e entrevista de
-      personalização. Testes [B7-04] a [B7-10]; o [B7-08] fixa a opção de
-      status e o caminho literal.
+- [ ] Seção de ausência (D22): a mensagem de
+      `references/mensagens-curadoria.md` é exibida só quando quem acionou não
+      repassou o aval; com aval repassado, o curador executa o script sem
+      exibir mensagem; sem "sim" do humano, reporta a ausência e retorna, sem
+      criar arquivo nem commit; o aval vale só pela regra "Confirmação válida"
+      (SEC-07). Depois dos arquivos criados, em `raiz`, o curador pergunta
+      "Posso fazer o commit com os três arquivos criados?" e commita só com o
+      "sim" do humano, pela mesma regra, com o stage das linhas `CAMINHO`,
+      conferidas em `git status --porcelain --untracked-files=all` e passadas
+      como caminho literal, sem curinga nem prefixo mágico (SEC-21); em
+      `ausente`, `git-ausente` ou `subpasta`, sem commit e sem pergunta, só
+      aviso ao humano; depois, leitura do que foi escrito e entrevista de
+      personalização. Testes [B7-04] a [B7-10] (`unit`), com [B7-05] e
+      [B7-08] na redação nova, e o novo [B7-21] (`unit`): a pergunta do commit
+      vem depois que os arquivos existem e vale também com aval repassado. O
+      [B7-08] continua fixando a opção de status e o caminho literal. O item
+      `raiz` mantém um trecho "(a definir ...)" enquanto P14 estiver aberta;
+      o texto desse trecho e o teste que o fixa só fecham depois da decisão.
 - [ ] Personalização: detecção em projeto com código, pergunta ao humano sem
       sinal, perguntas básicas com plataforma, forma de desenvolvimento e lint;
       cada seção editada vira um commit de documentação; conteúdo lido do
@@ -1555,36 +1626,44 @@ entra na lista de termos de código do teste de consistência, para não virar
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
 
-**Dependências:** Task 5, Task 13, Task 8. D7, D13, D15 e D16 decididas; sem
-bloqueio.
+**Dependências:** Task 5, Task 13, Task 8. D7, D13, D15, D16 e D22 decididas;
+sem bloqueio, salvo o trecho "(a definir ...)" do item `raiz`, que depende de
+P14.
 **Arquivos prováveis:** `harness-conf/agents/curador-produto.md`,
 `tests/agents/test_curador_produto.py`, `tests/agents/test_workflow_consistency.py`,
 `tests/agents/test_boilerplate_consistency.py`, `tests/agents/test_agnosticismo_agentes.py`.
 **Tamanho:** M.
 
-#### Task 8: mensagem de artefatos ausentes com pedido de aval (S)
+#### Task 8: mensagem de artefatos ausentes (S)
 
-**Descrição:** a seção nova "Artefatos de produto ausentes", com a subseção
-"Pedido de aval", entra em `harness-conf/references/mensagens-curadoria.md`
-com o texto literal da seção de mudanças de conteúdo (D13; a frase do commit
-inicial reflete D16: ele acontece quando a pasta do projeto já é a raiz de um
-repositório git). A seção atual fica,
-para lacuna, e os testes das frases fixadas continuam sem mudança. Só o teste
-de caminho muda; um teste novo fixa que a seção de ausência contém o pedido de
-aval e que a seção de lacuna não oferece inicialização.
+**Descrição:** a seção nova "Artefatos de produto ausentes" entra em
+`harness-conf/references/mensagens-curadoria.md` com o texto literal da seção
+de mudanças de conteúdo (D22): duas frases e, no fim, o link para a
+documentação deste repositório de configuração. Sem subseção e sem a
+explicação dos três artefatos. A seção atual fica, para lacuna, e os testes
+das frases fixadas continuam sem mudança (as asserções valem sobre o arquivo
+inteiro; conferido em 2026-12-06). Só o teste de caminho muda; testes de texto
+novos fixam a mensagem nova e que a seção de lacuna não oferece inicialização.
 
 **Critérios de aceitação:**
-- [ ] A seção nova tem o texto literal aprovado, com a frase do commit inicial
-      condicionada à raiz do repositório.
-- [ ] A subseção "Pedido de aval" pede a resposta do humano; o aval vem da
-      mensagem do humano (SEC-07).
-- [ ] A seção de lacuna fica idêntica à atual.
+- [ ] A seção nova tem só o texto literal aprovado (D22): "Este projeto ainda
+      não tem as regras de documentação e de validação para os agentes
+      seguirem. É recomendado criá-las. Deseja fazer agora?" e, na última
+      linha, o link
+      `https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md`.
+      Teste [B8-01] (`unit`).
+- [ ] A seção nova não tem subseção nem explica os artefatos: nenhum título
+      `###` dentro dela e nenhuma ocorrência de "Pedido de aval". Teste
+      [B8-02] (`unit`), no lugar do teste do pedido de aval.
+- [ ] A seção de lacuna fica idêntica à atual e não oferece inicialização.
+      Teste [B8-03] (`unit`) e os testes das frases fixadas, sem mudança.
+- [ ] Nenhuma linha do arquivo passa de 120 colunas (D20).
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_curador_produto.py -m unit`
+- [ ] Testes: `.venv/bin/pytest tests/agents/test_curador_produto.py tests/agents/test_line_width.py -m unit`
 - [ ] Manual: ler a mensagem como o humano a vê, fora do plano.
 
-**Dependências:** Task 1. Desbloqueada por D13.
+**Dependências:** Task 1. Desbloqueada por D22.
 **Arquivos prováveis:** `harness-conf/references/mensagens-curadoria.md`,
 `tests/agents/test_curador_produto.py`.
 **Tamanho:** S.
@@ -1603,10 +1682,12 @@ lacuna. `test_devflow.py:455` segue verde ("não commita" permanece para o
 
 **Critérios de aceitação:**
 - [ ] Verificação inicial descreve os dois retornos e a pergunta de cada um;
-      no ramo ausente, o curador executa o script e faz o commit inicial só
-      quando a pasta do projeto é a raiz de um repositório git; sem repositório
-      ou em subpasta de outro repositório, ele avisa que o commit fica para
-      depois (D16).
+      no ramo ausente, o curador executa o script sem exibir a mensagem de
+      ausência e, com os arquivos criados, pergunta ao humano antes do primeiro
+      commit, que só acontece quando a pasta do projeto é a raiz de um
+      repositório git; sem repositório ou em subpasta de outro repositório, ele
+      não commita e avisa que o commit fica para depois (D16, D22). Testes
+      [B9-01] e [B9-02] (`unit`), o segundo na redação nova.
 - [ ] Passos 1.1 e 1.2 acompanham.
 - [ ] `devflow.md` mantém que o `devflow` não commita e que o checkpoint é do
       `eng-software`; sai "único committer"; entra a regra dos dois committers,
@@ -1637,8 +1718,9 @@ resto.
 #### Task 10: Framework acompanha o fluxo de inicialização e a regra do committer (S)
 
 **Descrição:** contrato 1 e passos 1.1 e 1.2 do Framework ganham o caminho de
-artefatos ausentes (script, commit inicial feito pelo curador quando a pasta do
-projeto é a raiz de um repositório git, personalização; D16); menção ao script e
+artefatos ausentes (script, pergunta antes do primeiro commit, que só acontece
+quando a pasta do projeto é a raiz de um repositório git, personalização; D16
+e D22); menção ao script e
 à fonte única dos templates. Premissas, item 1, troca "único committer" pela
 regra dos dois committers, com a mesma redação de `devflow.md`, e remete o
 limite do commit do curador à regra 1 do próprio curador (REQ-01): o Framework
@@ -1646,8 +1728,9 @@ não duplica a allowlist de comandos. Teste novo fixa os trechos; o teste de
 âncoras continua verde.
 
 **Critérios de aceitação:**
-- [ ] Contrato 1 e passos 1.1 e 1.2 citam o script, a condição de raiz do
-      repositório para o commit inicial e a personalização por entrevista.
+- [ ] Contrato 1 e passos 1.1 e 1.2 citam o script, a pergunta antes do
+      primeiro commit, a condição de raiz do repositório para esse commit e a
+      personalização por entrevista. Teste [B10-01] (`unit`), na redação nova.
 - [ ] Premissas, item 1: sai "único committer" e sai `curador-produto` da lista
       de especialistas que só editam; entra a regra dos dois committers, com a
       redação de `devflow.md`, e a remissão à regra 1 do curador; a frase sobre
@@ -1747,8 +1830,9 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
 - [ ] Humano: repetir no Copilot CLI a verificação de que `curador-produto`
       continua na lista de agentes, agora com o frontmatter novo convertido
       pelo adapter (SEC-29; leitura no R13 do roteiro do `sec`).
-- [ ] Humano valida o fluxo completo num projeto novo na fase TESTES: mensagem,
-      script, commit inicial feito pelo curador (só quando a pasta é raiz de
+- [ ] Humano valida o fluxo completo num projeto novo na fase TESTES: mensagem
+      (só no acionamento direto, sem aval repassado), script, pergunta antes do
+      commit inicial e commit só depois do "sim" (só quando a pasta é raiz de
       repositório; `git show --stat` só com os três caminhos), personalização
       com perguntas básicas e commits de documentação.
 
@@ -1765,9 +1849,10 @@ junto com ele e tem substituto na spec do script novo.
   asserção "proibido ignorar os default-artifacts" vira "proibido ignorar os
   templates" (spec afetada: o nome do diretório muda). Os testes das frases
   fixadas da mensagem (linhas 459 e 461) continuam sem mudança, porque a
-  seção atual fica no arquivo para lacuna; acréscimo de um teste para a seção
-  de ausência e o pedido de aval (spec afetada: conteúdo novo por decisão
-  humana D13).
+  seção atual fica no arquivo para lacuna; acréscimo dos testes de texto da
+  seção de ausência, [B8-01] a [B8-03] (spec afetada: conteúdo novo por
+  decisão humana D22; o pedido de aval, que teria teste próprio, saiu do
+  texto).
 - `tests/agents/test_executores_instrucoes.py` (94, 97): só caminho.
 - `tests/agents/test_agnosticismo_agentes.py` (141-142): só caminho
   (`harness-conf/templates/*` e `harness-conf/references/*`). Sem isso, os
@@ -1847,6 +1932,22 @@ junto com ele e tem substituto na spec do script novo.
     curador (`"*": allow` primeiro, sete `deny`, demais chaves iguais), dos três
     ramos de `REPOSITORIO` na seção de ausência, da proveniência do aval e da
     regra de segredo e de dado versus instrução.
+  - Redação nova por D22 (2026-12-06), todos `unit`, em
+    `tests/agents/test_curador_produto.py` e `tests/agents/test_devflow.py`:
+    - [B7-05] (alterado): a mensagem de ausência é exibida só quando quem
+      acionou não repassou o aval.
+    - [B7-08] (alterado): em `raiz`, pergunta antes do commit e commit só com
+      o "sim"; nos outros ramos, sem commit e sem pergunta.
+    - [B7-21] (novo): a pergunta do commit vem depois que os arquivos existem
+      e vale também com aval repassado; o "sim" segue a regra "Confirmação
+      válida".
+    - [B8-01] (alterado): o texto literal novo e o link na última linha.
+    - [B8-02] (alterado): a seção nova não tem subseção; no lugar do teste do
+      pedido de aval.
+    - [B9-02] e [B10-01] (alterados): no ramo ausente, o script roda sem
+      mensagem e o commit inicial vem depois da pergunta ao humano.
+    - Enquanto P14 estiver aberta, nenhum teste fixa o trecho "(a definir
+      ...)" do item `raiz`; o teste desse trecho entra depois da decisão.
   - `tests/agents/test_boilerplate_consistency.py`: teste que varre os cinco
     agentes e afirma a ausência de "é o único agente que commita" e a presença
     dos dois committers.
@@ -3865,10 +3966,25 @@ negação com teste automatizado e o junction do Windows automatizado.
   (478-492) e o bootstrap rodado pelo humano no Windows no checkpoint A, com a
   checagem das duas pastas em `%USERPROFILE%\.config\opencode\` e
   `%USERPROFILE%\.copilot\`.
-- **Curador pede o aval duas vezes, ou executa sem aval** (médio). Com Devflow,
-  a pergunta do Devflow vale como aval; no acionamento direto, o curador pede
-  uma vez. Mitigação: texto literal da seção de ausência e da subseção "Pedido
-  de aval" (D13); teste guarda a redação; o `rev` confere o texto.
+- **Curador executa sem aval, ou exibe a mensagem para quem já deu o aval**
+  (médio). Mitigação: o texto literal da seção de ausência (D22) manda exibir
+  a mensagem só quando quem acionou não repassou o aval e executar direto
+  quando repassou; o aval vale só pela regra "Confirmação válida"; testes
+  [B7-04] a [B7-06] guardam a redação; o `rev` confere o texto.
+- **Humano responde duas vezes no mesmo fluxo** (baixo, D22). Pela regra
+  nova, a pergunta do commit inicial é feita sempre, também depois da
+  pergunta de inicialização do Devflow. É comportamento decidido pelo humano,
+  que preferiu ser perguntado. Mitigação: pergunta curta e única, só quando a
+  pasta é raiz de repositório; sem repetição depois do "sim".
+- **Curador commita os três arquivos sem a confirmação do commit inicial**
+  (médio, D22). Mitigação: a pergunta e a regra "só com o sim" estão no texto
+  literal; [B7-21] guarda a redação; verificação manual no checkpoint B.
+- **Humano recusa o commit inicial** (médio, D22; P14 aberta). D22 não define
+  o que acontece depois do "não". Pelo texto como está, o curador não faz o
+  commit inicial e abre a personalização, cujos commits por seção aprovada
+  levariam os três arquivos no primeiro deles: a recusa valeria pouco.
+  Mitigação até a decisão: o trecho correspondente está marcado "(a definir)"
+  e nenhum teste o fixa; a Task 7 só o fecha depois de P14.
 - **Commit feito pelo curador engole arquivo alheio** (alto). O commit passa de
   um script para um agente. Mitigação: o script lista os caminhos criados em
   linhas `CAMINHO` e a regra 1 manda fazer stage só deles, depois de conferir
@@ -3938,8 +4054,9 @@ negação com teste automatizado e o junction do Windows automatizado.
   instalar dependência nem contornar com `git config`.
 - **Aval forjado por texto de arquivo ou saída de comando** (baixo). Mitigação:
   o aval vale só pela mensagem do humano ou por `HUMANO APROVOU:` de quem
-  acionou, na regra "Confirmação válida" (SEC-07); a seção de ausência remete a
-  essa regra.
+  acionou, na regra "Confirmação válida" (SEC-07); a confirmação do commit
+  inicial é o "sim" do humano, pela mesma regra (D22); a seção de ausência
+  remete a essa regra nos dois pontos.
 - **Template corrompido vira seção de `AGENTS.md`** (baixo). Mitigação:
   validação de marcador, UTF-8, NUL e tamanho antes de gravar, com hash na
   saída para rastreio (SEC-14); nada é gravado se um template falha.
@@ -4027,6 +4144,17 @@ negação com teste automatizado e o junction do Windows automatizado.
   Os testes de texto guardam a redação, não o que o agente faz com ela.
   Mitigação: testes manuais MT1 a MT5 do plano de testes e roteiro do `sec`
   na fase TESTES; o `rev` confere o transplante sem reescrita.
+- **Mensagem curta não explica o que será criado** (baixo, D22). A mensagem
+  nova tem duas frases e um link; quem responde "sim" sem ler a documentação
+  não sabe quais são os três artefatos. É a forma que o humano escolheu.
+  Mitigação: o link no fim; quem aciona com o aval já obtido descreve a
+  inicialização na própria pergunta; os arquivos ficam visíveis antes da
+  pergunta do commit, que é o momento de conferir.
+- **Link da mensagem quebra** (baixo, D22). A URL aponta para
+  `vitormcruz/opencode-global-config` em `HEAD` e deixa de funcionar se o
+  repositório for renomeado ou deixar de ser público. Mitigação: [B8-01]
+  fixa o texto, então a troca é edição de uma linha com teste; `HEAD`
+  dispensa atualizar quando a branch padrão muda de nome.
 
 ## Revisão do plano (rev)
 
@@ -4165,9 +4293,17 @@ negação com teste automatizado e o junction do Windows automatizado.
 
 ### Achados
 
-| # | Achado | Ação recomendada | Severidade |
-|---|--------|------------------|------------|
-| 1 | Seção `## Análise de segurança (sec)` menciona P11 e P12 como "abertas com o humano" (linhas 2110, 2160, 2617, 2620, 2754-2755), mas elas foram decididas como D18 e D19. A seção de Decisões e a seção de Perguntas mostram corretamente que estão decididas. | `sec` pode atualizar as menções para refletir o estado atual (decididas), mas a seção é território do `sec` e o `rev` não edita. O plano como um todo não é enganado pelas referências históricas. | baixa |
+1. Baixa · a seção `## Análise de segurança (sec)` menciona P11 e P12 como
+   "abertas com o humano" (linhas 2110, 2160, 2617, 2620, 2754-2755), mas elas
+   foram decididas como D18 e D19; a seção de Decisões e a seção de Perguntas
+   mostram corretamente que estão decididas · ação: o `sec` atualiza as
+   menções para refletir o estado atual (decididas); a seção é território do
+   `sec` e o `rev` não edita; o plano como um todo não é enganado pelas
+   referências históricas.
+
+Registro do `devflow`: a tabela de achados do `rev` foi convertida nesta lista
+por correção mecânica de largura de linha (uma linha de 467 colunas), sem
+alteração de conteúdo. Achado 1 corrigido pelo `sec` em 2026-12-03.
 
 ### Evidências (rev)
 
@@ -4295,7 +4431,12 @@ negação com teste automatizado e o junction do Windows automatizado.
     único committer do plano). Motivo: tarefa mecânica e curta, que não
     aproveita o contexto de planejamento, já longo e com histórico de resposta
     vazia em tarefas longas; instância nova custa menos e reduz o risco.
-    Instância: a criar, em spawn imediato; registrar o id devolvido.
+    Instância: `ses_dc2707e1effeD4z8bQFnJbVZYT` (glm-5.4, medium). Resultado:
+    concluída; checkpoint `1a66b982` (só o Arquivo de Planejamento, sem push);
+    nenhuma alteração fora do commit. Ciclo encerrado. Edições do `devflow`
+    posteriores a esse checkpoint (registro de instâncias, conversão da tabela
+    de achados do `rev` em lista e linha do Histórico) entram no próximo
+    checkpoint.
 - 2026-12-01 | PLANEJAMENTO | Análise de requisitos de segurança do plano | sec
   - Instância: `ses_dc73a280bffe8QWzAJWCFW4AQh` (glm-5.4, high). Decisão: criar.
     Motivo: papel diferente do planejador.
@@ -4359,6 +4500,27 @@ negação com teste automatizado e o junction do Windows automatizado.
     teste, Impacto no Copilot, análise do sec e plano de testes) contra os
     insumos originais e a pirâmide de testes. Briefing: autocontido, com as
     linhas de início de cada seção.
+- 2026-12-06 | REVISÃO DO PLANO | Retomadas decididas depois de D22 (devflow)
+  - eng-software: REUTILIZAR `ses_dc2aae061ffexCbQWxJdoj6b2s` (glm-5.4, medium).
+    Unidade de trabalho: plano de implementação (inalterada). Papel: planejador.
+    Último handoff: checkpoint `b5dfe098` (D21 incorporada). Motivo: incorporar
+    D22 nas seções do planejador (texto da mensagem, fluxo do curador, Regras
+    de Produto, tasks, mudanças de conteúdo e de teste, riscos); continuação do
+    mesmo objetivo, com contexto confiável.
+  - sec: REUTILIZAR `ses_dc73a280bffe8QWzAJWCFW4AQh` (glm-5.4, high).
+    Unidade de trabalho: análise de segurança do plano (inalterada). Papel:
+    analista de segurança. Último handoff: reconferência de D14 a D17 (SEC-20 a
+    SEC-31). Motivo: reconferir a análise contra D22 (confirmação explícita
+    antes do primeiro commit; mensagem sem o pedido de aval).
+  - qa: REUTILIZAR `ses_dc3bcfc5affeGWZaXA6ZGLvgcd` (glm-5.4, medium).
+    Unidade de trabalho: plano de testes (inalterada). Papel: planejador de
+    testes. Último handoff: seção 14 do plano de testes; veredicto APTO.
+    Motivo: reconciliar os testes de texto e os testes manuais do fluxo de
+    artefatos ausentes com D22.
+  - rev: CRIAR instância nova (`opencode-go/qwen3.7-plus`, high). Unidade de
+    trabalho: revisão incremental do delta de D22. Motivo: toda revisão usa
+    instância própria; a instância `ses_dc2838429ffeiGVScrb4gJVcD2` está
+    encerrada e não deve ser retomada.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -4563,6 +4725,33 @@ instâncias quando o subagente não a enxerga.
     achados do `rev` (linha 4170, 467 colunas), que não admite quebra sem
     mudar a estrutura da tabela e ficou como estava, para decisão do
     `devflow`. Nenhuma suíte executada (nenhum código mudou).
+- 2026-12-06 | REVISÃO DO PLANO | devflow
+  - Instância: sessão corrente do `devflow`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: apresentação do plano ao humano iniciada (parte 1, visão geral,
+    aprovada; parte 2 em dois blocos, o primeiro apresentado). A pedido do
+    humano, a mudança da mensagem de curadoria foi antecipada; o humano
+    propôs mensagem simples com link para a documentação, sem mensagem quando
+    já pediu as Diretrizes, e pergunta do curador antes do primeiro commit.
+    D22 registrada após confirmação ("sim"). Retomadas e a instância nova do
+    `rev` decididas e registradas no Registro de instâncias. Nenhuma suíte
+    executada; nenhum commit (o checkpoint é do `eng-software`).
+- 2026-12-06 | REVISÃO DO PLANO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: D22 incorporada (AD-7, AD-8 e AD-10; RP-06, RP-10 e RP-11; bloco
+    de mudanças de conteúdo com o trecho da seção de ausência do curador
+    reescrito, a mensagem nova, o texto do Devflow e o do Framework; Tasks 7,
+    8, 9 e 10; checkpoint B; lista de mudanças de teste; riscos). Testes de
+    texto: [B7-05], [B7-08], [B8-01], [B8-02], [B9-02] e [B10-01] alterados e
+    [B7-21] novo, todos `unit`. Conferido sem suíte: os dois testes existentes
+    do arquivo de mensagens leem o arquivo inteiro e dependem só da seção
+    antiga; nenhum teste nem regra de documentação do repo restringe link
+    externo em `harness-conf/`, e a guarda de agnosticismo não é atingida
+    pelo link. P14 aberta: D22 não define o que vem depois de um "não" à
+    pergunta do commit inicial; o trecho está marcado "(a definir)" na seção
+    de ausência. Nenhuma suíte executada. Checkpoint desta retomada (só o
+    Arquivo de Planejamento, sem push).
 
 ## Perguntas
 
@@ -4738,6 +4927,31 @@ instâncias quando o subagente não a enxerga.
   de teste e o bloco de mudanças de conteúdo.
   DECIDIDA em 2026-12-03 pelo humano (ver D21): opção (a), cobrir os seis e
   encurtar as duas células.
+- **P14 O que fazer quando o humano recusa o commit inicial (acrécimo de
+  2026-12-06, `eng-software`; efeito da D22; afeta Task 7, o bloco de mudanças
+  de conteúdo e a lista de mudanças de teste).** D22 fixou que o curador
+  pergunta "Posso fazer o commit com os três arquivos criados?" e só commita
+  com o "sim" do humano, mas não disse o que acontece quando a resposta é
+  "não". Pelo texto como está, o curador não faz o commit inicial e abre a
+  personalização do mesmo jeito, e cada seção aprovada vira um commit de
+  documentação: como os três arquivos ainda não foram commitados, o primeiro
+  desses commits os leva junto, e a recusa valeria pouco. Opções: (a) depois
+  do "não", o curador não commita nada, diga que os três arquivos continuam
+  criados e sem commit e aguarde a orientação do humano (seguir com a
+  personalização, fazer o commit mais tarde ou parar); (b) manter como está:
+  sem commit inicial, a personalização segue e cada seção aprovada é
+  commitada, levando os três arquivos no primeiro commit; (c) depois do
+  "não", a personalização segue sem nenhum commit até o humano autorizar.
+  Recomendação do `eng-software`: (a), confiança moderada; a pergunta do
+  commit existe para o humano manter o controle, então o "não" é o momento de
+  parar e ouvir, sem criar um modo novo de personalização sem commit e sem
+  commitar arquivos que ele acabou de recusar. Custo: um turno a mais só
+  nesse caso. Em (a), o passo 4 do trecho de ausência passa a valer "depois do
+  commit, e também nos casos sem commit por classificação da pasta"; em (b),
+  sai o marcador "(a definir ...)" e nada mais muda; em (c), a regra de
+  personalização ganha a condição "quando o commit inicial foi feito". Afeta
+  Task 7 (fecho do texto literal e teste do trecho), o bloco de mudanças de
+  conteúdo e a lista de mudanças de teste.
 
 ## Evidências de Testes — PLANEJAMENTO
 
@@ -4831,3 +5045,17 @@ em `## Evidências de Testes — TESTES`.
   correção do achado baixo pelo `sec` incorporados em um commit só do plano;
   quebra de linha corrigida nas duas evidências do `rev` acima de 120
   colunas, sem alterar palavras.
+- 2026-12-03: Correção mecânica de largura de linha (devflow): a tabela de
+  achados do `rev` (uma linha de 467 colunas) foi convertida em lista, sem
+  alteração de conteúdo; com isso só as linhas 1043 e 1055, em bloco de código
+  com texto ANTES literal, passam de 120 colunas.
+- 2026-12-06: D22 decidida pelo humano (mensagem de artefatos ausentes
+  simples, com link para a documentação; sem mensagem quando o Devflow já
+  repassa o aval; o curador pergunta antes do primeiro commit). Início da
+  apresentação do plano ao humano; retomadas do `eng-software`, do `sec` e do
+  `qa` decididas, e instância nova do `rev` para a revisão incremental.
+- 2026-12-06: Retomada do `eng-software` (glm-5.4) com D22: mensagem de
+  artefatos ausentes simples com link, sem mensagem quando o aval já foi
+  repassado e pergunta antes do primeiro commit, nas decisões, regras, bloco
+  de conteúdo, Tasks 7 a 10, testes de texto e riscos; P14 aberta (o que
+  fazer depois de um "não" à pergunta do commit inicial).
