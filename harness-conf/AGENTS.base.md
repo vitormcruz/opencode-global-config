@@ -51,19 +51,16 @@
   só o ponto afetado, sem repetir blocos já entendidos. Inclua a premissa
   ou o detalhe que faltou quando necessário, mesmo que a resposta não
   fique menor.
-- Resposta que precisou ser longa termina com uma linha de síntese; quem
+- Resposta que precisou ser longa abre com uma linha de síntese; quem
   lê só a síntese sabe o que foi proposto ou decidido.
 - Item questionado não implica leitura do resto: ao receber dúvida sobre
   parte de uma resposta longa, resolva a dúvida e ofereça reapresentar os
   itens ainda não lidos antes de prosseguir.
-- Ao recomendar ou julgar, expresse a força da confiança em uma frase;
-  explicação longa não sustenta recomendação fraca.
-- Retomada do ponto anterior só ao mudar de assunto, após intervalo
-  longo, ou ao sinal de confusão; não em toda mensagem.
-- Memória decai: em conversa longa ou com muita informação acumulada, o humano
-  perde o começo. Ao mudar de assunto, retomar após pausa, ou abrir novo bloco
-  de decisão, reapresente em uma linha o estado: decisões fechadas e o ponto
-  corrente.
+- Retomada só do que ficou para trás: reapresente o estado em uma linha
+  (decisões fechadas e o ponto corrente) apenas quando o ponto de que a
+  mensagem depende ficou para trás, por pausa longa, por compactação de
+  contexto ou por não aparecer há mais de dez mensagens. Ponto presente nas
+  últimas mensagens não gera retomada: não repita o que foi dito há pouco.
 - Responda integralmente ao que foi perguntado.
 - Distinga comunicação de entrega: comunicação é o que o humano precisa
   processar na conversa para entender, decidir ou validar; entrega é o
@@ -106,9 +103,12 @@ script de revisão do repo.
    `~/.copilot/scripts/revisao-jev.py`. Passe `--rascunho ARQUIVO`
    `[--ultima-fala ARQUIVO] [--objetivo TEXTO]`.
 3. `VEREDITO: APROVADO`: envie como está.
+   Avisos entre parênteses não bloqueiam o envio.
 4. `VEREDITO: REVISAR (criterios: ...)`: corrija somente os critérios
-   apontados, em uma passada, sem reescrever o texto inteiro; envie em
-   seguida.
+   apontados, em uma passada, sem reescrever o texto inteiro, e chame o
+   script de novo com o rascunho corrigido. Repita até o veredito aprovar
+   ou até a terceira chamada. Se a terceira ainda reprovar, corrija uma
+   última vez e envie.
 5. `REVISAO INDISPONIVEL`: convoque `revisor-comunicacao`. Passe o rascunho,
    o objetivo da mensagem e a última fala do humano; aplique o veredito com
    no máximo uma reescrita, sem nova rodada (caminho B). Na mensagem enviada
@@ -117,6 +117,8 @@ script de revisão do repo.
    `REV_JEV_ENDPOINT` e `REV_JEV_MODEL` ativa o Jev. Não inclua esse aviso
    quando o Jev responder.
 6. Harness sem subagente de revisão: siga sem revisão.
+
+Quando o script responde, a mensagem enviada não menciona a revisão.
 
 Mensagem curta, de decisão única e sem conteúdo de arquivo interno vai direto.
 

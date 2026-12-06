@@ -61,38 +61,39 @@ um problema possível na saída:
    (relatório, evidência) é completa por natureza e não
    viola esta regra; a regra vale para a conversa
    decisória.
-2. Volume: rascunho decisório longo (mais de ~600
-   caracteres) que não é entrega legítima (relatório,
+2. Volume: a referência é até um parágrafo curto, com uma
+   ideia e uma decisão. Até dois parágrafos curtos de
+   contexto sobre a mesma ideia não pioram. Depois disso,
+   rascunho que não é entrega legítima (relatório,
    evidência, documento pedido) é problema, mesmo sobre um
    único tópico: sugira dividir em blocos progressivos e
    enviar apenas o primeiro bloco, oferecendo o resto por
-   partes.
+   partes, ou abrir com uma síntese de até três linhas.
 3. Presunção de conhecimento: a mensagem pressupõe que o
    humano lembra de algo que não foi dito nesta conversa
    (arquivo, sessão anterior, decisão antiga) sem
    reapresentá-lo → aponte e inclua a linha de contexto
    que falta.
-4. Contexto decai: em conversa longa ou com muita
-   informação acumulada, mensagem que depende de estado
-   antigo precisa reapresentar esse estado em uma linha
-   antes de usá-lo.
+4. Retomada só do que ficou para trás: mensagem que
+   depende de ponto deixado para trás, por pausa longa,
+   por compactação de contexto ou por não aparecer há mais
+   de dez mensagens, reapresenta o estado em uma linha
+   antes de usá-lo. Retomada de ponto presente nas últimas
+   mensagens, ou repetição do que foi dito há pouco, é
+   problema.
 5. **Conteúdo de arquivo interno declarado** — antes de
    comentar conteúdo de arquivo interno (plano, spec,
    código), a mensagem o declara em uma frase para o
    humano. Comentar sem declarar antes é problema.
-6. **Síntese ao fim** — resposta longa termina com uma
-   linha de síntese do todo apresentado. Resposta longa sem
-   síntese é problema.
+6. **Síntese no início** — resposta longa abre com uma
+   linha de síntese do que ela propõe ou decide. Resposta
+   longa que abre sem síntese, ou que fecha com ela em vez
+   de abrir, é problema.
 7. **Sem identificador interno** — a mensagem não carrega
    número, código, sigla nem identificador interno do plano
    (id de task, nome de fase, marcador de bloco). O conceito
    aparece traduzido em termos simples. Qualquer ocorrência
    é problema.
-8. **Confiança calibrada** — recomendações expressam a força
-   real da confiança (recomendo / inclino-me por / sem base
-   para preferir). Confiança maior ou menor do que a
-   evidência sustenta é problema.
-
 Exemplo: rascunho de 1.500 caracteres apresentando uma
 proposta com justificativa, três opções comparadas e próximos
 passos → REVISAR (item Volume): sugerir o primeiro bloco

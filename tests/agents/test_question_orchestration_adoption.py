@@ -90,14 +90,15 @@ def test_scope_definition_workflow_does_not_reference_curation(
 def test_question_protocol_has_persisted_artifact_context_clause(
     repo_root: Path,
 ) -> None:
-    content = skill_content(repo_root)
+    content = " ".join(skill_content(repo_root).split())
 
     assert "artefato de planejamento" in content
-    assert "contexto relevante" in content
-    assert "fase atual" in content
-    assert "escopo" in content
+    assert "traz o ponto de que ela depende" in content
+    assert "o que é pedido e o que muda com a resposta" in content
+    assert "não aparecer há mais de dez mensagens" in content
     assert "não está lendo" in content
     assert CONTEXTUALIZATION_MARKER in content
+    assert "a fase atual" not in content
 
 
 @pytest.mark.unit

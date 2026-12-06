@@ -30,9 +30,15 @@ revisão.
 
 Quando existir artefato de planejamento ou de estado persistido (plano,
 arquivo de estado, registro de decisões), toda interação com o humano —
-pergunta, confirmação, decisão ou discussão — carrega o contexto relevante
-do artefato: a fase atual, as decisões já registradas que afetam a pergunta
-e o escopo em que a pergunta se insere.
+pergunta, confirmação, decisão ou discussão — traz o ponto de que ela
+depende: o que é pedido e o que muda com a resposta.
+
+A retomada do estado (decisões fechadas e o ponto corrente, em uma linha)
+só entra quando esse ponto ficou para trás: depois de pausa longa, depois
+de compactação de contexto, ou por não aparecer há mais de dez mensagens.
+Ponto presente nas últimas mensagens não gera retomada: não repetir o que
+foi dito há pouco. Mudar de assunto ou abrir decisão nova, sozinhos, não
+pedem retomada.
 
 Motivação: o artefato é do agente. O humano não está lendo-o; a informação
 precisa vir até ele na conversa. Nunca presuma que o humano conhece o
@@ -144,9 +150,12 @@ script de revisão do repo.
    `~/.copilot/scripts/revisao-jev.py`. Passe `--rascunho ARQUIVO`
    `[--ultima-fala ARQUIVO] [--objetivo TEXTO]`.
 3. `VEREDITO: APROVADO`: envie como está.
+   Avisos entre parênteses não bloqueiam o envio.
 4. `VEREDITO: REVISAR (criterios: ...)`: corrija somente os critérios
-   apontados, em uma passada, sem reescrever o texto inteiro; envie em
-   seguida.
+   apontados, em uma passada, sem reescrever o texto inteiro, e chame o
+   script de novo com o rascunho corrigido. Repita até o veredito aprovar
+   ou até a terceira chamada. Se a terceira ainda reprovar, corrija uma
+   última vez e envie.
 5. `REVISAO INDISPONIVEL`: convoque `revisor-comunicacao`. Passe o rascunho,
    o objetivo da mensagem e a última fala do humano; aplique o veredito com
    no máximo uma reescrita, sem nova rodada (caminho B). Na mensagem enviada
@@ -155,6 +164,8 @@ script de revisão do repo.
    `REV_JEV_ENDPOINT` e `REV_JEV_MODEL` ativa o Jev. Não inclua esse aviso
    quando o Jev responder.
 6. Harness sem subagente de revisão: siga sem revisão.
+
+Quando o script responde, a mensagem enviada não menciona a revisão.
 
 Mensagem curta, de decisão única e sem conteúdo de arquivo interno vai direto.
 
