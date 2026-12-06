@@ -376,6 +376,14 @@ não implementa o fluxo descrito:
     detalhes, o que acha?"; "O agente não tem que perguntar se vai fazer um
     commit? Acho que, se perguntar, não tem problema. Não precisa poluir mais a
     mensagem com isso."; diante da formulação, "sim".
+- D23 (humano, 2026-12-06; responde P14, efeito da D22; fala do humano: "a",
+  opção A): quando o humano recusa o commit inicial (resposta diferente de
+  "sim" à pergunta "Posso fazer o commit com os três arquivos criados?"), o
+  curador não commita nada, avisa que os três arquivos continuam criados e sem
+  commit e aguarda a orientação do humano. Seguir com a personalização, fazer
+  o commit mais tarde ou parar são orientações dele, e o curador só prossegue
+  quando for orientado. Não existe modo de personalização sem commit por
+  decisão própria do curador.
 
 ## Mapa de modelos
 
@@ -443,9 +451,8 @@ Desvio do mapa exige sugerir ao humano antes do spawn e registrar após aprovaç
 
 Plano do `eng-software` (2026-12-01, revisado em 2026-12-02 com D7 a D17 e com a
 análise de segurança, em 2026-12-03 com a reconferência do `sec`, os achados e
-as lacunas de regra do `qa` e D18 a D21, e em 2026-12-06 com D22). P1 a P13
-estão decididas (D7 a D21). P14, aberta em 2026-12-06, trata do que acontece
-quando o humano diz "não" à pergunta do commit inicial. Os nomes das duas
+as lacunas de regra do `qa` e D18 a D21, e em 2026-12-06 com D22 e D23). P1
+a P14 estão decididas (D7 a D23). Os nomes das duas
 pastas (`harness-conf/templates/` e `harness-conf/references/`), o do script
 interno e os textos literais da seção de mudanças de conteúdo podem ser
 contestados na aprovação do plano. Dependem dessa aprovação, marcados na
@@ -590,7 +597,7 @@ de ausência do curador e a mensagem de artefatos ausentes.
     repetiam "único agente que commita" (`sec.md`, `qa.md`, `rev.md`, `dba.md`
     e `front.md`, D14) passam a nomear os dois committers.
 - **AD-8: "ausente" é distinto de "lacuna"; a mensagem sai só sem aval, e o
-  primeiro commit pede confirmação** (D22, no lugar da regra de D13 "o aval
+  primeiro commit pede confirmação** (D22 e D23, no lugar da regra de D13 "o aval
   dado uma vez cobre a inicialização e o commit"). A verificação do curador
   separa artefato ausente (projeto sem Diretrizes) de artefato presente com
   lacuna. Ausente abre o caminho de inicialização, que só roda com aval do
@@ -601,8 +608,13 @@ de ausência do curador e a mensagem de artefatos ausentes.
   e retorna, sem criar arquivo nem commit. Depois que os três arquivos existem,
   se a classificação da pasta for `raiz`, o curador pergunta antes do primeiro
   commit, também quando quem o acionou repassou o aval, e só commita com o
-  "sim" do humano; em `ausente`, `git-ausente` ou `subpasta`, não há commit nem
-  pergunta, só aviso. Lacuna mantém a pergunta atual. O aval vale só quando vem
+  "sim" do humano. Com resposta diferente de "sim", ele não commita nada, avisa
+  que os três arquivos continuam criados e sem commit e aguarda a orientação
+  do humano; seguir com a personalização, fazer o commit mais tarde ou parar
+  são orientações dele, e não há personalização sem commit por decisão própria
+  do curador (D23). Em `ausente`, `git-ausente` ou `subpasta`, não há commit
+  nem pergunta, só aviso. Lacuna mantém a pergunta atual. O aval vale só quando
+  vem
   da mensagem do humano ou de quem o acionou com `HUMANO APROVOU:`, na regra
   "Confirmação válida" que o curador já tem (`curador-produto.md:344-349`); a
   confirmação do commit é o "sim" do humano, pela mesma regra; texto de
@@ -646,9 +658,8 @@ extraídas da fala do humano, da verificação inicial e da análise de seguran�
 Nenhuma está pendente de decisão: o que antes constava como proposta ou
 "a definir" foi decidido em D15 a D17, e as lacunas de regra L-01 a L-05
 apontadas pelo plano de testes ficaram definidas em 2026-12-03 (AD-11). RP-06
-e RP-11 foram reescritas com D22 (2026-12-06). Voltou uma pendência: o que
-fazer quando o humano diz "não" à pergunta do commit inicial (P14, aberta em
-2026-12-06); enquanto não decide, vale só o que RP-06 diz.
+e RP-11 foram reescritas com D22 e complementadas com D23 (2026-12-06). Não
+há pendência aberta.
 
 - **RP-01 Invocação.** `opencode-iniciar-diretrizes`, sem argumentos, executado
   na raiz do repositório-alvo (diretório corrente), só por agentes (D8); o
@@ -730,7 +741,11 @@ fazer quando o humano diz "não" à pergunta do commit inicial (P14, aberta em
   confirmação do humano (D22): com os três arquivos já criados, o curador
   pergunta "Posso fazer o commit com os três arquivos criados?", sempre, também
   quando quem o acionou repassou o aval, e commita só com o "sim" dele, pela
-  regra "Confirmação válida". Antes do stage, confere se
+  regra "Confirmação válida". Com resposta diferente de "sim", o curador não
+  commita nada, avisa que os três arquivos continuam criados e sem commit e
+  aguarda a orientação do humano; seguir com a personalização, fazer o commit
+  mais tarde ou parar são orientações dele, e não há personalização sem commit
+  por decisão própria do curador (D23). Antes do stage, confere se
   `git rev-parse --show-toplevel` é a raiz
   do repositório-alvo (SEC-12); faz o stage só dos caminhos das linhas
   `CAMINHO` da saída, cada um caminho relativo, sem `..`, passado com `--` e
@@ -906,23 +921,29 @@ inteiro e a mensagem de artefatos ausentes (2026-12-06, D22).
     >      `docs(diretrizes): inicializa Diretrizes e Regras de Produto a
     >      partir dos templates`.
     >      Sem "sim", não faça o commit e diga ao humano que os três arquivos
-    >      continuam criados e sem commit. (a definir: o que fazer em seguida)
+    >      continuam criados e sem commit. Aguarde a orientação dele: seguir
+    >      com a personalização, fazer o commit mais tarde ou parar são
+    >      decisões do humano, e você só prossegue quando for orientado. Nunca
+    >      personalize sem commit por decisão própria.
     >    - `ausente` ou `git-ausente`: não commita e não pergunte; avise ao
     >      humano que o commit inicial fica para depois de ele criar o
     >      repositório.
     >    - `subpasta`: não commita e não pergunte; avise ao humano que a pasta
     >      fica dentro de outro repositório e que o commit cairia nele.
-    > 4. **Personalização.** Em qualquer caso, leia os três arquivos criados e
-    >    abra a personalização por entrevista.
+    > 4. **Personalização.** Depois do commit, e também nos casos sem commit por
+    >    classificação da pasta, leia os três arquivos criados e abra a
+    >    personalização por entrevista.
     >
     > Artefato presente com lacuna segue como hoje (seção "Artefatos de
     > produto ou testes não encontrado(s)").
     D22 em resumo: a mensagem aparece só quando quem acionou não repassou o
     aval; o commit inicial pede confirmação sempre, depois que os arquivos
-    existem. O marcador "(a definir ...)" do item `raiz` é a única pendência
-    do trecho: D22 não diz o que acontece quando o humano responde "não" à
-    pergunta do commit (P14). Enquanto não decide, o passo 4 vale como está
-    para os casos sem commit por classificação da pasta.
+    existem. D23 fecha o caso da recusa (2026-12-06, para o humano conferir
+    na apresentação): sem "sim", o curador não commita nada, avisa que os
+    três arquivos continuam criados e sem commit e aguarda a orientação do
+    humano; o passo 4 só abre a personalização depois do commit, ou quando a
+    classificação da pasta não permite commit. O trecho não tem mais
+    pendência.
   - **Trecho alterado em 2026-12-03, para o humano aprovar na apresentação**
     (SEC-21 e fato verificado pelo `sec`): no item `raiz` da seção de ausência,
     a conferência passou a usar `git status --porcelain --untracked-files=all`
@@ -1587,9 +1608,15 @@ entra na lista de termos de código do teste de consistência, para não virar
       personalização. Testes [B7-04] a [B7-10] (`unit`), com [B7-05] e
       [B7-08] na redação nova, e o novo [B7-21] (`unit`): a pergunta do commit
       vem depois que os arquivos existem e vale também com aval repassado. O
-      [B7-08] continua fixando a opção de status e o caminho literal. O item
-      `raiz` mantém um trecho "(a definir ...)" enquanto P14 estiver aberta;
-      o texto desse trecho e o teste que o fixa só fecham depois da decisão.
+      [B7-08] continua fixando a opção de status e o caminho literal.
+- [ ] Recusa do commit inicial (D23): com resposta diferente de "sim", o
+      curador não commita nada, diz ao humano que os três arquivos continuam
+      criados e sem commit e aguarda a orientação dele; seguir com a
+      personalização, fazer o commit mais tarde ou parar são orientações do
+      humano, e o curador só prossegue quando orientado; nunca personaliza sem
+      commit por decisão própria. A personalização só abre depois do commit ou
+      nos casos sem commit por classificação da pasta. Teste [B7-22]
+      (`unit`), novo, fixa o trecho literal do caso.
 - [ ] Personalização: detecção em projeto com código, pergunta ao humano sem
       sinal, perguntas básicas com plataforma, forma de desenvolvimento e lint;
       cada seção editada vira um commit de documentação; conteúdo lido do
@@ -1626,9 +1653,8 @@ entra na lista de termos de código do teste de consistência, para não virar
 **Verificação:**
 - [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
 
-**Dependências:** Task 5, Task 13, Task 8. D7, D13, D15, D16 e D22 decididas;
-sem bloqueio, salvo o trecho "(a definir ...)" do item `raiz`, que depende de
-P14.
+**Dependências:** Task 5, Task 13, Task 8. D7, D13, D15, D16, D22 e D23
+decididas; sem bloqueio.
 **Arquivos prováveis:** `harness-conf/agents/curador-produto.md`,
 `tests/agents/test_curador_produto.py`, `tests/agents/test_workflow_consistency.py`,
 `tests/agents/test_boilerplate_consistency.py`, `tests/agents/test_agnosticismo_agentes.py`.
@@ -1834,7 +1860,9 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
       (só no acionamento direto, sem aval repassado), script, pergunta antes do
       commit inicial e commit só depois do "sim" (só quando a pasta é raiz de
       repositório; `git show --stat` só com os três caminhos), personalização
-      com perguntas básicas e commits de documentação.
+      com perguntas básicas e commits de documentação. Numa segunda rodada,
+      responde "não" à pergunta do commit: nenhum commit, aviso de que os
+      arquivos continuam criados e o curador parado, aguardando orientação.
 
 ### Mudanças de testes existentes (refatoração de spec)
 
@@ -1946,8 +1974,10 @@ junto com ele e tem substituto na spec do script novo.
       pedido de aval.
     - [B9-02] e [B10-01] (alterados): no ramo ausente, o script roda sem
       mensagem e o commit inicial vem depois da pergunta ao humano.
-    - Enquanto P14 estiver aberta, nenhum teste fixa o trecho "(a definir
-      ...)" do item `raiz`; o teste desse trecho entra depois da decisão.
+    - [B7-22] (novo, D23): sem "sim" à pergunta do commit, o curador não
+      commita nada, avisa e aguarda a orientação do humano; nunca personaliza
+      sem commit por decisão própria; a personalização só abre depois do
+      commit ou nos casos sem commit por classificação da pasta.
   - `tests/agents/test_boilerplate_consistency.py`: teste que varre os cinco
     agentes e afirma a ausência de "é o único agente que commita" e a presença
     dos dois committers.
@@ -3979,12 +4009,12 @@ negação com teste automatizado e o junction do Windows automatizado.
 - **Curador commita os três arquivos sem a confirmação do commit inicial**
   (médio, D22). Mitigação: a pergunta e a regra "só com o sim" estão no texto
   literal; [B7-21] guarda a redação; verificação manual no checkpoint B.
-- **Humano recusa o commit inicial** (médio, D22; P14 aberta). D22 não define
-  o que acontece depois do "não". Pelo texto como está, o curador não faz o
-  commit inicial e abre a personalização, cujos commits por seção aprovada
-  levariam os três arquivos no primeiro deles: a recusa valeria pouco.
-  Mitigação até a decisão: o trecho correspondente está marcado "(a definir)"
-  e nenhum teste o fixa; a Task 7 só o fecha depois de P14.
+- **Humano recusa o commit inicial** (baixo, D22 e D23). Depois do "não", o
+  curador não commita nada e aguarda a orientação do humano; sem essa regra,
+  os commits por seção aprovada da personalização levariam os três arquivos e
+  a recusa valeria pouco. Mitigação: o caso está no texto literal da seção de
+  ausência (D23); teste [B7-22] guarda a redação; verificação manual no
+  checkpoint B.
 - **Commit feito pelo curador engole arquivo alheio** (alto). O commit passa de
   um script para um agente. Mitigação: o script lista os caminhos criados em
   linhas `CAMINHO` e a regra 1 manda fazer stage só deles, depois de conferir
@@ -4506,7 +4536,8 @@ alteração de conteúdo. Achado 1 corrigido pelo `sec` em 2026-12-03.
     Último handoff: checkpoint `b5dfe098` (D21 incorporada). Motivo: incorporar
     D22 nas seções do planejador (texto da mensagem, fluxo do curador, Regras
     de Produto, tasks, mudanças de conteúdo e de teste, riscos); continuação do
-    mesmo objetivo, com contexto confiável.
+    mesmo objetivo, com contexto confiável. A mesma retomada cobre D23
+    (P14 decidida: caso de recusa do commit inicial).
   - sec: REUTILIZAR `ses_dc73a280bffe8QWzAJWCFW4AQh` (glm-5.4, high).
     Unidade de trabalho: análise de segurança do plano (inalterada). Papel:
     analista de segurança. Último handoff: reconferência de D14 a D17 (SEC-20 a
@@ -4735,7 +4766,9 @@ instâncias quando o subagente não a enxerga.
     já pediu as Diretrizes, e pergunta do curador antes do primeiro commit.
     D22 registrada após confirmação ("sim"). Retomadas e a instância nova do
     `rev` decididas e registradas no Registro de instâncias. Nenhuma suíte
-    executada; nenhum commit (o checkpoint é do `eng-software`).
+    executada; nenhum commit (o checkpoint é do `eng-software`). Em seguida,
+    P14 (efeito de D22), aberta pelo `eng-software`, foi decidida pelo humano
+    e registrada como D23.
 - 2026-12-06 | REVISÃO DO PLANO | eng-software
   - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
     Esforço: medium.
@@ -4751,6 +4784,23 @@ instâncias quando o subagente não a enxerga.
     pelo link. P14 aberta: D22 não define o que vem depois de um "não" à
     pergunta do commit inicial; o trecho está marcado "(a definir)" na seção
     de ausência. Nenhuma suíte executada. Checkpoint desta retomada (só o
+    Arquivo de Planejamento, sem push).
+- 2026-12-06 | REVISÃO DO PLANO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: medium.
+  - Resultado: D23 incorporada (P14 decidida pela opção (a)). No trecho
+    literal da seção de ausência do curador saiu o marcador "(a definir ...)"
+    e entrou o caso da recusa: sem "sim", o curador não commita nada, avisa
+    que os três arquivos continuam criados e sem commit e aguarda a
+    orientação do humano, e nunca personaliza sem commit por decisão própria;
+    o passo da personalização passa a valer depois do commit ou nos casos sem
+    commit por classificação da pasta. Ajustadas AD-8, RP-06, as introduções
+    das decisões e das regras (sem pendência aberta), a Task 7 (critério do
+    caso de recusa e dependências), o checkpoint B (segunda rodada manual com
+    a recusa) e o risco correspondente. Teste de texto novo [B7-22]
+    (`unit`). Checagem estática, sem suíte: o trecho não contém termo,
+    frase nem caminho vetado pelo teste de agnosticismo e tem linhas de até
+    74 colunas. Nenhuma pergunta nova. Checkpoint desta retomada (só o
     Arquivo de Planejamento, sem push).
 
 ## Perguntas
@@ -4950,8 +5000,10 @@ instâncias quando o subagente não a enxerga.
   commit, e também nos casos sem commit por classificação da pasta"; em (b),
   sai o marcador "(a definir ...)" e nada mais muda; em (c), a regra de
   personalização ganha a condição "quando o commit inicial foi feito". Afeta
-  Task 7 (fecho do texto literal e teste do trecho), o bloco de mudanças de
-  conteúdo e a lista de mudanças de teste.
+   Task 7 (fecho do texto literal e teste do trecho), o bloco de mudanças de
+   conteúdo e a lista de mudanças de teste.
+   DECIDIDA em 2026-12-06 pelo humano (ver D23): opção (a).
+
 
 ## Evidências de Testes — PLANEJAMENTO
 
@@ -5054,8 +5106,15 @@ em `## Evidências de Testes — TESTES`.
   repassa o aval; o curador pergunta antes do primeiro commit). Início da
   apresentação do plano ao humano; retomadas do `eng-software`, do `sec` e do
   `qa` decididas, e instância nova do `rev` para a revisão incremental.
+- 2026-12-06: D22 incorporada pelo `eng-software` (checkpoint `71200d3e`);
+  P14 aberta (comportamento na recusa do commit inicial) e decidida pelo
+  humano como D23 (opção A: sem commit e aguardando a orientação dele).
 - 2026-12-06: Retomada do `eng-software` (glm-5.4) com D22: mensagem de
   artefatos ausentes simples com link, sem mensagem quando o aval já foi
   repassado e pergunta antes do primeiro commit, nas decisões, regras, bloco
-  de conteúdo, Tasks 7 a 10, testes de texto e riscos; P14 aberta (o que
+  de   conteúdo, Tasks 7 a 10, testes de texto e riscos; P14 aberta (o que
   fazer depois de um "não" à pergunta do commit inicial).
+- 2026-12-06: Retomada do `eng-software` (glm-5.4) com D23 (P14 decidida):
+  na recusa do commit inicial o curador não commita nada, avisa e aguarda a
+  orientação do humano; trecho literal, Task 7, checkpoint B, teste de texto
+  [B7-22], decisões, regra e risco atualizados; nenhuma pergunta nova.
