@@ -1572,23 +1572,23 @@ o git com essas variáveis fora do ambiente. `subprocess` só com lista de
 argumentos, `shell=False`, `check` e `timeout`; nenhum `shell=True` (REQ-21).
 
 **Critérios de aceitação:**
-- [ ] Pasta do projeto é raiz de repositório: `REPOSITORIO raiz`.
-- [ ] Pasta sem repositório: `REPOSITORIO ausente`; os três artefatos são
+- [x] Pasta do projeto é raiz de repositório: `REPOSITORIO raiz`.
+- [x] Pasta sem repositório: `REPOSITORIO ausente`; os três artefatos são
       criados do mesmo jeito.
-- [ ] Subpasta de outro repositório (`.git` no pai): `REPOSITORIO subpasta`;
+- [x] Subpasta de outro repositório (`.git` no pai): `REPOSITORIO subpasta`;
       worktree (`.git` em forma de arquivo na pasta): `REPOSITORIO raiz`.
-- [ ] Sem `git` no PATH: `REPOSITORIO git-ausente`, artefatos criados, saída 0.
-- [ ] Variável `GIT_*` da lista presente: saída 2, nada criado, mensagem
+- [x] Sem `git` no PATH: `REPOSITORIO git-ausente`, artefatos criados, saída 0.
+- [x] Variável `GIT_*` da lista presente: saída 2, nada criado, mensagem
       nomeando a variável; com `GIT_DIR` apontando para outro diretório, nada
       é criado nem consultado nele.
-- [ ] `git rev-parse` que falha por outro motivo (dono diferente, `HEAD`
+- [x] `git rev-parse` que falha por outro motivo (dono diferente, `HEAD`
       corrompido; também sai com 128) nunca dá `raiz` (L-04): o valor é
       `ausente`, a linha seguinte repete a mensagem do git, os três artefatos
       são criados e não há commit. `raiz` só quando o comando tem sucesso e o
       toplevel resolvido é igual à pasta do projeto. Teste [B13-20], com o
       `git` do PATH substituído por executável de teste que sai com 128 e uma
       mensagem que não é a de repositório ausente.
-- [ ] `AGENTS.md` com alteração não commitada é recusa: saída 1, nada alterado
+- [x] `AGENTS.md` com alteração não commitada é recusa: saída 1, nada alterado
       (RP-04, SEC-02, SEC-23). A consulta `git status --porcelain` com o
       caminho `AGENTS.md` enxerga o arquivo rastreado pelo repositório pai
       também a partir de subpasta. Três casos: alteração na árvore ([B5-16]) e
@@ -1596,24 +1596,24 @@ argumentos, `shell=False`, `check` e `timeout`; nenhum `shell=True` (REQ-21).
       partir de subpasta de outro repositório ([B13-21]). Os dois primeiros
       constam do plano de testes sob a Task 5 e são criados nesta task,
       porque só ficam verdes depois dela.
-- [ ] Em nenhum caso o script executa `git init`, `git add` ou `git commit`;
+- [x] Em nenhum caso o script executa `git init`, `git add` ou `git commit`;
       o index de um repositório existente fica intocado, inclusive com arquivo
       em stage. Os únicos comandos de git executados pelo script são
       `git rev-parse --show-toplevel` e a consulta de status ([B13-08] espia
       `subprocess.run`; o plano de testes ainda cita só o primeiro).
-- [ ] O módulo não contém `shell=True`, e toda chamada de `subprocess.run`
+- [x] O módulo não contém `shell=True`, e toda chamada de `subprocess.run`
       recebe lista, `shell=False`, `check=True` e `timeout`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py -m "unit or integration"`
+- [x] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py -m "unit or integration"`
       (repositórios sintéticos criados com `git init` no `tmp_path`;
       variável injetada com `monkeypatch.setenv`; git ausente com PATH vazio;
       com `-m unit`, os testes de git real não são selecionados).
-- [ ] Marcadores (8.03): `integration` em [B13-01] a [B13-05], [B13-07],
+- [x] Marcadores (8.03): `integration` em [B13-01] a [B13-05], [B13-07],
       [B13-09], [B13-20], [B13-21], [B5-16] e [B5-17] (git real); `unit` em
       [B13-06], [B13-08] e [B13-10].
-- [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
-- [ ] Manual: `GIT_DIR=/tmp/opencode/outro opencode-iniciar-diretrizes` em
+- [x] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
+- [x] Manual: `GIT_DIR=/tmp/opencode/outro opencode-iniciar-diretrizes` em
       diretório de teste: saída 2 e nada criado.
 
 **Dependências:** Task 5.
@@ -1628,12 +1628,12 @@ que as operações de lint dependem da plataforma e da forma de desenvolvimento
 e entram em **Ferramentas** por especialidade (RP-09). Teste novo guarda a frase.
 
 **Critérios de aceitação:**
-- [ ] A frase está na seção Especialidades; o marcador inicial
+- [x] A frase está na seção Especialidades; o marcador inicial
       `<!-- TEMPLATE:` e o `<nome do projeto>` ficam intactos (o script valida
       o marcador e faz a substituição, RP-03 e RP-12).
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/scaffold/test_mapa_produto.py -m unit`
+- [x] Testes: `.venv/bin/pytest tests/scaffold/test_mapa_produto.py -m unit`
 
 **Dependências:** Task 2.
 **Arquivos prováveis:** `harness-conf/templates/testes-validacao-produto-template.md`,
@@ -5436,6 +5436,30 @@ Dentro das faixas aceitas:
     plano. Lotes planejados: (1) checkpoint do plano, Task 12 e Task 5;
     (2) Tasks 13 e 6; (3) Task 7; (4) Tasks 8, 9 e 10; (5) itens automatizáveis
     do checkpoint B e registros.
+  - eng-software (Construção da Fase B): instância `ses_dadc13a34ffewxYdS53BReYYMU`
+    criada em 2026-12-07. Lote 1, primeira execução: RETORNOU NO MEIO da Task 12,
+    sem registro no plano. Checkpoint do plano feito (`2a98688a`). Estado
+    verificado pelo devflow no working tree: `pyproject.toml` sem o entrypoint
+    antigo, `src/opencode_config/cli/scaffold_mapa.py` e
+    `tests/cli/test_scaffold_mapa_curadoria.py` deletados em stage,
+    `tests/cli/test_entrypoints.py` novo. A coleta de `tests/scaffold` falha
+    porque `tests/scaffold/test_mapa_produto.py` ainda importa o módulo
+    removido. Classificação: parada antes do passo seguinte prescrito na task
+    (cortar do arquivo os testes do comando antigo), não é dúvida nem mudança de
+    escopo. Estado parcial e coerente: REUTILIZAR a mesma instância, com tarefa
+    delimitada (concluir a Task 12 e executar a Task 5).
+  - Lote 1 retomada (2026-12-07, mesma instância `ses_dadc13a34ffewxYdS53BReYYMU`):
+    CONCLUÍDA com retorno. Task 12 `527a3d38` e `c66cbcd6`; Task 5 `a34e8eb7`
+    (`src/opencode_config/cli/iniciar_diretrizes.py`,
+    `tests/cli/test_iniciar_diretrizes.py`, entrypoint no `pyproject.toml`,
+    teste em `tests/test_package_setup.py`, `README.md`); plano `ff74d685`.
+    Checagem pontual do devflow: `git log` e `git show --stat` conferem; árvore
+    com só o plano modificado (entrada deste registro, a commitar no próximo
+    checkpoint). Pendências apontadas pelo executor: Task 13 (lote 2) e medição
+    de cobertura (fase TESTES).
+  - Lote 2: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU` (mesma unidade de
+    trabalho, mesmo papel, contexto confiável). Escopo: Task 13 e Task 6.
+
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5908,6 +5932,11 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 12 concluída (`527a3d38`); teste de ausência do módulo
     reforçado em commit próprio (`c66cbcd6`). Task 5 concluída (`a34e8eb7`),
     com os testes de status sujo de `AGENTS.md` reservados à Task 13.
+- 2026-12-07 | CONSTRUÇÃO — Lote 2 | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 13 concluída (`bc165733`) e Task 6 concluída
+    (`49fa259e`).
 
 ## Perguntas
 
@@ -6227,6 +6256,15 @@ em `## Evidências de Testes — TESTES`.
 - Task 5, reinstalação editable: `.venv/bin/opencode-iniciar-diretrizes`
   presente; `.venv/bin/opencode-scaffold-mapa` ausente. As suítes de
   `testes-produto` e de especialidade não foram executadas.
+- Task 13: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py -m
+  "unit or integration" -q` — 74 passed. Testes novos: 18 falharam antes do
+  código e passaram após a implementação. `.venv/bin/ruff check
+  src/opencode_config/cli/iniciar_diretrizes.py tests/cli` — passou.
+- Task 13, ensaio manual em `/tmp/opencode/`: com `GIT_DIR=/tmp/opencode/outro`,
+  o comando retornou 2, nomeou `GIT_DIR` e não criou arquivos no projeto nem
+  consultou o diretório informado.
+- Task 6: `.venv/bin/pytest tests/scaffold/test_mapa_produto.py -m unit -q` —
+  15 passed. O teste novo falhou antes da frase aprovada no template.
 
 ## Histórico de alterações
 
@@ -6421,3 +6459,6 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-07: Lote 1 da Fase B concluído. Task 12 (`527a3d38`), reforço do teste
   de módulo removido (`c66cbcd6`) e Task 5 (`a34e8eb7`). Evidências registradas
   em `## Evidências de Testes — CONSTRUÇÃO`; Task 13 permanece para o próximo lote.
+- 2026-12-07: Lote 2 da Fase B concluído. Task 13 (`bc165733`) classifica o
+  repositório, remove variáveis Git de controle e recusa `AGENTS.md` alterado.
+  Task 6 (`49fa259e`) registra no template a regra de lint por especialidade.
