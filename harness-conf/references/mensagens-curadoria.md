@@ -1,5 +1,12 @@
 # Mensagens Pré-definidas — Diretrizes e Regras de Produto
 
+## Artefatos de produto ausentes
+
+Este projeto ainda não tem as regras de documentação e de validação para os
+agentes seguirem. É recomendado criá-las. Deseja fazer agora?
+
+https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md
+
 ## Artefatos de produto ou testes não encontrado(s)
 
 Este projeto ainda não possui a **Especificação do Produto**,

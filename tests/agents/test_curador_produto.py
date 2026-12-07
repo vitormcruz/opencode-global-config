@@ -896,6 +896,82 @@ def test_mensagens_curadoria_documents_separate_test_spec(
 
 
 @pytest.mark.unit
+def test_missing_product_artifacts_message_matches_approved_text(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root / "harness-conf/references/mensagens-curadoria.md"
+    ).read_text(encoding="utf-8")
+    expected_body = """Este projeto ainda não tem as regras de documentação e de validação para os
+agentes seguirem. É recomendado criá-las. Deseja fazer agora?
+
+https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md"""
+    missing_section = content.split("## Artefatos de produto ausentes", 1)[1].split(
+        "\n## ", 1
+    )[0]
+
+    assert missing_section.strip() == expected_body
+
+
+@pytest.mark.unit
+def test_missing_artifacts_message_has_no_subsection_or_extra_explanation(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root / "harness-conf/references/mensagens-curadoria.md"
+    ).read_text(encoding="utf-8")
+    missing_section = content.split("## Artefatos de produto ausentes", 1)[1].split(
+        "\n## ", 1
+    )[0]
+
+    assert "###" not in missing_section
+    assert "Pedido de aval" not in missing_section
+    assert missing_section.rstrip().endswith(
+        "https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md"
+    )
+
+
+@pytest.mark.unit
+def test_existing_artifact_gap_message_remains_unchanged(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root / "harness-conf/references/mensagens-curadoria.md"
+    ).read_text(encoding="utf-8")
+    expected_existing_section = """## Artefatos de produto ou testes não encontrado(s)
+
+Este projeto ainda não possui a **Especificação do Produto**,
+a especificação de **Testes de Validação de Produto** e/ou a referência
+de **Testes de Validação de Produto** no `AGENTS.md`.
+
+A **Especificação do Produto** é o contrato mínimo de especificação
+e documentação do projeto. Define o escopo, os elementos de
+especificação e as regras de documentação. A especificação de
+**Testes de Validação de Produto** define as suítes, a interface, os
+critérios, os orçamentos e as proibições de validação. O
+`AGENTS.md` mantém as referências para esses documentos, o índice
+das suítes e as Instruções por Agente. Sem esses artefatos, eu
+(`curador-produto`) não tenho critério objetivo para validar
+aderência.
+
+**Recomendação:** defina as Diretrizes e Regras de Produto agora.
+Escolha se quer tratar essa questão agora. O
+`curador-produto` especifica os artefatos, o `eng-software`
+implementa os scripts e o `qa` executa `testes-produto` quando
+solicitado. Se preferir seguir sem os artefatos agora, a lacuna será
+registrada e a tarefa segue sem essa validação."""
+    existing_section = content.split(
+        "## Artefatos de produto ou testes não encontrado(s)", 1
+    )[1]
+
+    actual_existing_section = (
+        "## Artefatos de produto ou testes não encontrado(s)" + existing_section
+    )
+    assert actual_existing_section.strip() == expected_existing_section
+    assert "opencode-iniciar-diretrizes" not in existing_section
+
+
+@pytest.mark.unit
 def test_interface_testes_produto_reference_exists(repo_root: Path) -> None:
     assert (
         repo_root / "harness-conf" / "references/interface-testes-produto.md"
