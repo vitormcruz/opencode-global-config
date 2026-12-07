@@ -1418,7 +1418,7 @@ novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
 um teste do conversor).
 
 #### Checkpoint: Fase A (Tasks 1 a 4)
-- [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/scaffold tests/cli
+- [x] `.venv/bin/pytest tests/agents tests/harnesses tests/scaffold tests/cli
       tests/test_agents_md.py -m "unit or integration"` verde (os testes de
       symlink real são `integration`); `.venv/bin/ruff check src tests` limpo.
 - [ ] Rodar `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` na máquina:
@@ -5700,6 +5700,7 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 3 concluída. OpenCode agora materializa `templates/` e
     `references/` por symlink POSIX ou cópia Windows, pula fontes ausentes e
     registra aviso. 37 testes passaram; Ruff passou no adapter e no módulo.
+    Commit posterior `0e6fcd94` corrige apenas a indentação do teste OpenCode.
 - 2026-12-06 | CONSTRUÇÃO | eng-software
   - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
     Esforço: low.
@@ -5707,6 +5708,15 @@ instâncias quando o subagente não a enxerga.
     novas e limpa o legado com allowlist, backup e preservação de conteúdo do
     usuário. 52 testes passaram; Ruff passou no adapter e no módulo. Verificação
     manual no Copilot CLI permanece pendente para o humano.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: parte automatizada do checkpoint A: 466 testes passaram e Ruff
+    passou em `src tests`. A busca prescrita por caminhos antigos retornou
+    ocorrências em uma asserção negativa de `tests/test_agents_md.py`, na fixture
+    de legado do teste OpenCode e em arquivos `__pycache__`. A abrangência das
+    exceções da busca ficou em aberto em P15. Bootstrap e conferências humanas
+    não executados.
 
 ## Perguntas
 
@@ -5908,6 +5918,19 @@ instâncias quando o subagente não a enxerga.
    Task 7 (fecho do texto literal e teste do trecho), o bloco de mudanças de
    conteúdo e a lista de mudanças de teste.
    DECIDIDA em 2026-12-06 pelo humano (ver D23): opção (a).
+- **P15 Exceções da busca por caminhos antigos no checkpoint A (acréscimo de
+  2026-12-06, `eng-software`; afeta a conclusão do checkpoint A).** A busca
+  prescrita retornou nomes antigos na asserção negativa de
+  `tests/test_agents_md.py`, que comprova a ausência em `AGENTS.md`, e na fixture
+  de `tests/harnesses/test_opencode.py`, que precisa montar as pastas antigas
+  para verificar a remoção e o backup Windows da Task 3. O plano só declara
+  como exceções a allowlist do adapter Copilot e as fixtures do teste Copilot.
+  Também encontrou referências no texto do plano impresso e em asserções do
+  teste Copilot, previstos pela Task 4 para anunciar e verificar a limpeza.
+  Também houve correspondências em arquivos binários `__pycache__` criados pelos
+  testes. Essas ocorrências são resíduos a corrigir, ou devem ser incluídas nas
+  exceções do checkpoint? A decisão define se o checkpoint automatizado pode
+  ser considerado verde sem alterar os testes aprovados.
 
 
 ## Evidências de Testes — PLANEJAMENTO
@@ -5934,13 +5957,23 @@ em `## Evidências de Testes — TESTES`.
   tests/agents/test_smart_planner.py` — passou.
 - Task 3: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or
   integration" -q` — 37 passed; Ruff no adapter e no módulo de teste passou.
+  Os testes novos de destinos e fontes ausentes falharam antes do adapter.
 - Task 4: `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or
   integration" -q` — 52 passed; Ruff no adapter e no módulo de teste passou.
+  Os testes de destino e limpeza falharam antes do adapter; o teste de conversão
+  foi uma caracterização verde, pois a conversão já atendia D15.
+- Checkpoint A (itens automatizados executáveis): `.venv/bin/pytest tests/agents
+  tests/harnesses tests/scaffold tests/cli tests/test_agents_md.py -m "unit or
+  integration" -q` — 466 passed; `.venv/bin/ruff check src tests` — passou.
+  Busca prescrita executada; P15 registra as correspondências não contempladas
+  pelas exceções atuais.
 - Ruff completo de `tests/agents` sinalizou F841 preexistente em
   `tests/agents/test_smart_planner.py:286`; corrigido em commit próprio antes do
   checkpoint A, sem alterar as asserções.
-- Commits: checkpoint `6a937d34`, Task 1 `c0646e18`, registro Task 1
-  `87b62b13` e Task 2 `2fdab294`. Este registro será commitado em seguida.
+- Commits do lote 2: `f12819f2` registro do F841, `9da92d5e` correção do F841,
+  `b30bf23d` registro da Task 3, `b660363d` Task 3, `0e6fcd94` estilo do teste
+  OpenCode, `bf2fafb1` registro da Task 4 e `2f463714` Task 4.
+  Commits anteriores: `6a937d34`, `c0646e18`, `87b62b13`, `2fdab294`, `84d6f38b`.
 
 ## Histórico de alterações
 
@@ -6119,3 +6152,6 @@ em `## Evidências de Testes — TESTES`.
   trata fontes ausentes; testes unitários e de integração passaram.
 - 2026-12-06: Task 4 concluída: Copilot sincroniza as pastas novas e limpa
   arquivos legados por allowlist, preservando arquivos de usuário.
+- 2026-12-06: Testes automatizados do checkpoint A e Ruff passaram. A busca por
+  caminhos antigos revelou ocorrências não cobertas pelas exceções atuais; P15
+  aguarda decisão do devflow antes de fechar o checkpoint.
