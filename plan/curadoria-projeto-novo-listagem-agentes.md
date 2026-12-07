@@ -1434,15 +1434,18 @@ um teste do conversor).
 - [ ] Humano: verificação manual no Copilot CLI (roteiro em `## Impacto no
       Copilot`, item a): pastas novas com três arquivos cada e `/agent` sem os
       identificadores antigos; o aviso de frontmatter é opcional.
-- [ ] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
-      docs/specs harness-conf src tests --exclude-dir=opencode_config.egg-info`
-      sem resultado fora das exceções declaradas (8.07): a allowlist da
-      limpeza do adapter Copilot em `copilot.py`, que precisa nomear as duas
-      pastas antigas, e as fixtures de `tests/harnesses/test_copilot.py` que
-      montam o legado para testar a limpeza. A exclusão do `egg-info` é
-      porque `src/opencode_config.egg-info` retém o texto antigo até a
-      reinstalação do pacote. Ocorrência fora dessas exceções é resíduo e
-      volta à task antes do checkpoint B.
+- [x] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
+      docs/specs harness-conf src tests --exclude-dir=opencode_config.egg-info
+      --exclude-dir=__pycache__` sem resultado fora das exceções declaradas
+      (8.07): a allowlist de limpeza do adapter Copilot; as fixtures de
+      `tests/harnesses/test_copilot.py` que montam o legado; a asserção negativa
+      de `tests/test_agents_md.py`; a fixture de legado em
+      `tests/harnesses/test_opencode.py`; o texto do plano impresso em
+      `copilot.py`; e as asserções de `tests/harnesses/test_copilot.py` sobre a
+      limpeza. A exclusão de `egg-info` evita o texto antigo retido até a
+      reinstalação do pacote; `__pycache__` contém artefatos não versionados.
+      Ocorrência fora dessas exceções é resíduo e volta à task antes do
+      checkpoint B.
 - [ ] Humano, opcional (SEC-29): no Copilot CLI, depois do bootstrap,
       `curador-produto` continua na lista de agentes. No checkpoint A vale
       com o frontmatter atual; a conferência que importa é a repetição no
@@ -5282,6 +5285,19 @@ Sumário do retorno (leia mesmo que o resto chegue vazio):
     fora do escopo do ciclo, mas o critério do checkpoint A exige o ruff limpo.
     É violação objetiva de regra do repo (variável não usada): o executor
     corrige no lote 2, em commit próprio, sem alterar asserções, e registra.
+  - Lote 2 (2026-12-06): REUTILIZADA `ses_db2495c98ffe6ku5zVQH2J3CPc`. Concluída
+    com retorno: correção do F841 `9da92d5e` (registro `f12819f2`), Task 3
+    `b660363d` (registro `b30bf23d`, estilo `0e6fcd94`), Task 4 `2f463714`
+    (registro `bf2fafb1`), checkpoint A automatizado `f04a7b38`. Checagem
+    pontual do devflow: árvore limpa, treze commits só com arquivos do escopo
+    mais a correção de lint; 466 testes nos diretórios do checkpoint A e ruff
+    limpo. O executor registrou P15 (ocorrências da busca de resíduos fora das
+    exceções declaradas); decidida pelo devflow como detalhe de implementação.
+  - Decisão para o lote 3: REUTILIZAR `ses_db2495c98ffe6ku5zVQH2J3CPc` (mesma
+    unidade de trabalho e papel; estado íntegro). Tarefa curta: aplicar P15
+    (corrigir a docstring do adapter Copilot, ampliar as exceções declaradas do
+    checkpoint A e excluir `__pycache__` da busca), rodar a busca de novo e
+    commitar. Último handoff antes da retomada: `f04a7b38`.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5717,6 +5733,13 @@ instâncias quando o subagente não a enxerga.
     de legado do teste OpenCode e em arquivos `__pycache__`. A abrangência das
     exceções da busca ficou em aberto em P15. Bootstrap e conferências humanas
     não executados.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: corrigida a docstring obsoleta do adapter Copilot; Ruff passou e
+    `tests/harnesses/test_copilot.py -m unit` teve 50 passed, 2 deselected. A
+    busca atualizada retornou 12 correspondências, todas nas exceções declaradas
+    no checkpoint. Itens do humano permanecem pendentes. Commit: `274ab099`.
 
 ## Perguntas
 
@@ -5931,6 +5954,19 @@ instâncias quando o subagente não a enxerga.
   testes. Essas ocorrências são resíduos a corrigir, ou devem ser incluídas nas
   exceções do checkpoint? A decisão define se o checkpoint automatizado pode
   ser considerado verde sem alterar os testes aprovados.
+  DECIDIDA em 2026-12-06 pelo `devflow` (detalhe de implementação: critério de
+  verificação dentro do escopo aprovado, sem mudança de escopo, comportamento
+  ou risco; por isso não foi levada ao humano). Decisão: (a) resíduo real é só
+  a docstring de `src/opencode_config/harnesses/copilot.py` (linha 4), que
+  ainda diz que o adapter copia `default-artifacts`; o executor corrige;
+  (b) as ocorrências restantes são legítimas e entram como exceções declaradas
+  do checkpoint A: a asserção negativa de `tests/test_agents_md.py` (guarda da
+  ausência em `AGENTS.md`), a fixture de `tests/harnesses/test_opencode.py` que
+  monta as pastas antigas para verificar a remoção e o backup no Windows, o
+  texto do plano impresso em `copilot.py` e as asserções de
+  `tests/harnesses/test_copilot.py` que verificam a limpeza;
+  (c) `__pycache__` é artefato não versionado (`.gitignore`), e a busca passa a
+  excluir `--exclude-dir=__pycache__`. Os testes aprovados não mudam.
 
 
 ## Evidências de Testes — PLANEJAMENTO
@@ -5967,6 +6003,12 @@ em `## Evidências de Testes — TESTES`.
   integration" -q` — 466 passed; `.venv/bin/ruff check src tests` — passou.
   Busca prescrita executada; P15 registra as correspondências não contempladas
   pelas exceções atuais.
+- Retomada de P15: `.venv/bin/ruff check
+  src/opencode_config/harnesses/copilot.py` — passou; `.venv/bin/pytest
+  tests/harnesses/test_copilot.py -m unit -q` — 50 passed, 2 deselected.
+  Busca atualizada excluiu `__pycache__`; retornou 12 correspondências, todas
+  cobertas pelas exceções declaradas no checkpoint A. Commit do código:
+  `274ab099`.
 - Ruff completo de `tests/agents` sinalizou F841 preexistente em
   `tests/agents/test_smart_planner.py:286`; corrigido em commit próprio antes do
   checkpoint A, sem alterar as asserções.
@@ -6155,3 +6197,5 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-06: Testes automatizados do checkpoint A e Ruff passaram. A busca por
   caminhos antigos revelou ocorrências não cobertas pelas exceções atuais; P15
   aguarda decisão do devflow antes de fechar o checkpoint.
+- 2026-12-06: P15 resolvida pelo `devflow`; docstring Copilot atualizada e busca
+  do checkpoint A passou com as exceções e a exclusão de `__pycache__` declaradas.
