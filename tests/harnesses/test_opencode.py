@@ -23,7 +23,13 @@ from opencode_config.lib import windows_env
 def make_repository(root: Path) -> Path:
     repository = root / "repo"
     harness = repository / "harness-conf"
-    for directory in ("agents", "commands", "skills"):
+    for directory in (
+        "agents",
+        "commands",
+        "skills",
+        "templates",
+        "references",
+    ):
         (harness / directory).mkdir(parents=True)
     scripts = repository / "scripts"
     scripts.mkdir()
@@ -117,6 +123,244 @@ def test_opencode_creates_canonical_symlinks(tmp_path: Path) -> None:
         "Conteudo da base.\n"
     )
     assert "Pronto." in output
+
+
+@pytest.mark.integration
+@requires_posix
+def test_opencode_creates_templates_and_references_symlinks(
+    tmp_path: Path,
+) -> None:
+    repository = make_repository(tmp_path)
+    for folder in ("templates", "references"):
+        (repository / "harness-conf" / folder / f"{folder}.md").write_text(
+            folder,
+            encoding="utf-8",
+        )
+    home = tmp_path / "home"
+    home.mkdir()
+
+    apply_adapter(repository, home)
+
+    config_dir = home / ".config" / "opencode"
+    for folder in ("templates", "references"):
+        destination = config_dir / folder
+        assert destination.is_symlink()
+        assert destination.resolve() == (
+            repository / "harness-conf" / folder
+        ).resolve()
+
+
+@pytest.mark.unit
+def test_opencode_windows_copies_templates_and_references(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    for folder in ("templates", "references"):
+        (repository / "harness-conf" / folder / f"{folder}.md").write_text(
+            folder,
+            encoding="utf-8",
+        )
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    config_dir = home / ".config" / "opencode"
+    for folder in ("templates", "references"):
+        destination = config_dir / folder
+        assert destination.is_dir()
+        assert not destination.is_symlink()
+        assert (destination / f"{folder}.md").read_text(encoding="utf-8") == folder
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("folder", ["templates", "references"])
+def test_opencode_warns_and_skips_missing_new_sources(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+    folder: str,
+) -> None:
+    repository = make_repository(tmp_path)
+    (repository / "harness-conf" / folder).rmdir()
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    output, _ = apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    config_dir = home / ".config" / "opencode"
+    assert not (config_dir / folder).exists()
+    assert f"AVISO harness-conf/{folder} nao encontrado" in output
+
+
+@pytest.mark.unit
+def test_opencode_plan_reports_new_destinations_and_missing_source(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    (repository / "harness-conf" / "templates").rmdir()
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    output, _ = apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    assert "AVISO harness-conf/templates nao encontrado" in output
+    assert "CP    " + str(home / ".config" / "opencode" / "references") in output
+
+
+@pytest.mark.unit
+def test_opencode_windows_skips_source_removed_after_plan_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    source = repository / "harness-conf" / "templates"
+    source_was_checked = False
+    original_is_dir = Path.is_dir
+
+    def disappear_after_plan(path: Path) -> bool:
+        nonlocal source_was_checked
+        if path == source:
+            if source_was_checked:
+                return False
+            source_was_checked = True
+        return original_is_dir(path)
+
+    monkeypatch.setattr(Path, "is_dir", disappear_after_plan)
+    home = tmp_path / "home"
+    home.mkdir()
+    intercept_broadcast(monkeypatch)
+
+    output, _ = apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    assert "AVISO harness-conf/templates nao encontrado" in output
+    assert not (home / ".config" / "opencode" / "templates").exists()
+
+
+@pytest.mark.integration
+@requires_posix
+def test_opencode_posix_skips_source_removed_after_plan_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = make_repository(tmp_path)
+    source = repository / "harness-conf" / "templates"
+    source_was_checked = False
+    original_is_dir = Path.is_dir
+
+    def disappear_after_plan(path: Path) -> bool:
+        nonlocal source_was_checked
+        if path == source:
+            if source_was_checked:
+                return False
+            source_was_checked = True
+        return original_is_dir(path)
+
+    monkeypatch.setattr(Path, "is_dir", disappear_after_plan)
+    home = tmp_path / "home"
+    home.mkdir()
+
+    output, _ = apply_adapter(repository, home)
+
+    assert "AVISO harness-conf/templates nao encontrado" in output
+    assert not (home / ".config" / "opencode" / "templates").is_symlink()
+
+
+@pytest.mark.integration
+@requires_posix
+@pytest.mark.parametrize("folder", ["templates", "references"])
+def test_opencode_backs_up_existing_new_destination_before_symlink(
+    tmp_path: Path,
+    folder: str,
+) -> None:
+    repository = make_repository(tmp_path)
+    home = tmp_path / "home"
+    home.mkdir()
+    destination = home / ".config" / "opencode" / folder
+    destination.mkdir(parents=True)
+    (destination / "user.md").write_text("user data", encoding="utf-8")
+
+    apply_adapter(repository, home, timestamp="backup-novo-destino")
+
+    assert destination.is_symlink()
+    backup = (
+        home
+        / ".config"
+        / "opencode-backup"
+        / "backup-novo-destino"
+        / folder
+        / "user.md"
+    )
+    assert backup.read_text(encoding="utf-8") == "user data"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("folder", ["templates", "references"])
+def test_opencode_windows_backs_up_existing_new_destination(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+    folder: str,
+) -> None:
+    repository = make_repository(tmp_path)
+    home = tmp_path / "home"
+    home.mkdir()
+    destination = home / ".config" / "opencode" / folder
+    destination.mkdir(parents=True)
+    (destination / "user.md").write_text("user data", encoding="utf-8")
+    intercept_broadcast(monkeypatch)
+
+    apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    backup = (
+        home
+        / ".config"
+        / "opencode-backup"
+        / "fixo"
+        / folder
+        / "user.md"
+    )
+    assert backup.read_text(encoding="utf-8") == "user data"
+
+
+@pytest.mark.unit
+def test_opencode_windows_removes_legacy_agent_subfolders_with_backup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_winreg: FakeWinreg,
+) -> None:
+    repository = make_repository(tmp_path)
+    home = tmp_path / "home"
+    home.mkdir()
+    old_agents = home / ".config" / "opencode" / "agents"
+    for folder in ("default-artifacts", "references"):
+        legacy = old_agents / folder
+        legacy.mkdir(parents=True, exist_ok=True)
+        (legacy / "old.md").write_text(folder, encoding="utf-8")
+    intercept_broadcast(monkeypatch)
+
+    apply_adapter(repository, home, strategy=OpenCodeWindows())
+
+    for folder in ("default-artifacts", "references"):
+        assert not (old_agents / folder).exists()
+        backup = (
+                home
+                / ".config"
+                / "opencode-backup"
+                / "fixo"
+                / "agents"
+            / folder
+            / "old.md"
+        )
+        assert backup.read_text(encoding="utf-8") == folder
 
 
 @pytest.mark.integration

@@ -52,6 +52,8 @@ _POSIX_DESTINATIONS: tuple[tuple[str, str], ...] = (
     (f"{HARNESS_CONF_DIR}/opencode.json", "opencode.json"),
     (f"{HARNESS_CONF_DIR}/dcp.jsonc", "dcp.jsonc"),
     (f"{HARNESS_CONF_DIR}/skills", "skills"),
+    (f"{HARNESS_CONF_DIR}/templates", "templates"),
+    (f"{HARNESS_CONF_DIR}/references", "references"),
     # Prompt editavel do ping informativo do DCP: o plugin so le overrides
     # do subdiretorio `overrides/` de `dcp-prompts/` (nunca da raiz).
     (
@@ -73,12 +75,20 @@ _WINDOWS_REVIEW_SCRIPT_DESTINATIONS = (
 _REVIEW_SCRIPT_SOURCES = frozenset(
     source for source, _destination in _WINDOWS_REVIEW_SCRIPT_DESTINATIONS
 )
+_OPTIONAL_DIRECTORY_SOURCES = frozenset(
+    (
+        f"{HARNESS_CONF_DIR}/templates",
+        f"{HARNESS_CONF_DIR}/references",
+    )
+)
 _WINDOWS_DESTINATIONS: tuple[tuple[str, str], ...] = (
     (f"{HARNESS_CONF_DIR}/agents", "agents"),
     (f"{HARNESS_CONF_DIR}/commands", "commands"),
     (f"{HARNESS_CONF_DIR}/opencode.json", "opencode.json"),
     (f"{HARNESS_CONF_DIR}/dcp.jsonc", "dcp.jsonc"),
     (f"{HARNESS_CONF_DIR}/skills", "skills"),
+    (f"{HARNESS_CONF_DIR}/templates", "templates"),
+    (f"{HARNESS_CONF_DIR}/references", "references"),
     *_WINDOWS_REVIEW_SCRIPT_DESTINATIONS,
     # Prompt editavel do ping informativo do DCP: o plugin so le overrides
     # do subdiretorio `overrides/` de `dcp-prompts/` (nunca da raiz).
@@ -490,6 +500,9 @@ class OpenCodeAdapter:
         for source, destination in strategy.destinations():
             source_path = resolved_repository / source
             destination_path = config_dir / destination
+            if source in _OPTIONAL_DIRECTORY_SOURCES and not source_path.is_dir():
+                write(f"AVISO {source} nao encontrado")
+                continue
             if (
                 source in _REVIEW_SCRIPT_SOURCES
                 and not review_scripts_available
@@ -568,6 +581,9 @@ def _print_plan(
             source in _REVIEW_SCRIPT_SOURCES
             and not review_scripts_available
         ):
+            continue
+        if source in _OPTIONAL_DIRECTORY_SOURCES and not source_path.is_dir():
+            output(f"AVISO {source} nao encontrado")
             continue
         has_managed_config = (
             destination == "opencode.json"
