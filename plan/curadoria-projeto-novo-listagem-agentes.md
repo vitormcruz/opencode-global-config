@@ -1481,44 +1481,44 @@ commit no `pyproject.toml`). Commits lógicos dentro da task: entrada validada
 e templates; criação e recusas; saída e entrypoint.
 
 **Critérios de aceitação:**
-- [ ] Em diretório qualquer: cria os três artefatos com o conteúdo do
+- [x] Em diretório qualquer: cria os três artefatos com o conteúdo do
       template (sem o comentário HTML, com o nome do projeto); nenhum arquivo
       em `testes-produto/`, nenhum `.gitignore` (RP-08); o script não executa
       comando git nenhum.
-- [ ] Argumento inesperado (`opencode-iniciar-diretrizes --doc x`): saída 1,
+- [x] Argumento inesperado (`opencode-iniciar-diretrizes --doc x`): saída 1,
       uma linha de uso, nada criado (RP-01, SEC-15).
-- [ ] Nome do projeto (D17, RP-03): aceita até 80 caracteres com letra
+- [x] Nome do projeto (D17, RP-03): aceita até 80 caracteres com letra
       acentuada, dígito, espaço, `-`, `_`, `.`, `(` e `)`; recusa com saída 2,
       nada alterado e mensagem pedindo para renomear a pasta quando o nome
       tem 81 caracteres, backtick, quebra de linha, `#`, `$(`, `<!--`, aspas
       ou `$`; `docs/README.md` nunca ganha quebra de linha nem backtick
       vindos do nome (SEC-05).
-- [ ] Nome vazio (raiz do sistema de arquivos, `/` ou `C:\`) é fora da regra
+- [x] Nome vazio (raiz do sistema de arquivos, `/` ou `C:\`) é fora da regra
       (L-01): saída 2, nada alterado, mesma mensagem de renomear. Teste
       [B5-24]: a raiz `/` entra por `monkeypatch` na função que devolve a
       pasta do projeto, nunca por `chdir` para `/`, para o vermelho não
       gravar fora do `tmp_path`.
-- [ ] O nome recusado aparece escapado na mensagem, por `ascii()` ou `repr`
+- [x] O nome recusado aparece escapado na mensagem, por `ascii()` ou `repr`
       (SEC-24): com ESC ou quebra de linha no nome, a saída não traz o
       caractere de controle crus e traz a forma escapada. Teste [B5-27].
-- [ ] Templates (RP-12, SEC-14): cada um começa com `<!-- TEMPLATE:`, é
+- [x] Templates (RP-12, SEC-14): cada um começa com `<!-- TEMPLATE:`, é
       UTF-8, sem byte NUL e com até 64 KiB; um template fora disso (marcador
       ausente, UTF-8 inválido, NUL, 65 KiB) dá saída 2 com o nome do template
       e o motivo, e nada é gravado; templates ausentes dão saída 2; a saída
       tem uma linha `TEMPLATE <hash> <nome>` por template, com doze caracteres
       hexadecimais, o começo do sha256 do arquivo lido (L-05; [B5-09]).
-- [ ] Destinos (RP-04, SEC-04): `docs/` como symlink para fora, `AGENTS.md`
+- [x] Destinos (RP-04, SEC-04): `docs/` como symlink para fora, `AGENTS.md`
       como symlink pendente e `AGENTS.md` como symlink para fora são recusados
       com saída 1 e nada gravado fora do alvo; o `resolve()` de cada destino
       fica dentro da raiz resolvida do projeto; arquivo novo nasce com
       abertura exclusiva. A abertura exclusiva é guardada pelo teste [B5-28],
       por AST do módulo, no padrão de [B13-10]: nenhuma criação de arquivo
       sem modo `x` ou `O_EXCL` (SEC-22, AD-12).
-- [ ] Componente do destino que existe como arquivo regular é recusa (L-03):
+- [x] Componente do destino que existe como arquivo regular é recusa (L-03):
       `docs` como arquivo, `docs/specs` como arquivo e `AGENTS.md` como pasta
       dão saída 1, nada alterado e mensagem nomeando o componente. Teste
       [B5-26], parametrizado nos três casos.
-- [ ] `AGENTS.md` existente sem a seção: recebe a seção ([B5-14]); com a
+- [x] `AGENTS.md` existente sem a seção: recebe a seção ([B5-14]); com a
       seção: recusa ([B5-15]). A seção é detectada pela linha de título exata
       `## Diretrizes e Regras de Produto`, fora de bloco de código (L-02):
       título com sufixo e menção dentro de bloco de código contam como seção
@@ -1526,30 +1526,30 @@ e templates; criação e recusas; saída e entrypoint.
 - [ ] `AGENTS.md` com alteração não commitada, na árvore ou só em stage: recusa
       (RP-04, SEC-02). A consulta usa o git e fica na Task 13, onde [B5-16] e
       [B5-17] ficam verdes (SEC-23).
-- [ ] Segunda execução: saída 1, nada alterado; a mensagem nomeia cada
+- [x] Segunda execução: saída 1, nada alterado; a mensagem nomeia cada
       artefato que já existe (RP-04), inclusive quando só `docs/README.md`
       existe por outro motivo.
-- [ ] Em repositório com código e arquivo sujo (que não seja o `AGENTS.md`):
+- [x] Em repositório com código e arquivo sujo (que não seja o `AGENTS.md`):
       cria os artefatos; o index fica intocado e o arquivo sujo não é tocado.
       Teste [B5-19], `integration` (git real).
-- [ ] Saída (RP-07): uma linha `CAMINHO <caminho relativo>` por arquivo criado
+- [x] Saída (RP-07): uma linha `CAMINHO <caminho relativo>` por arquivo criado
       ou alterado, e nenhuma outra linha começa com `CAMINHO`; códigos 0, 1 e
       2 conforme RP-07; mensagens em PT-BR.
-- [ ] Entrypoint registrado em `[project.scripts]`, com teste próprio em
+- [x] Entrypoint registrado em `[project.scripts]`, com teste próprio em
       `tests/test_package_setup.py`, no padrão de um teste por entrypoint
       (SEC-17).
-- [ ] `README.md` cita o script como instalado pelo bootstrap e interno.
+- [x] `README.md` cita o script como instalado pelo bootstrap e interno.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py
+- [x] Testes: `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py
       tests/test_package_setup.py -m "unit or integration"` (todos falham
       antes do código; com `-m unit`, os testes de symlink real e de git real
       não são selecionados).
-- [ ] Marcadores (8.03): `integration` e `requires_posix` em [B5-11] (symlink
+- [x] Marcadores (8.03): `integration` e `requires_posix` em [B5-11] (symlink
       real); `integration` em [B5-19] (git real); `unit` nos demais da task,
       inclusive [B5-24] a [B5-28].
-- [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
-- [ ] Manual: ensaio em `/tmp/opencode/` (diretório vazio, repositório com
+- [x] Análise estática: `.venv/bin/ruff check src/opencode_config/cli/iniciar_diretrizes.py tests/cli`
+- [x] Manual: ensaio em `/tmp/opencode/` (diretório vazio, repositório com
       código, repetição, nome com backtick, `docs` como symlink), conferindo
       a saída e que nenhum arquivo nasceu fora do alvo.
 
@@ -1893,23 +1893,23 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
     rastreados; saem na reinstalação do pacote.
 
 **Critérios de aceitação:**
-- [ ] Teste novo (red-green) em `tests/cli/test_entrypoints.py` guarda a saída:
+- [x] Teste novo (red-green) em `tests/cli/test_entrypoints.py` guarda a saída:
       entrypoint ausente de `[project.scripts]` e módulo não importável. O
       teste do entrypoint novo em `tests/test_package_setup.py` nasce na
       Task 5, onde o entrypoint é criado (SEC-17: o `sec` pediu os dois nesta
       task; o da presença só pode ficar verde depois da Task 5).
-- [ ] `tests/scaffold` coleciona os 14 testes dos templates; `tests/cli` não
+- [x] `tests/scaffold` coleciona os 14 testes dos templates; `tests/cli` não
       importa mais `scaffold_mapa`; `tests/test_package_setup.py` verde.
 - [ ] Cobertura da suíte backend (`--cov-fail-under=70`, medida na fase TESTES):
       módulo e seus 25 testes saem juntos; efeito esperado neutro; nenhuma
       mudança de configuração de cobertura.
-- [ ] `grep` final amplo (o comando da checagem, com `plan/` fora) sem
+- [x] `grep` final amplo (o comando da checagem, com `plan/` fora) sem
       ocorrência fora de `docs/changes/`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/cli tests/scaffold tests/test_package_setup.py -m unit`
-- [ ] Análise estática: `.venv/bin/ruff check src tests`
-- [ ] Manual: `python -m pip install -e .` na `.venv` depois da remoção;
+- [x] Testes: `.venv/bin/pytest tests/cli tests/scaffold tests/test_package_setup.py -m unit`
+- [x] Análise estática: `.venv/bin/ruff check src tests`
+- [x] Manual: `python -m pip install -e .` na `.venv` depois da remoção;
       `.venv/bin/opencode-scaffold-mapa` ausente.
 
 **Dependências:** nenhuma.
@@ -5902,6 +5902,12 @@ instâncias quando o subagente não a enxerga.
     Copilot CLI em tela: não verificado (humano sem o Copilot CLI aqui).
     Observação para o executor da Fase B: a saída do Bootstrap no lado Copilot
     ainda rotula as seções como "Default Artifacts" e "Agent References".
+- 2026-12-07 | CONSTRUÇÃO — Lote 1 | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 12 concluída (`527a3d38`); teste de ausência do módulo
+    reforçado em commit próprio (`c66cbcd6`). Task 5 concluída (`a34e8eb7`),
+    com os testes de status sujo de `AGENTS.md` reservados à Task 13.
 
 ## Perguntas
 
@@ -6203,6 +6209,24 @@ em `## Evidências de Testes — TESTES`.
     dispor do Copilot CLI nesta máquina (D26). Há `copilot` 1.0.107 no PATH do
     WSL e `~/.copilot/` configurado; a conferência em tela continua pendente
     para quando o humano puder fazê-la.
+- Task 12: `.venv/bin/pytest tests/cli tests/scaffold tests/test_package_setup.py
+  -m unit -q` — 79 passed, 42 deselected. `.venv/bin/ruff check src tests` —
+  passou. Reinstalação editable na `.venv`: entrypoint antigo ausente e novo
+  presente. Busca ampla excluiu `__pycache__` e `*.egg-info`; só o registro
+  histórico em `docs/changes/` contém a referência antiga.
+- Task 5: `LC_ALL=C .venv/bin/pytest tests/cli/test_iniciar_diretrizes.py
+  tests/test_package_setup.py -m "unit or integration" -q` — 67 passed.
+  Os testes falharam antes da implementação: coleta sem o módulo e, depois da
+  implementação do módulo, falha do teste de entrypoint até o registro no
+  `pyproject.toml`. `.venv/bin/ruff check src tests` — passou.
+- Task 5, ensaio manual em `/tmp/opencode/`: pasta vazia criou os três arquivos;
+  segunda execução recusou e nomeou os artefatos; repositório com código criou
+  os arquivos; nome com backtick e `docs` como symlink foram recusados. O teste
+  de integração verificou que nenhum conteúdo saiu do alvo e que o index ficou
+  intacto.
+- Task 5, reinstalação editable: `.venv/bin/opencode-iniciar-diretrizes`
+  presente; `.venv/bin/opencode-scaffold-mapa` ausente. As suítes de
+  `testes-produto` e de especialidade não foram executadas.
 
 ## Histórico de alterações
 
@@ -6394,3 +6418,6 @@ em `## Evidências de Testes — TESTES`.
   do OpenCode e autorizou o `devflow` a executar o Bootstrap (`--check-only` e
   `--yes`, `EXIT=0`). Evidências em `## Evidências de Testes — CONSTRUÇÃO`.
   Copilot CLI em tela não verificado. `Status: CONSTRUÇÃO — Fase B`.
+- 2026-12-07: Lote 1 da Fase B concluído. Task 12 (`527a3d38`), reforço do teste
+  de módulo removido (`c66cbcd6`) e Task 5 (`a34e8eb7`). Evidências registradas
+  em `## Evidências de Testes — CONSTRUÇÃO`; Task 13 permanece para o próximo lote.
