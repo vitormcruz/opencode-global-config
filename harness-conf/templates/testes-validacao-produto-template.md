@@ -56,6 +56,9 @@ pode renomear, adicionar ou remover especialidades por projeto; cada
 especialidade define seu script de suíte, suas ferramentas e seus
 critérios. O agregador chama as suítes aqui definidas.
 
+As operações de lint dependem da plataforma e da forma de desenvolvimento e são
+definidas na personalização, em **Ferramentas** por especialidade.
+
 ### backend
 
 **Arquivo:** `testes-produto/backend`

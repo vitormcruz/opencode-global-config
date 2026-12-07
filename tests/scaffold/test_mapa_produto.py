@@ -91,6 +91,27 @@ def test_testes_produto_template_declares_specialty_contract(
 
 
 @pytest.mark.unit
+def test_testes_produto_template_explains_lint_customization(
+    repo_root: Path,
+) -> None:
+    content = (
+        repo_root
+        / "harness-conf/templates/testes-validacao-produto-template.md"
+    ).read_text(encoding="utf-8")
+    specialties = content.split("## Especialidades", 1)[1].split(
+        "## Agregador", 1
+    )[0]
+    expected_sentence = (
+        "As operações de lint dependem da plataforma e da forma de desenvolvimento "
+        "e são definidas na personalização, em **Ferramentas** por especialidade."
+    )
+
+    assert content.splitlines()[0].startswith("<!-- TEMPLATE:")
+    assert "<nome do projeto>" not in content
+    assert expected_sentence in " ".join(specialties.split())
+
+
+@pytest.mark.unit
 def test_doc_readme_template_references_separate_test_spec(
     repo_root: Path,
 ) -> None:
