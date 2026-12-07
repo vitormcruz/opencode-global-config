@@ -283,7 +283,6 @@ def test_smart_planner_has_central_premise_capable_for_cheap(
     repo_root: Path,
 ) -> None:
     content = smart_planner_file(repo_root).read_text(encoding="utf-8")
-    normalized = collapsed(content)
     assert "Premissa Central" in content
     assert "modelo mais capaz" in content
     assert "modelo barato" in content
