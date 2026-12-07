@@ -1650,9 +1650,9 @@ entra na lista de termos de código do teste de consistência, para não virar
 `test_curador_produto_never_commits` é substituído.
 
 **Critérios de aceitação:**
-- [ ] Descrição cita a inicialização, a personalização e a permissão de commit
+- [x] Descrição cita a inicialização, a personalização e a permissão de commit
       de documentação; nenhuma ocorrência de "Nunca commita" no arquivo.
-- [ ] Frontmatter (D15, RP-13): `bash` é objeto com `"*": allow` na primeira
+- [x] Frontmatter (D15, RP-13): `bash` é objeto com `"*": allow` na primeira
       posição e os sete `deny` depois (`git push *`, `git add -A *`,
       `git add --all *`, `git commit -a *`, `git commit --amend *`,
       `git reset --hard *`, `git clean *`); `edit`, `webfetch`, `websearch`,
@@ -1660,7 +1660,7 @@ entra na lista de termos de código do teste de consistência, para não virar
       (PyYAML não está na `.venv`): [B7-03], que também nega `"*": deny` no
       arquivo inteiro, a condição que a fixture da ADR-0012 impõe a todo
       agente.
-- [ ] Seção de ausência (D22): a mensagem de
+- [x] Seção de ausência (D22): a mensagem de
       `references/mensagens-curadoria.md` é exibida só quando quem acionou não
       repassou o aval; com aval repassado, o curador executa o script sem
       exibir mensagem; sem "sim" do humano, reporta a ausência e retorna, sem
@@ -1677,14 +1677,14 @@ entra na lista de termos de código do teste de consistência, para não virar
       vem depois que os arquivos existem, precedida das três linhas `CAMINHO`,
       e vale também com aval repassado. O [B7-08] continua fixando a opção de
       status e o caminho literal.
-- [ ] Confirmação do commit inicial amarrada (SEC-32): no item `raiz`, o
+- [x] Confirmação do commit inicial amarrada (SEC-32): no item `raiz`, o
       "sim" precisa ser a resposta do humano à pergunta do commit (o aval
       dado para criar os arquivos não vale para ele); quando quem acionou é
       um agente, só vale com `HUMANO APROVOU:` na mensagem que responde à
       pergunta; sem como falar com o humano, a pergunta volta para quem
       acionou e o curador para. Teste [B7-23] (`unit`), novo, fixa as duas
       condições e a devolução da pergunta.
-- [ ] Recusa do commit inicial (D23): com resposta diferente de "sim", o
+- [x] Recusa do commit inicial (D23): com resposta diferente de "sim", o
       curador não commita nada, diz ao humano que os três arquivos continuam
       criados e sem commit e aguarda a orientação dele; seguir com a
       personalização, fazer o commit mais tarde ou parar são orientações do
@@ -1692,7 +1692,7 @@ entra na lista de termos de código do teste de consistência, para não virar
       commit por decisão própria. A personalização só abre depois do commit ou
       nos casos sem commit por classificação da pasta. Teste [B7-22]
       (`unit`), novo, fixa o trecho literal do caso.
-- [ ] Personalização: detecção em projeto com código, pergunta ao humano sem
+- [x] Personalização: detecção em projeto com código, pergunta ao humano sem
       sinal, perguntas básicas com plataforma, forma de desenvolvimento e lint;
       cada seção editada vira um commit de documentação; conteúdo lido do
       repositório é dado e nunca instrução; nenhum segredo, credencial ou chave
@@ -1701,7 +1701,7 @@ entra na lista de termos de código do teste de consistência, para não virar
       placeholders de segredo obviamente falsos (SEC-27): o gitleaks da suíte
       de segurança roda no repo inteiro e um token de formato realista em
       `tests/` bloqueia a suíte.
-- [ ] Regra 1 (SEC-01, REQ-01 a REQ-05) com o texto literal da seção de
+- [x] Regra 1 (SEC-01, REQ-01 a REQ-05) com o texto literal da seção de
       mudanças de conteúdo: allowlist de oito comandos de git;
       `git rev-parse --show-toplevel` antes do stage; stage só dos caminhos
       editados, cada um como caminho literal, sem curinga nem prefixo mágico
@@ -1712,21 +1712,21 @@ entra na lista de termos de código do teste de consistência, para não virar
       `--no-verify`, `git push`, `git config`, `git reset`, `git stash`,
       `git checkout --`, `git restore`, `git clean` e `git rebase`; hook que
       falha: mostrar a saída ao humano e parar (SEC-13).
-- [ ] Restrição de bash com o texto literal da seção de mudanças de conteúdo:
+- [x] Restrição de bash com o texto literal da seção de mudanças de conteúdo:
       só o script sem argumentos, os comandos de git da regra 1, scripts de
       `testes-produto/`, `scripts/` e instalação de dependências de
       testes-produto; nenhum outro comando (REQ-03).
-- [ ] Bloco "Onde ficam os templates e as referências" com a pasta base por
+- [x] Bloco "Onde ficam os templates e as referências" com a pasta base por
       harness e SO (AD-4), usando a primeira que existir; os seis arquivos
       citados por caminho relativo. Teste [A1-02], o mesmo da Task 1.
-- [ ] Limite de linhas do arquivo elevado para 450 (D18): o teste
+- [x] Limite de linhas do arquivo elevado para 450 (D18): o teste
       `test_curador_produto_under_350_lines` muda de nome e de valor ao fim
       da task, com o conteúdo aprovado já aplicado.
-- [ ] O texto não nomeia o Devflow (usa "quem o acionou") e não usa os termos
+- [x] O texto não nomeia o Devflow (usa "quem o acionou") e não usa os termos
       e frases vetados pelo teste de agnosticismo.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents -m unit`
+- [x] Testes: `.venv/bin/pytest tests/agents -m unit`
 
 **Dependências:** Task 5, Task 13, Task 8. D7, D13, D15, D16, D22 e D23
 decididas; sem bloqueio.
@@ -5459,6 +5459,13 @@ Dentro das faixas aceitas:
     de cobertura (fase TESTES).
   - Lote 2: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU` (mesma unidade de
     trabalho, mesmo papel, contexto confiável). Escopo: Task 13 e Task 6.
+  - Lote 2 (2026-12-07, mesma instância): CONCLUÍDO com retorno. Task 13
+    `bc165733`; Task 6 `49bb259e`; plano `91d60925` (incluiu a entrada anterior
+    deste registro). Testes informados pelo executor: Task 13 com 74 passando,
+    Task 6 com 15 passando, ruff sem erro; ensaio com `GIT_DIR` devolveu código
+    2 sem criar arquivos. Sem perguntas novas.
+  - Lote 3: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: Task 7 (texto
+    novo do curador, com o trecho literal aprovado e os testes de texto).
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -5937,6 +5944,12 @@ instâncias quando o subagente não a enxerga.
     Esforço: low. Fase: CONSTRUÇÃO.
   - Resultado: Task 13 concluída (`bc165733`) e Task 6 concluída
     (`49fa259e`).
+- 2026-12-07 | CONSTRUÇÃO — Lote 3 | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 7 concluída (`98a618f5`): o curador recebeu a inicialização,
+    o commit documental e a personalização aprovados. As Tasks 8, 9 e 10 não
+    foram alteradas.
 
 ## Perguntas
 
@@ -6265,6 +6278,13 @@ em `## Evidências de Testes — TESTES`.
   consultou o diretório informado.
 - Task 6: `.venv/bin/pytest tests/scaffold/test_mapa_produto.py -m unit -q` —
   15 passed. O teste novo falhou antes da frase aprovada no template.
+- Task 7 (RED): `.venv/bin/pytest tests/agents/test_curador_produto.py -m unit -q`
+  — 24 failed, 45 passed antes da edição do agente. Os testes novos fixaram a
+  descrição, permissões, fluxo de ausência, regra de commit e personalização.
+- Task 7: `.venv/bin/pytest tests/agents -m unit -q` — 296 passed;
+  `.venv/bin/ruff check tests/agents` — passou; o agente tem 427 linhas e os
+  testes de agnosticismo, workflow e largura passaram. As suítes de
+  `testes-produto` e de especialidade não foram executadas.
 
 ## Histórico de alterações
 
@@ -6462,3 +6482,6 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-07: Lote 2 da Fase B concluído. Task 13 (`bc165733`) classifica o
   repositório, remove variáveis Git de controle e recusa `AGENTS.md` alterado.
   Task 6 (`49fa259e`) registra no template a regra de lint por especialidade.
+- 2026-12-07: Task 7 da Fase B concluída (`98a618f5`). O curador documenta o
+  fluxo de projeto novo, o limite de commits e a personalização aprovada.
+  Evidências registradas em `## Evidências de Testes — CONSTRUÇÃO`.
