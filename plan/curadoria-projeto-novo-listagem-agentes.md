@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO
+Status: CONSTRUÇÃO — Fase B
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -392,8 +392,22 @@ não implementa o fluxo descrito:
 - D25 (humano, 2026-12-06; fala do humano: "sim, pode seguir."): o plano
   apresentado na conversa está aprovado. A apresentação parte a parte foi
   interrompida pelo humano na continuação da Parte 2 (Partes 3 a 11 não foram
-  apresentadas no formato planejado; o conteúdo delas foi decidido pelo humano
-  no ciclo, em D1 a D24). `Status: CONSTRUÇÃO`.
+   apresentadas no formato planejado; o conteúdo delas foi decidido pelo humano
+   no ciclo, em D1 a D24). `Status: CONSTRUÇÃO`.
+- D26 (humano, 2026-12-07; fala do humano: "sumiram os arquivos, mas não
+  executei o bootstrap, não tenho copilot aqui, então não dá para testar, mas
+  pode vc rodar o bootstrap e depois, continuar."): checkpoint A.
+  - O humano confirmou, na lista de agentes do OpenCode, que os seis nomes
+    saíram.
+  - Autorizou o `devflow` a executar o Bootstrap no lugar dele. É exceção pontual
+    a D11: a máquina continua sendo ajustada só pelo Bootstrap, agora executado
+    pelo `devflow` a pedido do humano, com `--check-only` antes.
+  - Copilot CLI: o humano informou não dispor dele nesta máquina. A conferência
+    em tela do comando `/agent` fica NÃO VERIFICADA, e o humano aceitou seguir
+    assim. O risco "comportamento do Copilot confirmado só por documentação"
+    permanece registrado em `## Risks and Mitigations`.
+  - Autorizou seguir para a Fase B ("e depois, continuar").
+
 
 ## Mapa de modelos
 
@@ -4972,6 +4986,89 @@ Sumário do retorno (leia mesmo que o resto chegue vazio):
 - [ ] Achados encontrados: 4 totais, 0 bloqueantes, 1 médio, 3 baixos
 - [ ] Pirâmide de testes: percentagens dentro da tolerância, mas contagem inconsistente
 
+## Revisão da construção — Fase A (rev)
+
+**Veredicto: APROVADO SEM RESSALVAS**
+
+- Achados: 0 bloqueantes, 0 médios, 0 baixos.
+- Pirâmide de testes (módulos da Fase A): unit 102 (85%), integration 18
+  (15%), E2E 0 (0%). Dentro das faixas aceitas (unit ≥ 70%, integration
+  ≤ 25%, E2E ≤ 15%).
+
+### Resumo da revisão
+
+- 15 commits de `6a937d34` a `19018b22`; 23 arquivos alterados,
+  +771/-113 linhas.
+- Seis arquivos movidos com `git mv` (renome preservado no histórico).
+  Cinco idênticos; um com duas células de tabela encurtadas (texto
+  aprovado no plano).
+- Texto literal do bloco do curador confere com o plano (exact match).
+- Links do Framework (8 no total) resolvem corretamente.
+- Todos os `.md` das pastas novas dentro de 120 colunas.
+- `lib/sync.py` não modificado (sem duplicação de cópia sincronizada,
+  backup ou broadcast).
+- Autocontenção: nenhum artefato de produção cita identificador
+  interno do plano (códigos de decisão, números de task, achados).
+- Alinhamento Framework ↔ Agentes: definição do curador continua
+  consistente com o papel definido no Framework; guarda de
+  consistência (`test_workflow_consistency.py`) mantida.
+
+### Checklist integrativo
+
+- [x] Consistência BD ↔ código: não se aplica (sem modelo de dados).
+- [x] Consistência segurança ↔ implementação: requisitos SEC-01 a
+  SEC-36 atendidos (allowlist, backup antes de cada remoção, pasta
+  removida só quando vazia, arquivo de usuário com aviso, symlink
+  desfeito sem tocar no alvo, fonte ausente com aviso sem link
+  quebrado).
+- [x] Cobertura de testes ↔ requisitos: todos os critérios de
+  aceitação das Tasks 1 a 4 têm testes correspondentes.
+- [x] Documentação ↔ Diretrizes e Regras de Produto: docs produzidas
+  aderem ao padrão (largura de linha, caminhos corretos, texto
+  aprovado).
+- [x] Documentação de spec ↔ Especificação do Produto: artefatos de
+  spec obrigatórios não foram alterados na Fase A (a Especificação
+  do Produto não toca os arquivos movidos).
+- [x] UI ↔ identidade visual aprovada: não se aplica (sem UI).
+- [x] Aderência ao plano: o que foi construído corresponde ao que
+  foi planejado (texto literal, critérios de aceitação,
+  Architecture Decisions e Regras de Produto).
+- [x] Cobertura total do escopo recebido: todos os itens da Fase A
+  foram implementados.
+- [x] Contradições ou lacunas: nenhuma encontrada.
+
+### Pirâmide de testes
+
+Módulos tocados pela Fase A:
+- `tests/harnesses/test_opencode.py`: 17 unit + 15 integration = 32
+- `tests/harnesses/test_copilot.py`: 46 unit + 1 integration = 47
+- `tests/agents/test_workflow_consistency.py`: 30 unit = 30
+- `tests/agents/test_line_width.py`: 1 unit = 1
+- Total: 102 unit (85%) + 18 integration (15%) + 0 E2E (0%) = 120
+
+Dentro das faixas aceitas:
+- unit ≥ 70%: 85% ✓
+- integration ≤ 25%: 15% ✓
+- E2E ≤ 15%: 0% ✓
+
+### Verificação automatizada
+
+- `.venv/bin/pytest tests/harnesses tests/agents/test_workflow_consistency.py
+  tests/agents/test_line_width.py -m "unit or integration" -q`: 176
+  passed (módulos relevantes da Fase A).
+- `.venv/bin/ruff check src tests`: limpo.
+- `git diff 420ed3c6..19018b22 -- . ':!plan'`: 23 arquivos, +771/-113.
+
+### Evidências (rev)
+
+- [x] Artefato lido: `plan/curadoria-projeto-novo-listagem-agentes.md`
+  (seções: Decisões, Architecture Decisions, Regras de Produto,
+  Task List, Fase A, Mudanças de testes, Análise de segurança,
+  Plano de testes).
+- [x] Plano ou insumos originais recebidos consultados: sim.
+- [x] Checklist integrativo: 9 dimensões verificadas.
+- [x] Achados encontrados: 0 total, 0 bloqueantes.
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -5298,6 +5395,47 @@ Sumário do retorno (leia mesmo que o resto chegue vazio):
     (corrigir a docstring do adapter Copilot, ampliar as exceções declaradas do
     checkpoint A e excluir `__pycache__` da busca), rodar a busca de novo e
     commitar. Último handoff antes da retomada: `f04a7b38`.
+  - Lote 3 (2026-12-06): REUTILIZADA `ses_db2495c98ffe6ku5zVQH2J3CPc`. Concluída
+    com retorno: `274ab099` (docstring do adapter Copilot) e `19018b22` (plano:
+    item da busca do checkpoint A cumprido, exceções ampliadas, registros).
+    Checagem pontual do devflow: árvore limpa, docstring corrigida, busca com
+    12 correspondências, todas nas exceções declaradas. Fase A construída:
+    Etapa 0 e Tasks 1 a 4, mais os itens automatizados do checkpoint A.
+    Pendentes do humano: reexecutar o Bootstrap, conferências no OpenCode e no
+    Copilot CLI, abrir os três links do Framework e revisar antes da Fase B.
+  - `Status: REVISÃO DA CONSTRUÇÃO — Fase A`.
+  - rev: CRIAR instância nova (`opencode-go/qwen3.7-plus`, high, modelo de
+    revisão do mapa; foreground). Unidade de trabalho: Revisão da Construção da
+    Fase A (diff `420ed3c6..19018b22`, sem o plano). Papel: revisor
+    integrativo. Motivo para criar: toda revisão usa instância independente do
+    executor, e o histórico do executor não serve de contexto. O executor
+    `ses_db2495c98ffe6ku5zVQH2J3CPc` fica registrado para as correções de código
+    e de teste que a revisão apontar.
+  - rev: instância `ses_db225ca7effeTTBI3FoSsHhU0s` CONCLUÍDA com retorno
+    (2026-12-06). Resultado: APROVADO SEM RESSALVAS, 0 achados, pirâmide 85%
+    unit / 15% integration / 0% E2E. Checagem pontual do devflow: seção
+    `## Revisão da construção — Fase A (rev)` presente no plano, working tree sem
+    alteração fora do plano, nenhum commit novo. Instância encerrada; não
+    retomar (toda revisão usa instância nova).
+  - `Status: REVISÃO DA CONSTRUÇÃO — Fase A revisada sem achados; checkpoint A
+    aguardando o humano`.
+  - Checkpoint A (2026-12-07): o humano confirmou a lista de agentes do OpenCode
+    e autorizou o `devflow` a executar o Bootstrap (D26). O `devflow` rodou
+    `--check-only` (tudo presente) e `--yes`, com saída em
+    `/tmp/opencode/bootstrap-ckpt-a.log`, `EXIT=0`. Conferências do `devflow` em
+    `## Evidências de Testes — CONSTRUÇÃO`. Copilot CLI em tela: não verificado
+    (D26). Instância da Fase A `ses_db2495c98ffe6ku5zVQH2J3CPc`: encerrada, sem
+    pendência.
+  - `Status: CONSTRUÇÃO — Fase B`.
+  - eng-software (Construção da Fase B): CRIAR instância nova
+    (`opencode-go/gpt-6-luna`, low, modelo e esforço de construção do mapa;
+    foreground). Unidade de trabalho: Tasks 5 a 10, 12 e 13, mais os itens
+    automatizáveis do checkpoint B. Papel: executor. Motivo para criar: unidade
+    de trabalho distinta da Fase A (script novo e textos de agentes), contexto
+    do executor da Fase A acumulado em três lotes e briefing autocontido pelo
+    plano. Lotes planejados: (1) checkpoint do plano, Task 12 e Task 5;
+    (2) Tasks 13 e 6; (3) Task 7; (4) Tasks 8, 9 e 10; (5) itens automatizáveis
+    do checkpoint B e registros.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5740,6 +5878,30 @@ instâncias quando o subagente não a enxerga.
     `tests/harnesses/test_copilot.py -m unit` teve 50 passed, 2 deselected. A
     busca atualizada retornou 12 correspondências, todas nas exceções declaradas
     no checkpoint. Itens do humano permanecem pendentes. Commit: `274ab099`.
+- 2026-12-06 | REVISÃO DA CONSTRUÇÃO | rev
+  - Instância: não visível ao subagente. Modelo: `opencode-go/qwen3.7-plus`.
+    Esforço: high.
+  - Resultado: APROVADO SEM RESSALVAS; 0 achados; pirâmide 85% unit / 15%
+    integration / 0% E2E; 120 testes nos módulos da Fase A.
+- 2026-12-06 | REVISÃO DA CONSTRUÇÃO | devflow
+  - Modelo: `zai-coding-plan/glm-5.4`. Esforço: low (roteamento).
+  - Resultado: revisão da construção da Fase A recebida sem achados; regra de
+    severidade aplicada (ausência de achados encerra a etapa); Status mantido em
+    REVISÃO DA CONSTRUÇÃO até o checkpoint A do humano; checklist do checkpoint A
+    enviado ao humano, que reexecuta o Bootstrap e confere na tela. Fase B
+    espera o aval dele.
+- 2026-12-07 | CONSTRUÇÃO (checkpoint A) | devflow
+  - Modelo: `zai-coding-plan/glm-5.4`. Esforço: low (roteamento).
+  - Resultado: checkpoint A fechado com D26. O humano confirmou os seis nomes
+    fora da lista de agentes do OpenCode e autorizou o `devflow` a executar o
+    Bootstrap. `--check-only` sem pendência; `--yes` com `EXIT=0`. Conferido:
+    symlinks `templates` e `references` em `~/.config/opencode/`; três arquivos
+    em `~/.copilot/templates/` e em `~/.copilot/references/`, idênticos ao
+    repositório; `~/.copilot/agents/` sem as duas subpastas antigas; backup dos
+    seis arquivos antigos em `~/.config/copilot-backup/20261207-173957/agents/`.
+    Copilot CLI em tela: não verificado (humano sem o Copilot CLI aqui).
+    Observação para o executor da Fase B: a saída do Bootstrap no lado Copilot
+    ainda rotula as seções como "Default Artifacts" e "Agent References".
 
 ## Perguntas
 
@@ -6016,6 +6178,31 @@ em `## Evidências de Testes — TESTES`.
   `b30bf23d` registro da Task 3, `b660363d` Task 3, `0e6fcd94` estilo do teste
   OpenCode, `bf2fafb1` registro da Task 4 e `2f463714` Task 4.
   Commits anteriores: `6a937d34`, `c0646e18`, `87b62b13`, `2fdab294`, `84d6f38b`.
+- Checkpoint A (2026-12-07, Bootstrap executado pelo `devflow` com autorização
+  do humano, D26; log em `/tmp/opencode/bootstrap-ckpt-a.log`):
+  - `bash ./scripts/bootstrap_repo/configurar-repo.sh --check-only`: todas as
+    dependências presentes, sem comando manual.
+  - `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes`: `EXIT=0`; log com
+    `LN ~/.config/opencode/templates -> harness-conf/templates`,
+    `LN ~/.config/opencode/references -> harness-conf/references`,
+    `OK templates (3 arquivo(s))`, `OK references (3 arquivo(s))`,
+    `PRUNE agents/default-artifacts (legado)` e `PRUNE agents/references
+    (legado)`; nenhum aviso nem erro.
+  - OpenCode: `ls ~/.config/opencode/templates ~/.config/opencode/references`
+    lista três arquivos em cada pasta. Lista de agentes confirmada pelo humano:
+    os seis nomes saíram.
+  - Copilot: `ls ~/.copilot/templates ~/.copilot/references` lista três
+    arquivos em cada pasta, com sha256 igual ao do repositório;
+    `find ~/.copilot/agents -maxdepth 1 -type d` devolve só a própria pasta.
+  - Backup: `~/.config/copilot-backup/20261207-173957/agents/` guarda as duas
+    subpastas antigas com os seis arquivos. Cinco idênticos aos atuais; o
+    modelo de README difere porque foi editado na Task 1 (células encurtadas).
+  - Árvore do repositório depois do Bootstrap: só o Arquivo de Planejamento
+    modificado.
+  - Copilot CLI em tela (`/agent`): NÃO VERIFICADO. O humano informou não
+    dispor do Copilot CLI nesta máquina (D26). Há `copilot` 1.0.107 no PATH do
+    WSL e `~/.copilot/` configurado; a conferência em tela continua pendente
+    para quando o humano puder fazê-la.
 
 ## Histórico de alterações
 
@@ -6199,3 +6386,11 @@ em `## Evidências de Testes — TESTES`.
   aguarda decisão do devflow antes de fechar o checkpoint.
 - 2026-12-06: P15 resolvida pelo `devflow`; docstring Copilot atualizada e busca
   do checkpoint A passou com as exceções e a exclusão de `__pycache__` declaradas.
+- 2026-12-06: Revisão da construção da Fase A concluída pelo `rev`
+  (instância: não visível ao subagente; modelo `opencode-go/qwen3.7-plus`;
+  esforço high; fase REVISÃO DA CONSTRUÇÃO). Veredicto: APROVADO SEM
+  RESSALVAS; 0 achados; pirâmide 85% unit / 15% integration / 0% E2E.
+- 2026-12-07: checkpoint A fechado (D26). O humano confirmou a lista de agentes
+  do OpenCode e autorizou o `devflow` a executar o Bootstrap (`--check-only` e
+  `--yes`, `EXIT=0`). Evidências em `## Evidências de Testes — CONSTRUÇÃO`.
+  Copilot CLI em tela não verificado. `Status: CONSTRUÇÃO — Fase B`.
