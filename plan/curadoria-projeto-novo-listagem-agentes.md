@@ -1326,28 +1326,28 @@ impresso e na aplicação, porque `link_one` criaria symlink quebrado e
 `sync_path` levantaria `FileNotFoundError`.
 
 **Critérios de aceitação:**
-- [ ] Linux/WSL: `~/.config/opencode/templates` e `~/.config/opencode/references`
+- [x] Linux/WSL: `~/.config/opencode/templates` e `~/.config/opencode/references`
       são symlinks para `harness-conf/templates` e `harness-conf/references`.
-- [ ] Windows: as duas pastas são cópia sincronizada; as subpastas antigas
+- [x] Windows: as duas pastas são cópia sincronizada; as subpastas antigas
       somem de `agents/`, com backup da cópia anterior.
-- [ ] Fonte ausente (árvore sem `harness-conf/templates/`): `AVISO
+- [x] Fonte ausente (árvore sem `harness-conf/templates/`): `AVISO
       harness-conf/templates nao encontrado`, saída 0, nenhum destino criado e
       nenhum symlink quebrado; o mesmo vale para `references`.
-- [ ] Plano impresso lista os dois destinos, ou o aviso quando a fonte falta.
-- [ ] Fonte checada imediatamente antes de cada materialização, no plano
+- [x] Plano impresso lista os dois destinos, ou o aviso quando a fonte falta.
+- [x] Fonte checada imediatamente antes de cada materialização, no plano
       impresso e na aplicação (SEC-16): fonte que some depois da checagem não
       produz symlink pendente.
-- [ ] Testes novos (red-green): os dois symlinks no Linux/WSL, as duas cópias
+- [x] Testes novos (red-green): os dois symlinks no Linux/WSL, as duas cópias
       no Windows, a fonte ausente sem destino criado, a fonte que some entre a
       checagem e a materialização sem symlink pendente, e destino
       pré-existente do usuário (`templates`, `references`) deslocado para o
       backup antes de ligar (`link_one`, `sync.py:138-149`).
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or integration"`
+- [x] Testes: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or integration"`
       (com `-m unit`, os testes de symlink real não são selecionados).
-- [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/opencode.py`
-- [ ] Marcadores (8.03): `integration` e `requires_posix` em [A3-01], [A3-06]
+- [x] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/opencode.py`
+- [x] Marcadores (8.03): `integration` e `requires_posix` em [A3-01], [A3-06]
       e [A3-08] (symlink real); `unit` em [A3-02], [A3-03], [A3-04], [A3-05],
       [A3-07] e [A3-09] (strategy Windows e fonte ausente).
 
@@ -5694,6 +5694,12 @@ instâncias quando o subagente não a enxerga.
     `tests/agents/test_smart_planner.py:286`, sem alterar as asserções, fora do
     escopo do ciclo e exigido pelo lint limpo no checkpoint A. O módulo passou
     com 43 testes unitários; Ruff passou no arquivo.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: Task 3 concluída. OpenCode agora materializa `templates/` e
+    `references/` por symlink POSIX ou cópia Windows, pula fontes ausentes e
+    registra aviso. 37 testes passaram; Ruff passou no adapter e no módulo.
 
 ## Perguntas
 
@@ -5916,8 +5922,14 @@ em `## Evidências de Testes — TESTES`.
   -m unit -q` — 313 passed. Ruff nos módulos alterados passou. Busca por
   caminhos antigos em `AGENTS.md`, `README.md`, `docs/specs/` e `tests/` sem
   resultado.
+- Correção fora do escopo: `.venv/bin/pytest tests/agents/test_smart_planner.py
+  -m unit -q` — 43 passed; `.venv/bin/ruff check
+  tests/agents/test_smart_planner.py` — passou.
+- Task 3: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or
+  integration" -q` — 37 passed; Ruff no adapter e no módulo de teste passou.
 - Ruff completo de `tests/agents` sinalizou F841 preexistente em
-  `tests/agents/test_smart_planner.py:286`; arquivo fora do escopo.
+  `tests/agents/test_smart_planner.py:286`; corrigido em commit próprio antes do
+  checkpoint A, sem alterar as asserções.
 - Commits: checkpoint `6a937d34`, Task 1 `c0646e18`, registro Task 1
   `87b62b13` e Task 2 `2fdab294`. Este registro será commitado em seguida.
 
@@ -6094,3 +6106,5 @@ em `## Evidências de Testes — TESTES`.
   das Tasks 1 e 2, lint, busca por caminhos antigos e hashes dos commits.
 - 2026-12-06: Correção fora do escopo em `test_smart_planner.py` registrada
   antes da implementação das Tasks 3 e 4, para satisfazer o lint do checkpoint.
+- 2026-12-06: Task 3 concluída: OpenCode materializa as duas pastas novas e
+  trata fontes ausentes; testes unitários e de integração passaram.
