@@ -1,7 +1,7 @@
 """Harness Copilot CLI: conversao de artefatos e copia sincronizada.
 
 O adapter envolve o synchronize (skills, agents convertidos, commands em
-skills, default-artifacts, references, AGENTS.md base) e nao varia por sistema
+skills, templates, references, AGENTS.md base) e nao varia por sistema
 operacional: a materializacao e sempre copia sincronizada (ADR-0004).
 """
 
