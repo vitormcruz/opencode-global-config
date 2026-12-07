@@ -221,7 +221,19 @@ _NON_AGENT_NON_SKILL_TERMS: set[str] = {
     "melhoria",      # severidade de achado (rev)
     "nenhum",        # severidade de achado (rev)
     "testes-produto",  # agregador das suítes por especialidade
+    "opencode-iniciar-diretrizes",  # comando interno, não é agente nem skill
+    "git-ausente",  # classificação da pasta do projeto
 }
+
+
+@pytest.mark.unit
+def test_initializer_command_is_not_collected_as_agent_or_skill() -> None:
+    assert _extract_backtick_references("`opencode-iniciar-diretrizes`") == set()
+
+
+@pytest.mark.unit
+def test_repository_status_label_is_not_collected_as_agent_or_skill() -> None:
+    assert _extract_backtick_references("`git-ausente`") == set()
 
 
 def _extract_backtick_references(text: str) -> set[str]:

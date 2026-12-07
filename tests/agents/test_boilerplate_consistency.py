@@ -154,9 +154,7 @@ def test_commit_enabled_agents_reference_git_workflow_skill(
     """Apenas committers referenciam git-workflow."""
 
     agents_dir = repo_root / "harness-conf" / "agents"
-    agents = (
-        "eng-software",
-    )
+    agents = ("eng-software", "curador-produto")
 
     for agent in agents:
         content = (agents_dir / f"{agent}.md").read_text(encoding="utf-8")

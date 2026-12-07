@@ -105,6 +105,8 @@ def _guard_text(path: Path, content: str) -> str:
 
     if path.name == "eng-software.md":
         content = content.replace("git-workflow-and-versioning", "")
+    if path.name == "curador-produto.md":
+        content = content.replace("git-workflow-and-versioning", "")
     if path.name == "AGENTS.base.md":
         content = content.replace("git-workflow-and-versioning", "")
     content = content.replace("## Evidências de Testes — <fase>", "")
@@ -115,6 +117,13 @@ def _guard_text(path: Path, content: str) -> str:
         content = re.sub(pattern, "", content, flags=re.IGNORECASE)
 
     return content
+
+
+@pytest.mark.unit
+def test_curator_versioning_skill_reference_is_not_a_routing_term() -> None:
+    skill_reference = "`git-workflow-and-versioning`"
+
+    assert _guard_text(Path("curador-produto.md"), skill_reference) == "``"
 
 
 def _interaction_section(content: str) -> str:
