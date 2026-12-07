@@ -1747,22 +1747,22 @@ inteiro; conferido em 2026-12-06). Só o teste de caminho muda; testes de texto
 novos fixam a mensagem nova e que a seção de lacuna não oferece inicialização.
 
 **Critérios de aceitação:**
-- [ ] A seção nova tem só o texto literal aprovado (D22): "Este projeto ainda
+- [x] A seção nova tem só o texto literal aprovado (D22): "Este projeto ainda
       não tem as regras de documentação e de validação para os agentes
       seguirem. É recomendado criá-las. Deseja fazer agora?" e, na última
       linha, o link
       `https://github.com/vitormcruz/opencode-global-config/blob/HEAD/docs/README.md`.
       Teste [B8-01] (`unit`).
-- [ ] A seção nova não tem subseção nem explica os artefatos: nenhum título
+- [x] A seção nova não tem subseção nem explica os artefatos: nenhum título
       `###` dentro dela e nenhuma ocorrência de "Pedido de aval". Teste
       [B8-02] (`unit`), no lugar do teste do pedido de aval.
-- [ ] A seção de lacuna fica idêntica à atual e não oferece inicialização.
+- [x] A seção de lacuna fica idêntica à atual e não oferece inicialização.
       Teste [B8-03] (`unit`) e os testes das frases fixadas, sem mudança.
-- [ ] Nenhuma linha do arquivo passa de 120 colunas (D20).
+- [x] Nenhuma linha do arquivo passa de 120 colunas (D20).
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_curador_produto.py tests/agents/test_line_width.py -m unit`
-- [ ] Manual: ler a mensagem como o humano a vê, fora do plano.
+- [x] Testes: `.venv/bin/pytest tests/agents/test_curador_produto.py tests/agents/test_line_width.py -m unit`
+- [x] Manual: ler a mensagem como o humano a vê, fora do plano.
 
 **Dependências:** Task 1. Desbloqueada por D22.
 **Arquivos prováveis:** `harness-conf/references/mensagens-curadoria.md`,
@@ -5466,6 +5466,14 @@ Dentro das faixas aceitas:
     2 sem criar arquivos. Sem perguntas novas.
   - Lote 3: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: Task 7 (texto
     novo do curador, com o trecho literal aprovado e os testes de texto).
+  - Lote 3 (2026-12-07, mesma instância): CONCLUÍDO com retorno. Task 7
+    `98a618f5`; plano `35fe7141`. Testes informados pelo executor:
+    `tests/agents -m unit` com 296 passando e ruff sem erro; testes de texto
+    vermelhos antes da edição; curador com 427 linhas (limite 450). Sem
+    perguntas novas.
+  - Lote 4: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: Tasks 8, 9 e
+    10 (mensagem de artefatos ausentes, Devflow e frase de quem commita,
+    Framework).
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -5950,6 +5958,13 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 7 concluída (`98a618f5`): o curador recebeu a inicialização,
     o commit documental e a personalização aprovados. As Tasks 8, 9 e 10 não
     foram alteradas.
+- 2026-12-07 | CONSTRUÇÃO — Lote 4 parcial | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 8 concluída (`aeff74a4`). Task 9 pausada para decisão P16;
+    cinco testes iniciais estão em `tests/agents/test_devflow.py` e falharam
+    contra o agente atual. Nenhuma edição de agente ou do Framework foi feita
+    neste lote; Task 10 não iniciada.
 
 ## Perguntas
 
@@ -6176,7 +6191,15 @@ instâncias quando o subagente não a enxerga.
   texto do plano impresso em `copilot.py` e as asserções de
   `tests/harnesses/test_copilot.py` que verificam a limpeza;
   (c) `__pycache__` é artefato não versionado (`.gitignore`), e a busca passa a
-  excluir `--exclude-dir=__pycache__`. Os testes aprovados não mudam.
+   excluir `--exclude-dir=__pycache__`. Os testes aprovados não mudam.
+- **P16 Grafia do rótulo de committer na Task 9.** O texto aprovado no bloco de
+  mudanças usa `Comitter único` (um `m`) para o rótulo em `eng-software.md`; o
+  teste existente `tests/agents/test_eng_software.py::test_eng_software_remains_unique_committer`
+  exige `Committer único` (dois `m`s), e o plano prevê que esse teste continue
+  verde. A aplicação literal muda o texto exigido pelo teste; manter a grafia
+  do teste diverge do literal aprovado. Qual grafia deve prevalecer? Recomendação:
+  corrigir o literal aprovado para `Committer`, preservando o teste existente.
+  Task 9 e a dependente Task 10 aguardam a decisão humana.
 
 
 ## Evidências de Testes — PLANEJAMENTO
@@ -6285,6 +6308,17 @@ em `## Evidências de Testes — TESTES`.
   `.venv/bin/ruff check tests/agents` — passou; o agente tem 427 linhas e os
   testes de agnosticismo, workflow e largura passaram. As suítes de
   `testes-produto` e de especialidade não foram executadas.
+- Task 8 (RED): `.venv/bin/pytest tests/agents/test_curador_produto.py -m unit
+  -k 'missing_product_artifacts or missing_artifacts_message or
+  existing_artifact_gap' -q` — 2 failed, 2 passed, 68 deselected antes do texto.
+- Task 8: `.venv/bin/pytest tests/agents/test_curador_produto.py
+  tests/agents/test_line_width.py -m unit -q` — 73 passed. Ruff no módulo de
+  teste passou; a leitura manual confirmou a mensagem curta e o link final.
+- Task 9 (RED, rascunho): `.venv/bin/pytest tests/agents/test_devflow.py -m unit
+  -k 'distinguishes_missing_product_artifacts or passes_creation_approval or
+  initialization_table_distinguishes or forwards_curator_commit or
+  defines_two_committers' -q` — 5 failed, 41 deselected antes de editar agentes.
+  Os testes draft permanecem sem commit enquanto P16 aguarda decisão.
 
 ## Histórico de alterações
 
@@ -6485,3 +6519,6 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-07: Task 7 da Fase B concluída (`98a618f5`). O curador documenta o
   fluxo de projeto novo, o limite de commits e a personalização aprovada.
   Evidências registradas em `## Evidências de Testes — CONSTRUÇÃO`.
+- 2026-12-07: Task 8 concluída (`aeff74a4`): mensagem de artefatos ausentes e
+  cobertura dos casos de ausência e lacuna. Task 9 e a dependente Task 10
+  aguardam a decisão registrada em P16.
