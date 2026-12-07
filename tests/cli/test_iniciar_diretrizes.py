@@ -38,6 +38,38 @@ def template_body(template_path: Path) -> str:
     return content[content.index("-->") + 3 :].lstrip("\r\n")
 
 
+def run_git(*arguments: str, cwd: Path, env=None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *arguments],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+
+def create_git_repository(path: Path, files: dict[str, str] | None = None) -> None:
+    if shutil.which("git") is None:
+        pytest.fail("Os testes de integração exigem git no PATH.")
+    path.mkdir(parents=True, exist_ok=True)
+    run_git("init", cwd=path)
+    run_git("config", "user.email", "pytest@example.invalid", cwd=path)
+    run_git("config", "user.name", "Pytest", cwd=path)
+    for relative_path, content in (files or {"tracked.txt": "tracked\n"}).items():
+        file_path = path / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_text(content, encoding="utf-8")
+        run_git("add", relative_path, cwd=path)
+    run_git("commit", "-m", "test fixture", cwd=path)
+
+
+def set_project(monkeypatch, project_root: Path) -> None:
+    monkeypatch.setattr(iniciar_diretrizes, "_project_directory", lambda: project_root)
+    monkeypatch.setattr(iniciar_diretrizes, "_project_name", lambda: "sample")
+    monkeypatch.chdir(project_root)
+
+
 @pytest.mark.unit
 def test_creates_three_artifacts_from_repository_templates(monkeypatch, tmp_path):
     run_initializer(monkeypatch, tmp_path)
@@ -521,3 +553,246 @@ def test_does_not_change_git_index_or_existing_dirty_file(monkeypatch, tmp_path)
     ).stdout
     assert index_after == index_before
     assert tracked_file.read_text(encoding="utf-8") == "dirty\n"
+
+
+@pytest.mark.integration
+def test_classifies_project_directory_at_repository_root(monkeypatch, tmp_path, capsys):
+    project_root = tmp_path / "project"
+    create_git_repository(project_root)
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert "REPOSITORIO raiz" in capsys.readouterr().out
+
+
+@pytest.mark.integration
+def test_classifies_project_without_repository_and_creates_artifacts(
+    monkeypatch, tmp_path, capsys
+):
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert "REPOSITORIO ausente" in capsys.readouterr().out
+    assert (project_root / "docs/README.md").is_file()
+    assert (project_root / DESTINATION_PATHS[1]).is_file()
+    assert (project_root / "AGENTS.md").is_file()
+
+
+@pytest.mark.integration
+def test_classifies_project_inside_another_repository(monkeypatch, tmp_path, capsys):
+    repository_root = tmp_path / "repository"
+    project_root = repository_root / "nested" / "project"
+    create_git_repository(repository_root)
+    project_root.mkdir(parents=True)
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert "REPOSITORIO subpasta" in capsys.readouterr().out
+
+
+@pytest.mark.integration
+def test_classifies_worktree_git_file_as_repository_root(monkeypatch, tmp_path, capsys):
+    repository_root = tmp_path / "repository"
+    worktree_path = tmp_path / "worktree"
+    create_git_repository(repository_root)
+    run_git("worktree", "add", "--detach", str(worktree_path), cwd=repository_root)
+    assert (worktree_path / ".git").is_file()
+    set_project(monkeypatch, worktree_path)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert "REPOSITORIO raiz" in capsys.readouterr().out
+
+
+@pytest.mark.integration
+def test_classifies_missing_git_executable_and_creates_artifacts(
+    monkeypatch, tmp_path, capsys
+):
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    monkeypatch.setenv("PATH", "")
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert "REPOSITORIO git-ausente" in capsys.readouterr().out
+    assert (project_root / "docs/README.md").is_file()
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "environment_name",
+    (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_COMMON_DIR",
+        "GIT_CEILING_DIRECTORIES",
+    ),
+)
+def test_refuses_git_environment_override_without_running_git(
+    monkeypatch, tmp_path, environment_name, capsys
+):
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    set_project(monkeypatch, project_root)
+    monkeypatch.setenv(environment_name, str(tmp_path / "other-repository"))
+    monkeypatch.setattr(
+        iniciar_diretrizes.subprocess,
+        "run",
+        lambda *args, **kwargs: pytest.fail("Git não deve ser executado."),
+    )
+
+    assert iniciar_diretrizes.main([]) == 2
+    assert environment_name in capsys.readouterr().err
+    assert_artifacts_absent(project_root)
+
+
+@pytest.mark.integration
+def test_git_directory_override_does_not_consult_another_repository(
+    monkeypatch, tmp_path, capsys
+):
+    outside_repository = tmp_path / "outside"
+    project_root = tmp_path / "project"
+    create_git_repository(outside_repository)
+    project_root.mkdir()
+    set_project(monkeypatch, project_root)
+    monkeypatch.setenv("GIT_DIR", str(outside_repository / ".git"))
+    monkeypatch.setattr(
+        iniciar_diretrizes.subprocess,
+        "run",
+        lambda *args, **kwargs: pytest.fail("O repositório indicado não deve ser consultado."),
+    )
+    outside_head = (outside_repository / ".git/HEAD").read_bytes()
+
+    assert iniciar_diretrizes.main([]) == 2
+    assert "GIT_DIR" in capsys.readouterr().err
+    assert_artifacts_absent(project_root)
+    assert (outside_repository / ".git/HEAD").read_bytes() == outside_head
+
+
+@pytest.mark.unit
+def test_git_commands_are_limited_to_read_only_queries(monkeypatch, tmp_path):
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    set_project(monkeypatch, project_root)
+    calls = []
+
+    def fake_run(command, **options):
+        calls.append((command, options))
+        stdout = str(project_root) if command[1:] == ["rev-parse", "--show-toplevel"] else ""
+        return subprocess.CompletedProcess(command, 0, stdout, "")
+
+    monkeypatch.setattr(iniciar_diretrizes.subprocess, "run", fake_run)
+
+    assert iniciar_diretrizes.main([]) == 0
+    assert [command for command, _ in calls] == [
+        ["git", "rev-parse", "--show-toplevel"],
+        ["git", "--no-optional-locks", "status", "--porcelain", "--", "AGENTS.md"],
+    ]
+    for _, options in calls:
+        assert options["shell"] is False
+        assert options["check"] is True
+        assert options["timeout"] > 0
+        assert not any(name.startswith("GIT_") for name in options["env"])
+
+
+@pytest.mark.integration
+def test_other_git_rev_parse_failures_are_reported_but_do_not_block_creation(
+    monkeypatch, tmp_path, capsys
+):
+    project_root = tmp_path / "project"
+    fake_git_directory = tmp_path / "bin"
+    project_root.mkdir()
+    fake_git_directory.mkdir()
+    fake_git = fake_git_directory / "git"
+    fake_git.write_text(
+        "#!/bin/sh\nprintf '%s\\n' 'fatal: simulated metadata failure' >&2\nexit 128\n",
+        encoding="utf-8",
+    )
+    fake_git.chmod(0o755)
+    monkeypatch.setenv("PATH", str(fake_git_directory))
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    output = capsys.readouterr().out.splitlines()
+    assert output[:2] == [
+        "REPOSITORIO ausente",
+        "fatal: simulated metadata failure",
+    ]
+    assert (project_root / "docs/README.md").is_file()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("staged_only", (False, True))
+def test_refuses_dirty_agents_file_at_repository_root(
+    monkeypatch, tmp_path, staged_only, capsys
+):
+    project_root = tmp_path / "project"
+    create_git_repository(project_root, {"AGENTS.md": "# Previous\n"})
+    agents_file = project_root / "AGENTS.md"
+    agents_file.write_text("# Changed\n", encoding="utf-8")
+    if staged_only:
+        run_git("add", "AGENTS.md", cwd=project_root)
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 1
+    assert "AGENTS.md" in capsys.readouterr().err
+    assert not (project_root / "docs").exists()
+
+
+@pytest.mark.integration
+def test_refuses_dirty_agents_file_tracked_by_parent_repository(
+    monkeypatch, tmp_path, capsys
+):
+    repository_root = tmp_path / "repository"
+    project_root = repository_root / "nested" / "project"
+    create_git_repository(repository_root, {"nested/project/AGENTS.md": "# Previous\n"})
+    agents_file = project_root / "AGENTS.md"
+    agents_file.write_text("# Changed\n", encoding="utf-8")
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 1
+    output = capsys.readouterr()
+    assert "REPOSITORIO subpasta" in output.out
+    assert "AGENTS.md" in output.err
+    assert not (project_root / "docs").exists()
+
+
+@pytest.mark.integration
+def test_preserves_unrelated_staged_file_in_repository_index(monkeypatch, tmp_path):
+    project_root = tmp_path / "project"
+    create_git_repository(project_root)
+    staged_file = project_root / "prepared.txt"
+    staged_file.write_text("prepared\n", encoding="utf-8")
+    run_git("add", "prepared.txt", cwd=project_root)
+    staged_before = run_git("diff", "--cached", "--name-only", cwd=project_root).stdout
+    set_project(monkeypatch, project_root)
+
+    assert iniciar_diretrizes.main([]) == 0
+    staged_after = run_git("diff", "--cached", "--name-only", cwd=project_root).stdout
+    assert staged_after == staged_before
+
+
+@pytest.mark.unit
+def test_subprocess_calls_follow_the_git_command_safety_contract():
+    syntax_tree = ast.parse(
+        Path(iniciar_diretrizes.__file__).read_text(encoding="utf-8")
+    )
+    run_calls = [
+        node for node in ast.walk(syntax_tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "run"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "subprocess"
+    ]
+
+    assert len(run_calls) == 1
+    call = run_calls[0]
+    assert isinstance(call.args[0], ast.List)
+    keywords = {keyword.arg: keyword.value for keyword in call.keywords}
+    assert keywords["shell"].value is False
+    assert keywords["check"].value is True
+    assert isinstance(keywords["timeout"], ast.Name)

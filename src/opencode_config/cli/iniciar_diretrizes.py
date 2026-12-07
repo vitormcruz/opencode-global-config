@@ -6,8 +6,13 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import subprocess  # nosec B404 - executável e argumentos do Git são fixos
 import sys
 from typing import NamedTuple, TextIO
+
+from opencode_config.cli.skills_sync import (
+    SKILL_COMMAND_TIMEOUT_SECONDS as GIT_METADATA_TIMEOUT_SECONDS,
+)
 
 
 TEMPLATE_NAMES = (
@@ -24,11 +29,25 @@ DESTINATION_PATHS = (
     Path("docs/specs/testes/testes-validacao-produto.md"),
     Path("AGENTS.md"),
 )
+GIT_ENVIRONMENT_OVERRIDES = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_COMMON_DIR",
+    "GIT_CEILING_DIRECTORIES",
+)
+NOT_A_REPOSITORY = "not a git repository"
 
 
 class TemplateContent(NamedTuple):
     body: str
     digest: str
+
+
+class RepositoryStatus(NamedTuple):
+    classification: str
+    error_message: str = ""
 
 
 def _project_directory() -> Path:
@@ -107,6 +126,97 @@ def _read_templates(
 
 def _short_sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()[:12]
+
+
+def _git_environment(error: TextIO) -> dict[str, str] | None:
+    overridden = next(
+        (name for name in GIT_ENVIRONMENT_OVERRIDES if name in os.environ),
+        None,
+    )
+    if overridden is not None:
+        print(
+            f"A variável de ambiente {overridden} não é permitida.",
+            file=error,
+        )
+        return None
+
+    environment = os.environ.copy()
+    for name in GIT_ENVIRONMENT_OVERRIDES:
+        environment.pop(name, None)
+    environment["LC_ALL"] = "C"
+    return environment
+
+
+def _run_git(
+    project_root: Path,
+    arguments: list[str],
+    environment: dict[str, str],
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *arguments],
+        cwd=project_root,
+        env=environment,
+        shell=False,
+        check=True,
+        timeout=GIT_METADATA_TIMEOUT_SECONDS,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+def _classify_repository(
+    project_root: Path, environment: dict[str, str]
+) -> RepositoryStatus:
+    try:
+        git_result = _run_git(
+            project_root,
+            ["rev-parse", "--show-toplevel"],
+            environment,
+        )
+    except FileNotFoundError:
+        return RepositoryStatus("git-ausente")
+    except subprocess.TimeoutExpired as exception:
+        return RepositoryStatus(
+            "erro",
+            f"O Git excedeu o tempo limite ao localizar o repositório: {exception}",
+        )
+    except subprocess.CalledProcessError as exception:
+        message = (exception.stderr or "").strip()
+        if NOT_A_REPOSITORY in message.lower():
+            return RepositoryStatus("ausente")
+        return RepositoryStatus("ausente", message)
+    except OSError as exception:
+        return RepositoryStatus("ausente", str(exception))
+
+    reported_root = git_result.stdout.strip()
+    if not reported_root:
+        return RepositoryStatus(
+            "ausente",
+            "git rev-parse --show-toplevel não retornou o caminho do repositório.",
+        )
+
+    git_root = Path(reported_root).resolve()
+    classification = "raiz" if git_root == project_root else "subpasta"
+    return RepositoryStatus(classification)
+
+
+def _agents_file_has_changes(
+    project_root: Path, environment: dict[str, str]
+) -> bool:
+    git_result = _run_git(
+        project_root,
+        [
+            "--no-optional-locks",
+            "status",
+            "--porcelain",
+            "--",
+            "AGENTS.md",
+        ],
+        environment,
+    )
+    return bool(git_result.stdout.strip())
 
 
 def _destination_error(project_root: Path) -> str | None:
@@ -209,6 +319,10 @@ def run(
     if not _validate_project_name(project_name, error):
         return 2
 
+    git_environment = _git_environment(error)
+    if git_environment is None:
+        return 2
+
     templates = _read_templates(_template_directory(), error)
     if templates is None:
         return 2
@@ -216,6 +330,25 @@ def run(
     if destination_problem:
         print(destination_problem, file=error)
         return 1
+
+    repository_status = _classify_repository(project_root, git_environment)
+    if repository_status.classification == "erro":
+        print(repository_status.error_message, file=error)
+        return 2
+    print(f"REPOSITORIO {repository_status.classification}", file=output)
+    if repository_status.error_message:
+        print(repository_status.error_message, file=output)
+    if repository_status.classification in ("raiz", "subpasta"):
+        try:
+            if _agents_file_has_changes(project_root, git_environment):
+                print(
+                    "AGENTS.md tem alterações não commitadas no repositório.",
+                    file=error,
+                )
+                return 1
+        except (OSError, subprocess.SubprocessError) as exception:
+            print(f"Não foi possível consultar AGENTS.md no Git: {exception}", file=error)
+            return 2
 
     artifacts = _prepare_artifacts(templates, project_name)
     try:
