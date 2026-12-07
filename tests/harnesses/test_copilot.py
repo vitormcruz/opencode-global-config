@@ -2,13 +2,16 @@
 
 import json
 from fnmatch import fnmatchcase
+import inspect
 from pathlib import Path
 import re
 
 import pytest
+from platform_requirements import requires_posix
 
 from opencode_config.harnesses.copilot import CopilotAdapter
 from opencode_config.harnesses import ApplyOptions
+from opencode_config.harnesses.copilot import convert_agent_frontmatter
 
 
 def run_adapter(
@@ -640,7 +643,7 @@ def test_copilot_adapter_changes_skill_destination_when_global_deny_changes(
 
 
 @pytest.mark.unit
-def test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets(
+def test_copilot_adapter_copies_templates_and_references_to_new_targets(
     monkeypatch: pytest.MonkeyPatch,
     repo_root: Path,
     tmp_path: Path,
@@ -649,16 +652,278 @@ def test_copilot_adapter_copies_default_artifacts_and_avoids_legacy_targets(
 
     assert status == 0
     assert (
-        tmp_path / ".copilot" / "agents" / "default-artifacts" /
-        "doc-readme-template.md"
+        tmp_path / ".copilot" / "templates" / "doc-readme-template.md"
     ).is_file()
     assert (
-        tmp_path / ".copilot" / "agents" / "references" /
-        "mensagens-curadoria.md"
+        tmp_path / ".copilot" / "references" / "mensagens-curadoria.md"
     ).is_file()
+    for folder, expected_names in {
+        "templates": {
+            "doc-readme-template.md",
+            "diretrizes-regras-produto-agents-md-template.md",
+            "testes-validacao-produto-template.md",
+        },
+        "references": {
+            "interface-testes-produto.md",
+            "mensagens-curadoria.md",
+            "principios-documentacao.md",
+        },
+    }.items():
+        assert {
+            path.name for path in (tmp_path / ".copilot" / folder).glob("*.md")
+        } == expected_names
+    agents_dir = tmp_path / ".copilot" / "agents"
+    assert not any(
+        path.suffix == ".md"
+        for path in agents_dir.rglob("*.md")
+        if path.parent != agents_dir
+    )
     assert not (tmp_path / ".vscode-server").exists()
     assert not (tmp_path / ".copilot" / "agents" / "eng-software.md").exists()
     assert not (tmp_path / ".copilot" / "commands").exists()
+
+
+@pytest.mark.unit
+def test_copilot_prunes_only_known_legacy_files_and_backups_them(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    legacy = tmp_path / ".copilot" / "agents"
+    known_files = {
+        "default-artifacts": [
+            "doc-readme-template.md",
+            "diretrizes-regras-produto-agents-md-template.md",
+            "testes-validacao-produto-template.md",
+        ],
+        "references": [
+            "interface-testes-produto.md",
+            "mensagens-curadoria.md",
+            "principios-documentacao.md",
+        ],
+    }
+    for folder, filenames in known_files.items():
+        directory = legacy / folder
+        directory.mkdir(parents=True)
+        for filename in filenames:
+            (directory / filename).write_text(filename, encoding="utf-8")
+
+    status, _, error = run_adapter(monkeypatch, repo_root, tmp_path)
+
+    assert status == 0
+    assert error == ""
+    backup_root = tmp_path / ".config" / "copilot-backup"
+    for folder, filenames in known_files.items():
+        assert not (legacy / folder).exists()
+        for filename in filenames:
+            backups = list(backup_root.glob(f"*/agents/{folder}/{filename}"))
+            assert len(backups) == 1
+            assert backups[0].read_text(encoding="utf-8") == filename
+
+    second_status, _, second_error = run_adapter(
+        monkeypatch, repo_root, tmp_path
+    )
+    assert second_status == 0
+    assert second_error == ""
+
+
+@pytest.mark.unit
+def test_copilot_keeps_user_file_in_legacy_folder_and_warns(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    user_file = (
+        tmp_path
+        / ".copilot"
+        / "agents"
+        / "references"
+        / "minha-nota.md"
+    )
+    user_file.parent.mkdir(parents=True)
+    user_file.write_text("conteúdo do usuário", encoding="utf-8")
+
+    status, output, error = run_adapter(
+        monkeypatch,
+        repo_root,
+        tmp_path,
+        arguments=["--yes"],
+    )
+
+    assert status == 0
+    assert error == ""
+    assert user_file.read_text(encoding="utf-8") == "conteúdo do usuário"
+    assert "AVISO" in output
+    assert "minha-nota.md" in output
+
+
+@pytest.mark.unit
+def test_copilot_keeps_converted_agent_files_at_agents_root(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    status, _, error = run_adapter(monkeypatch, repo_root, tmp_path)
+
+    assert status == 0
+    assert error == ""
+    agents_dir = tmp_path / ".copilot" / "agents"
+    assert (agents_dir / "eng-software.agent.md").is_file()
+    assert not (agents_dir / "default-artifacts").exists()
+    assert not (agents_dir / "references").exists()
+
+
+@pytest.mark.integration
+@requires_posix
+@pytest.mark.parametrize("legacy_folder", ["references", "directory-link"])
+def test_copilot_removes_legacy_symlink_without_touching_target(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+    legacy_folder: str,
+) -> None:
+    agents_dir = tmp_path / ".copilot" / "agents"
+    legacy = agents_dir / "references"
+    target = tmp_path / "user-target"
+    target.mkdir()
+    target_file = target / "user.md"
+    target_file.write_text("preservar", encoding="utf-8")
+    agents_dir.mkdir(parents=True)
+    if legacy_folder == "references":
+        legacy.mkdir()
+        (legacy / "mensagens-curadoria.md").symlink_to(target_file)
+    else:
+        legacy.symlink_to(target, target_is_directory=True)
+
+    status, _, error = run_adapter(monkeypatch, repo_root, tmp_path)
+
+    assert status == 0
+    assert error == ""
+    assert target_file.read_text(encoding="utf-8") == "preservar"
+    assert not legacy.exists()
+    backup = tmp_path / ".config" / "copilot-backup"
+    if legacy_folder == "references":
+        assert not (target_file.parent / "mensagens-curadoria.md").exists()
+        saved = list(backup.glob("*/agents/references/mensagens-curadoria.md"))
+        assert len(saved) == 1
+        assert saved[0].is_symlink()
+    else:
+        saved = list(backup.glob("*/agents/references"))
+        assert len(saved) == 1
+        assert saved[0].is_symlink()
+        assert saved[0].resolve() == target.resolve()
+
+
+@pytest.mark.unit
+def test_copilot_legacy_cleanup_does_not_follow_symlinks_or_edit_sync_library():
+    from opencode_config.harnesses import copilot
+    from opencode_config.lib import sync
+
+    cleanup_source = inspect.getsource(copilot._prune_legacy_agent_directories)
+    sync_source = inspect.getsource(sync)
+
+    assert "follow_symlinks" not in cleanup_source
+    assert "follow_symlinks" not in sync_source
+
+
+@pytest.mark.unit
+def test_copilot_warns_when_new_artifact_sources_are_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    fake_repo,
+    tmp_path: Path,
+) -> None:
+    repository = fake_repo(
+        {
+            "harness-conf/AGENTS.base.md": "# Base\n",
+            "harness-conf/agents/agente.md": "---\ndescription: teste\n---\n",
+            "harness-conf/commands/comando.md": "# Comando\n",
+            "harness-conf/skills/global/SKILL.md": "# Skill\n",
+            "harness-conf/opencode.json": "{}",
+            "scripts/revisao-jev.py": "script Jev\n",
+            "scripts/revisao-jev-rubrica.json": '{"perguntas": []}\n',
+        }
+    )
+
+    status, output, error = run_adapter(
+        monkeypatch,
+        repository,
+        tmp_path,
+        arguments=["--yes"],
+    )
+
+    assert status == 0
+    assert error == ""
+    for folder in ("templates", "references"):
+        assert f"AVISO harness-conf/{folder} nao encontrado" in output
+        assert not (tmp_path / ".copilot" / folder).exists()
+
+
+@pytest.mark.unit
+def test_copilot_plan_lists_new_destinations_and_legacy_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    _, output, _ = run_adapter(
+        monkeypatch,
+        repo_root,
+        tmp_path,
+        arguments=["--yes"],
+    )
+
+    assert ".copilot/templates/" in output
+    assert ".copilot/references/" in output
+    assert "default-artifacts" in output
+    assert "agents/references" in output
+
+
+@pytest.mark.unit
+def test_copilot_cleanup_does_not_touch_domain_skill_references(
+    monkeypatch: pytest.MonkeyPatch,
+    repo_root: Path,
+    tmp_path: Path,
+) -> None:
+    skill_dir = tmp_path / ".copilot" / "referencias" / "skills" / "skill"
+    skill_dir.mkdir(parents=True)
+    skill_file = skill_dir / "SKILL.md"
+    skill_file.write_text("conteúdo", encoding="utf-8")
+
+    status, _, error = run_adapter(monkeypatch, repo_root, tmp_path)
+
+    assert status == 0
+    assert error == ""
+    assert skill_file.is_file()
+    assert skill_file.read_text(encoding="utf-8") == "conteúdo"
+
+
+@pytest.mark.unit
+def test_copilot_converts_bash_object_like_bash_allow() -> None:
+    agent_with_object = (
+        "---\n"
+        "description: Curador\n"
+        "permission:\n"
+        "  bash:\n"
+        '    "*": allow\n'
+        '    "git status": deny\n'
+        "---\n"
+        "Corpo preservado.\n"
+    )
+    agent_with_allow = (
+        "---\n"
+        "description: Curador\n"
+        "permission:\n"
+        "  bash: allow\n"
+        "---\n"
+        "Corpo preservado.\n"
+    )
+
+    converted_object = convert_agent_frontmatter(agent_with_object)
+    converted_allow = convert_agent_frontmatter(agent_with_allow)
+
+    assert converted_object == converted_allow
+    assert '"execute"' in converted_object
+    assert "git status" not in converted_object
+    assert "Corpo preservado." in converted_object
 
 
 @pytest.mark.unit

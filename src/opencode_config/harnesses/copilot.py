@@ -85,6 +85,22 @@ _MODEL_ID = re.compile(
     re.IGNORECASE,
 )
 _REVIEW_SCRIPT_FILES = ("revisao-jev.py", "revisao-jev-rubrica.json")
+_LEGACY_AGENT_DIRECTORIES = {
+    "default-artifacts": frozenset(
+        {
+            "doc-readme-template.md",
+            "diretrizes-regras-produto-agents-md-template.md",
+            "testes-validacao-produto-template.md",
+        }
+    ),
+    "references": frozenset(
+        {
+            "interface-testes-produto.md",
+            "mensagens-curadoria.md",
+            "principios-documentacao.md",
+        }
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -552,6 +568,41 @@ def _prune_orphan_agents(
     return pruned
 
 
+def _prune_legacy_agent_directories(
+    agents_dir: Path,
+    backup_dir: Path,
+    output: Callable[[str], None],
+) -> None:
+    """Remove artefatos conhecidos das antigas subpastas de agents."""
+
+    for folder, known_files in _LEGACY_AGENT_DIRECTORIES.items():
+        legacy_directory = agents_dir / folder
+        if legacy_directory.is_symlink():
+            backup_copy(legacy_directory, backup_dir / "agents")
+            remove_path(legacy_directory)
+            output(f"PRUNE agents/{folder} (legado; symlink preservado no backup)")
+            continue
+        if not legacy_directory.is_dir():
+            continue
+
+        for filename in sorted(known_files):
+            legacy_file = legacy_directory / filename
+            if not legacy_file.is_file() and not legacy_file.is_symlink():
+                continue
+            backup_copy(legacy_file, backup_dir / "agents" / folder)
+            remove_path(legacy_file)
+
+        remaining = sorted(path.name for path in legacy_directory.iterdir())
+        if remaining:
+            output(
+                f"AVISO agents/{folder} contém arquivo(s) do usuário: "
+                f"{', '.join(remaining)}"
+            )
+            continue
+        legacy_directory.rmdir()
+        output(f"PRUNE agents/{folder} (legado)")
+
+
 def _agent_skill_allow_patterns(agent_content: str) -> list[str]:
     lines = agent_content.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -801,42 +852,42 @@ def _sync_commands(
 
 def _sync_default_artifacts(
     repository: Path,
-    agents_dir: Path,
+    copilot_dir: Path,
     backup_dir: Path,
     output: Callable[[str], None],
 ) -> None:
     output("")
     output("--- Default Artifacts ---")
-    source = repository / HARNESS_CONF_DIR / "agents" / "default-artifacts"
+    source = repository / HARNESS_CONF_DIR / "templates"
     if not source.is_dir():
-        output("AVISO agents/default-artifacts nao encontrado")
+        output("AVISO harness-conf/templates nao encontrado")
         return
 
-    destination = agents_dir / "default-artifacts"
-    agents_dir.mkdir(parents=True, exist_ok=True)
+    destination = copilot_dir / "templates"
+    copilot_dir.mkdir(parents=True, exist_ok=True)
     backup_copy(destination, backup_dir)
     if destination.exists() or destination.is_symlink():
         remove_path(destination)
     copy_path(source, destination)
     count = sum(1 for path in destination.rglob("*") if path.is_file())
-    output(f"OK    default-artifacts ({count} arquivo(s))")
+    output(f"OK    templates ({count} arquivo(s))")
 
 
 def _sync_agent_references(
     repository: Path,
-    agents_dir: Path,
+    copilot_dir: Path,
     backup_dir: Path,
     output: Callable[[str], None],
 ) -> None:
     output("")
     output("--- Agent References ---")
-    source = repository / HARNESS_CONF_DIR / "agents" / "references"
+    source = repository / HARNESS_CONF_DIR / "references"
     if not source.is_dir():
-        output("AVISO agents/references nao encontrado")
+        output("AVISO harness-conf/references nao encontrado")
         return
 
-    destination = agents_dir / "references"
-    agents_dir.mkdir(parents=True, exist_ok=True)
+    destination = copilot_dir / "references"
+    copilot_dir.mkdir(parents=True, exist_ok=True)
     backup_copy(destination, backup_dir)
     if destination.exists() or destination.is_symlink():
         remove_path(destination)
@@ -1006,12 +1057,12 @@ def _print_plan(
     output(f"  - Converter {agent_count} agent(s) para .agent.md")
     output(f"  - Converter {command_count} command(s) em skills")
     output(
-        "  - Copiar agents/default-artifacts para "
-        ".copilot/agents/default-artifacts/"
+        "  - Copiar harness-conf/templates para .copilot/templates/"
     )
     output(
-        "  - Copiar agents/references para .copilot/agents/references/"
+        "  - Copiar harness-conf/references para .copilot/references/"
     )
+    output("  - Remover arquivos legados de agents/default-artifacts e agents/references")
     output(
         "  - Copiar o par de revisão Jev para .copilot/scripts/"
     )
@@ -1088,16 +1139,17 @@ def synchronize(
     _sync_commands(resolved_repository, skills_dir, backup_dir, say)
     _sync_default_artifacts(
         resolved_repository,
-        agents_dir,
+        copilot_dir,
         backup_dir,
         say,
     )
     _sync_agent_references(
         resolved_repository,
-        agents_dir,
+        copilot_dir,
         backup_dir,
         say,
     )
+    _prune_legacy_agent_directories(agents_dir, backup_dir, say)
     _sync_agents_base(
         resolved_repository,
         copilot_dir,
