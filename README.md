@@ -332,6 +332,11 @@ Os comandos `opencode-doc-extract`, `opencode-md-export`,
 `opencode-svgtoimage` e `opencode-browser-test` são instalados pelo próprio
 bootstrap via `pipx install --editable .`.
 
+O comando interno `opencode-iniciar-diretrizes` também é instalado pelo
+bootstrap. Os agentes executam o comando na raiz do projeto-alvo para criar os
+três artefatos iniciais de Diretrizes e Regras de Produto. O comando não cria
+repositório Git, não faz stage e não commita.
+
 O Docling não exige um modelo LLM externo para ser instalado ou executado pelo
 wrapper. O wrapper executa em modo offline: modelos precisam existir no cache
 local; downloads e telemetria ficam desativados. A conversão PDF pode exigir
