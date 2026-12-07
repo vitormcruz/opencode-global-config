@@ -1375,38 +1375,38 @@ backup_dir / "agents")`. `_print_plan` (`1008-1014`) anuncia os dois destinos
 novos e a remoção dos antigos. Mesmo código no Linux/WSL e no Windows.
 
 **Critérios de aceitação:**
-- [ ] `~/.copilot/templates/*.md` e `~/.copilot/references/*.md` existem após
+- [x] `~/.copilot/templates/*.md` e `~/.copilot/references/*.md` existem após
       a sincronização (três arquivos em cada).
-- [ ] Com as pastas antigas só com os seis arquivos gerados, nenhuma existe
+- [x] Com as pastas antigas só com os seis arquivos gerados, nenhuma existe
       mais ao fim da sincronização; cópia de cada uma em
       `~/.config/copilot-backup/<carimbo>/agents/`; segunda execução sem erro.
-- [ ] Com arquivo do usuário dentro da pasta antiga (ex.: `minha-nota.md` em
+- [x] Com arquivo do usuário dentro da pasta antiga (ex.: `minha-nota.md` em
       `references/`), só os seis nomes saem, o arquivo do usuário fica no
       lugar e a saída tem `AVISO` nomeando-o (SEC-09).
-- [ ] Os `*.agent.md` convertidos continuam na raiz de `~/.copilot/agents/`.
-- [ ] Symlink dentro da pasta antiga: desfeito sem tocar no alvo, no backup e
+- [x] Os `*.agent.md` convertidos continuam na raiz de `~/.copilot/agents/`.
+- [x] Symlink dentro da pasta antiga: desfeito sem tocar no alvo, no backup e
       na remoção; nenhuma chamada nova com `follow_symlinks` (SEC-11). A lib
       `lib/sync.py` não muda.
-- [ ] A pasta antiga inteira como symlink (SEC-28): o backup guarda o link, a
+- [x] A pasta antiga inteira como symlink (SEC-28): o backup guarda o link, a
       remoção desfaz o link e o alvo fica intacto. Caso acrescentado a
       [A4-04] (`integration` e `requires_posix`). O junction no Windows segue
       o mesmo código e não tem teste automatizado neste ciclo; réplica no
       roteiro manual do `sec` (R10).
-- [ ] Fonte ausente: `AVISO harness-conf/templates nao encontrado` (o mesmo
+- [x] Fonte ausente: `AVISO harness-conf/templates nao encontrado` (o mesmo
       texto para `references`), saída 0, nenhum destino criado.
-- [ ] Plano impresso cita os dois destinos novos e a remoção dos antigos.
-- [ ] `~/.copilot/referencias/skills/` (skills de domínio) não é tocada.
-- [ ] Conversor (D15): agente com `bash` em forma de objeto (`"*": allow` e
+- [x] Plano impresso cita os dois destinos novos e a remoção dos antigos.
+- [x] `~/.copilot/referencias/skills/` (skills de domínio) não é tocada.
+- [x] Conversor (D15): agente com `bash` em forma de objeto (`"*": allow` e
       `deny` por comando) é convertido com `execute` em `tools`; as regras por
       comando não viram regra do Copilot e o resto do frontmatter convertido é
       o mesmo de `bash: allow`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or integration"`
+- [x] Testes: `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or integration"`
       (testes novos, red-green: allowlist com arquivo do usuário, backup em
       `agents/`, symlink na pasta antiga, conversor com `bash` objeto). O
       [A4-04] é `integration` e `requires_posix`: com `-m unit` ele não roda.
-- [ ] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/copilot.py`
+- [x] Análise estática: `.venv/bin/ruff check src/opencode_config/harnesses/copilot.py`
 - [ ] Manual (checkpoint A, humano): `ls ~/.copilot/templates ~/.copilot/references`
       com três arquivos em cada e `ls ~/.copilot/agents` sem as pastas
       `default-artifacts` e `references`.
@@ -5700,6 +5700,13 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 3 concluída. OpenCode agora materializa `templates/` e
     `references/` por symlink POSIX ou cópia Windows, pula fontes ausentes e
     registra aviso. 37 testes passaram; Ruff passou no adapter e no módulo.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: Task 4 concluída. Copilot copia os seis arquivos para as pastas
+    novas e limpa o legado com allowlist, backup e preservação de conteúdo do
+    usuário. 52 testes passaram; Ruff passou no adapter e no módulo. Verificação
+    manual no Copilot CLI permanece pendente para o humano.
 
 ## Perguntas
 
@@ -5927,6 +5934,8 @@ em `## Evidências de Testes — TESTES`.
   tests/agents/test_smart_planner.py` — passou.
 - Task 3: `.venv/bin/pytest tests/harnesses/test_opencode.py -m "unit or
   integration" -q` — 37 passed; Ruff no adapter e no módulo de teste passou.
+- Task 4: `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or
+  integration" -q` — 52 passed; Ruff no adapter e no módulo de teste passou.
 - Ruff completo de `tests/agents` sinalizou F841 preexistente em
   `tests/agents/test_smart_planner.py:286`; corrigido em commit próprio antes do
   checkpoint A, sem alterar as asserções.
@@ -6108,3 +6117,5 @@ em `## Evidências de Testes — TESTES`.
   antes da implementação das Tasks 3 e 4, para satisfazer o lint do checkpoint.
 - 2026-12-06: Task 3 concluída: OpenCode materializa as duas pastas novas e
   trata fontes ausentes; testes unitários e de integração passaram.
+- 2026-12-06: Task 4 concluída: Copilot sincroniza as pastas novas e limpa
+  arquivos legados por allowlist, preservando arquivos de usuário.
