@@ -352,11 +352,11 @@ def test_opencode_windows_removes_legacy_agent_subfolders_with_backup(
     for folder in ("default-artifacts", "references"):
         assert not (old_agents / folder).exists()
         backup = (
-                home
-                / ".config"
-                / "opencode-backup"
-                / "fixo"
-                / "agents"
+            home
+            / ".config"
+            / "opencode-backup"
+            / "fixo"
+            / "agents"
             / folder
             / "old.md"
         )
