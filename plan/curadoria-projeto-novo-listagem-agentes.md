@@ -5266,6 +5266,22 @@ Sumário do retorno (leia mesmo que o resto chegue vazio):
     (reexecução do Bootstrap e conferência; o executor não roda o Bootstrap na
     máquina do humano) → Fase B. Motivo: o humano não deve aplicar na máquina um
     código que ainda não passou pela revisão da construção.
+  - Lote 1 (2026-12-06): instância `ses_db2495c98ffe6ku5zVQH2J3CPc` (gpt-6-luna,
+    low). Concluída com retorno: checkpoint do plano `6a937d34`; Etapa 0 (1218
+    passed, 1 skipped por exigir Windows, 31 deselected; `TOTAL` 87%); Task 1
+    `c0646e18` (registro `87b62b13`); Task 2 `2fdab294` (registro `84d6f38b`).
+    Checagem pontual do devflow: `git status` limpo, cinco commits só com
+    arquivos do escopo, Etapa 0 preenchida no plano. Pendente do lote 1, para o
+    humano no checkpoint A: abrir os três links do Framework.
+  - Decisão para o lote 2: REUTILIZAR `ses_db2495c98ffe6ku5zVQH2J3CPc` (mesma
+    unidade de trabalho, mesmo papel de executor, contexto íntegro). Tarefa:
+    Tasks 3 e 4 e a parte do checkpoint A que não depende do humano nem do
+    Bootstrap. Último handoff antes da retomada: `84d6f38b`.
+  - Decisão do devflow sobre o lint: `ruff check src tests` acusa um F841
+    preexistente (desde 2026-10-09) em `tests/agents/test_smart_planner.py:286`,
+    fora do escopo do ciclo, mas o critério do checkpoint A exige o ruff limpo.
+    É violação objetiva de regra do repo (variável não usada): o executor
+    corrige no lote 2, em commit próprio, sem alterar asserções, e registra.
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
 
@@ -5671,6 +5687,13 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 2 concluída: AGENTS.md, README, Framework e testes apontam
     para os caminhos novos; 313 testes passaram. Verificação manual dos três
     links do Framework pendente para revisão.
+- 2026-12-06 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resultado: removida a variável não usada em
+    `tests/agents/test_smart_planner.py:286`, sem alterar as asserções, fora do
+    escopo do ciclo e exigido pelo lint limpo no checkpoint A. O módulo passou
+    com 43 testes unitários; Ruff passou no arquivo.
 
 ## Perguntas
 
@@ -6069,3 +6092,5 @@ em `## Evidências de Testes — TESTES`.
   revisão.
 - 2026-12-06: Evidências da CONSTRUÇÃO registradas, com baseline, resultados
   das Tasks 1 e 2, lint, busca por caminhos antigos e hashes dos commits.
+- 2026-12-06: Correção fora do escopo em `test_smart_planner.py` registrada
+  antes da implementação das Tasks 3 e 4, para satisfazer o lint do checkpoint.
