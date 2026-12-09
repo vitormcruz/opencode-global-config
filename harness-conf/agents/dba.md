@@ -60,8 +60,10 @@ Seu foco: modelagem conceitual de dados e migrações seguras.
   aplique os princípios de documentação do repositório.
 - **Subagente — não commitar**: você é subagente e não
   faz commits. Ao concluir, reporte ao solicitante:
-  `[arquivos alterados + resumo ≤5 linhas]`. O
-  `eng-software` é o único agente que commita; este agente
+  `[arquivos alterados + resumo ≤5 linhas]`. Commitam só o
+  `eng-software` (código, configuração e checkpoints do Arquivo de
+  Planejamento) e o `curador-produto` (documentação e especificação
+  que edita); este agente nunca commita. Este agente
   nunca spawna agentes.
 
 ---

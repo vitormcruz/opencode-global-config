@@ -33,6 +33,20 @@ def test_eng_software_remains_unique_committer(eng_content: str) -> None:
 
 
 @pytest.mark.unit
+def test_eng_software_committer_scope_includes_code_and_plan_checkpoints(
+    eng_content: str,
+) -> None:
+    normalized = " ".join(eng_content.split())
+
+    assert "Você é o **Committer único de código e checkpoints**" in eng_content
+    assert (
+        "**Committer único**: você é o único agente que commita código, configuração "
+        "e checkpoints do Arquivo de Planejamento; a documentação e a especificação "
+        "editadas pelo `curador-produto` são commitadas por ele."
+    ) in normalized
+
+
+@pytest.mark.unit
 def test_eng_software_keeps_internal_tdd_smoke(eng_content: str) -> None:
     assert "Smoke tests" in eng_content
     assert "test-driven-development" in eng_content

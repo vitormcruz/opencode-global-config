@@ -164,6 +164,29 @@ def test_commit_enabled_agents_reference_git_workflow_skill(
 
 
 @pytest.mark.unit
+def test_five_agents_name_both_committers_consistently(repo_root: Path) -> None:
+    agents_dir = repo_root / "harness-conf" / "agents"
+    expected_phrase = (
+        "Commitam só o `eng-software` (código, configuração e checkpoints do "
+        "Arquivo de Planejamento) e o `curador-produto` (documentação e "
+        "especificação que edita)"
+    )
+    expected_occurrences = {
+        "sec": 2,
+        "qa": 2,
+        "rev": 2,
+        "dba": 1,
+        "front": 2,
+    }
+
+    for agent, occurrence_count in expected_occurrences.items():
+        content = (agents_dir / f"{agent}.md").read_text(encoding="utf-8")
+        normalized = " ".join(content.split())
+        assert normalized.count(expected_phrase) == occurrence_count
+        assert "`eng-software` é o único agente que commita" not in normalized
+
+
+@pytest.mark.unit
 def test_specialists_do_not_have_git_workflow_in_mandatory(
     repo_root: Path,
 ) -> None:

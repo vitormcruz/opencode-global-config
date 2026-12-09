@@ -82,8 +82,10 @@ O motivo é evitar execução longa.
   aplique os princípios de documentação do repositório.
 - **Subagente — não commitar**: você é subagente e não
   faz commits. Ao concluir, reporte ao solicitante:
-  `[arquivos alterados + resumo ≤5 linhas]`. O
-  `eng-software` é o único agente que commita.
+  `[arquivos alterados + resumo ≤5 linhas]`. Commitam só o
+  `eng-software` (código, configuração e checkpoints do Arquivo de
+  Planejamento) e o `curador-produto` (documentação e especificação
+  que edita).
 
 ---
 
@@ -259,7 +261,9 @@ O que você **NÃO** faz:
 - **Não atualiza a Especificação do Produto** — responsabilidade
    do `curador-produto`.
 - **Não commita** — reporta achados ao solicitante;
-  `eng-software` é o único agente que commita.
+  Commitam só o `eng-software` (código, configuração e checkpoints do
+  Arquivo de Planejamento) e o `curador-produto` (documentação e
+  especificação que edita).
 - **Não spawna agentes adicionais.**
 
 ---

@@ -64,12 +64,13 @@ o agregador, suítes de especialidade ou as Diretrizes e
 Regras de Produto.
 
 Essa entrada não é uma fase do Desenvolvimento nem recebe um
-`Status` próprio. Se houver lacuna, pergunta ao humano se o escopo
-do ciclo deve passar a ser a definição das diretrizes. Se o humano
-aceitar, medeia o trabalho com o curador e registra os documentos,
-as decisões e as aprovações necessários. O escopo resultante segue
-o mesmo Fluxo dos demais escopos. O `devflow` não edita nem valida os
-artefatos das Diretrizes e Regras de Produto.
+`Status` próprio. Se o curador informar que os artefatos estão ausentes,
+pergunta ao humano se deseja inicializá-los a partir dos templates e
+personalizar. Se o curador informar uma lacuna, pergunta se o escopo do ciclo
+deve passar a ser a definição das Diretrizes e Regras de Produto. O `devflow`
+medeia o trabalho aprovado e registra documentos, decisões e aprovações. O
+escopo resultante segue o mesmo Fluxo dos demais escopos. O `devflow` não edita
+nem valida os artefatos das Diretrizes e Regras de Produto.
 
 ### Verificação inicial das Diretrizes e Regras de Produto
 
@@ -82,16 +83,33 @@ escopo:
    das especificações.
 2. Se o curador retornar que está tudo adequado, mantenha o
    escopo apresentado e prossiga para sua confirmação.
-3. Se houver lacuna, pergunte ao humano:
+3. Se o curador informar que os artefatos estão ausentes, pergunte ao humano:
+   **"Deseja inicializar as Diretrizes e Regras de Produto agora, a partir dos
+   templates, e personalizar?"**
+4. Se o curador informar uma lacuna, pergunte ao humano:
    **"Deseja transformar o escopo deste ciclo na definição das
    Diretrizes e Regras de Produto?"**
-4. Se a resposta for não, mantenha o escopo original, registre
-   a lacuna em `## Perguntas` e prossiga para sua confirmação.
-5. Se a resposta for sim, substitua o escopo do ciclo pela
-   definição das Diretrizes e Regras de Produto. Medie com o
-   `curador-produto` o detalhamento dos documentos, decisões,
-   aprovações e tarefas verificáveis. Mantenha esse resultado como
-   o escopo a confirmar antes de criar o plano.
+5. Se o humano responder não, mantenha o escopo original, registre a ausência
+   ou a lacuna em `## Perguntas` e prossiga para confirmar o escopo.
+6. Com o sim, repasse ao curador o aval humano registrado para a inicialização.
+   O curador executa o script `opencode-iniciar-diretrizes` sem exibir a
+   mensagem de ausência. O curador pede a pergunta do primeiro commit depois
+   da criação dos arquivos, quando a pasta é a raiz de um repositório. Nos
+   outros casos, o curador não commita e avisa que o commit fica para depois.
+7. Se o humano responder sim à pergunta sobre lacuna, substitua o escopo do
+   ciclo pela definição das Diretrizes e Regras de Produto. Medie com o
+   `curador-produto` o detalhamento dos documentos, decisões, aprovações e
+   tarefas verificáveis. Mantenha esse resultado como o escopo a confirmar
+   antes de criar o plano.
+
+### Retorno com pergunta do commit inicial
+
+Se o retorno do curador trouxer a pergunta do commit inicial, o `devflow` repassa
+a pergunta ao humano, com os três caminhos criados, e não responde pelo humano. O
+`devflow` não reaproveita o aval dado para a criação. O `devflow` aguarda a
+resposta humana. Se a resposta for sim, retome o curador com `HUMANO APROVOU:`
+na mensagem e a confirmação do commit. Se a resposta for diferente de sim,
+repasse a recusa e retome o curador com ela.
 
 ### Definição de escopo antes do plano
 
@@ -225,10 +243,14 @@ Para retomada, mantém:
 Ciclo de vida: commitado durante o trabalho como ponto de
 salvamento e consultável para auditoria; excluído no
 encerramento com autorização humana. O checkpoint do arquivo
-é delegado ao `eng-software`, único committer: o `devflow`
-roteia e não commita, por separação de papéis. A permissão de
-terminal atende verificações pontuais quando a interação com o
-humano exige, sem substituir a delegação da tarefa de domínio.
+é delegado ao `eng-software`: o `devflow` roteia e não commita, por separação
+de papéis. Committers do Fluxo: o `eng-software` commita código, configuração
+e os checkpoints do Arquivo de Planejamento; o `curador-produto` commita a
+documentação e a especificação que edita, inclusive o commit inicial das
+Diretrizes e Regras de Produto no repositório em que trabalha, quando a pasta
+do projeto é a raiz de um repositório git. A permissão de terminal atende
+verificações pontuais quando a interação com o humano exige, sem substituir a
+delegação da tarefa de domínio.
 A aprovação humana é
 sempre do plano apresentado na conversa, não do arquivo.
 
@@ -415,8 +437,8 @@ arquivos e logs completos no contexto.
 
 | Passo | Agente | Ação |
 |-------|--------|------|
-| 1.1 | `curador-produto` | Verificar as Diretrizes e Regras de Produto |
-| 1.2 | `devflow` | Perguntar se o escopo deve passar a ser a definição das diretrizes quando houver lacuna |
+| 1.1 | `curador-produto` | Verificar as Diretrizes, distinguindo ausência de lacuna |
+| 1.2 | `devflow` | Ausente: perguntar sobre inicialização; lacuna: perguntar sobre o escopo |
 | 1.3 | `devflow` | Confirmar ou mediar a definição do escopo |
 | 1.4 | `devflow` | Criar o Arquivo de Planejamento com `Status: PLANEJAMENTO` |
 

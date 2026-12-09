@@ -219,6 +219,88 @@ def test_devflow_validates_product_rules_before_scope_confirmation(
 
 
 @pytest.mark.unit
+def test_devflow_distinguishes_missing_product_artifacts_from_gaps(
+    repo_root: Path,
+) -> None:
+    content = devflow_content(repo_root)
+    verification = _slice(
+        content,
+        "### Verificação inicial das Diretrizes e Regras de Produto",
+        "### Definição de escopo antes do plano",
+    )
+    normalized = " ".join(verification.lower().split())
+
+    assert "artefatos estão ausentes" in normalized
+    assert "deseja inicializar as diretrizes e regras de produto" in normalized
+    assert "a partir dos templates" in normalized
+    assert "personalizar" in normalized
+    assert "se o curador informar uma lacuna" in normalized
+    assert "deseja transformar o escopo deste ciclo na definição" in normalized
+
+
+@pytest.mark.unit
+def test_devflow_passes_creation_approval_to_curator_for_missing_artifacts(
+    repo_root: Path,
+) -> None:
+    content = devflow_content(repo_root)
+    normalized = " ".join(content.lower().split())
+
+    assert "com o sim, repasse ao curador o aval humano registrado" in normalized
+    assert (
+        "o curador executa o script `opencode-iniciar-diretrizes` sem exibir a mensagem"
+        " de ausência"
+    ) in normalized
+    assert "pergunta do primeiro commit depois da criação dos arquivos" in normalized
+
+
+@pytest.mark.unit
+def test_devflow_initialization_table_distinguishes_absence_from_gap(
+    repo_root: Path,
+) -> None:
+    content = devflow_content(repo_root)
+    initialization = _slice(content, "### 1. INICIALIZAÇÃO", "### 2. PLANEJAMENTO")
+
+    assert "ausente" in initialization.lower()
+    assert "lacuna" in initialization
+    assert "inicialização" in initialization
+
+
+@pytest.mark.unit
+def test_devflow_forwards_curator_commit_question_to_human(
+    repo_root: Path,
+) -> None:
+    content = devflow_content(repo_root)
+    normalized = " ".join(content.lower().split())
+
+    assert "se o retorno do curador trouxer a pergunta do commit inicial" in normalized
+    assert "repassa a pergunta ao humano, com os três caminhos criados" in normalized
+    assert "não responde pelo humano" in normalized
+    assert "não reaproveita o aval" in normalized
+    assert "se a resposta for sim, retome o curador" in normalized
+    assert "humano aprovou:" in normalized
+    assert "repasse a recusa e retome o curador com ela" in normalized
+
+
+@pytest.mark.unit
+def test_devflow_defines_two_committers_and_preserves_its_no_commit_rule(
+    repo_root: Path,
+) -> None:
+    content = devflow_content(repo_root)
+    normalized = " ".join(content.split())
+
+    assert (
+        "Committers do Fluxo: o `eng-software` commita código, configuração e os "
+        "checkpoints do Arquivo de Planejamento; o `curador-produto` commita a "
+        "documentação e a especificação que edita, inclusive o commit inicial das "
+        "Diretrizes e Regras de Produto no repositório em que trabalha, quando a "
+        "pasta do projeto é a raiz de um repositório git."
+    ) in normalized
+    assert "único committer" not in normalized
+    assert "o `devflow` roteia e não commita" in normalized
+    assert "o checkpoint do arquivo é delegado ao `eng-software`" in normalized.lower()
+
+
+@pytest.mark.unit
 def test_devflow_defines_scope_before_creating_plan(repo_root: Path) -> None:
     content = devflow_content(repo_root)
 
