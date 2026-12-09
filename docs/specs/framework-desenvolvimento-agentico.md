@@ -33,6 +33,8 @@ Cada repositório mantém os links para as versões vigentes de suas
 especificações. Os templates usados pelo `curador-produto` estão
 referenciados aqui:
 
+A fonte única dos templates fica em `harness-conf/templates/`.
+
 - **Especificação do Produto:** descreve o escopo, os elementos de
   especificação, as regras de documentação e os links para os documentos
   que detalham cada parte do produto. Ele registra como o projeto guarda
@@ -106,14 +108,29 @@ são insumos para o Fluxo. Ao receber uma solicitação, antes da
 confirmação definitiva do escopo, o `devflow` aciona o
 `curador-produto` para verificar se elas estão adequadas ao ciclo.
 
-Se estiverem adequadas, o Fluxo continua com o escopo original. Se
-houver lacunas, o `devflow` pergunta ao humano se o escopo do ciclo
-deve passar a ser a definição das Diretrizes e Regras de Produto.
-Se o humano recusar, o escopo original permanece e a lacuna é
-registrada no Arquivo de Planejamento. Se aceitar, o `devflow`
-medeia a definição do trabalho com o `curador-produto`. O escopo
-resultante segue as mesmas fases, gates e regras de acionamento dos
-demais escopos.
+Se os artefatos estiverem adequados, o Fluxo continua com o escopo original.
+Se o `curador-produto` informar uma lacuna em artefato existente, o `devflow`
+pergunta ao humano se o escopo do ciclo deve passar a ser a definição das
+Diretrizes e Regras de Produto. Se o humano recusar, o escopo original permanece
+e a lacuna é registrada no Arquivo de Planejamento.
+
+Se o `curador-produto` informar que os artefatos estão ausentes, o `devflow`
+pergunta ao humano se deseja inicializar as Diretrizes e Regras de Produto a
+partir dos templates e personalizar. Se o humano recusar, o escopo original
+permanece e a ausência é registrada no Arquivo de Planejamento. Se o humano
+aceitar, o `devflow` repassa o aval ao `curador-produto`, que executa
+`opencode-iniciar-diretrizes` e abre a personalização por entrevista.
+
+Depois que o script criar os arquivos, o `curador-produto` pergunta ao humano
+"Posso fazer o commit com os três arquivos criados?". O commit inicial só ocorre
+quando a pasta do projeto é a raiz de um repositório git e o humano confirma.
+Sem repositório ou em uma subpasta de outro repositório, o `curador-produto` não
+commita e avisa que o commit fica para depois. O `devflow` não responde pelo
+humano à pergunta de commit.
+
+Se o humano aceitar a definição após uma lacuna, o `devflow` medeia o trabalho
+com o `curador-produto`. O escopo resultante segue as mesmas fases, gates e
+regras de acionamento dos demais escopos.
 
 #### 2. Novo escopo
 
@@ -285,17 +302,22 @@ A disposição dos agentes no processo de desenvolvimento foi otimizada para:
 
 #### Premissas
 
-1. **Commits e pontos de salvamento**
-   - O `eng-software` é o **único committer** do Fluxo.
-     Especialistas (`dba`, `sec`, `qa`, `front`, `rev`,
-     `curador-produto`) apenas editam arquivos e
-     reportam `[arquivos alterados + resumo]` ao solicitante, `eng-software` revisa o
-     diff do especialista antes de commitar.
+1. **Committers e pontos de salvamento**
+   - Committers do Fluxo: o `eng-software` commita código, configuração e os
+     checkpoints do Arquivo de Planejamento; o `curador-produto` commita a
+     documentação e a especificação que edita, inclusive o commit inicial das
+     Diretrizes e Regras de Produto no repositório em que trabalha, quando a
+     pasta do projeto é a raiz de um repositório git.
+   - Especialistas (`dba`, `sec`, `qa`, `front`, `rev`) apenas editam arquivos e
+     reportam `[arquivos alterados + resumo]` ao solicitante. O `eng-software`
+     revisa o diff do especialista antes de commitar.
    - O `eng-software` carrega e segue a skill
-     `git-workflow-and-versioning`: commits atômicos por unidade
-     lógica, higiene pré-commit e mensagens Conventional Commit.
-     Nunca inclui alterações alheias não reportadas. Nunca
-     executa `git push` sem confirmação explícita do humano.
+     `git-workflow-and-versioning`: commits atômicos por unidade lógica,
+     higiene pré-commit e mensagens Conventional Commit. O `eng-software` não
+     inclui alterações alheias não reportadas.
+   - As restrições do commit do `curador-produto` estão na regra 1 do agente.
+     O Framework não duplica a allowlist de comandos.
+   - O Fluxo nunca executa `git push` sem confirmação explícita do humano.
 
 2. **Papel do `devflow`**
    - O `devflow` conhece o Fluxo e atua como roteador,
@@ -407,17 +429,29 @@ conforme as regras de falha.
    `curador-produto` para verificar se a Especificação do Produto, os
    Testes de Validação de Produto e as Instruções por Agente estão adequados.
    Se houver um escopo apresentado, ele serve de contexto para a
-   verificação. O `curador-produto` retorna o resultado e as lacunas
-   encontradas.
+   verificação. O `curador-produto` distingue artefatos ausentes de lacunas em
+   artefatos existentes e retorna o resultado.
 
-   1.2. **Lacunas nas diretrizes**: Se houver lacuna, o `devflow`
-   pergunta ao humano se deseja transformar o escopo do ciclo na
-   definição das Diretrizes e Regras de Produto. Se o humano recusar,
-   o escopo original permanece e a lacuna é registrada em
-   `## Perguntas`. Se aceitar, o escopo passa a ser a definição das
-   Diretrizes e Regras de Produto, e o `devflow` medeia com o
-   `curador-produto` o detalhamento do trabalho, das decisões e das
-   aprovações necessárias.
+   1.2. **Ausência ou lacuna nas diretrizes**: Se os artefatos estiverem
+   ausentes, o `devflow` pergunta ao humano: "Deseja inicializar as Diretrizes
+   e Regras de Produto agora, a partir dos templates, e personalizar?". Se o
+   humano recusar, o escopo original permanece e a ausência é registrada em
+   `## Perguntas`. Se aceitar, o `devflow` repassa o aval ao `curador-produto`,
+   que executa `opencode-iniciar-diretrizes` e abre a personalização por
+   entrevista.
+
+   Depois da criação dos arquivos, o `curador-produto` pergunta: "Posso fazer
+   o commit com os três arquivos criados?". O commit inicial só ocorre quando
+   a pasta do projeto é a raiz de um repositório git e o humano confirma. Sem
+   repositório ou em uma subpasta de outro repositório, o `curador-produto` não
+   commita e avisa que o commit fica para depois.
+
+   Se os artefatos existirem, mas tiverem lacunas, o `devflow` pergunta ao
+   humano se deseja transformar o escopo do ciclo na definição das Diretrizes
+   e Regras de Produto. Se o humano recusar, o escopo original permanece e a
+   lacuna é registrada em `## Perguntas`. Se aceitar, o escopo passa a ser a
+   definição das Diretrizes e Regras de Produto, e o `devflow` medeia com o
+   `curador-produto` o detalhamento do trabalho, das decisões e das aprovações.
 
    1.3. **Entrada e definição do escopo**: Depois da verificação e da
    decisão sobre as lacunas, o humano apresenta ou confirma o escopo.

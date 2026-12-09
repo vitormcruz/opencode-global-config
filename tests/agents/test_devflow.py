@@ -282,6 +282,63 @@ def test_devflow_forwards_curator_commit_question_to_human(
 
 
 @pytest.mark.unit
+def test_framework_product_contract_describes_missing_artifact_setup(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    contract = _slice(
+        framework,
+        "#### 1. Diretrizes e Regras de Produto",
+        "#### 2. Novo escopo",
+    )
+    initialization = _slice(
+        framework,
+        "1. **Inicialização**",
+        "2. **Planejamento**",
+    )
+    normalized_contract = " ".join(contract.lower().split())
+    normalized_initialization = " ".join(initialization.lower().split())
+
+    assert "A fonte única dos templates fica em `harness-conf/templates/`." in framework
+    for text in (normalized_contract, normalized_initialization):
+        assert "artefatos" in text and "ausentes" in text
+        assert "opencode-iniciar-diretrizes" in text
+        assert "posso fazer o commit com os três arquivos criados?" in text
+        assert "pasta do projeto é a raiz de um repositório git" in text
+        assert "personalização por entrevista" in text
+
+
+@pytest.mark.unit
+def test_framework_committer_premise_matches_devflow_and_curator_rule(
+    repo_root: Path,
+) -> None:
+    framework = framework_content(repo_root)
+    devflow = devflow_content(repo_root)
+    premises = _slice(framework, "#### Premissas", "\n2. **Papel do `devflow`**")
+    normalized_premises = " ".join(premises.split())
+    shared_sentence = (
+        "Committers do Fluxo: o `eng-software` commita código, configuração e os "
+        "checkpoints do Arquivo de Planejamento; o `curador-produto` commita a "
+        "documentação e a especificação que edita, inclusive o commit inicial das "
+        "Diretrizes e Regras de Produto no repositório em que trabalha, quando a "
+        "pasta do projeto é a raiz de um repositório git."
+    )
+
+    assert shared_sentence in " ".join(devflow.split())
+    assert shared_sentence in normalized_premises
+    assert (
+        "Especialistas (`dba`, `sec`, `qa`, `front`, `rev`) apenas editam arquivos"
+        in normalized_premises
+    )
+    assert (
+        "Especialistas (`dba`, `sec`, `qa`, `front`, `rev`, `curador-produto`)"
+        not in normalized_premises
+    )
+    assert "git-workflow-and-versioning" in normalized_premises
+    assert "git push` sem confirmação explícita do humano" in normalized_premises
+
+
+@pytest.mark.unit
 def test_devflow_defines_two_committers_and_preserves_its_no_commit_rule(
     repo_root: Path,
 ) -> None:
