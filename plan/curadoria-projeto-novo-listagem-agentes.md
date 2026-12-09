@@ -1117,14 +1117,14 @@ inteiro e a mensagem de artefatos ausentes (2026-12-06, D22).
 - `harness-conf/agents/eng-software.md` (repete a regra; não estava na lista do
   devflow)
   - Linha 64: "Você é o **único agente que commita**" vira "Você é o
-    **Comitter único de código e checkpoints**".
-  - Linha 104: "**Comitter único**: você é o único agente que commita." vira
-    "**Comitter único**: você é o único agente que commita código, configuração
+     **Committer único de código e checkpoints**".
+  - Linha 104: "**Committer único**: você é o único agente que commita." vira
+    "**Committer único**: você é o único agente que commita código, configuração
     e checkpoints do Arquivo de Planejamento; a documentação e a especificação
     editadas pelo `curador-produto` são commitadas por ele."
   - Linha 403: "commita alterações próprias e as reportadas por especialistas"
     ganha o parêntese "(documentação do curador não entra: ele mesmo commita)".
-  - O rótulo "Comitter único" e a skill `git-workflow-and-versioning` ficam,
+  - O rótulo "Committer único" e a skill `git-workflow-and-versioning` ficam,
     para manter os testes que os fixam.
 - `harness-conf/agents/sec.md`, `qa.md`, `rev.md`, `dba.md` e `front.md` (D14;
   correção de consistência, mesmo significado, nenhum deles passa a commitar).
@@ -1784,34 +1784,34 @@ lacuna. `test_devflow.py:455` segue verde ("não commita" permanece para o
 `devflow`). A edição dos cinco agentes é mecânica e vai em commit próprio.
 
 **Critérios de aceitação:**
-- [ ] Verificação inicial descreve os dois retornos e a pergunta de cada um;
+- [x] Verificação inicial descreve os dois retornos e a pergunta de cada um;
       no ramo ausente, o curador executa o script sem exibir a mensagem de
       ausência e, com os arquivos criados, pede a confirmação do primeiro
       commit, que só acontece quando a pasta do projeto é a raiz de um
       repositório git; sem repositório ou em subpasta de outro repositório, ele
       não commita e avisa que o commit fica para depois (D16, D22). Testes
       [B9-01] e [B9-02] (`unit`), o segundo na redação nova.
-- [ ] Repasse da pergunta do commit inicial (SEC-32): quando o retorno do
+- [x] Repasse da pergunta do commit inicial (SEC-32): quando o retorno do
       curador traz a pergunta, o Devflow repassa a pergunta ao humano, com os
       três caminhos criados, e não responde por ele; não reaproveita o aval
       que o humano deu para criar os arquivos; só retoma o curador depois do
       "sim", com `HUMANO APROVOU:` na mensagem de retomada; com resposta
       diferente de "sim", repassa a recusa e retoma o curador com ela. Teste
       novo [B9-07] (`unit`), em `tests/agents/test_devflow.py`.
-- [ ] Passos 1.1 e 1.2 acompanham.
-- [ ] `devflow.md` mantém que o `devflow` não commita e que o checkpoint é do
+- [x] Passos 1.1 e 1.2 acompanham.
+- [x] `devflow.md` mantém que o `devflow` não commita e que o checkpoint é do
       `eng-software`; sai "único committer"; entra a regra dos dois committers,
       com a condição de raiz do repositório na frase do commit inicial.
-- [ ] `eng-software.md` mantém "Comitter único" e `git-workflow-and-versioning`,
+- [x] `eng-software.md` mantém "Committer único" e `git-workflow-and-versioning`,
       com o escopo de código, configuração e checkpoints.
-- [ ] Nos cinco agentes, nenhuma ocorrência de "é o único agente que commita";
+- [x] Nos cinco agentes, nenhuma ocorrência de "é o único agente que commita";
       cada uma das nove linhas nomeia os dois committers com a redação de
       `devflow.md`; a permissão de terminal e o resto do frontmatter não mudam
       (D14, REQ-01).
-- [ ] `devflow.md` continua sem citar `docs/README.md`.
+- [x] `devflow.md` continua sem citar `docs/README.md`.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents -m unit` (cobre `test_devflow.py`,
+- [x] Testes: `.venv/bin/pytest tests/agents -m unit` (cobre `test_devflow.py`,
       `test_eng_software.py` e `test_boilerplate_consistency.py`).
 
 **Dependências:** Task 7, Task 8. D7, D14, D22 e D23 decididas; sem bloqueio.
@@ -1838,20 +1838,20 @@ não duplica a allowlist de comandos. Teste novo fixa os trechos; o teste de
 âncoras continua verde.
 
 **Critérios de aceitação:**
-- [ ] Contrato 1 e passos 1.1 e 1.2 citam o script, a pergunta antes do
+- [x] Contrato 1 e passos 1.1 e 1.2 citam o script, a pergunta antes do
       primeiro commit, a condição de raiz do repositório para esse commit e a
       personalização por entrevista. Teste [B10-01] (`unit`), na redação nova.
-- [ ] Premissas, item 1: sai "único committer" e sai `curador-produto` da lista
+- [x] Premissas, item 1: sai "único committer" e sai `curador-produto` da lista
       de especialistas que só editam; entra a regra dos dois committers, com a
       redação de `devflow.md`, e a remissão à regra 1 do curador; a frase sobre
       `git push` com confirmação explícita do humano fica.
-- [ ] Os três links "Consultar template" resolvem para `harness-conf/templates/`
+- [x] Os três links "Consultar template" resolvem para `harness-conf/templates/`
       e as âncoras internas ficam intactas. Guardado por [A2-01] (todo link
       markdown relativo do Framework aponta para arquivo existente) e pelo
       teste de âncoras existente.
 
 **Verificação:**
-- [ ] Testes: `.venv/bin/pytest tests/agents/test_devflow.py tests/agents/test_framework_anchors.py -m unit`
+- [x] Testes: `.venv/bin/pytest tests/agents/test_devflow.py tests/agents/test_framework_anchors.py -m unit`
 
 **Dependências:** Task 9.
 **Arquivos prováveis:** `docs/specs/framework-desenvolvimento-agentico.md`,
@@ -2035,7 +2035,7 @@ junto com ele e tem substituto na spec do script novo.
   referência técnica legítima).
 - `tests/agents/test_eng_software.py:29-32` e
   `tests/agents/test_boilerplate_consistency.py:266-272`: sem mudança (o
-  rótulo "Comitter único" fica, com escopo).
+  rótulo "Committer único" fica, com escopo).
 - `tests/agents/test_devflow.py`: só acréscimo (teste do ramo ausente, da regra
   dos dois committers e do Framework); asserções atuais continuam.
 - Acréscimos novos, sem alterar teste existente (spec: decisões D14, D15, D16,
@@ -5474,6 +5474,24 @@ Dentro das faixas aceitas:
   - Lote 4: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: Tasks 8, 9 e
     10 (mensagem de artefatos ausentes, Devflow e frase de quem commita,
     Framework).
+  - Lote 4, primeira execução (2026-12-07): Task 8 concluída (`aeff74a4`; plano
+    `ca06523b`). Task 9 parada em ponto de decisão: o executor registrou P16
+    (grafia do rótulo "Comitter" no texto do plano contra "Committer" exigido
+    pelo teste existente) e retornou, com cinco testes preliminares de
+    `tests/agents/test_devflow.py` sem commit. Classificação: parada correta,
+    estado parcial e coerente. P16 decidida pelo `devflow` (correção mecânica
+    de grafia). REUTILIZAR a mesma instância para concluir as Tasks 9 e 10.
+  - Lote 4, retomada (2026-12-07): a execução da ferramenta foi INTERROMPIDA
+    durante a Task 9. Checagem do devflow no working tree: sete arquivos de
+    agentes editados (`dba.md`, `devflow.md`, `eng-software.md`, `front.md`,
+    `qa.md`, `rev.md`, `sec.md`), três arquivos de teste alterados
+    (`tests/agents/test_boilerplate_consistency.py`, `test_devflow.py`,
+    `test_eng_software.py`) e o plano com registros parciais; nada em stage,
+    nenhum commit novo; Task 10 não iniciada; uma ocorrência de `Comitter` ainda
+    na linha 2038. Classificação: falha transitória externa, com trabalho em
+    andamento e coerente com a Task 9. O humano autorizou continuar. Decisão:
+    REUTILIZAR a mesma instância, que mantém o contexto do ponto de parada, com
+    instrução de conferir o diff antes de completar.
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -5965,6 +5983,12 @@ instâncias quando o subagente não a enxerga.
     cinco testes iniciais estão em `tests/agents/test_devflow.py` e falharam
     contra o agente atual. Nenhuma edição de agente ou do Framework foi feita
     neste lote; Task 10 não iniciada.
+- 2026-12-07 | CONSTRUÇÃO — Lote 4 retomada concluída | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 9 (`b1b5f5b6`) e Task 10 (`6b2f5463`) concluídas.
+    `Committer` foi aplicado conforme P16 nos trechos autorizados; P16 e as
+    notas do `devflow` permaneceram intactas.
 
 ## Perguntas
 
@@ -6200,6 +6224,16 @@ instâncias quando o subagente não a enxerga.
   do teste diverge do literal aprovado. Qual grafia deve prevalecer? Recomendação:
   corrigir o literal aprovado para `Committer`, preservando o teste existente.
   Task 9 e a dependente Task 10 aguardam a decisão humana.
+  - DECIDIDA pelo `devflow` em 2026-12-07 (detalhe de implementação, sem efeito
+    sobre premissa, escopo, comportamento ou risco; por isso não vai ao humano).
+    Prevalece `Committer único` (dois `m`): é a grafia correta e a que o
+    repositório e os testes existentes já usam. A divergência é um erro de
+    digitação do texto do plano, e a regra "Sincronização Workflow ↔ Agentes"
+    do `AGENTS.md` autoriza correção mecânica de typo em agentes e workflows,
+    com registro no plano. O executor corrige as ocorrências de `Comitter` nas
+    seções dele do plano (bloco de mudanças de conteúdo, Task 9, Architecture
+    Decisions e Regras de Produto) e aplica `Committer único de código e
+    checkpoints` em `eng-software.md`. Os testes existentes ficam como estão.
 
 
 ## Evidências de Testes — PLANEJAMENTO
@@ -6318,7 +6352,19 @@ em `## Evidências de Testes — TESTES`.
   -k 'distinguishes_missing_product_artifacts or passes_creation_approval or
   initialization_table_distinguishes or forwards_curator_commit or
   defines_two_committers' -q` — 5 failed, 41 deselected antes de editar agentes.
-  Os testes draft permanecem sem commit enquanto P16 aguarda decisão.
+  Na primeira retomada, esse rascunho ficou sem commit enquanto P16 aguardava
+  decisão.
+- Task 9 (RED): os sete testes de ausente/lacuna, repasse e dois committers
+  falharam antes da edição dos agentes. `.venv/bin/pytest tests/agents -m unit
+  -q` — 308 passed após a implementação; `.venv/bin/ruff check tests/agents` —
+  passou.
+- Task 10 (RED): `.venv/bin/pytest tests/agents/test_devflow.py -m unit -k
+  'framework_product_contract_describes_missing_artifact_setup or
+  framework_committer_premise_matches_devflow_and_curator_rule' -q` —
+  2 failed, 46 deselected antes da edição do Framework.
+- Task 10: `.venv/bin/pytest tests/agents/test_devflow.py
+  tests/agents/test_framework_anchors.py -m unit -q` — 50 passed. A suíte
+  completa de agentes passou com 308 testes; Ruff em `tests/agents` passou.
 
 ## Histórico de alterações
 
@@ -6522,3 +6568,7 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-07: Task 8 concluída (`aeff74a4`): mensagem de artefatos ausentes e
   cobertura dos casos de ausência e lacuna. Task 9 e a dependente Task 10
   aguardam a decisão registrada em P16.
+- 2026-12-07: Tasks 9 (`b1b5f5b6`) e 10 (`6b2f5463`) concluídas. O Devflow separa
+  ausência de lacuna, os agentes distinguem os dois committers e o Framework
+  documenta a inicialização. A grafia do plano foi corrigida conforme P16; a
+  pergunta e as notas do `devflow` não foram editadas.
