@@ -129,6 +129,7 @@ def _is_below_minimum(
 def _missing_result(
     spec: DependencySpec,
     environment: EnvironmentKind,
+    error: str = "",
 ) -> DependencyDetection:
     return DependencyDetection(
         spec=spec,
@@ -136,7 +137,39 @@ def _missing_result(
         version=None,
         path=None,
         install_method=spec.install_method_for(environment),
+        error=error,
         environment=environment,
+    )
+
+
+def _checkout_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _project_script_entrypoints(checkout_root: Path) -> tuple[str, ...]:
+    pyproject = checkout_root / "pyproject.toml"
+    lines = pyproject.read_text(encoding="utf-8").splitlines()
+    in_scripts = False
+    entrypoints: list[str] = []
+
+    for line in lines:
+        section = line.strip()
+        if section.startswith("["):
+            in_scripts = section == "[project.scripts]"
+            continue
+        if in_scripts and "=" in line:
+            name = line.split("=", maxsplit=1)[0].strip().strip('"\'')
+            if name:
+                entrypoints.append(name)
+
+    return tuple(entrypoints)
+
+
+def _missing_project_script_entrypoints(path: str | None) -> tuple[str, ...]:
+    return tuple(
+        name
+        for name in _project_script_entrypoints(_checkout_root())
+        if shutil.which(name, path=path) is None
     )
 
 
@@ -163,6 +196,19 @@ def detect_dependency(
         )
 
     command_environment, path_environment = _command_environment(env)
+    if spec.name == "opencode-config":
+        missing_entrypoints = _missing_project_script_entrypoints(path_environment)
+        if missing_entrypoints:
+            missing = ", ".join(missing_entrypoints)
+            return _missing_result(
+                spec,
+                environment,
+                error=(
+                    f"entrypoints do pacote ausentes no PATH: {missing}; "
+                    "reexecute o Bootstrap para reinstalar o pacote via pipx"
+                ),
+            )
+
     executable: str | None = None
     for command in spec.commands_for(environment):
         executable = shutil.which(command, path=path_environment)
