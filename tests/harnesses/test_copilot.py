@@ -873,6 +873,10 @@ def test_copilot_plan_lists_new_destinations_and_legacy_cleanup(
 
     assert ".copilot/templates/" in output
     assert ".copilot/references/" in output
+    assert "--- Templates ---" in output
+    assert "--- References ---" in output
+    assert "--- Default Artifacts ---" not in output
+    assert "--- Agent References ---" not in output
     assert "default-artifacts" in output
     assert "agents/references" in output
 

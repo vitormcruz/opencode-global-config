@@ -857,7 +857,7 @@ def _sync_default_artifacts(
     output: Callable[[str], None],
 ) -> None:
     output("")
-    output("--- Default Artifacts ---")
+    output("--- Templates ---")
     source = repository / HARNESS_CONF_DIR / "templates"
     if not source.is_dir():
         output("AVISO harness-conf/templates nao encontrado")
@@ -880,7 +880,7 @@ def _sync_agent_references(
     output: Callable[[str], None],
 ) -> None:
     output("")
-    output("--- Agent References ---")
+    output("--- References ---")
     source = repository / HARNESS_CONF_DIR / "references"
     if not source.is_dir():
         output("AVISO harness-conf/references nao encontrado")
