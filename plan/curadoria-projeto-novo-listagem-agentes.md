@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO — Fase B
+Status: REVISÃO DA CONSTRUÇÃO — Fase B
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -5076,6 +5076,140 @@ Dentro das faixas aceitas:
 - [x] Checklist integrativo: 9 dimensões verificadas.
 - [x] Achados encontrados: 0 total, 0 bloqueantes.
 
+## Revisão da construção — Fase B (rev)
+
+**Veredicto: APROVADO COM RESSALVAS**
+
+- Achados: 0 bloqueantes, 1 médio, 0 baixos.
+- Pirâmide de testes (escopo da Fase B): unit 264 (95,3%),
+  integration 13 (4,7%), E2E 0 (0,0%). Base: 277 funções de teste
+  contadas por AST nos módulos da Fase B. Dentro das faixas aceitas
+  (unit ≥ 70%, integration ≤ 25%, E2E ≤ 15%).
+- Achado mais grave: inconsistência interna no `curador-produto.md`
+  entre a "Restrição de bash" do cabeçalho (linha 50) e a seção
+  "Limites" (linha 412); a segunda omite `opencode-iniciar-diretrizes`
+  e os comandos de git aprovados na regra 1.
+- Perguntas novas: nenhuma.
+
+### Resumo da revisão
+
+- 10 commits de `527a3d38` a `3e5b234d`; 12 arquivos de código/doc
+  alterados (excluindo `plan/`).
+- Texto literal dos blocos aprovados (curador, devflow, mensagem de
+  artefatos ausentes, frase de lint) confere com o plano (match
+  exato, validado por testes).
+- Script `iniciar_diretrizes.py` atende todos os requisitos de
+  segurança da Fase B: nunca executa `git init`/`add`/`commit`;
+  subprocess com lista de argumentos, `shell=False`, `check` e
+  `timeout`; validação de nome (80 chars, charset seguro), templates
+  (marcador, UTF-8, sem NUL, 64 KiB, hash 12 hex), symlink, índice
+  sujo, artefato existente, variáveis `GIT_*`; classificação
+  `raiz`/`ausente`/`subpasta`/`git-ausente`; abertura exclusiva;
+  saída `REPOSITORIO`/`CAMINHO`/`TEMPLATE`.
+- Frontmatter do curador com `"*": allow` e 7 padrões `deny`; regra 1
+  (allowlist de 8 comandos git); bash restrito no cabeçalho lista
+  o inicializador e os comandos de git.
+- Regra de quem commita coerente nos 7 agentes e no Framework;
+  `test_workflow_consistency.py` valida (32 testes passando).
+- Remoção completa do `opencode-scaffold-mapa`: nenhum código vivo
+  referencia `scaffold_mapa`, `scaffold-mapa` ou
+  `opencode-scaffold-mapa` fora do plano e do histórico.
+- `pyproject.toml` e `README.md` atualizados para o novo entrypoint.
+- Adapter Copilot: rótulos "Templates" e "References"; per-command
+  deny descartado pelo design (Copilot não suporta).
+- Autocontenção: nenhum artefato de produção cita identificador
+  interno do plano (D22, SEC-32, task numbers, etc.).
+- Linhas ≤ 120 colunas nos `.md` alterados (19 linhas longas no
+  Framework são pré-existentes e inalteradas).
+- Commits em Conventional Commits PT-BR.
+- Nenhum `skip` em testes.
+
+### Achados
+
+| # | Achado | Ação | Severidade | Responsável |
+|---|--------|------|------------|-------------|
+1. **Achado:** Inconsistência interna em `curador-produto.md`: a "Restrição de
+bash" (linha 50-53) lista `opencode-iniciar-diretrizes`, comandos de git da
+regra 1, `testes-produto/`, `scripts/` e instalação de dependências. A seção
+"Limites" (linha 412-413) diz "Bash restrito: só `testes-produto/`, `scripts/`
+e instalação de dependências de testes-produto", omitindo o inicializador e
+os comandos de git. Duas afirmações contraditórias no mesmo arquivo.
+
+**Ação:** Alinhar a seção "Limites" (linha 412-413) com a restrição do
+cabeçalho (linha 50-53), incluindo `opencode-iniciar-diretrizes` e "os
+comandos de git permitidos pela regra 1". Ou remover a menção do Limites e
+referenciar a restrição superior.
+
+**Severidade:** médio. **Responsável:** `eng-software`.
+
+### O que foi conferido sem problema
+
+- Texto literal do bloco "Detectar ausência" (seção 5 do curador)
+  confere com o aprovado no plano.
+- Texto literal da seção 6 (Personalização) confere com o aprovado.
+- Texto literal da seção "Artefatos de produto ausentes" em
+  `mensagens-curadoria.md` com o link correto.
+- Texto literal do `devflow.md` (distinção ausência × lacuna,
+  repasse da pergunta, `HUMANO APROVOU:`).
+- Frase das operações de lint no template de testes.
+- Frontmatter do curador: 7 deny patterns corretos, sem alteração
+  de outras chaves.
+- Regra de committer consistente em `devflow.md`, `eng-software.md`,
+  `sec.md`, `qa.md`, `rev.md`, `dba.md`, `front.md` e Framework.
+- `test_workflow_consistency.py` passa (32 testes).
+- Script `iniciar_diretrizes.py`: validação de nome, templates,
+  symlink, índice sujo, artefato existente, `GIT_*`, classificação,
+  subprocess seguro, códigos de saída, abertura exclusiva.
+- Adapter Copilot descarta regras por comando (design documentado).
+- Testes do Copilot cobrem os novos rótulos.
+- Nenhum plano-identifier em código de produção.
+- `tests/` espelha a estrutura do código.
+- `README.md` atualizado para o novo comando.
+
+### Pirâmide de testes
+
+Módulos tocados pela Fase B:
+- `tests/cli/test_iniciar_diretrizes.py`: 78 unit
+- `tests/cli/test_entrypoints.py`: 3 unit
+- `tests/agents/test_curador_produto.py`: 44 unit
+- `tests/agents/test_devflow.py`: 26 unit
+- `tests/agents/test_eng_software.py`: 18 unit + 2 integration
+- `tests/agents/test_workflow_consistency.py`: 32 unit
+- `tests/agents/test_agnosticismo_agentes.py`: 12 unit
+- `tests/agents/test_boilerplate_consistency.py`: 4 unit
+- `tests/harnesses/test_copilot.py`: 47 unit + 11 integration
+- `tests/test_package_setup.py`: 13 unit
+- Total: 264 unit (95,3%) + 13 integration (4,7%) + 0 E2E (0,0%)
+  = 277 funções
+
+Dentro das faixas aceitas:
+- unit ≥ 70%: 95,3% ✓
+- integration ≤ 25%: 4,7% ✓
+- E2E ≤ 15%: 0,0% ✓
+
+### Verificação automatizada
+
+- `.venv/bin/pytest tests/cli/test_iniciar_diretrizes.py
+  tests/cli/test_entrypoints.py tests/test_package_setup.py -q`:
+  87 passed (2,34 s).
+- `.venv/bin/pytest tests/agents/ tests/harnesses/ -q`:
+  418 passed (72,9 s).
+- `.venv/bin/pytest tests/agents/test_workflow_consistency.py -q`:
+  32 passed (1,97 s).
+- `.venv/bin/ruff check src tests`: all checks passed.
+- `git diff 19018b22..HEAD -- . ':(exclude)plan'`: 12 arquivos.
+- Busca por `scaffold_mapa|scaffold-mapa|opencode-scaffold` em
+  `.py` e `.md`: apenas no plano e no histórico (docs/changes).
+
+### Evidências (rev)
+
+- [x] Artefato lido: `plan/curadoria-projeto-novo-listagem-agentes.md`
+  (seções: Decisões, Task List, Mudanças de conteúdo, Análise de
+  segurança, Plano de testes, Revisão Fase A).
+- [x] Plano ou insumos originais recebidos consultados: sim.
+- [x] Checklist integrativo: 9 dimensões verificadas.
+- [x] Achados encontrados: 1 total, 0 bloqueantes, 1 médio.
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -5505,13 +5639,30 @@ Dentro das faixas aceitas:
     validação com 50 passando); ruff sem erro; plano `ffd39c5d`. Checagem
     pontual do devflow: árvore limpa, `git show --stat` confere, só a P16 ainda
     cita `Comitter`. Sem perguntas novas.
-  - Lote 5: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: itens do
-    Checkpoint B que não dependem de ação humana, registros, e ajuste decidido
-    pelo `devflow` nos rótulos da saída do Bootstrap no adapter Copilot
-    ("Default Artifacts" e "Agent References" viram "Templates" e "References",
-    com teste, em commit próprio; sem renomear funções). Motivo do ajuste: a
-    saída ainda usa a nomenclatura que o ciclo retirou; é texto de saída, sem
-    efeito em comportamento, premissa, escopo ou risco.
+  - Lote 5 (2026-12-07, mesma instância `ses_dadc13a34ffewxYdS53BReYYMU`):
+    CONCLUÍDO com retorno. Rótulos da saída do Bootstrap no adapter Copilot em
+    `3e5b234d` ("Templates" e "References"; teste ajustado); Checkpoint B
+    automatizado em `0de421fb`: 617 testes relacionados passando, ruff sem
+    erro, buscas de resíduos sem ocorrência não permitida. MB2 e MB3 dependem
+    de sessão humana. Checagem pontual do devflow: árvore limpa, os dois
+    commits conferem por `git show --stat`. Sem perguntas novas.
+  - Unidade de trabalho: Revisão da Construção da Fase B. Papel: `rev`.
+    Decisão: CRIAR instância nova (toda revisão usa instância independente do
+    executor; o histórico do executor não entra como contexto da revisão).
+    Último handoff do executor: `0de421fb`. Modelo `opencode-go/qwen3.7-plus`,
+    esforço high, foreground. Instância: `ses_da2859b12ffeuNjubenEe94IDB`
+    (criada e concluída com retorno). Resultado: APROVADO COM RESSALVAS,
+    0 bloqueantes, 1 médio, 0 baixos; pirâmide unit 95,3%, integration 4,7%,
+    E2E 0% (277 funções). O médio é inconsistência interna no
+    `curador-produto.md`: a seção "Limites" omite o inicializador e os
+    comandos de git aprovados na restrição de bash do cabeçalho.
+  - Unidade de trabalho: correção do achado médio da Revisão da Construção da
+    Fase B. Papel: `eng-software`. Decisão: REUTILIZAR o executor
+    `ses_dadc13a34ffewxYdS53BReYYMU` (mesma unidade de trabalho, mesmo papel,
+    correção local dos mesmos artefatos, contexto confiável; último handoff
+    `0de421fb`). Esforço medium (mapa: correção de achado). Regra de
+    re-revisão: primeira revisão com médio e sem bloqueante, depois de
+    corrigido, exige perguntar ao humano se haverá segunda revisão.
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -6016,6 +6167,21 @@ instâncias quando o subagente não a enxerga.
     executado. MB1, MQ1 e MQ2 conferidos; MB2 e MB3 permanecem pendentes de
     sessão humana. Não executei o Bootstrap, o agregador ou suítes de
     especialidade.
+- 2026-12-09 | REVISÃO DA CONSTRUÇÃO — Fase B | rev
+  - Instância: não visível ao subagente. Modelo: `opencode-go/qwen3.7-plus`.
+    Esforço: high. Fase: REVISÃO DA CONSTRUÇÃO — Fase B.
+  - Resultado: APROVADO COM RESSALVAS. 0 bloqueantes, 1 médio, 0 baixos.
+    Achado médio: inconsistência interna em `curador-produto.md` entre a
+    "Restrição de bash" do cabeçalho (linha 50) e a seção "Limites" (linha
+    412); delegar ao `eng-software`. Pirâmide: 95,3% unit, 4,7% integration,
+    0% E2E (277 funções). Sem perguntas novas.
+- 2026-12-09 | REVISÃO DA CONSTRUÇÃO — Fase B | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: medium. Fase: REVISÃO DA CONSTRUÇÃO — Fase B.
+  - Resultado: achado médio corrigido em `b7872213`; `Limites` repete as
+    permissões aprovadas, sem permissão nova ou mudança de frontmatter. O teste
+    de coerência passa; o curador tem 429 linhas. A tabela do relatório foi
+    reformatada sem alterar o texto. `P17` não foi criada.
 
 ## Perguntas
 
@@ -6438,6 +6604,19 @@ em `## Evidências de Testes — TESTES`.
   Bootstrap, o agregador `testes-produto` e as suítes de especialidade não
   foram executados.
 
+## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — Fase B
+
+- RED: `.venv/bin/pytest tests/agents/test_curador_produto.py -m
+  "unit or integration" -k curador_limits_repeats_the_approved_bash_permissions
+  -q` — 1 failed, 72 deselected antes da correção em `Limites`.
+- GREEN: `.venv/bin/pytest tests/agents/test_curador_produto.py -m
+  "unit or integration" -k curador_limits_repeats_the_approved_bash_permissions
+  -q` — 1 passed, 72 deselected.
+- Regressão: `.venv/bin/pytest tests/agents -m "unit or integration" -q` —
+  309 passed; `.venv/bin/ruff check src tests` — passou.
+- Formato: `curador-produto.md` ficou com 429 linhas; nenhuma linha supera
+  120 colunas. `git diff --check` passou; nenhum teste novo usa `skip`.
+
 ## Histórico de alterações
 
 - 2026-12-01: Criação do plano (devflow, sessão glm-5.4). Verificação inicial
@@ -6648,3 +6827,12 @@ em `## Evidências de Testes — TESTES`.
   atualizados e os itens automatizáveis do Checkpoint B verificados. MB2 e MB3
   permanecem pendentes de sessão humana; o Bootstrap e a fase TESTES não foram
   executados.
+- 2026-12-09: Revisão da construção da Fase B concluída pelo `rev` (instância:
+  não visível ao subagente; modelo `opencode-go/qwen3.7-plus`; esforço high;
+  fase REVISÃO DA CONSTRUÇÃO — Fase B). Veredicto: APROVADO COM RESSALVAS;
+  0 bloqueantes, 1 médio (inconsistência bash no curador), 0 baixos; pirâmide
+  95,3% unit / 4,7% integration / 0% E2E (277 funções). Achado delegado ao
+  `eng-software`.
+- 2026-12-09: Achado médio da Revisão da Construção corrigido em `b7872213`.
+  A seção `Limites` do curador repete apenas as permissões de bash aprovadas no
+  cabeçalho e na regra 1.
