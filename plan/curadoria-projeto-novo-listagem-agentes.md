@@ -3915,13 +3915,13 @@ Checkpoint A (fim da Fase A, na Construção):
 
 Checkpoint B (fim da Fase B, na Construção):
 
-- MB1, `eng-software` ou `qa`, WSL: `.venv/bin/python -m pip install -e .`
+- [x] MB1, `eng-software` ou `qa`, WSL: `.venv/bin/python -m pip install -e .`
   na `.venv`. Esperado: `.venv/bin/opencode-scaffold-mapa` ausente,
   `.venv/bin/opencode-iniciar-diretrizes` presente, e
   `opencode-iniciar-diretrizes --doc x` sai com 1 e cria nada.
-- MB2, humano, WSL: reiniciar o OpenCode depois do bootstrap. Esperado:
+- [ ] MB2, humano, WSL: reiniciar o OpenCode depois do bootstrap. Esperado:
   `curador-produto` na lista de agentes, sem erro de frontmatter.
-- MB3, humano, WSL: repetir no Copilot CLI a verificação de MA4, agora com o
+- [ ] MB3, humano, WSL: repetir no Copilot CLI a verificação de MA4, agora com o
   frontmatter novo convertido pelo adapter. Esperado: `curador-produto`
   continua na lista de agentes, e os seis nomes de apoio continuam fora
   (leitura do arquivo convertido no R13).
@@ -4106,12 +4106,19 @@ PYTEST_ADDOPTS="--junitxml=/tmp/opencode/qa/pytest-junit.xml" \
 .venv/bin/python -m json.tool /tmp/opencode/qa/agregador.json
 .venv/bin/python -m coverage report | tail -n 1
 grep -rnE "default-artifacts|agents/references" AGENTS.md README.md docs/specs \
-  harness-conf src tests --exclude-dir=opencode_config.egg-info
+  harness-conf src tests --exclude-dir=opencode_config.egg-info \
+  --exclude-dir=__pycache__
 grep -rnE "default-artifacts|agents/references" AGENTS.md README.md docs/specs \
   harness-conf src tests --exclude-dir=opencode_config.egg-info \
-  | grep -vE "^(src/opencode_config/harnesses/copilot\.py|tests/harnesses/test_copilot\.py):"
+  --exclude-dir=__pycache__ \
+  | grep -vE \
+      -e "^src/opencode_config/harnesses/copilot\.py:" \
+      -e "^tests/harnesses/test_copilot\.py:" \
+      -e "^tests/harnesses/test_opencode\.py:" \
+      -e "^tests/test_agents_md\.py:"
 grep -rni "scaffold" pyproject.toml src tests README.md AGENTS.md harness-conf \
-  scripts adapters testes-produto --exclude-dir=opencode_config.egg-info
+  scripts adapters testes-produto --exclude-dir=opencode_config.egg-info \
+  --exclude-dir=__pycache__
 grep -rnE "pytest\.skip|pytest\.mark\.skip|pytest\.xfail|pytest\.importorskip" tests
 git diff --name-only <base>..HEAD -- '*.md' \
   | xargs -r grep -nE '.{121,}'
@@ -4135,16 +4142,16 @@ Como ler cada comando:
 - Cobertura: o limiar de 70% é avaliado pelo pytest-cov dentro da suíte. O
   `TOTAL` do `coverage report` serve para o delta contra a Etapa 0, pelo mesmo
   método, sem executar os testes de novo.
-- O `grep` de caminho antigo (dois padrões) não dá saída vazia: tem duas
-  exceções declaradas no checkpoint A. A primeira chamada, sem o filtro, lista
-  toda a ocorrência, e o `qa` confere que cada uma é a allowlist da limpeza do
-  adapter Copilot em `src/opencode_config/harnesses/copilot.py` (que precisa
-  nomear as duas pastas antigas) ou uma fixture de
-  `tests/harnesses/test_copilot.py` que monta o legado. A segunda chamada, com
-  o filtro, tira essas duas origens e tem de dar saída vazia. Ocorrência em
-  qualquer outro arquivo é resíduo e volta à construção. O padrão é mais amplo
-  que o da primeira versão dos checkpoints, porque o curador citava
-  `default-artifacts/` sem o prefixo `agents/`.
+- O `grep` de caminho antigo (dois padrões) não dá saída vazia: há quatro
+  exceções declaradas pelo checkpoint A e pela decisão P15. A chamada sem o
+  filtro lista toda a ocorrência: allowlist do adapter Copilot em
+  `src/opencode_config/harnesses/copilot.py`, fixtures do legado em
+  `tests/harnesses/test_copilot.py` e `tests/harnesses/test_opencode.py`, e a
+  asserção negativa de `tests/test_agents_md.py`. A chamada filtrada retira as
+  quatro origens e deve dar saída vazia. Outra ocorrência é resíduo e retorna à
+  Construção. `__pycache__` e `opencode_config.egg-info` ficam fora da busca.
+  O padrão inclui `default-artifacts/`, porque o curador citava o caminho sem o
+  prefixo `agents/`.
 - O `grep` de `scaffold`: saída vazia. A lista não inclui `docs/`, onde o
   registro histórico em `docs/changes/` conserva o nome do comando antigo por
   decisão (D8).
@@ -5492,6 +5499,19 @@ Dentro das faixas aceitas:
     andamento e coerente com a Task 9. O humano autorizou continuar. Decisão:
     REUTILIZAR a mesma instância, que mantém o contexto do ponto de parada, com
     instrução de conferir o diff antes de completar.
+  - Lote 4, retomada (2026-12-07, mesma instância): CONCLUÍDO com retorno.
+    Task 9 `b1b5f5b6` (sete agentes e três arquivos de teste;
+    `tests/agents -m unit` com 308 passando); Task 10 `6b2f5463` (Framework;
+    validação com 50 passando); ruff sem erro; plano `ffd39c5d`. Checagem
+    pontual do devflow: árvore limpa, `git show --stat` confere, só a P16 ainda
+    cita `Comitter`. Sem perguntas novas.
+  - Lote 5: REUTILIZAR `ses_dadc13a34ffewxYdS53BReYYMU`. Escopo: itens do
+    Checkpoint B que não dependem de ação humana, registros, e ajuste decidido
+    pelo `devflow` nos rótulos da saída do Bootstrap no adapter Copilot
+    ("Default Artifacts" e "Agent References" viram "Templates" e "References",
+    com teste, em commit próprio; sem renomear funções). Motivo do ajuste: a
+    saída ainda usa a nomenclatura que o ciclo retirou; é texto de saída, sem
+    efeito em comportamento, premissa, escopo ou risco.
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -5989,6 +6009,13 @@ instâncias quando o subagente não a enxerga.
   - Resultado: Task 9 (`b1b5f5b6`) e Task 10 (`6b2f5463`) concluídas.
     `Committer` foi aplicado conforme P16 nos trechos autorizados; P16 e as
     notas do `devflow` permaneceram intactas.
+- 2026-12-09 | CONSTRUÇÃO — Lote 5 | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low. Fase: CONSTRUÇÃO.
+  - Resultado: Task 5 concluída (`3e5b234d`); o Checkpoint B automatizável foi
+    executado. MB1, MQ1 e MQ2 conferidos; MB2 e MB3 permanecem pendentes de
+    sessão humana. Não executei o Bootstrap, o agregador ou suítes de
+    especialidade.
 
 ## Perguntas
 
@@ -6365,6 +6392,51 @@ em `## Evidências de Testes — TESTES`.
 - Task 10: `.venv/bin/pytest tests/agents/test_devflow.py
   tests/agents/test_framework_anchors.py -m unit -q` — 50 passed. A suíte
   completa de agentes passou com 308 testes; Ruff em `tests/agents` passou.
+- Task 5, RED: `.venv/bin/pytest tests/harnesses/test_copilot.py -m
+  "unit or integration" -k copilot_plan_lists_new_destinations_and_legacy_cleanup
+  -q` — 1 failed, 51 deselected antes da troca dos rótulos.
+- Task 5: `.venv/bin/pytest tests/harnesses/test_copilot.py -m
+  "unit or integration" -q` — 52 passed; `.venv/bin/ruff check
+  src/opencode_config/harnesses/copilot.py tests/harnesses/test_copilot.py` —
+  passou.
+- Checkpoint B, testes relacionados: `.venv/bin/pytest tests/agents tests/scaffold
+  tests/cli tests/test_agents_md.py tests/test_package_setup.py -m
+  "unit or integration" -q` — 457 passed.
+- `.venv/bin/pytest tests/harnesses/test_copilot.py -m "unit or integration"
+  -q` — 52 passed; `.venv/bin/pytest tests/harnesses/test_opencode.py -m
+  "unit or integration" -q` — 37 passed.
+- `.venv/bin/pytest tests/harnesses/test_opencode_dcp.py -m
+  "unit or integration" -q` — 9 passed; `.venv/bin/pytest
+  tests/harnesses/test_factory.py -m "unit or integration" -q` — 12 passed.
+- `.venv/bin/pytest tests/lib -m "unit or integration" -q` — 50 passed;
+  total das execuções separadas: 617 passed. A tentativa combinada excedeu
+  120 segundos a cerca de 70%, sem falha de teste; as mesmas pastas passaram
+  nas execuções separadas.
+- `.venv/bin/ruff check src tests` — passou.
+- Resíduo de caminho antigo: `grep -rnE "default-artifacts|agents/references"`
+  nas pastas prescritas listou só os quatro arquivos permitidos por P15. A
+  chamada filtrada pelos arquivos `copilot.py`, `test_copilot.py`,
+  `test_opencode.py` e `test_agents_md.py` não retornou resultados.
+- Resíduo do comando antigo: `grep -rni "scaffold"` nas pastas prescritas não
+  retornou resultados. `grep -rnE "pytest\.skip|pytest\.mark\.skip|pytest\.xfail|pytest\.importorskip"`
+  em `tests/` apontou somente os marcadores de plataforma em
+  `tests/platform_requirements.py`. O diff da suíte meta ficou vazio.
+- MB1: `.venv/bin/python -m pip install -e .` — sucesso; o comando antigo está
+  ausente e o novo está presente. A chamada
+  `/mnt/e/Projetos/opencode-global-config/.venv/bin/opencode-iniciar-diretrizes --doc x`
+  em `/tmp/opencode/qa-ensaio/argument-rejection` retornou 1 e não criou
+  arquivos.
+- MQ1: `cmp -s harness-conf/references/mensagens-curadoria.md
+  /home/vitor/.config/opencode/references/mensagens-curadoria.md` — idênticos.
+  `grep -nE '.{121,}'` no arquivo materializado não encontrou linhas longas.
+- MQ2: o comando `/mnt/e/Projetos/opencode-global-config/.venv/bin/opencode-iniciar-diretrizes`
+  nas três pastas de `/tmp/opencode/qa-ensaio`
+  informou `REPOSITORIO raiz`, `ausente` e `subpasta`; imprimiu três linhas
+  `TEMPLATE` e três `CAMINHO`, sem criar arquivos fora do projeto de ensaio.
+- MB2 e MB3 dependem de sessões interativas humanas. MQ3, MT1 a MT9 e o roteiro
+  manual do `sec` permanecem para a fase TESTES ou para ações humanas. O
+  Bootstrap, o agregador `testes-produto` e as suítes de especialidade não
+  foram executados.
 
 ## Histórico de alterações
 
@@ -6572,3 +6644,7 @@ em `## Evidências de Testes — TESTES`.
   ausência de lacuna, os agentes distinguem os dois committers e o Framework
   documenta a inicialização. A grafia do plano foi corrigida conforme P16; a
   pergunta e as notas do `devflow` não foram editadas.
+- 2026-12-09: Task 5 concluída (`3e5b234d`), com os rótulos de saída do Copilot
+  atualizados e os itens automatizáveis do Checkpoint B verificados. MB2 e MB3
+  permanecem pendentes de sessão humana; o Bootstrap e a fase TESTES não foram
+  executados.
