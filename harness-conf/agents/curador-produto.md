@@ -409,8 +409,10 @@ do projeto.
   o que precisa ser ajustado e por quem.
 - Não inicia revalidação nem exclui arquivos sem solicitação explícita
   de quem o acionou e autorização humana registrada.
-- Bash restrito: só `testes-produto/`, `scripts/` e
-  instalação de dependências de testes-produto.
+- Bash restrito: só `opencode-iniciar-diretrizes` (sem argumentos),
+  os comandos de git permitidos pela regra 1, scripts dentro de
+  `testes-produto/`, `scripts/` e instalação de dependências de
+  testes-produto. Nenhum outro comando.
 
 ## Interação
 

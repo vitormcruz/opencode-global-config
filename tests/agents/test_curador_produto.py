@@ -767,6 +767,26 @@ testes-produto. Nenhum outro comando."""
 
 
 @pytest.mark.unit
+def test_curador_limits_repeats_the_approved_bash_permissions(
+    curador_content: str,
+) -> None:
+    expected_permissions = (
+        "só `opencode-iniciar-diretrizes` (sem argumentos), os comandos de git "
+        "permitidos pela regra 1, scripts dentro de `testes-produto/`, `scripts/` "
+        "e instalação de dependências de testes-produto. Nenhum outro comando."
+    )
+    header_restriction = curador_content.split(
+        "**Restrição de bash**:", 1
+    )[1].split("## Regras Invioláveis", 1)[0]
+    limits_section = curador_content.split("## Limites", 1)[1].split(
+        "## Interação", 1
+    )[0]
+
+    assert expected_permissions in " ".join(header_restriction.split())
+    assert expected_permissions in " ".join(limits_section.split())
+
+
+@pytest.mark.unit
 def test_curador_produto_requires_versioning_skill_for_commits(
     curador_content: str,
 ) -> None:
