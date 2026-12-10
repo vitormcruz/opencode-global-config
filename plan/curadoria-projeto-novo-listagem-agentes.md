@@ -1971,7 +1971,7 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
       de que os arquivos continuam criados e o curador parado, aguardando
       orientação.
 
-#### Tarefa nova: Bootstrap instala o comando novo em máquina já configurada (S)
+#### Tarefa nova: Bootstrap instala o comando novo em máquina já configurada
 
 **Descrição:** a detecção de `opencode-config` exige todos os entrypoints
 declarados em `[project.scripts]` no `pyproject.toml` do checkout. Se algum
@@ -1979,28 +1979,30 @@ estiver ausente, o Bootstrap trata o pacote como desatualizado e usa o caminho
 existente de reinstalação por pipx, sem elevação.
 
 **Critérios de aceitação:**
-- [ ] A lista de entrypoints vem do `pyproject.toml`, não de nomes mantidos em
+- [x] A lista de entrypoints vem do `pyproject.toml`, não de nomes mantidos em
       código; a falta de qualquer entrypoint torna a dependência ausente ou
       desatualizada.
-- [ ] `--check-only` informa a pendência com mensagem acionável.
-- [ ] O mesmo detector funciona em Linux/WSL e Windows, respeitando o sufixo
+- [x] `--check-only` informa a pendência com mensagem acionável.
+- [x] O mesmo detector funciona em Linux/WSL e Windows, respeitando o sufixo
       executável do Windows conforme o padrão existente.
-- [ ] Ensaio sintético com `PIPX_HOME` e `PIPX_BIN_DIR` em `/tmp/opencode/`
-      registra se `pipx install --force` remove o shim antigo. Não implementar
-      limpeza automática sem decisão.
-- [ ] Testes automatizados novos em `tests/scripts/bootstrap_repo/`, escritos
+- [x] Ensaio sintético com `PIPX_HOME` e `PIPX_BIN_DIR` em `/tmp/opencode/`
+      confirmou que `pipx install --force` remove o shim antigo. Não foi
+      implementada limpeza automática pelo Bootstrap.
+- [x] Testes automatizados novos em `tests/scripts/bootstrap_repo/`, escritos
       antes do código, com markers e plataforma aplicáveis, sem `skip`.
-- [ ] README continua verdadeiro e linhas Markdown não excedem 120 colunas.
+- [x] README continua verdadeiro e linhas Markdown não excedem 120 colunas;
+      nenhuma edição nele foi necessária.
 
 **Verificação:** testes de `tests/scripts/bootstrap_repo` e demais módulos
 afetados com `.venv/bin/pytest -m "unit or integration"`; `.venv/bin/ruff check
 src tests`; ensaio isolado do pipx em `/tmp/opencode/`.
 
 **Dependências:** Checkpoint B.
-**Arquivos prováveis:** `src/opencode_config/bootstrap/detect.py`,
-`src/opencode_config/bootstrap/installers/core.py`, `tests/scripts/bootstrap_repo/`,
-`tests/bootstrap/test_detect.py`, `README.md` e este plano.
+**Arquivos:** `src/opencode_config/bootstrap/detect.py`,
+`tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py` e este plano.
 **Tamanho:** S.
+**Limite de escopo:** outras dependências usam `commands` como alternativas;
+este ajuste fica restrito a `opencode-config`.
 
 ### Mudanças de testes existentes (refatoração de spec)
 
@@ -2193,6 +2195,12 @@ junto com ele e tem substituto na spec do script novo.
   agente que commita" (busca em `tests/` em 2026-12-02), por isso D14 e D15 não
   quebram asserção atual. `test_curador_produto_has_description_frontmatter`
   (linha 36) só exige a chave `description:` e continua verde.
+- Novo teste `tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py`
+  (`unit`, parametrizado para Linux, WSL e Windows): verifica que a ausência
+  de um entrypoint declarado no `pyproject.toml` torna `opencode-config`
+  pendente, que `--check-only` mostra orientação para reinstalar via pipx e
+  que os nomes vêm da tabela `[project.scripts]`. Os testes são novos; nenhum
+  teste existente foi alterado.
 
 ## Impacto no Copilot
 
@@ -6276,6 +6284,13 @@ instâncias quando o subagente não a enxerga.
   - Resultado: humano aprovou corrigir o Bootstrap (D28); decisão de
     instância registrada (criar instância nova de `eng-software`); spawn do
     executor em modelo de execução, esforço low.
+- 2026-12-10 | CONSTRUÇÃO — correção do Bootstrap | eng-software
+  - Instância: não visível ao subagente. Modelo: `opencode-go/gpt-6-luna`.
+    Esforço: low.
+  - Resumo: `detect.py` valida todos os entrypoints do `pyproject.toml`; teste
+    novo em `tests/scripts/bootstrap_repo/`; commits `42d2c641` e `a9b02973`.
+    Testes: 291 passed, 1 skip de plataforma; Ruff passou. Shim antigo removido
+    no ensaio pipx isolado em `/tmp/opencode/`.
 
 ## Perguntas
 
@@ -6730,6 +6745,19 @@ em `## Evidências de Testes — TESTES`.
   manual do `sec` permanecem para a fase TESTES ou para ações humanas. O
   Bootstrap, o agregador `testes-produto` e as suítes de especialidade não
   foram executados.
+- Tarefa nova (RED): `.venv/bin/pytest
+  tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py -m unit -q`
+  — 4 failed antes da implementação.
+- Tarefa nova (GREEN e regressão): `.venv/bin/pytest
+  tests/scripts/bootstrap_repo -m "unit or integration" -q` — 74 passed,
+  1 skipped (teste marcado para Windows); `.venv/bin/pytest tests/bootstrap -m
+  "unit or integration" -q` — 217 passed.
+- Análise estática: `.venv/bin/ruff check src tests` — passou; `git diff --check`
+  passou; os arquivos alterados não têm linhas acima de 120 colunas.
+- Ensaio sintético pipx em `/tmp/opencode/`, com `PIPX_HOME` e `PIPX_BIN_DIR`
+  isolados: após reinstalar com `--force` um pacote que substituiu `old-cli`
+  por `new-cli`, o shim `old-cli` foi removido. Não há limitação pendente.
+- Mudança de código e teste commitada em `a9b02973`.
 
 ## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — Fase B
 
@@ -6970,3 +6998,7 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-10: Humano aprovou corrigir o Bootstrap em escopo mínimo (D28;
   P17 decidida). `Status: CONSTRUÇÃO — correção do Bootstrap`; instância nova
   de `eng-software` para a tarefa.
+- 2026-12-10: Construção da correção do Bootstrap concluída. A detecção passou
+  a conferir os entrypoints declarados no `pyproject.toml`; ensaio isolado
+  confirmou a remoção do shim antigo por `pipx install --force`. Testes locais
+  e Ruff passaram; commits `42d2c641` e `a9b02973`.
