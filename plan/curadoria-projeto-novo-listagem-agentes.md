@@ -1,4 +1,4 @@
-Status: REVISÃO DA CONSTRUÇÃO — Fase B
+Status: CONSTRUÇÃO — correção do Bootstrap (comando novo em máquina já configurada)
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -407,6 +407,25 @@ não implementa o fluxo descrito:
     assim. O risco "comportamento do Copilot confirmado só por documentação"
     permanece registrado em `## Risks and Mitigations`.
   - Autorizou seguir para a Fase B ("e depois, continuar").
+- D27 (humano, 2026-12-10; fala do humano: "sem revisao"; decisão exigida
+  pela regra de re-revisão, porque a primeira revisão da construção da Fase B
+  teve um achado médio, já corrigido): não haverá segunda revisão da construção
+  da Fase B. O Fluxo segue para o checkpoint B.
+- D28 (humano, 2026-12-10; fala do humano: "sim"; responde P17): corrigir o
+  Bootstrap neste ciclo, em escopo mínimo.
+  - O que muda no repositório: o Bootstrap passa a comparar os comandos
+    instalados com a lista de entrypoints do `pyproject.toml`; a falta de um
+    comando dispara a reinstalação do pacote. Entra teste para essa detecção.
+    O README continua verdadeiro ao dizer que o Bootstrap instala o comando
+    novo.
+  - O que o Bootstrap faz na próxima execução: instala o comando novo.
+  - Pontual, a pedido do humano: conferir se o comando antigo, que ficou
+    órfão, sai junto nessa reinstalação.
+  - A alternativa recusada era o passo manual `pipx install --force
+    --editable .`.
+  - Roteamento registrado no Registro de instâncias: Construção em instância
+    nova de `eng-software`, Revisão da Construção em instância nova e novo
+    checkpoint B.
 
 
 ## Mapa de modelos
@@ -1951,6 +1970,37 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
       segunda rodada, responde "não" à pergunta do commit: nenhum commit, aviso
       de que os arquivos continuam criados e o curador parado, aguardando
       orientação.
+
+#### Tarefa nova: Bootstrap instala o comando novo em máquina já configurada (S)
+
+**Descrição:** a detecção de `opencode-config` exige todos os entrypoints
+declarados em `[project.scripts]` no `pyproject.toml` do checkout. Se algum
+estiver ausente, o Bootstrap trata o pacote como desatualizado e usa o caminho
+existente de reinstalação por pipx, sem elevação.
+
+**Critérios de aceitação:**
+- [ ] A lista de entrypoints vem do `pyproject.toml`, não de nomes mantidos em
+      código; a falta de qualquer entrypoint torna a dependência ausente ou
+      desatualizada.
+- [ ] `--check-only` informa a pendência com mensagem acionável.
+- [ ] O mesmo detector funciona em Linux/WSL e Windows, respeitando o sufixo
+      executável do Windows conforme o padrão existente.
+- [ ] Ensaio sintético com `PIPX_HOME` e `PIPX_BIN_DIR` em `/tmp/opencode/`
+      registra se `pipx install --force` remove o shim antigo. Não implementar
+      limpeza automática sem decisão.
+- [ ] Testes automatizados novos em `tests/scripts/bootstrap_repo/`, escritos
+      antes do código, com markers e plataforma aplicáveis, sem `skip`.
+- [ ] README continua verdadeiro e linhas Markdown não excedem 120 colunas.
+
+**Verificação:** testes de `tests/scripts/bootstrap_repo` e demais módulos
+afetados com `.venv/bin/pytest -m "unit or integration"`; `.venv/bin/ruff check
+src tests`; ensaio isolado do pipx em `/tmp/opencode/`.
+
+**Dependências:** Checkpoint B.
+**Arquivos prováveis:** `src/opencode_config/bootstrap/detect.py`,
+`src/opencode_config/bootstrap/installers/core.py`, `tests/scripts/bootstrap_repo/`,
+`tests/bootstrap/test_detect.py`, `README.md` e este plano.
+**Tamanho:** S.
 
 ### Mudanças de testes existentes (refatoração de spec)
 
@@ -5663,6 +5713,37 @@ Dentro das faixas aceitas:
     `0de421fb`). Esforço medium (mapa: correção de achado). Regra de
     re-revisão: primeira revisão com médio e sem bloqueante, depois de
     corrigido, exige perguntar ao humano se haverá segunda revisão.
+    Resultado (2026-12-07): CONCLUÍDO com retorno. Correção em `b7872213`
+    (seção "Limites" do curador repetindo as permissões de bash já aprovadas,
+    mais teste de texto em `tests/agents/test_curador_produto.py`); plano em
+    `83fd4746`. `tests/agents`: 309 passando; ruff sem erro; curador com 429
+    linhas. Checagem pontual do devflow: árvore limpa, commit confere, a
+    seção "Limites" foi lida e está coerente com o cabeçalho. Sem perguntas
+    novas. Decisão pendente do humano: segunda revisão da construção da
+    Fase B (recomendação do devflow: não fazer).
+    Decisão humana registrada em D27 (2026-12-10): sem segunda revisão.
+  - Unidade de trabalho: checkpoint B. Papel: `devflow` (preparação e
+    conferência pontual da máquina). Em 2026-12-10: `--check-only` sem
+    pendência; constatada falha de implantação do entrypoint novo (P17).
+    Nenhum spawn até a decisão humana sobre P17.
+    Roteamento previsto, se P17 for aprovada: CRIAR instância nova de
+    `eng-software` para a tarefa do Bootstrap (unidade de trabalho nova,
+    arquivos diferentes dos do executor da Fase B, que já acumula cinco lotes
+    de contexto); modelo `opencode-go/gpt-6-luna`, esforço low. Depois `rev` em
+    instância nova (`opencode-go/qwen3.7-plus`, high) para a Revisão da
+    Construção dessa tarefa, e novo checkpoint B.
+    Decisão humana registrada em D28 (2026-12-10): corrigir.
+  - Unidade de trabalho: correção do Bootstrap, instalação do comando novo em
+    máquina já configurada. Papel: `eng-software` (Construção). Decisão
+    (2026-12-10, depois de D28): CRIAR instância nova. Motivo: unidade de
+    trabalho nova, com arquivos diferentes dos do executor da Fase B
+    (`src/opencode_config/bootstrap/`, `tests/scripts/bootstrap_repo/`), que
+    já acumula cinco lotes e uma correção de contexto. Modelo
+    `opencode-go/gpt-6-luna` (mapa de execução), esforço low (mapa:
+    Construção). Último handoff conhecido antes do spawn: `83fd4746` (plano),
+    mais as edições do `devflow` ainda sem commit. Briefing autocontido com o
+    estado persistido em P17 e D28. Id da instância: anotado abaixo depois do
+    spawn.
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -6182,6 +6263,19 @@ instâncias quando o subagente não a enxerga.
     permissões aprovadas, sem permissão nova ou mudança de frontmatter. O teste
     de coerência passa; o curador tem 429 linhas. A tabela do relatório foi
     reformatada sem alterar o texto. `P17` não foi criada.
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — Fase B | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: revisão da construção da Fase B recebida (1 médio), correção
+    conferida, humano dispensou a segunda revisão (D27). Na preparação do
+    checkpoint B, constatada falha de implantação do comando novo em máquina
+    já configurada, registrada em P17 e levada ao humano.
+- 2026-12-10 | CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: humano aprovou corrigir o Bootstrap (D28); decisão de
+    instância registrada (criar instância nova de `eng-software`); spawn do
+    executor em modelo de execução, esforço low.
 
 ## Perguntas
 
@@ -6425,8 +6519,41 @@ instâncias quando o subagente não a enxerga.
     do `AGENTS.md` autoriza correção mecânica de typo em agentes e workflows,
     com registro no plano. O executor corrige as ocorrências de `Comitter` nas
     seções dele do plano (bloco de mudanças de conteúdo, Task 9, Architecture
-    Decisions e Regras de Produto) e aplica `Committer único de código e
+    Decisions e Regras de Produto) e aplica     `Committer único de código e
     checkpoints` em `eng-software.md`. Os testes existentes ficam como estão.
+- **P17 Instalação do comando novo em máquina já configurada.** Constatação do
+  `devflow` em 2026-12-10, ao preparar o checkpoint B, conferindo a máquina
+  com `--check-only` e o PATH.
+  - Fato: o Bootstrap detecta a dependência `opencode-config` só pelo comando
+    `opencode-config-check` (`src/opencode_config/bootstrap/registry.py`), e o
+    instalador (`install_opencode_config`, em
+    `src/opencode_config/bootstrap/installers/core.py`) só roda
+    `pipx install --force --editable <repo>` quando a dependência está ausente.
+    Numa máquina que já tinha o pacote instalado, como esta, o Bootstrap
+    reporta a dependência como presente e não reinstala.
+  - Efeito constatado nesta máquina: `opencode-iniciar-diretrizes` não existe
+    em `~/.local/bin` e está fora do PATH (existe só em `.venv/bin`); o shim do
+    comando removido, `opencode-scaffold-mapa`, continua em `~/.local/bin`.
+  - Consequência: o curador não consegue executar o script novo num
+    projeto-alvo sem um passo manual. O README, na seção de instalação, afirma
+    que o Bootstrap instala o comando novo. A premissa do ciclo ("a máquina já
+    configurada recebe o comando ao reexecutar o Bootstrap") é falsa no caminho
+    de atualização; não foi coberta pelo plano, pela análise de segurança, pelo
+    plano de testes nem pelas revisões.
+  - Pergunta: corrigir o Bootstrap neste ciclo?
+  - Recomendação: sim, em escopo mínimo. A detecção da dependência
+    `opencode-config` passa a exigir todos os entrypoints declarados em
+    `[project.scripts]` do `pyproject.toml` do checkout; faltando algum, o
+    Bootstrap reinstala o pacote. Verificar se `pipx install --force` remove o
+    shim do entrypoint removido e, se não remover, registrar a limitação. Testes
+    em `tests/scripts/bootstrap_repo/` e README atualizado. Entra como tarefa
+    nova: Construção em instância nova, Revisão da Construção em instância nova
+    e novo checkpoint B.
+  - Alternativa: não corrigir; o humano roda `pipx install --force --editable .`
+    uma vez, à mão, e o README continua prometendo o que o Bootstrap não
+    entrega.
+  - DECIDIDA em 2026-12-10 (D28): corrigir, pela recomendação acima.
+
 
 
 ## Evidências de Testes — PLANEJAMENTO
@@ -6836,3 +6963,10 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-09: Achado médio da Revisão da Construção corrigido em `b7872213`.
   A seção `Limites` do curador repete apenas as permissões de bash aprovadas no
   cabeçalho e na regra 1.
+- 2026-12-10: Humano dispensou a segunda revisão da construção da Fase B
+  (D27). Na preparação do checkpoint B, o `devflow` constatou que o Bootstrap
+  não instala o entrypoint novo em máquina já configurada; registrado em P17 e
+  levado à decisão humana.
+- 2026-12-10: Humano aprovou corrigir o Bootstrap em escopo mínimo (D28;
+  P17 decidida). `Status: CONSTRUÇÃO — correção do Bootstrap`; instância nova
+  de `eng-software` para a tarefa.
