@@ -2028,6 +2028,16 @@ src tests`; ensaio isolado do pipx em `/tmp/opencode/`.
 **Limite de escopo:** outras dependências usam `commands` como alternativas;
 este ajuste fica restrito a `opencode-config`.
 
+##### Correções após a revisão
+
+- Achado 1: a leitura do `pyproject.toml` trata `OSError` e devolve detecção
+  acionável sem traceback: status de erro do módulo com o caminho procurado na
+  mensagem.
+- Achado 2: o parser ignora linha cuja forma sem espaços iniciais começa com
+  `#` e aceita comentário depois do cabeçalho de `[project.scripts]`.
+- Achado 3: o parser recebe o conteúdo em vez de ler caminho fixo; 11 casos
+  sintéticos parametrizados e caso real do checkout. Commit `1164b6f6`.
+
 ### Mudanças de testes existentes (refatoração de spec)
 
 Registro exigido pela skill `tests-as-spec`: o que muda, por quê, qual spec é
@@ -6627,6 +6637,16 @@ instâncias quando o subagente não a enxerga.
     ambos de `zai-coding-plan` (D30; P19 decidida); mapa de modelos
     atualizado; decisão de instância registrada (criar instância nova do
     executor); spawn do executor em instância nova, esforço medium, lote 1.
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: correções dos achados 1, 2 e 3 aplicadas em `detect.py` com TDD:
+    leitura do `pyproject.toml` devolve detecção de erro acionável sem traceback;
+    parser ignora comentário de linha e aceita cabeçalho com comentário; parser
+    puro recebe o conteúdo, com 12 testes novos (11 formas sintéticas + caso
+    real). Commits `c773a1f6` (checkpoint do plano), `1164b6f6` (código) e o do
+    plano. Testes: 304 passed, 1 skip de plataforma; ruff passou.
+    Skills: code-explorer-priority, test-driven-development
 
 ## Perguntas
 
@@ -7149,6 +7169,19 @@ em `## Evidências de Testes — TESTES`.
 - Formato: `curador-produto.md` ficou com 429 linhas; nenhuma linha supera
   120 colunas. `git diff --check` passou; nenhum teste novo usa `skip`.
 
+## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — correção do Bootstrap
+
+- RED: `.venv/bin/pytest tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py
+  -q` — 13 failed, 4 passed antes da implementação (12 de parser sem a função nova e
+  1 de leitura com `FileNotFoundError` propagado).
+- GREEN: mesmo comando — 17 passed (4 existentes + 13 novos).
+- Regressão: `.venv/bin/pytest tests/scripts/bootstrap_repo tests/bootstrap
+  -m "unit or integration" -q` — 304 passed, 1 skipped
+  (`test_repo_state.py:278`, exige Windows; skip de plataforma anterior).
+- Análise estática: `.venv/bin/ruff check src tests` — All checks passed;
+  `git diff --check` passou; nenhum teste novo usa `skip`. Commit do código:
+  `1164b6f6`.
+
 ## Histórico de alterações
 
 - 2026-12-01: Criação do plano (devflow, sessão glm-5.4). Verificação inicial
@@ -7396,3 +7429,6 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-10: Humano definiu os modelos de `zai-coding-plan` (D30): revisor
   `glm-5.4` e executor `glm-5.3-flash` até a cota do `opencode-go` reiniciar.
   Mapa de modelos atualizado; executor recriado em instância nova.
+- 2026-12-10: Correções dos achados 1 a 3 da revisão do Bootstrap aplicadas em
+  `1164b6f6`: leitura do `pyproject.toml` tolerante a erro, parser endurecido
+  contra comentários e cobertura sintética do parser com 12 testes novos.
