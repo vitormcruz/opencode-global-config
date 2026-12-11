@@ -1994,6 +1994,13 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
       segunda rodada, responde "não" à pergunta do commit: nenhum commit, aviso
       de que os arquivos continuam criados e o curador parado, aguardando
       orientação.
+- [x] Correção do Bootstrap: `.venv/bin/pytest tests/scripts/bootstrap_repo
+      tests/bootstrap -m "unit or integration"` verde (307 passed, 2 skipped de
+      plataforma "exige Windows"); `.venv/bin/ruff check src tests` limpo;
+      `git diff --check` passou.
+- [ ] Windows: detecção dos entrypoints com `.exe` e `PATHEXT` conferida em
+      execução; o teste novo com `requires_windows` nunca rodou em Windows,
+      conferência manual ou em máquina Windows pendente.
 
 #### Tarefa nova: Bootstrap instala o comando novo em máquina já configurada
 
@@ -2037,6 +2044,15 @@ este ajuste fica restrito a `opencode-config`.
   `#` e aceita comentário depois do cabeçalho de `[project.scripts]`.
 - Achado 3: o parser recebe o conteúdo em vez de ler caminho fixo; 11 casos
   sintéticos parametrizados e caso real do checkout. Commit `1164b6f6`.
+- Achado 4: teste de detecção dos entrypoints no Windows com arquivos `.exe`
+  sintéticos em `tmp_path` e `shutil.which` real, marcado `requires_windows`;
+  commit `8a94a4ad`.
+- Achado 5: comando manual e método de instalação de `opencode-config` passam a
+  usar `pipx install --force --editable .` no registro e no README, com teste
+  que fixa os dois; commit `6dd33033`.
+- Achado 6: ensaio do shim reexecutado em ambiente pipx isolado novo
+  (`/tmp/opencode/pipx2-*`), com comando, versão do pipx e saída registrados na
+  seção de evidências da revisão; sem commit de código.
 
 ### Mudanças de testes existentes (refatoração de spec)
 
@@ -6054,6 +6070,19 @@ Dentro das faixas aceitas:
     as perguntas P18 e P19, os registros do `devflow` e o mapa de modelos,
     tudo ainda sem commit. Briefing autocontido, em lotes: lote 1 com o
     checkpoint do plano e os achados 1, 2 e 3; lote 2 com os achados 4, 5 e 6.
+    Instância criada: `ses_d9d6b7530ffexU93Qzz5gtx4VJ`.
+    Resultado do lote 1 (2026-12-10, 21:58): CONCLUÍDO com retorno. Commits
+    `c773a1f6` (checkpoint do plano), `1164b6f6` (achados 1, 2 e 3 em
+    `detect.py` e no teste) e `4515cf6b` (registros). Testes dos diretórios
+    do Bootstrap: 304 passando e 1 skip de plataforma; ruff sem erro.
+    Checagem pontual do devflow: árvore limpa, os três commits conferem, diff
+    de `detect.py` lido (parser puro recebe o conteúdo; `OSError` vira
+    detecção com status de erro). Último handoff: `4515cf6b`.
+    Lote 2 (2026-12-10): REUTILIZAR `ses_d9d6b7530ffexU93Qzz5gtx4VJ`. Mesma
+    unidade de trabalho (correção dos achados da mesma revisão), mesmo papel,
+    mesmo modelo, contexto confiável. Único estado novo: o resultado do lote
+    1. Escopo: achados 4, 5 (comando manual) e 6 (evidência do ensaio) e os
+    itens do Checkpoint B que não dependem de ação humana.
 
 
 
@@ -6647,6 +6676,20 @@ instâncias quando o subagente não a enxerga.
     real). Commits `c773a1f6` (checkpoint do plano), `1164b6f6` (código) e o do
     plano. Testes: 304 passed, 1 skip de plataforma; ruff passou.
     Skills: code-explorer-priority, test-driven-development
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: lote 2 das correções da revisão aplicado. Comando manual e
+    método de instalação de `opencode-config` alinhados a `pipx install --force
+    --editable .` no registro e no README, com teste que fixa os dois; teste de
+    Windows com `.exe` sintéticos e `shutil.which` real (skip no Linux); ensaio
+    do shim reexecutado em ambiente pipx isolado, com comando, versão e saída
+    registrados; checkpoint B ganhou item manual de Windows (o item do shim
+    antigo já existia nele). Commits `6dd33033`, `8a94a4ad` e o do plano.
+    Testes: 307 passed, 2 skips de plataforma; ruff passou. No commit do plano
+    entrou também a edição do devflow no Registro de instâncias, já presente na
+    árvore.
+    Skills: test-driven-development, tests-as-spec, code-explorer-priority
 
 ## Perguntas
 
@@ -7182,6 +7225,28 @@ em `## Evidências de Testes — TESTES`.
   `git diff --check` passou; nenhum teste novo usa `skip`. Commit do código:
   `1164b6f6`.
 
+## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — correção do Bootstrap (lote 2)
+
+- RED do comando manual: `.venv/bin/pytest
+  tests/bootstrap/test_detect.py::test_registry_reinstalls_opencode_config_over_existing_package
+  -q` — 3 failed (linux, wsl, windows) antes da troca dos literais.
+- GREEN: mesmo comando — 3 passed após trocar os quatro literais do registro e
+  as duas menções do README para `pipx install --force --editable .`.
+- Regressão do lote 2: `.venv/bin/pytest tests/scripts/bootstrap_repo
+  tests/bootstrap -m "unit or integration" -q -rs` — 307 passed, 2 skipped
+  (`exige Windows`: o teste novo de entrypoints e o preexistente); ruff e
+  `git diff --check` limpos.
+- Ensaio do shim reexecutado (achado 6), pipx 1.18.13, ambiente isolado novo:
+  1. `PIPX_HOME=/tmp/opencode/pipx2-home PIPX_BIN_DIR=/tmp/opencode/pipx2-bin
+     pipx install --editable /tmp/opencode/pipx-shim-probe` — EXIT=0; saída:
+     "installed package pipx-shim-probe 0.1.0, installed using Python 3.12.3"
+     com apps `new-cli` e `old-cli`; os dois shims criados em `pipx2-bin`.
+  2. `old-cli` removido do `pyproject.toml` do pacote sintético;
+     `PIPX_HOME=... PIPX_BIN_DIR=... pipx install --force --editable
+     /tmp/opencode/pipx-shim-probe` — EXIT=0; saída: "Installing to existing
+     venv 'pipx-shim-probe'" com app único `new-cli`; `old-cli` removido de
+     `pipx2-bin` e `new-cli` presente.
+
 ## Histórico de alterações
 
 - 2026-12-01: Criação do plano (devflow, sessão glm-5.4). Verificação inicial
@@ -7432,3 +7497,8 @@ em `## Evidências de Testes — TESTES`.
 - 2026-12-10: Correções dos achados 1 a 3 da revisão do Bootstrap aplicadas em
   `1164b6f6`: leitura do `pyproject.toml` tolerante a erro, parser endurecido
   contra comentários e cobertura sintética do parser com 12 testes novos.
+- 2026-12-10: Lote 2 das correções da revisão do Bootstrap concluído. Comando
+  manual e método de instalação do pacote alinhados a `--force` (`6dd33033`);
+  teste Windows dos entrypoints declarado (`8a94a4ad`); ensaio do shim
+  reexecutado com comando, versão e saída registrados; item manual de Windows
+  acrescentado ao checkpoint B.
