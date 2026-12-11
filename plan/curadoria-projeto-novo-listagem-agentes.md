@@ -1,4 +1,4 @@
-Status: REVISÃO DA CONSTRUÇÃO — correção do Bootstrap
+Status: CONSTRUÇÃO — correção da colisão de nome de módulo de teste (volta da fase TESTES)
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -445,6 +445,12 @@ não implementa o fluxo descrito:
   - Mapa de modelos atualizado. A fase de Testes ainda está mapeada para
     `opencode-go/gpt-6-luna`; o modelo do `qa` e do `sec` será confirmado com
     o humano na entrada da fase TESTES, se a cota não tiver reiniciado.
+- D31 (humano, 2026-12-10; fala do humano: "5.4 só no sec"; o `devflow`
+  reapresentou a formulação em bullets, porque a fala define só o `sec`, e o
+  humano confirmou com "sim"; responde P20): na fase TESTES, `sec` usa
+  `zai-coding-plan/glm-5.4`; `qa` e `curador-produto` usam
+  `zai-coding-plan/glm-5.3-flash`. Esforços do mapa: qa low, sec medium,
+  curador medium. Mapa de modelos atualizado.
 
 
 ## Mapa de modelos
@@ -455,9 +461,10 @@ não implementa o fluxo descrito:
   Construção; correção de achados; eng-software na Finalização), enquanto a
   cota do `opencode-go` não reiniciar (alteração humana em 2026-12-10, D30).
   Antes dela: `opencode-go/gpt-6-luna`.
-- Testes: `opencode-go/gpt-6-luna` (qa; sec no roteiro manual; curador-produto na
-  validação da evidência). Pendente de confirmação com o humano na entrada da
-  fase TESTES, se a cota do `opencode-go` não tiver reiniciado (D30).
+- Testes: `sec` com `zai-coding-plan/glm-5.4`; `qa` e `curador-produto` (na
+  validação da evidência) com `zai-coding-plan/glm-5.3-flash`, enquanto a cota
+  do `opencode-go` não reiniciar (alteração humana em 2026-12-10, D31). Antes
+  dela: `opencode-go/gpt-6-luna` para os três.
 - Revisão: `zai-coding-plan/glm-5.4` a partir da revisão da correção do
   Bootstrap (alteração humana em 2026-12-10, D29, reafirmada em D30; vale
   para as revisões seguintes). Antes dela: `opencode-go/qwen3.7-plus` (rev no
@@ -1936,7 +1943,8 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
     rastreados; saem na reinstalação do pacote.
 
 **Critérios de aceitação:**
-- [x] Teste novo (red-green) em `tests/cli/test_entrypoints.py` guarda a saída:
+- [x] Teste novo (red-green) em `tests/cli/test_retired_entrypoint.py` guarda
+      a saída:
       entrypoint ausente de `[project.scripts]` e módulo não importável. O
       teste do entrypoint novo em `tests/test_package_setup.py` nasce na
       Task 5, onde o entrypoint é criado (SEC-17: o `sec` pediu os dois nesta
@@ -1958,7 +1966,7 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
 **Dependências:** nenhuma.
 **Arquivos prováveis:** `pyproject.toml`, `src/opencode_config/cli/scaffold_mapa.py`,
 `tests/cli/test_scaffold_mapa_curadoria.py`, `tests/scaffold/test_mapa_produto.py`,
-`tests/cli/test_entrypoints.py` (novo).
+`tests/cli/test_retired_entrypoint.py` (novo).
 **Tamanho:** M.
 
 #### Checkpoint: Fase B (Tasks 5, 13, 6 a 10 e 12)
@@ -2091,7 +2099,7 @@ junto com ele e tem substituto na spec do script novo.
   conteúdo dos templates ficam intactas. Fora disso, a saída do comando antigo
   leva os 21 testes dele e o helper (linhas 1-370; spec afetada: o comando
   sai por decisão humana D8; substituto: `tests/cli/test_iniciar_diretrizes.py`
-  e o guarda de `tests/cli/test_entrypoints.py`).
+  e o guarda de `tests/cli/test_retired_entrypoint.py`).
 - `tests/cli/test_scaffold_mapa_curadoria.py`: sai inteiro com o módulo (4
   testes; mesma spec e mesmo substituto do item anterior).
 - `tests/harnesses/test_copilot.py` (585 e 643-661): a árvore sintética passa
@@ -2196,7 +2204,8 @@ junto com ele e tem substituto na spec do script novo.
   - `tests/test_package_setup.py`: teste do entrypoint
     `opencode-iniciar-diretrizes` (Task 5), no padrão de um teste por
     entrypoint.
-  - `tests/cli/test_iniciar_diretrizes.py` e `tests/cli/test_entrypoints.py`:
+  - `tests/cli/test_iniciar_diretrizes.py` e
+    `tests/cli/test_retired_entrypoint.py`:
     arquivos novos (spec do script e guarda da saída do comando antigo).
 - Acréscimos previstos na seção 2 do plano de testes e ausentes desta lista
   até 2026-12-03 (achado 8.02), sem alterar teste existente:
@@ -6120,6 +6129,64 @@ Dentro das faixas aceitas:
      automatizáveis do Checkpoint B (suíte da Fase B, ruff, ensaio do script
      pelo executável instalado, buscas de resíduo), marcar os itens com
      evidência já produzida e commitar o plano.
+     Resultado do lote 3 (2026-12-10): CONCLUÍDO com retorno. Suíte da Fase B:
+     564 passed; ruff sem erro; ensaio dos seis casos do script pelo
+     executável do PATH, conforme; buscas de resíduo limpas fora das
+     exceções. Commit `5df06669` (plano, com as edições do devflow).
+     Checagem pontual do devflow: árvore limpa, commit conferido, checkboxes
+     do Checkpoint B marcados conforme o retorno. Checkpoint B fechado com o
+     humano (OpenCode confirmado; Copilot CLI e Windows aceitos como não
+     verificados; o fluxo em projeto novo fica para a fase TESTES).
+     Fase TESTES (2026-12-10): CRIAR instâncias novas para `qa`, `sec` e
+     `curador-produto`. Motivo: unidade de trabalho nova (execução final e
+     evidência) e troca de modelo pendente da decisão humana em P20. Status
+      atualizado para TESTES. O spawn só acontece depois da decisão de P20.
+      Fase TESTES, primeira execução final (2026-12-10, depois de D31): CRIAR
+      instância nova do `qa` (`zai-coding-plan/glm-5.3-flash`, low). A
+      ferramenta `task` voltou com `Tool execution was interrupted` e o id da
+      instância NÃO foi devolvido. Falha de ambiente: o WSL reiniciou às
+      07:27:36 de 2026-12-11 (`uptime -s`). Estado conferido depois da queda:
+      HEAD `5df06669`; árvore só com o plano modificado (edições do devflow);
+      nenhuma seção `## Evidências de Testes — TESTES` no plano; pasta
+      `/tmp/opencode/` vazia; nenhum processo de pytest. Linha do tempo no log
+      do harness (run `46269b2b`): agregador iniciado 02:51:32Z; subagente
+      lendo `agregador.err` 02:52:57Z; última linha antes da queda 02:53:55Z
+      (busca por "scaffold"); linha seguinte 10:29:43Z. O agregador terminou
+      cerca de um minuto antes da queda; nenhuma linha de erro entre o fim
+      dele e a queda; `dmesg` sem registro de OOM após o reboot. Causa externa
+      indeterminada. Decisão (2026-12-11): CRIAR instância nova para o `qa`
+      (instância anterior sem id e com estado desconhecido). A execução
+      interrompida não conta como execução final com falha (nenhum veredicto
+      persistido). Mitigação: saídas gravadas em pasta persistente
+      (`~/.cache/opencode-qa/<carimbo>/`), resultado registrado no plano passo
+      a passo e script que recria as pré-condições dos testes manuais.
+      Resultado do `qa` (2026-12-11, instância `ses_d9b54b705ffewU56bPztYKWuNt`):
+      CONCLUÍDO com retorno. Primeira execução final com falha BLOQUEANTE:
+      agregador `exit=1`, `status: fail`, erro de coleta por colisão de basename
+      (`tests/cli/test_entrypoints.py`, criado no ciclo em `527a3d38`, contra
+      `tests/bootstrap/test_entrypoints.py`, pré-existente; pastas sem
+      `__init__.py`). Evidência em `## Evidências de Testes — TESTES`,
+      `### Falhas`; saídas em `~/.cache/opencode-qa/20261211-073508/`. Buscas,
+      MQ1, MQ2 e pré-condições dos manuais conformes.
+      Checagem pontual do devflow (2026-12-11): `.venv/bin/pytest --collect-only
+      -q -m all` com exit 2, 1 erro de coleta, 1356/1387 coletados; entre os
+      arquivos `test_*.py` de `tests/`, o único basename duplicado é
+      `test_entrypoints.py`.
+      Correção da colisão (2026-12-11): CRIAR instância nova de `eng-software`
+      (`zai-coding-plan/glm-5.3-flash`, medium, esforço de correção). Motivo:
+      unidade de trabalho nova (correção de falha de teste encontrada na
+      execução final); a instância do executor da correção do Bootstrap
+      (`ses_d9d6b7530ffexU93Qzz5gtx4VJ`) acumulou três lotes e não é retomada.
+      Regra de testes: primeira execução final com falha (a execução interrompida
+      pela queda do WSL não conta); o fluxo volta à Construção e à Revisão da
+      Construção antes de reexecutar a suíte final.
+      Revisão da correção (2026-12-11): CRIAR instância nova de `rev`
+      (`zai-coding-plan/glm-5.4`, high), independente da instância do executor.
+      Reexecução da execução final (2026-12-11): REUTILIZAR o `qa`
+      `ses_d9b54b705ffewU56bPztYKWuNt`. Mesma unidade de trabalho (execução final
+      e evidência), mesmo papel e modelo; contexto confiável (lote 1 concluído
+      com retorno e evidência persistida). Estado novo: o commit da correção e
+      o resultado da revisão.
 
 
 
@@ -6766,9 +6833,64 @@ instâncias quando o subagente não a enxerga.
     Itens marcados: suíte, ensaio, duas buscas, pacote reinstalado e
     confirmação do humano. Pendentes: Copilot CLI, fluxo em projeto novo
     (TESTES) e Windows. Commit do plano no retorno.
-    Skills: code-explorer-priority
+     Skills: code-explorer-priority
+- 2026-12-11 | TESTES | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: diagnóstico da queda do WSL durante a primeira execução final.
+    O agregador `testes-produto` chegou a terminar cerca de um minuto antes da
+    queda; os temporários com o resultado foram apagados pelo reboot. Nada se
+    perdeu no repositório. Decisão de instância nova para o `qa` registrada no
+    Registro de instâncias; nova execução com saídas em pasta persistente.
+  - Skills: agent-introspection-debugging
+- 2026-12-11 | TESTES | qa
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: low.
+  - Resultado: lote 1. Agregador `testes-produto` executado uma vez com
+    `exit=1` e `status: fail`: erro de coleta por colisão de basename
+    (`tests/cli/test_entrypoints.py`, novo no ciclo, contra
+    `tests/bootstrap/test_entrypoints.py`, pré-existente; sem `__init__.py`).
+    Diagnóstico feito sem repetir o agregador; não corrigido. Contagem e
+    cobertura não medíveis neste lote. Pré-conferências conformes; suíte meta
+    fora do ciclo. Buscas da seção 5 conformes (caminho antigo só nas
+    exceções; `scaffold` vazio; `skip` só em `platform_requirements.py`;
+    19 linhas longas em `framework-desenvolvimento-agentico.md`, todas
+    pré-existentes na base). MQ1 e MQ2 conformes. Pré-condições dos manuais
+    criadas pelo script reexecutável `criar-pre-condicoes.sh` e conferidas.
+    Saídas em `~/.cache/opencode-qa/20261211-073508`. Falta: correção e
+    reexecução do agregador, MT do humano, MQ3, roteiro do `sec`, Copilot
+    CLI e Windows.
+  - Skills: code-explorer-priority, debugging-and-error-recovery
+- 2026-12-11 | TESTES → CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: primeira execução final com falha bloqueante (erro de coleta por
+    colisão de basename entre dois arquivos de teste, um deles criado no ciclo).
+    Falha confirmada por checagem pontual (`--collect-only`, 1 erro; único
+    basename duplicado em `tests/`). Roteamento previsto na regra de testes:
+    volta à Construção para correção pelo `eng-software`, depois Revisão da
+    Construção em instância independente, depois nova execução final. Status
+    atualizado para CONSTRUÇÃO com o detalhe da volta.
+  - Skills: nenhuma
+- 2026-12-11 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: colisão de basename corrigida por renome do arquivo novo:
+    `tests/cli/test_entrypoints.py` → `tests/cli/test_retired_entrypoint.py`
+    (commit `43cd07de`; detalhe na subseção nova de Evidências da CONSTRUÇÃO).
+    Nenhuma referência viva ao nome antigo em código e docs; quatro
+    ocorrências atualizadas nas seções próprias do plano. Verificação: coleta
+    completa exit 0 (1357 coletados); módulos relacionados 346 passed; suíte
+    completa 1355 passed, 2 skipped, exit 0; ruff limpo. Ocorrências do nome
+    antigo em seções de outros agentes, para repasse pelo `devflow`: plano de
+    testes do `qa` ([B12-01]); Revisão da construção Fase B do `rev` (duas);
+    Registro de instâncias (duas); Registro de trabalho (entrada do `qa` do
+    lote 1); evidências de TESTES (três); Histórico de alterações (duas).
+    Sem pergunta nova em `## Perguntas`.
+  - Skills: code-explorer-priority, git-workflow-and-versioning
 
 ## Perguntas
+
 
 - Lacuna das Diretrizes deste repo (ver "Verificação inicial"): onde moram
   arquivos de apoio não-agente; templates como produto; script de inicialização;
@@ -7085,6 +7207,21 @@ instâncias quando o subagente não a enxerga.
   - DECIDIDA em 2026-12-10 (D30): revisor `zai-coding-plan/glm-5.4` e executor
     `zai-coding-plan/glm-5.3-flash`, com a formulação dos nomes exatos
     confirmada pelo humano.
+- **P20 Modelo dos agentes da fase TESTES enquanto a cota do `opencode-go`
+  estiver esgotada (2026-12-10, `devflow`).** O mapa de modelos aponta
+  `opencode-go/gpt-6-luna` para a fase de Testes (`qa` e `sec`). O provedor
+  respondeu com `usage limit reached (weekly, resets in 2d 23h)` em
+  2026-12-10; a cota reinicia por volta de 2026-12-13 à noite. O
+  `curador-produto` (validar a evidência) está mapeado para o modelo de
+  revisão.
+  - Pergunta: qual modelo os três agentes da fase TESTES usam neste ciclo?
+  - Recomendação: `zai-coding-plan/glm-5.4` para os três, em instâncias
+    novas, com os esforços do mapa (qa low, sec medium, curador medium).
+  - Alternativas: `zai-coding-plan/glm-5.3-flash` para o `qa` e `glm-5.4`
+    para `sec` e `curador-produto`; ou esperar a reinicialização da cota.
+  - DECIDIDA em 2026-12-10 (D31): `sec` com `zai-coding-plan/glm-5.4`; `qa` e
+    `curador-produto` com `zai-coding-plan/glm-5.3-flash`, formulação
+    reapresentada em bullets e confirmada pelo humano com "sim".
 
 
 
@@ -7276,6 +7413,48 @@ em `## Evidências de Testes — TESTES`.
   por `new-cli`, o shim `old-cli` foi removido. Não há limitação pendente.
 - Mudança de código e teste commitada em `a9b02973`.
 
+### Correção da colisão de nome de módulo de teste (eng-software)
+
+- Causa: `tests/cli/test_entrypoints.py` (novo no ciclo) e
+  `tests/bootstrap/test_entrypoints.py` (pré-existente) têm o mesmo basename
+  e as pastas de teste não têm `__init__.py`; o pytest importa os dois como
+  o mesmo módulo e a coleta da suíte completa falha de forma determinística.
+- Correção escolhida: renomear o arquivo novo com `git mv`, mudança de menor
+  alcance; `__init__.py` ou mudança do modo de importação do pytest alteram a
+  configuração de teste do repo inteiro e não foram aplicadas. Nome novo:
+  `tests/cli/test_retired_entrypoint.py`, no padrão de identificadores em
+  inglês do repo e alinhado à função `test_retired_entrypoint_is_not_registered`.
+- Referências ao nome antigo: nenhuma em `src`, `tests`, `pyproject.toml`,
+  `README.md`, `AGENTS.md`, `scripts` e `docs` (exclusões: `__pycache__` e
+  `opencode_config.egg-info`). No plano, quatro ocorrências atualizadas nas
+  seções do `eng-software` (Task 12: critério de aceitação do teste guarda,
+  arquivos prováveis, substituto na lista de mudanças de testes existentes e
+  acréscimos previstos de tasks novas).
+- Ocorrências do nome antigo em seções de outros agentes, não editadas, para
+  o `devflow` repassar: `## Plano de testes (qa)` ([B12-01]);
+  `## Revisão da construção — Fase B (rev)` (duas);
+  `## Registro de instâncias` (duas); `## Registro de trabalho` (entrada do
+  `qa`, lote 1); `## Evidências de Testes — TESTES` (três);
+  `## Histórico de alterações` (duas). Evidências e histórico permanecem
+  como registro da época.
+- Verificação:
+  - Basename duplicado:
+    `find tests -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n'
+    | sort | uniq -d` — vazio.
+  - Coleta completa: `.venv/bin/pytest --collect-only -q -m all` — exit 0,
+    1357/1388 coletados (31 deselecionados de `agent_eval`), sem erro.
+  - Módulos relacionados: `.venv/bin/pytest tests/cli tests/bootstrap
+    tests/test_package_setup.py -m "unit or integration" -q` — 346 passed.
+  - Suíte completa: `.venv/bin/python -m pytest -m all -q` — 1355 passed,
+    2 skipped, 31 deselected, exit 0 (saída em
+    `/tmp/opencode/pytest-correcao.txt`). Os 2 skipped são os marcadores de
+    plataforma Windows esperados (`requires_windows`); um a mais que na
+    Etapa 0, pelo teste Windows da correção do Bootstrap (`8a94a4ad`).
+  - Análise estática: `.venv/bin/ruff check src tests` — passou.
+- Commits: correção em `43cd07de` (`test(cli): renomeia teste de entrypoint
+  aposentado para evitar colisao de modulo`); checkpoint do plano em commit
+  próprio na sequência.
+
 ## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — Fase B
 
 - RED: `.venv/bin/pytest tests/agents/test_curador_produto.py -m
@@ -7381,6 +7560,137 @@ em `## Evidências de Testes — TESTES`.
   `tests/harnesses/test_copilot.py` e `tests/harnesses/test_opencode.py`;
   asserção negativa de `tests/test_agents_md.py`); matches restantes só em
   `__pycache__` não versionado.
+
+## Evidências de Testes — TESTES
+
+### Execução final automatizada (qa, lote 1)
+
+Resumo: o agregador falhou na coleta, por colisão de basename de módulo de
+teste introduzida no ciclo (bloqueante, detalhe em `### Falhas`). Os demais
+passos do lote (buscas, MQ1, MQ2 e pré-condições dos manuais) foram executados
+e estão conformes.
+
+- Pasta persistente de saídas:
+  `/home/vitor/.cache/opencode-qa/20261211-073508` (criada antes do agregador,
+  após a queda do WSL de 2026-12-10 ter zerado `/tmp/opencode/`).
+- Pré-conferências:
+  - `git status --short`: só o Arquivo de Planejamento modificado, conforme.
+  - `git rev-parse --short HEAD`: `5df06669`. Base do ciclo: `6a937d34`.
+  - `ls .venv/bin | grep -E "scaffold|iniciar"`: só
+    `opencode-iniciar-diretrizes`, conforme. `which
+    opencode-iniciar-diretrizes`: `/home/vitor/.local/bin/
+    opencode-iniciar-diretrizes`.
+  - `git diff --name-only 6a937d34..HEAD -- testes-produto
+    src/opencode_config/product_tests`: vazio; suíte meta fora do ciclo,
+    não exigida.
+- Execução final (tentativa 1, comando prescrito na seção 5, com
+  `PYTEST_ADDOPTS="--junitxml=$OUT/pytest-junit.xml"`):
+  `exit=1`; `"status": "fail"`; erro de coleta em `tests/cli/
+  test_entrypoints.py` antes de qualquer teste rodar. Arquivos:
+  `agregador.json`, `agregador.err`, `agregador.exit`,
+  `agregador.pretty.json`, `pytest-junit.xml`.
+  - Diagnóstico (skill `debugging-and-error-recovery`, sem repetir o
+    agregador): colisão determinística de basename sem `__init__.py` em
+    `tests/`: `tests/bootstrap/test_entrypoints.py` (pré-existente na base)
+    e `tests/cli/test_entrypoints.py` (novo no ciclo, commits `527a3d38`
+    e `c66cbcd6`) importam como o mesmo módulo `test_entrypoints`.
+    Confirmado fora do cache com
+    `.venv/bin/python -m pytest tests/bootstrap/test_entrypoints.py
+    tests/cli/test_entrypoints.py --collect-only` (mesmo erro,
+    `-p no:cacheprovider`). Não é infraestrutura: o agregador não foi
+    reexecutado, conforme a regra deste lote.
+- Contagem e cobertura: inválidas nesta tentativa. O junit registra
+  `tests="1" errors="1" failures="0" skipped="0"` (só o erro de coleta).
+  `coverage report`: `No data to report.` Delta contra a Etapa 0
+  (1218 passed, 1 skipped Windows, TOTAL 87%): não medível neste lote. A
+  contagem esperada depois da correção segue a da seção 5: saíram 25
+  funções do comando antigo; entraram as do ciclo, as da correção do
+  Bootstrap e eventuais de outra frente do humano. `git log --oneline
+  6a937d34..HEAD -- tests` confirma as frentes: ciclo de curadoria,
+  correção do Bootstrap (`6dd33033`), smart_planner e largura de testes.
+- Buscas da seção 5 (exclusões usadas: `__pycache__`,
+  `opencode_config.egg-info`; `.venv` não entra nos caminhos prescritos):
+  - Caminho antigo sem filtro (`grep-caminho-antigo.txt`): 12 linhas, só
+    nas quatro origens das exceções declaradas (P15 e checkpoint A):
+    `copilot.py` (2), `tests/harnesses/test_copilot.py` (7),
+    `tests/harnesses/test_opencode.py` (2) e `tests/test_agents_md.py` (1).
+  - Caminho antigo com filtro (`grep-caminho-antigo-filtrado.txt`): vazio,
+    conforme.
+  - `scaffold` (`grep-scaffold.txt`): vazio, conforme.
+  - `pytest.skip|pytest.mark.skip|pytest.xfail|pytest.importorskip` em
+    `tests` (`grep-skip.txt`): só `tests/platform_requirements.py`
+    (linhas 12 e 17, os marcadores `requires_posix`/`requires_windows`),
+    conforme.
+  - Largura acima de 120 colunas nos `.md` tocados pelo ciclo, sem `plan/`
+    (`grep-largura-md.txt`): 19 ocorrências, todas em
+    `docs/specs/framework-desenvolvimento-agentico.md` e todas
+    pré-existentes: `awk length>120` na base `6a937d34` já acusava as
+    mesmas 19; os 66 acréscimos do ciclo nesse arquivo estão dentro do
+    limite. Nenhuma linha nova do ciclo excede 120 colunas.
+- MQ1 (`~/.config/opencode/references/mensagens-curadoria.md`, que aponta
+  para `harness-conf/references/mensagens-curadoria.md` do checkout):
+  seção "Artefatos de produto ausentes" com as duas frases, sem subseção
+  e sem explicação dos artefatos, e o link na última linha; seção de
+  lacuna ("Artefatos de produto ou testes não encontrado(s)") intacta;
+  nenhuma linha acima de 120 colunas. Conforme.
+- MQ2 (ensaio do script, saídas `ensaio-raiz.txt`, `ensaio-sem-repo.txt`,
+  `ensaio-subpasta.txt`): nas três situações o exit foi 0, com as linhas
+  `REPOSITORIO raiz` / `REPOSITORIO ausente` / `REPOSITORIO subpasta`,
+  três linhas `TEMPLATE` (hashes 9f3d8b39, 328fd5a6, f878e856) e as três
+  linhas `CAMINHO` (`docs/README.md`,
+  `docs/specs/testes/testes-validacao-produto.md`, `AGENTS.md`). Sem
+  `git init`, stage ou commit do script (`git log` dá erro nas pastas com
+  repositório; arquivos só como não rastreados) e nada criado fora das
+  três pastas de teste (`/tmp/opencode/qa-ensaio/{raiz,sem-repo,
+  outro-pai/sub}`). Conforme.
+- Pré-condições dos testes manuais: script reexecutável em
+  `/home/vitor/.cache/opencode-qa/20261211-073508/criar-pre-condicoes.sh`
+  (bash, `set -euo pipefail`, só caminhos absolutos `/tmp/opencode/qa-*`;
+  identidade fictícia só em `config` local). Executado e conferido:
+  - `qa-eval`: 1 commit, árvore limpa, sem remoto.
+  - `qa-e2e-1`, `qa-e2e-6`, `qa-e2e-7`: `git init` com identidade local,
+    sem commits.
+  - `qa-e2e-2`: pasta sem `.git`.
+  - `qa-e2e-3/pai`: repositório sem commits, com `sub/` vazia.
+  - `qa-e2e-4`: `app.py` commitado e `outro.py` em stage (confirmado por
+    `git diff --cached --name-only`).
+  - `qa-e2e-5`: hook `pre-commit` executável que imprime
+    "HOOK PRE-COMMIT FALHOU (ensaio qa-e2e-5)" e sai 1.
+- Itens cumpridos neste lote: pré-conferências; criação da pasta
+  persistente; execução do agregador (com falha registrada, não
+  aprovado); buscas da seção 5; MQ1; MQ2; pré-condições dos manuais
+  (MT1 e MT2 a MT9, menos MQ3, que depende de MT2 a MT9 executados).
+- Itens que faltam para a fase TESTES: correção e nova execução do
+  agregador (após retorno pela Construção e Revisão); contagem, divisão
+  por nível e cobertura com delta contra a Etapa 0; MT1 e MT2 a MT9 com
+  o humano; MQ3; roteiro manual do `sec` (R1 a R14); MB2 e MB3; MA5,
+  MT6 e Copilot CLI em tela (quando houver máquina); Windows.
+
+### Falhas
+
+- Bloqueante. Agregador `testes-produto` com `exit=1` e
+  `"status": "fail"`: erro de coleta do pytest em `tests/cli/
+  test_entrypoints.py` ("import file mismatch: imported module
+  'test_entrypoints' has this __file__ attribute:
+  .../tests/bootstrap/test_entrypoints.py"), antes de qualquer teste.
+  Causa: dois arquivos de teste com o mesmo basename em pastas sem
+  `__init__.py`; `tests/cli/test_entrypoints.py` entrou no ciclo
+  (`527a3d38`, ajustado em `c66cbcd6`) e colide com o
+  `tests/bootstrap/test_entrypoints.py`, pré-existente. Determinístico
+  (reproduzido com `--collect-only` e sem cache de `__pycache__`).
+  Comando: `PYTEST_ADDOPTS="--junitxml=$OUT/pytest-junit.xml"
+  .venv/bin/python testes-produto > "$OUT/agregador.json"
+  2> "$OUT/agregador.err"`. Saída completa em
+  `/home/vitor/.cache/opencode-qa/20261211-073508/agregador.json`
+  (e `agregador.pretty.json`, `agregador.err`). Não corrigido, conforme
+  o limite de atuação: retorno à Construção (correção no especialista da
+  suíte, ex. renomear o arquivo novo ou adicionar `__init__.py`,
+  decisão do `eng-software` com o humano) e nova execução só depois da
+  Revisão.
+- Não bloqueante (findings de melhoria do agregador, registrados):
+  bandit em `scripts/revisao-jev.py:181` (esquema de URL),
+  `src/opencode_config/cli/iniciar_diretrizes.py:155` (executável com
+  caminho parcial) e `:159` (chamada de subprocess).
 
 ## Histórico de alterações
 
@@ -7646,3 +7956,30 @@ em `## Evidências de Testes — TESTES`.
   devflow reexecutou o Bootstrap (EXIT=0); o pacote foi reinstalado, o comando
   novo está no PATH e o antigo saiu; pastas vazias removidas do checkout.
   Pendente do humano: curador na lista do OpenCode sem erro de frontmatter.
+- 2026-12-10: Checkpoint B fechado. O humano confirmou o curador na lista do
+  OpenCode sem erro de frontmatter; Copilot CLI em tela e Windows aceitos como
+  não verificados. D31 registrada (humano): na fase TESTES, `sec` com
+  `glm-5.4`; `qa` e `curador-produto` com `glm-5.3-flash`. `Status: TESTES`.
+- 2026-12-11: Queda do WSL durante a primeira execução final da fase TESTES.
+  Diagnóstico registrado: falha de ambiente, causa externa indeterminada, sem
+  perda no repositório; resultado da suíte perdido com os temporários. O `qa`
+  será recriado em instância nova, com saídas em pasta persistente.
+- 2026-12-11: Primeira execução final da fase TESTES com falha bloqueante
+  (erro de coleta: `tests/cli/test_entrypoints.py`, criado no ciclo, colide com
+  `tests/bootstrap/test_entrypoints.py`). O fluxo voltou à Construção para
+  correção; a execução interrompida pela queda do WSL não contou como falha.
+- 2026-12-11: Lote 1 da fase TESTES executado com falha bloqueante. O agregador
+  `testes-produto` parou na coleta do pytest: `tests/cli/test_entrypoints.py`
+  (novo no ciclo) colide com `tests/bootstrap/test_entrypoints.py`
+  (pré-existente) pelo mesmo basename, sem `__init__.py`. Determinístico.
+  Sem repetição do agregador nem correção, conforme o limite de atuação.
+  Buscas da seção 5, MQ1, MQ2 e pré-condições dos manuais conformes; saídas
+  em `~/.cache/opencode-qa/20261211-073508`. Retorno à Construção.
+- 2026-12-11: Lote 1 do `qa` na fase TESTES. Agregador bloqueado na coleta
+  (colisão de basename `test_entrypoints.py` entre `tests/bootstrap/` e
+  `tests/cli/`); buscas, MQ1, MQ2 e pré-condições dos manuais conformes.
+- 2026-12-11: Colisão corrigida na Construção: `tests/cli/test_entrypoints.py`
+  renomeado para `tests/cli/test_retired_entrypoint.py` (`43cd07de`).
+  Coleta completa sem erro; suíte completa 1355 passed, 2 skipped, exit 0;
+  ruff limpo.
+  Evidências em `## Evidências de Testes — TESTES`.
