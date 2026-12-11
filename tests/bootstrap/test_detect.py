@@ -127,6 +127,17 @@ def test_registry_declares_copilot_installable_via_npm_user_space(
 
 @pytest.mark.unit
 @pytest.mark.parametrize("environment", tuple(EnvironmentKind))
+def test_registry_reinstalls_opencode_config_over_existing_package(
+    environment: EnvironmentKind,
+) -> None:
+    spec = next(item for item in DEPENDENCY_REGISTRY if item.name == "opencode-config")
+
+    assert spec.install_method_for(environment) == "pipx install --force --editable ."
+    assert spec.manual_command_for(environment) == "pipx install --force --editable ."
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("environment", tuple(EnvironmentKind))
 @pytest.mark.parametrize(
     ("stdout", "expected_status"),
     [

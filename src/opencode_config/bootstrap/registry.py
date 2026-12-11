@@ -342,12 +342,12 @@ DEPENDENCY_REGISTRY: tuple[DependencySpec, ...] = (
         name="opencode-config",
         commands=("opencode-config-check",),
         install_methods=_methods(
-            "pipx install --editable .",
-            windows="pipx install --editable .",
+            "pipx install --force --editable .",
+            windows="pipx install --force --editable .",
         ),
         manual_commands=_commands(
-            "pipx install --editable .",
-            windows="pipx install --editable .",
+            "pipx install --force --editable .",
+            windows="pipx install --force --editable .",
         ),
     ),
     DependencySpec(

@@ -246,7 +246,7 @@ user-space conforme a seleção interativa ou `--yes`:
 | pytest | `.venv` + `requirements-dev.txt` | igual ao Linux |
 | AWS CLI v2 | instalador oficial user-local | instalador oficial user-local |
 | `libgomp.so.1` | pacote Debian fixado, extraido no cache | nao aplicavel |
-| entry points do repo | `pipx install --editable .` | igual ao Linux |
+| entry points do repo | `pipx install --force --editable .` | igual ao Linux |
 | Copilot CLI | npm com prefixo user-space | npm com prefixo user-space |
 | ai-memory | Docker Engine rootless | sem `docker` no Windows: não usa o Docker do WSL; provisione dentro do WSL |
 | ruff | `pipx install ruff` | `pipx install ruff` |
@@ -330,7 +330,7 @@ mirror do ambiente. O bootstrap não desativa TLS nem grava certificados.
 
 Os comandos `opencode-doc-extract`, `opencode-md-export`,
 `opencode-svgtoimage` e `opencode-browser-test` são instalados pelo próprio
-bootstrap via `pipx install --editable .`.
+bootstrap via `pipx install --force --editable .`.
 
 O comando interno `opencode-iniciar-diretrizes` também é instalado pelo
 bootstrap. Os agentes executam o comando na raiz do projeto-alvo para criar os
