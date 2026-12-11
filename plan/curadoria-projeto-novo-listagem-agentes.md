@@ -451,6 +451,12 @@ não implementa o fluxo descrito:
   `zai-coding-plan/glm-5.4`; `qa` e `curador-produto` usam
   `zai-coding-plan/glm-5.3-flash`. Esforços do mapa: qa low, sec medium,
   curador medium. Mapa de modelos atualizado.
+- D32 (humano, 2026-12-11; fala do humano: "OK", resposta à pergunta
+  apresentada sobre criar a guarda; responde P21): criar guarda automatizada
+  contra basename duplicado de arquivo de teste, na forma recomendada pelo
+  `rev`: teste unitário estático novo em `tests/` que varre `tests/**/test_*.py`
+  e falha listando os basenames repetidos com os caminhos. Complemento: o
+  `qa` acrescenta a mesma busca à seção 5 do plano de testes.
 
 
 ## Mapa de modelos
@@ -2073,6 +2079,42 @@ este ajuste fica restrito a `opencode-config`.
   (`/tmp/opencode/pipx2-*`), com comando, versão do pipx e saída registrados na
   seção de evidências da revisão; sem commit de código.
 
+#### Tarefa nova: guarda contra basename repetido de arquivo de teste
+
+**Descrição:** sem `__init__.py` nas pastas de teste, o pytest importa dois
+arquivos `test_*.py` com o mesmo nome como um único módulo e a coleta da
+suíte completa falha com "import file mismatch". Um teste unitário estático
+varre `tests/**/test_*.py` e falha listando os basenames repetidos com os
+caminhos, para que a colisão apareça na construção e não só na execução
+final da suíte inteira.
+
+**Critérios de aceitação:**
+- [x] Teste novo em `tests/test_test_file_names.py`, marker `unit`, nascido
+      vermelho antes do código (4 failed sem a função de varredura).
+- [x] A função de varredura recebe a raiz como parâmetro: caso sintético em
+      `tmp_path` com dois `test_*.py` de mesmo nome em pastas distintas lista
+      os dois caminhos; caso sintético sem duplicata passa; caso real sobre
+      `tests/` do repo passa.
+- [x] A varredura ignora `__pycache__` e pastas ocultas de cache.
+- [x] A mensagem de falha do caso real lista cada basename repetido com os
+      caminhos relativos à raiz do repo.
+- [x] Nenhum basename de arquivo de teste duplicado no repo (checagem com
+      `find` e `uniq -d` vazia).
+- [x] Sem alteração de `conftest.py`, `pyproject.toml` ou modo de importação
+      do pytest; sem `skip`.
+
+**Verificação:** módulo novo 4 passed depois de 4 failed; módulos
+relacionados (`tests/test_test_file_names.py tests/cli tests/bootstrap
+tests/test_package_setup.py`) 350 passed; coleta completa
+`.venv/bin/pytest --collect-only -q -m all` exit 0 (1361/1392 coletados);
+`.venv/bin/ruff check src tests` limpo.
+
+**Dependências:** nenhuma.
+**Arquivos:** `tests/test_test_file_names.py` e este plano.
+**Tamanho:** S.
+**Limite de escopo:** a guarda cobre somente basenames de arquivos de teste;
+não altera a configuração de importação do pytest nem cria `__init__.py`.
+
 ### Mudanças de testes existentes (refatoração de spec)
 
 Registro exigido pela skill `tests-as-spec`: o que muda, por quê, qual spec é
@@ -2271,6 +2313,9 @@ junto com ele e tem substituto na spec do script novo.
   pendente, que `--check-only` mostra orientação para reinstalar via pipx e
   que os nomes vêm da tabela `[project.scripts]`. Os testes são novos; nenhum
   teste existente foi alterado.
+- Novo teste `tests/test_test_file_names.py` (transversal na raiz de `tests/`,
+  `unit`): guarda que varre `tests/**/test_*.py` e falha listando basenames
+  repetidos com os caminhos. Teste novo; nenhum teste existente foi alterado.
 
 ## Impacto no Copilot
 
@@ -5545,6 +5590,278 @@ Dentro das faixas aceitas:
   e qualquer execução em Windows. Nenhum arquivo do repo foi alterado, salvo este plano; os
   arquivos temporários ficaram em `/tmp/opencode/`.
 
+## Revisão da construção — correção da colisão de nome de teste (rev)
+
+**Veredicto: APROVADO COM RESSALVAS** · 0 bloqueantes, 1 médio, 2 baixos.
+
+Resumo do retorno:
+- A correção resolve a causa sem mudança de comportamento. `43cd07de` é renome puro
+  (`R100`), sem edição de conteúdo; o nome novo descreve o que o arquivo testa, mantém
+  o arquivo em `tests/cli/` e não colide com nenhum outro basename de arquivo de teste.
+- Renomear o arquivo novo é a mudança de menor alcance que resolve para a suíte
+  completa. Não há motivo para outra escolha.
+- Achado mais grave (médio): o repo não tem guarda automatizada contra basename
+  duplicado de arquivo de teste. A detecção só acontece na suíte completa, inclusive
+  na execução final. Criar a guarda é escopo novo e depende do humano (P21).
+- Nome antigo no plano: 1 referência viva (plano de testes do `qa`, [B12-01]; atualizar
+  pelo `qa`), 10 ocorrências em registro histórico (aceitáveis como estão) e 3 nos
+  registros do executor que descrevem o próprio renome (corretas).
+- Pirâmide: arquivo do escopo 100% unit (1 teste); suíte completa 89,1% unit, 8,6%
+  integration, 0% E2E. Dentro das faixas.
+- Pergunta nova: P21 (guarda automatizada contra basename duplicado; não bloqueia).
+
+### Escopo revisado
+
+- Diff `git diff --stat 5df06669..b709ff6b -- . ':!plan'`: 1 arquivo, 0 linhas
+  adicionadas e 0 removidas
+  (`tests/cli/{test_entrypoints.py => test_retired_entrypoint.py}`).
+- Commits: `43cd07de` (`test(cli)`: renomeação) e `b709ff6b` (só o plano: 346 linhas
+  adicionadas, 9 removidas). Nenhum arquivo fora de `tests/` e de `plan/`.
+- Insumos: o acionamento do `devflow` (oito pontos de conferência), a subseção
+  "Correção da colisão de nome de módulo de teste (eng-software)" em
+  `## Evidências de Testes — CONSTRUÇÃO`, o registro do `qa` em
+  `## Evidências de Testes — TESTES` (`### Falhas`) e o `AGENTS.md` do repo.
+- Branch `master-nova`, HEAD `b709ff6b`, árvore limpa antes e depois das verificações.
+  Os números de linha citados abaixo valem para o arquivo no commit `b709ff6b`, antes
+  desta seção.
+
+### Respostas às perguntas de revisão
+
+- (1) Causa resolvida sem mudança de comportamento. Sim.
+  - `git show --name-status 43cd07de` devolve só
+    `R100 tests/cli/test_entrypoints.py tests/cli/test_retired_entrypoint.py`.
+  - Causa confirmada por reprodução independente, em diretório sintético sob
+    `/tmp/opencode/rev-colisao-sintetico/` com o pytest 9.1.1 da `.venv`: dois arquivos
+    `test_entrypoints.py` em pastas distintas, sem `__init__.py`, dão
+    `import file mismatch` e `Interrupted: 1 error during collection`; com o segundo
+    arquivo renomeado, os dois são coletados.
+  - No repo, `.venv/bin/pytest --collect-only -q -m all` sai com 0 e registra
+    `1357/1388 tests collected (31 deselected)`, sem linha de erro. A conta fecha com a
+    checagem do `devflow` antes da correção (exit 2, 1356/1387): o único teste que
+    faltava é o do arquivo renomeado.
+  - Nenhum teste foi alterado, removido ou enfraquecido. A especificação executável
+    fica intacta e a cobertura não cai.
+- (2) Nome novo. Atende.
+  - `find tests -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n' | sort
+    | uniq -d` devolve vazio entre os 100 arquivos de teste. Também devolve vazio para
+    qualquer `*.py` de `tests/` (exceto `conftest.py` e `__init__.py`) e para
+    `testes-produto/`.
+  - O nome descreve o que o arquivo testa: o entrypoint aposentado
+    `opencode-scaffold-mapa` não está registrado no `pyproject.toml`, nem como módulo,
+    nem como arquivo. Coincide com a única função do arquivo,
+    `test_retired_entrypoint_is_not_registered`.
+  - O arquivo continua em `tests/cli/`, pasta que espelha `src/opencode_config/cli/`, e
+    segue o padrão dos vizinhos (`test_browser_test.py`, `test_doc_extract.py`,
+    `test_md_export.py`).
+- (3) Escolha da forma. Sim, renomear é a mudança de menor alcance que resolve para a
+  suíte completa. Não há motivo para outra escolha.
+  - Renomear o arquivo novo: 1 arquivo, 0 linha de conteúdo. Não depende de configuração
+    do pytest nem do modo de invocação.
+  - `__init__.py` nas pastas de teste: resolve a colisão, mas muda a convenção do repo
+    (hoje são 0 arquivos `__init__.py` em `tests/`) e o nome de importação de todos os
+    testes das pastas afetadas. Para ser coerente, precisaria valer para todas as
+    pastas.
+  - `--import-mode=importlib`: resolve, mas muda a importação de todos os módulos de
+    teste e só vale quando o pytest lê a configuração do repo. Uma execução com outro
+    `rootdir` ou `-o addopts=` voltaria ao modo `prepend` e à colisão.
+  - A reprodução sintética confirmou que as três formas resolvem. Renomear o arquivo
+    novo, e não o pré-existente, é o certo: `tests/bootstrap/test_entrypoints.py` está
+    na base `6a937d34` e fora do ciclo.
+  - Vale para a execução final: `_pytest_findings` em
+    `src/opencode_config/product_tests/backend.py` chama
+    `.venv/bin/python -m pytest -m all --cov=...` a partir da raiz do repo, sem
+    `--rootdir`, `-c` nem `--import-mode`, ou seja, com a mesma configuração da coleta
+    conferida aqui.
+- (4) Risco de reincidência. Não há guarda. Ver Achado 1.
+  - `pyproject.toml` (linhas 29 a 37) define `testpaths` e markers, sem `importmode` e
+    sem `addopts`. O pytest fica no modo `prepend`, em que o nome do módulo é o basename.
+  - Não existem `.github/workflows` nem `.pre-commit-config.yaml`.
+  - `tests/conftest.py` só traduz `-m all` (`pytest_configure`) e recusa a `.venv`
+    errada (`pytest_sessionstart`).
+  - `grep -rniE 'basename|import[_ -]?mode|uniq -d|duplicate|duplicad|colis|
+    mesmo nome'` em `tests`, `testes-produto`, `scripts` e `src` só acha ocorrências
+    sem relação com nome de arquivo de teste.
+  - A instrução do `eng-software` no `AGENTS.md` manda rodar os testes relacionados às
+    próprias modificações. Essas execuções são parciais e não enxergam colisão entre
+    pastas.
+  - A detecção hoje acontece na primeira suíte completa: a do executor ou a do
+    agregador na execução final. No ciclo, o arquivo entrou em `527a3d38` (2026-12-07) e
+    a colisão só apareceu na execução final de 2026-12-11.
+- (5) Referências ao nome antigo. Zero fora do plano. No plano, 14 linhas: 1 referência
+  viva, 10 em registro histórico e 3 nos registros do executor. Detalhe na seção
+  "Ocorrências do nome antigo no plano", abaixo.
+- (6) Verificação. Os números do executor conferem.
+  - Coleta completa: exit 0, `1357/1388 tests collected (31 deselected)`, sem erro.
+  - Módulos relacionados: `.venv/bin/pytest tests/cli tests/bootstrap
+    tests/test_package_setup.py -m "unit or integration" -q` dá `346 passed`, exit 0.
+  - Suíte completa: não reexecutada. A saída bruta do executor
+    (`/tmp/opencode/pytest-correcao.txt`, 2026-12-11 08:16) termina em
+    `1355 passed, 2 skipped, 31 deselected, 1 warning in 189.49s` e `exit=0`. Bate com
+    o registro e com a coleta: 1357 selecionados são 1355 aprovados mais 2 ignorados, e
+    os 31 deselecionados são os 31 de `agent_eval`.
+  - Os 2 ignorados são os 2 usos de `requires_windows` (`skipif` "exige Windows"):
+    `tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py:165`, que entrou
+    em `8a94a4ad`, e `tests/scripts/bootstrap_repo/test_repo_state.py:278`.
+  - `.venv/bin/ruff check src tests`: All checks passed.
+- (7) Pirâmide. Detalhe na seção "Pirâmide de testes", abaixo. Dentro das faixas.
+- (8) Qualidade geral do delta. Atende, com uma divergência de registro (Achado 3).
+  - Autocontenção: o arquivo renomeado (20 linhas) e as mensagens dos dois commits não
+    citam identificador do plano (busca por `P\d+`, `D\d+`, `Task`, `[Xnn-`,
+    `checkpoint` e `Fase`). Nenhum doc, docstring ou agente foi tocado.
+  - Largura: das 346 linhas adicionadas ao plano em `b709ff6b`, nenhuma passa de 120
+    colunas (contagem por caractere em Python). `git diff --check 5df06669..b709ff6b`
+    sem erro.
+  - Commits: `test(cli): ...` e `docs(plan): ...`, em Conventional Commits em PT-BR,
+    sem acento (forma que o padrão global aceita) e sem corpo. Código e plano em
+    commits separados, conforme a regra de committer.
+  - `skip` novo: nenhum. O renome é `R100` e o arquivo não tem `skip`, `xfail` nem
+    `importorskip`.
+  - Registros do executor: causa, forma, nome novo, referências, as quatro ocorrências
+    atualizadas na Task List, números e commits conferem. Única divergência: o ponteiro
+    do Histórico (Achado 3).
+
+### Pirâmide de testes
+
+- Escopo (arquivo renomeado), `tests/cli/test_retired_entrypoint.py`: 1 unit (100%),
+  0 integration, 0 E2E. Dentro das faixas aceitas. O renome não altera proporção.
+- Suíte completa, como contexto (a colisão impedia a coleta inteira): 1388 testes, sendo
+  1237 unit (89,1%), 120 integration (8,6%) e 0 E2E. Os outros 31 são `agent_eval`
+  (2,2%), categoria própria da taxonomia do repo, fora da pirâmide. Dentro das faixas:
+  unit ≥ 70%, integration ≤ 25%, E2E ≤ 15%.
+- Pasta `tests/cli/` lida sozinha: 61 unit (53,5%) e 53 integration (46,5%), de 114.
+  Está fora da faixa se considerada isolada. É condição anterior a esta correção e fora
+  do escopo, porque o renome não acrescenta teste; por isso não entrou como achado.
+  Ajustar a suíte, se for o caso, é decisão do humano.
+- Origem: coleta por marker (`--collect-only -q -m unit`, `-m integration` e
+  `-m agent_eval`), sem execução de teste.
+
+### Ocorrências do nome antigo no plano
+
+Busca: `grep -nE 'cli/test_entrypoints|cli\.test_entrypoints'` no plano, 14 linhas.
+
+- Referência viva, a atualizar (1):
+  - `## Plano de testes (qa)`, linha 3852 (Task 12, item C1). O mapa de cobertura por
+    task aponta `[B12-01]` para `tests/cli/test_entrypoints.py`. É a seção que o `qa`
+    usa na execução final. Responsável pela atualização: `qa`. Ver Achado 2.
+- Registro histórico, aceitável como está (10):
+  - `## Revisão da construção — Fase B (rev)`, linhas 5301 e 5321: descrevem o que foi
+    revisado e o comando executado em 2026-12-09, quando o nome era esse.
+  - `## Registro de instâncias`, linhas 5921 e 6166: log datado, mantido pelo `devflow`.
+  - `## Registro de trabalho`, linha 6851: resultado do `qa` no lote 1.
+  - `## Evidências de Testes — TESTES`, linhas 7595, 7599 e 7677: evidência da falha no
+    lote 1. O fechamento do bloqueante vem com a nova execução final do `qa`.
+  - `## Histórico de alterações`, linhas 7968 e 7972: registro datado da falha.
+- Registros do executor que citam o nome antigo para descrever o renome, corretos (3):
+  linha 6879 (`## Registro de trabalho`), linha 7418 (`## Evidências de Testes —
+  CONSTRUÇÃO`) e linha 7981 (`## Histórico de alterações`).
+
+### Achados
+
+- **Achado 1 · Lacuna · média · decisão do humano; implementação por `eng-software`**:
+  o repo não tem mecanismo que impeça ou acuse basename duplicado de arquivo de teste
+  antes da execução final.
+  - Ação: decidir em P21. Recomendação: teste unitário estático novo em `tests/` que
+    varra `tests/**/test_*.py` e falhe listando os basenames repetidos com os caminhos.
+    Complemento: o `qa` acrescenta a mesma busca à seção 5 do plano de testes.
+  - Severidade: média. O defeito não afeta o produto e a falha é ruidosa (a coleta
+    interrompe a suíte inteira), mas cada reincidência custa um ciclo completo
+    (Construção, Revisão e nova execução final) e a chance é real: 100 arquivos de teste
+    em pastas que espelham o código, com nomes naturais repetíveis. Não bloqueia esta
+    correção; é escopo novo.
+  - Evidência: itens de (4), em especial a seção `[tool.pytest.ini_options]` sem
+    `importmode` e `addopts`, e a ausência de `.github/workflows`,
+    `.pre-commit-config.yaml` e de checagem em `tests/conftest.py`.
+- **Achado 2 · Inconsistência · baixa · `qa`**: referência viva ao caminho antigo em
+  `## Plano de testes (qa)`, Task 12, item C1 (linha 3852).
+  - Ação: trocar `tests/cli/test_entrypoints.py` por
+    `tests/cli/test_retired_entrypoint.py` antes da nova execução final. `[B12-01]` e
+    `[B12-02]` continuam no mesmo arquivo, agora com uma única função.
+  - Severidade: baixa. O identificador ainda resolve para o arquivo renomeado; o caminho
+    é que ficou errado numa seção usada na execução final.
+  - Evidência: linha 3852: "C1, saída do entrypoint: [B12-01] novo, unit,
+    `tests/cli/test_entrypoints.py`".
+- **Achado 3 · Inconsistência · baixa · `eng-software`**: a linha nova do
+  `## Histórico de alterações` aponta a evidência para a seção errada.
+  - Ação: na última linha do Histórico, trocar `## Evidências de Testes — TESTES` por
+    `## Evidências de Testes — CONSTRUÇÃO`. O `devflow` pode tratar como correção
+    mecânica, com registro no plano.
+  - Severidade: baixa. O registro existe e está correto; só o ponteiro engana.
+  - Evidência: linhas 7981 a 7985 contra a subseção das linhas 7416 a 7456. O nome novo
+    não aparece em `## Evidências de Testes — TESTES`
+    (`grep -n 'test_retired_entrypoint'`: linhas 1946, 1969, 2102, 2208, 6879, 7425,
+    7426 e 7982).
+
+### Observações sem achado
+
+- Os dois commits do delta estão sem acento e sem corpo; commits vizinhos usam acento.
+  A forma é aceita pelo padrão global (ASCII aceitável) e o cabeçalho explica o quê e o
+  porquê.
+- A mensagem de `b709ff6b` cita só a correção, mas o commit também leva registros que
+  estavam por commitar: a evidência do `qa` (lote 1 da fase TESTES), D31, P20 e entradas
+  do `devflow` no Registro de trabalho. É checkpoint do plano; não exige ação.
+- O registro do executor não menciona o "1 warning" da saída bruta. O aviso vem de
+  `tests/test_opencode_plugins.py::test_quota_plugin_version_vigiada`:
+  "UserWarning: @slkiser/opencode-quota flutuou: versao_ratificada 4.10.6, versão atual
+  6.3.0. Pergunte ao humano se quer validação de segurança antes de ratificar a nova
+  versão (harness-conf/plugins/opencode-quota/UPSTREAM.md)". É anterior a esta correção
+  e emitido por desenho do teste. Como o texto pede a pergunta ao humano, fica
+  repassado ao `devflow`; está fora do escopo desta revisão.
+- A busca do executor cobriu `src`, `tests`, `pyproject.toml`, `README.md`, `AGENTS.md`,
+  `scripts` e `docs`. Esta revisão estendeu a `testes-produto` e `harness-conf`: também
+  zero ocorrências.
+- Fica em `tests/cli/__pycache__/` um `.pyc` órfão do nome antigo
+  (`test_entrypoints.cpython-312-pytest-9.1.1.pyc`, ignorado pelo `.gitignore`). O
+  Python não importa `.pyc` de `__pycache__` sem o fonte; é inofensivo.
+- O registro da revisão da Fase B anota "3 unit" para o arquivo (linha 5301). O arquivo
+  tem uma única função de teste desde a criação (`527a3d38` e `c66cbcd6`). Divergência
+  anterior a esta correção, em registro histórico; sem ação exigida aqui.
+- O registro do `qa` previa a forma da correção como "decisão do `eng-software` com o
+  humano". Não há registro de validação humana dessa escolha. Como a forma adotada não
+  altera configuração nem convenção do repo, esta revisão a trata como detalhe de
+  implementação. A validação segue com o humano, por via do `devflow`.
+- O bloqueante de `### Falhas` (`## Evidências de Testes — TESTES`) só se fecha com a
+  nova execução final do `qa`, conforme o fluxo.
+
+### Veredicto
+
+- [ ] Aprovado sem ressalvas
+- [x] Aprovado com melhorias opcionais
+- [ ] Bloqueado
+
+No rótulo pedido no acionamento: APROVADO COM RESSALVAS. Nada impede a nova execução
+final. Os achados 2 e 3 são ajustes de registro; o achado 1 é escopo novo e vai ao
+humano em P21.
+
+### Evidências (rev)
+
+- [x] Artefato lido: diff `5df06669..b709ff6b` (código e plano),
+  `tests/cli/test_retired_entrypoint.py`, `pyproject.toml` (seção pytest),
+  `tests/conftest.py`, `tests/platform_requirements.py`,
+  `src/opencode_config/product_tests/backend.py` (`_pytest_findings`) e as subseções do
+  plano citadas nesta revisão.
+- [x] Plano ou insumos originais consultados: sim (acionamento, evidência do executor,
+  registro do `qa`, `AGENTS.md`).
+- [x] Checklist integrativo: 8 pontos do acionamento; BD e interface visual não se
+  aplicam.
+- [x] Achados encontrados: 3 total, 0 bloqueantes, 1 médio, 2 baixos.
+- Verificações pontuais executadas:
+  - `git show --name-status 43cd07de`: `R100`, um arquivo.
+  - `find tests -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n' | sort
+    | uniq -d`: vazio.
+  - `.venv/bin/pytest --collect-only -q -m all`: exit 0, 1357/1388 coletados, 31
+    deselecionados.
+  - `.venv/bin/pytest --collect-only -q` com `-m unit`, `-m integration` e
+    `-m agent_eval`: 1237, 120 e 31 de 1388.
+  - `.venv/bin/pytest tests/cli tests/bootstrap tests/test_package_setup.py -m
+    "unit or integration" -q`: 346 passed, exit 0.
+  - `.venv/bin/ruff check src tests`: All checks passed.
+  - `git diff --check 5df06669..b709ff6b`: sem erro.
+  - Reprodução sintética da colisão em `/tmp/opencode/rev-colisao-sintetico/`.
+- Não executados: agregador `testes-produto`, suítes de especialidade, suíte completa e
+  qualquer execução em Windows. Nenhum arquivo do repo foi alterado, salvo este plano
+  (seção nova, Registro de trabalho, Perguntas e Histórico). Os temporários ficaram em
+  `/tmp/opencode/`.
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -6187,6 +6504,34 @@ Dentro das faixas aceitas:
       e evidência), mesmo papel e modelo; contexto confiável (lote 1 concluído
       com retorno e evidência persistida). Estado novo: o commit da correção e
       o resultado da revisão.
+      Resultado do `eng-software` (2026-12-11, instância `ses_d9b342618ffeV0KdwVcZQTn3RR`):
+      CONCLUÍDO com retorno. Renome puro por `git mv` de `tests/cli/test_entrypoints.py`
+      para `tests/cli/test_retired_entrypoint.py` (`43cd07de`, R100); checkpoint do
+      plano `b709ff6b`. Coleta completa sem erro (1357/1388); suíte completa 1355
+      passed, 2 skipped de plataforma, 31 deselected, exit 0; ruff sem erro.
+      Checagem pontual do devflow: árvore limpa, renome R100, nenhum basename
+      duplicado, nenhuma referência viva ao nome antigo fora do plano, coleta com
+      exit 0, dois stashes do humano intactos.
+      Resultado do `rev` (2026-12-11, instância `ses_d9b2bcca1ffeQAFjHVzSqKERRK`,
+      glm-5.4 high, encerrada): APROVADO COM RESSALVAS; 0 bloqueantes, 1 médio
+      (falta de guarda automatizada contra basename duplicado; decisão humana em
+      P21) e 2 baixos (caminho antigo no plano de testes, referência viva;
+      ponteiro errado numa linha do Histórico escrita pelo executor).
+      Roteamento dos achados (2026-12-11): médio → humano (P21); baixo do plano de
+      testes → REUTILIZAR o `qa` `ses_d9b54b705ffewU56bPztYKWuNt` na retomada da
+      execução final; baixo do Histórico → REUTILIZAR o executor
+      `ses_d9b342618ffeV0KdwVcZQTn3RR` (correção local, mesmo papel e modelo,
+      contexto confiável), junto com o checkpoint do plano e, se P21 for
+      aprovada, com a guarda nova. Regra de re-revisão: achado médio na primeira
+      revisão desta correção; depois de tratado, perguntar ao humano se haverá
+      segunda revisão.
+      D32 (2026-12-11): guarda aprovada pelo humano. REUTILIZAR o executor
+      `ses_d9b342618ffeV0KdwVcZQTn3RR` (eng-software, `zai-coding-plan/glm-5.3-flash`,
+      medium): mesma unidade de trabalho (colisão de basename de arquivo de
+      teste), mesmo papel e modelo, contexto confiável (retorno completo, árvore
+      limpa, commits conferidos). Estado novo: D32 e os achados 2 e 3 do `rev`
+      (o 3 foi corrigido pelo devflow como correção mecânica do ponteiro do
+      Histórico; o 2 fica para a retomada do `qa`).
 
 
 
@@ -6888,6 +7233,53 @@ instâncias quando o subagente não a enxerga.
     lote 1); evidências de TESTES (três); Histórico de alterações (duas).
     Sem pergunta nova em `## Perguntas`.
   - Skills: code-explorer-priority, git-workflow-and-versioning
+- 2026-12-11 | REVISÃO DA CONSTRUÇÃO | rev
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: high. Fase: REVISÃO DA CONSTRUÇÃO — correção da colisão de nome de teste.
+  - Resultado: Veredicto: APROVADO COM RESSALVAS; 0 bloqueantes, 1 médio, 2 baixos.
+    Mais grave (médio): o repo não tem guarda automatizada contra basename duplicado
+    de arquivo de teste; a detecção só acontece na suíte completa.
+    Renome puro confirmado (`R100`); coleta completa sem erro (1357/1388); módulos
+    relacionados 346 passed; números do executor conferem.
+    Nome antigo no plano: 1 referência viva (plano de testes do `qa`, [B12-01]);
+    10 em registro histórico; 3 nos registros do executor que descrevem o renome.
+    Pirâmide: arquivo do escopo 100% unit (1 teste); suíte completa 89,1% unit,
+    8,6% integration, 0% E2E; dentro das faixas.
+    Pergunta nova: P21, guarda automatizada contra basename duplicado.
+    Skills: code-review-and-quality, code-explorer-priority, test-driven-development,
+    tests-as-spec
+- 2026-12-11 | CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: correção da colisão de nome de módulo de teste concluída e
+    revisada. Veredicto do `rev`: aprovado com ressalvas (1 médio, 2 baixos).
+    Médio levado ao humano como pergunta de escopo (guarda automatizada contra
+    basename duplicado). Baixos roteados ao `qa` (referência viva no plano de
+    testes) e ao executor (ponteiro do Histórico). Fora do ciclo, para repasse
+    posterior ao humano: a suíte completa emite um aviso do teste que vigia a
+    versão do plugin de cota do OpenCode (versão flutuou de 4.10.6 para 6.3.0).
+  - Skills: nenhuma
+- 2026-12-11 | CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: D32 registrada (humano aprovou criar a guarda contra basename
+    duplicado). Achado 3 do `rev` corrigido como correção mecânica (ponteiro da
+    seção de evidências numa linha do Histórico). Executor da correção retomado
+    para implementar a guarda e fazer o checkpoint do plano.
+  - Skills: nenhuma
+- 2026-12-11 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: guarda contra basename repetido de arquivo de teste
+    implementada por TDD: `tests/test_test_file_names.py` novo, 4 testes
+    `unit`, vermelho (4 failed) antes da função de varredura e verde depois.
+    Módulos relacionados 350 passed; coleta completa exit 0 (1361/1392
+    coletados); ruff limpo; checagem de duplicados vazia. Detalhe na subseção
+    nova de Evidências da CONSTRUÇÃO e na tarefa nova da Task List. Commit
+    da guarda `f3cff8f1`; checkpoint do plano na sequência. Sem pergunta nova
+    em `## Perguntas`.
+  - Skills: code-explorer-priority, test-driven-development, clean-code,
+    code-simplification, git-workflow-and-versioning
 
 ## Perguntas
 
@@ -7222,6 +7614,34 @@ instâncias quando o subagente não a enxerga.
   - DECIDIDA em 2026-12-10 (D31): `sec` com `zai-coding-plan/glm-5.4`; `qa` e
     `curador-produto` com `zai-coding-plan/glm-5.3-flash`, formulação
     reapresentada em bullets e confirmada pelo humano com "sim".
+- **P21 Guarda automatizada contra basename duplicado de arquivo de teste (acrécimo de
+  2026-12-11, `rev`, na Revisão da Construção da correção da colisão; não bloqueia).**
+  As pastas de `tests/` não têm `__init__.py` e o pytest roda no modo `prepend`: dois
+  arquivos de teste com o mesmo basename em pastas distintas são importados como o
+  mesmo módulo, e a coleta da suíte inteira falha. Foi o que aconteceu em 2026-12-11
+  (`test_entrypoints.py` em `tests/cli/` e em `tests/bootstrap/`). O repo não tem
+  guarda: nenhum teste, checagem no `conftest.py`, hook de commit ou integração
+  contínua acusa a duplicata. A detecção só acontece na suíte completa, inclusive na
+  execução final, depois de um ciclo de Construção e Revisão já pagos.
+  - Pergunta: criar guarda automatizada que falhe quando dois arquivos de teste em
+    `tests/` tiverem o mesmo basename?
+  - Recomendação: sim. Teste unitário estático novo em `tests/` (por exemplo
+    `tests/test_test_file_names.py`), marcado `unit`, que varra `tests/**/test_*.py` e
+    falhe listando os basenames repetidos com os caminhos. Responsável: `eng-software`.
+    Complemento: o `qa` acrescenta a busca por basename duplicado à seção 5 do plano de
+    testes.
+  - Alternativas: (1) checagem em `tests/conftest.py` que encerra a coleta com mensagem
+    acionável em qualquer execução do pytest no repo, inclusive parcial; detecta mais
+    cedo, mas acrescenta lógica ao conftest e pede teste próprio. (2)
+    `addopts = "--import-mode=importlib"` no `pyproject.toml`; remove a causa em vez de
+    detectar, mas muda a importação de todos os módulos de teste. (3) `__init__.py` em
+    todas as pastas de teste; muda a convenção e o nome de importação de todos os
+    testes. (4) não criar guarda e manter a detecção na suíte completa.
+  - Por que depende de decisão: é escopo novo, fora da correção da colisão, e mexe na
+    infraestrutura de testes do repo.
+  - Severidade do achado relacionado: média (achado 1 da seção "Revisão da construção —
+    correção da colisão de nome de teste (rev)").
+  - DECIDIDA em 2026-12-11 (D32): criar a guarda, na forma recomendada.
 
 
 
@@ -7454,6 +7874,33 @@ em `## Evidências de Testes — TESTES`.
 - Commits: correção em `43cd07de` (`test(cli): renomeia teste de entrypoint
   aposentado para evitar colisao de modulo`); checkpoint do plano em commit
   próprio na sequência.
+
+### Guarda contra basename repetido de arquivo de teste (eng-software)
+
+- Arquivo novo: `tests/test_test_file_names.py`, na raiz de `tests/`, no
+  padrão dos testes transversais existentes; 4 testes `unit`, sem `skip`.
+  Sem alteração de `conftest.py`, `pyproject.toml` ou modo de importação do
+  pytest. O docstring explica o problema em linguagem própria: sem
+  `__init__.py`, o pytest importa dois arquivos de teste com o mesmo nome
+  como um módulo só e a coleta falha.
+- RED: `.venv/bin/pytest tests/test_test_file_names.py -m unit -q` com só os
+  testes (função de varredura ausente) — 4 failed. Durante o GREEN, o
+  primeiro teste sintético falhou por `FileExistsError` na própria fixture
+  (`mkdir` sem `exist_ok`); corrigido o teste, sem tocar na função.
+- GREEN: mesma execução — 4 passed.
+- Módulos relacionados: `.venv/bin/pytest tests/test_test_file_names.py
+  tests/cli tests/bootstrap tests/test_package_setup.py
+  -m "unit or integration" -q` — 350 passed.
+- Coleta completa: `.venv/bin/pytest --collect-only -q -m all` — exit 0,
+  1361/1392 coletados (31 deselecionados de `agent_eval`), sem erro
+  (`/tmp/opencode/collect-guarda.txt`).
+- Análise estática: `.venv/bin/ruff check src tests` — passou.
+- Checagem de basename duplicado: `find tests -name 'test_*.py' -not -path
+  '*/__pycache__/*' -printf '%f\n' | sort | uniq -d` — vazia, incluindo o
+  basename novo `test_test_file_names.py`.
+- Commits: guarda em `f3cff8f1` (`test(tests): guarda contra basename
+  repetido de arquivo de teste`); checkpoint do plano em commit próprio na
+  sequência.
 
 ## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — Fase B
 
@@ -7982,4 +8429,20 @@ e estão conformes.
   renomeado para `tests/cli/test_retired_entrypoint.py` (`43cd07de`).
   Coleta completa sem erro; suíte completa 1355 passed, 2 skipped, exit 0;
   ruff limpo.
-  Evidências em `## Evidências de Testes — TESTES`.
+  Evidências em `## Evidências de Testes — CONSTRUÇÃO`.
+- 2026-12-11: Revisão da Construção da correção da colisão concluída (`rev`):
+  APROVADO COM RESSALVAS; 0 bloqueantes, 1 médio, 2 baixos. Renome puro (`R100`)
+  confirmado; coleta completa sem erro (1357/1388); módulos relacionados 346 passed.
+  Mais grave (médio): falta guarda automatizada contra basename duplicado de arquivo de
+  teste (P21). Nome antigo no plano: uma referência viva no plano de testes do `qa`;
+  as demais são registro histórico ou descrevem o próprio renome.
+- 2026-12-11: O médio da revisão (guarda contra basename duplicado) foi ao humano
+  como pergunta de escopo; os baixos foram roteados ao `qa` (referência viva no
+  plano de testes) e ao executor (ponteiro do Histórico).
+- 2026-12-11: D32 registrada (humano): criar guarda automatizada contra basename
+  duplicado de arquivo de teste. Ponteiro do Histórico corrigido pelo `devflow`.
+  Executor retomado para implementar a guarda.
+- 2026-12-11: Guarda implementada: `tests/test_test_file_names.py` novo por
+  TDD, vermelho antes do código e verde depois; commit `f3cff8f1`.
+  Coleta completa sem erro (1361/1392 coletados); módulos relacionados
+  350 passed; ruff limpo; nenhum basename duplicado em `tests/`.
