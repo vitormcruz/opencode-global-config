@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO — correção do Bootstrap (comando novo em máquina já configurada)
+Status: REVISÃO DA CONSTRUÇÃO — correção do Bootstrap
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -426,18 +426,42 @@ não implementa o fluxo descrito:
   - Roteamento registrado no Registro de instâncias: Construção em instância
     nova de `eng-software`, Revisão da Construção em instância nova e novo
     checkpoint B.
+- D29 (humano, 2026-12-10; fala do humano: "continue usando o glm 5.4 do zai
+  para a revisão."; dada depois de o primeiro spawn do `rev` para a correção do
+  Bootstrap, com o modelo de revisão do mapa, ter sido abortado na execução
+  da ferramenta): o `rev` usa `zai-coding-plan/glm-5.4` nesta revisão e nas
+  revisões seguintes. Mapa de modelos atualizado. O esforço do `rev` não muda
+  (high).
+- D30 (humano, 2026-12-10; fala do humano: "eu quero o revisor glm-4, mas o
+  executor glm flash, ambos do zai."; o `devflow` reapresentou a formulação com
+  os nomes exatos do provedor, porque "glm-4" e "glm-5.4-flash" não existem em
+  `zai-coding-plan`, e o humano confirmou com "isso"; responde P19):
+  - Revisor: `zai-coding-plan/glm-5.4`, nesta revisão e nas seguintes
+    (consolida D29). O esforço do `rev` continua high.
+  - Executor: `zai-coding-plan/glm-5.3-flash` enquanto a cota do `opencode-go`
+    não reiniciar. Consequência informada ao humano e aceita: o executor fica
+    num modelo mais leve, de geração anterior ao 5.4; o trabalho vai em lotes
+    pequenos, conferidos no git e no plano.
+  - Mapa de modelos atualizado. A fase de Testes ainda está mapeada para
+    `opencode-go/gpt-6-luna`; o modelo do `qa` e do `sec` será confirmado com
+    o humano na entrada da fase TESTES, se a cota não tiver reiniciado.
 
 
 ## Mapa de modelos
 
 - Planejamento: `zai-coding-plan/glm-5.4` (eng-software, front, dba, sec e qa na
   fase PLANEJAMENTO).
-- Execução: `opencode-go/gpt-6-luna` (dba, front e eng-software na Construção;
-  correção de achados; eng-software na Finalização).
+- Execução: `zai-coding-plan/glm-5.3-flash` (dba, front e eng-software na
+  Construção; correção de achados; eng-software na Finalização), enquanto a
+  cota do `opencode-go` não reiniciar (alteração humana em 2026-12-10, D30).
+  Antes dela: `opencode-go/gpt-6-luna`.
 - Testes: `opencode-go/gpt-6-luna` (qa; sec no roteiro manual; curador-produto na
-  validação da evidência).
-- Revisão: `opencode-go/qwen3.7-plus` (rev no plano e na construção;
-  curador-produto na Finalização).
+  validação da evidência). Pendente de confirmação com o humano na entrada da
+  fase TESTES, se a cota do `opencode-go` não tiver reiniciado (D30).
+- Revisão: `zai-coding-plan/glm-5.4` a partir da revisão da correção do
+  Bootstrap (alteração humana em 2026-12-10, D29, reafirmada em D30; vale
+  para as revisões seguintes). Antes dela: `opencode-go/qwen3.7-plus` (rev no
+  plano e nas revisões da construção das Fases A e B).
 - Devflow: `zai-coding-plan/glm-5.4` (roteamento na sessão, não é spawn).
 - Inicialização (verificação das Diretrizes) já executada com modelo inherit antes
   do mapa ser definido.
@@ -5268,6 +5292,213 @@ Dentro das faixas aceitas:
 - [x] Checklist integrativo: 9 dimensões verificadas.
 - [x] Achados encontrados: 1 total, 0 bloqueantes, 1 médio.
 
+## Revisão da construção — correção do Bootstrap (rev)
+
+**Veredicto: APROVADO COM MELHORIAS OPCIONAIS** · 0 bloqueantes, 0 médios, 8 baixos.
+- Requisitos 1 a 9: atendidos; o requisito 3 (Windows) foi conferido por leitura de código.
+- Pirâmide (módulo de teste novo): unit 4 (100%), integration 0 (0%), E2E 0 (0%); 4 itens em
+  2 funções. Dentro das faixas aceitas.
+- Achado mais grave (baixo): o `pyproject.toml` é lido sem tratamento de erro; fora de uma
+  instalação editável, o Bootstrap cai com traceback. Nada impede seguir para o checkpoint B.
+- Pergunta nova: P18 (comando manual sem `--force`; o ajuste toca o registro e o README).
+
+### Escopo revisado
+
+- Diff `git diff 83fd4746..9ca0c5bd -- . ':(exclude)plan'`: 2 arquivos, 115 linhas
+  adicionadas. `src/opencode_config/bootstrap/detect.py` (+46) e
+  `tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py` (+69, arquivo novo).
+- Commits: `a9b02973` (código e teste), `42d2c641` e `9ca0c5bd` (só o plano).
+- Insumos: tarefa nova da Task List, P17 e D28, os nove requisitos aprovados pelo humano
+  (repassados no acionamento) e o `AGENTS.md` do repo.
+
+### Respostas às perguntas de revisão
+
+- (a) Raiz do checkout. `Path(__file__).resolve().parents[3]` vale na instalação editável.
+  Conferido com o Python do venv do pipx: `detect.__file__` aponta para
+  `<repo>/src/opencode_config/bootstrap/detect.py`, a raiz derivada é o repo e o
+  `pyproject.toml` existe. Os entrypoints documentados exportam `PYTHONPATH=<repo>/src` e
+  passam `--repo-root <repo>`, então o módulo vem do próprio checkout. Fora do checkout
+  (site-packages), `read_text` levanta `FileNotFoundError` sem tratamento e derruba o
+  Bootstrap (achado 1). Com `--repo-root` apontando para outro checkout, o detector ignora a
+  opção (achado 7).
+- (b) Parser manual. A sintaxe usada hoje no repo é coberta: chave nua ou entre aspas
+  simples, valor entre aspas duplas, comentário de linha inteira sem `=`, comentário no fim
+  da linha, CRLF, BOM, subseção antes da seção, seção vazia e seção ausente, todos ensaiados
+  com saída conforme. Não são cobertos: linha de comentário com `=` dentro da seção e
+  cabeçalho com comentário no fim (achado 2). Parser padrão: `requires-python = ">=3.10"`,
+  `tomllib` só existe a partir do 3.11, não há dependência `tomli` (`dependencies = []`;
+  `requirements-dev.txt` só com pytest e pytest-cov) e nenhum módulo de `src/` ou `tests/`
+  usa `tomllib`. A leitura manual é aceitável no escopo mínimo, com o endurecimento do
+  achado 2.
+- (c) Windows. O detector não tem ramo por sistema: chama
+  `shutil.which(nome, path=caminho_do_PATH)`, igual à detecção anterior de `commands`.
+  O sufixo `.exe` vem do `PATHEXT`, que o `shutil.which` lê do ambiente do processo
+  (`shutil.py` da stdlib, linha 1575), e as pastas vêm do PATH mesclado com o registro do
+  usuário em `_context_for`. O teste não cobre isso e nem declara marcador de plataforma: o
+  parâmetro `windows` só troca `shutil.which` por uma lambda (achado 4).
+- (d) Especialização por nome. Aceitável no escopo mínimo: há precedente com
+  `libgomp-runtime` no topo da mesma função, e o limite de escopo registrado restringe o
+  ajuste a `opencode-config`. `commands=("opencode-config-check",)` segue em três usos:
+  detecção de versão, conferência pós-instalação (nome repetido à mão em
+  `install_opencode_config`) e asserção em `tests/bootstrap/test_detect.py`. O registro não
+  declara a exigência nova e continua com `pipx install --editable .` sem `--force`
+  (achados 5 e 8).
+- (e) Fluxo de instalação. Com `missing`, `_needs_install` seleciona o pacote e
+  `install_opencode_config` roda `pipx install --force --editable <repo_root>` (conferido
+  com instalador simulado: "Instalando opencode-config..." e chamada com
+  `('opencode-config',)`). No modo normal, o motivo não chega ao usuário quando a
+  instalação acontece, porque a tabela não mostra `error`; ele aparece no `--check-only` e,
+  no modo normal, só quando a instalação é recusada ou falha. O requisito 2 pede só o
+  `--check-only`. Nesta máquina, o `--check-only` real mostrou
+  `opencode-config | missing | - | - | pipx install --editable .` e
+  `erro: entrypoints do pacote ausentes no PATH: opencode-iniciar-diretrizes; reexecute o
+  Bootstrap para reinstalar o pacote via pipx`, com saída 0 (a pendência não altera o código
+  de saída; comportamento anterior a esta correção).
+- (f) Testes. Critério 1 coberto (lista lida do `pyproject.toml` real; um entrypoint ausente
+  vira `missing`). Critério 2 coberto (`result.manual == ("opencode-config",)` e o texto no
+  `--check-only`). Plataforma coberta só pelo valor do enum. Nenhum teste depende do estado
+  real da máquina: `shutil.which` é substituído, `env` usa `tmp_path` e a única leitura real
+  é o `pyproject.toml` do checkout. Sem `skip`, `xfail` ou `importorskip` no arquivo novo.
+  O vermelho antes da implementação foi reproduzido fora do pytest: contra o `detect.py` de
+  `83fd4746` (cópia em `/tmp/opencode/rev-red/`), com o entrypoint novo ausente, o detector
+  antigo ignora a falta e parte para a checagem de versão. A ordem de escrita não é
+  verificável pelo git, porque teste e implementação estão no mesmo commit. Lacunas nos
+  achados 3 e 4.
+- (g) Ensaio do shim. Há evidência, mas só do resultado: a seção de Evidências de Testes e
+  o critério 4 da tarefa registram que `pipx install --force` removeu o shim antigo, sem
+  comando, versão e saída (achado 6). Conferido nos resíduos do ensaio: a pasta
+  `/tmp/opencode/pipx-bin` só tem `new-cli`, e os logs de pipx em
+  `/tmp/opencode/pipx-home/logs/` guardam duas execuções de
+  `pipx install --force --editable /tmp/opencode/pipx-shim-probe` (07:50:16 e 07:50:18),
+  com pipx 1.18.13. Nesta máquina, `~/.local/bin/opencode-scaffold-mapa` ainda existe; a
+  conferência real fica para o checkpoint B.
+- (h) Commits. `fix(bootstrap): reinstala pacote sem entrypoints` contém só os dois arquivos
+  da tarefa; os outros dois são do plano, em Conventional Commits em PT-BR (os dois do
+  plano sem acento, o que o padrão global aceita). Um commit de código com teste e
+  implementação, sem arquivo fora do escopo. A mensagem não tem corpo (opcional).
+- (i) Autocontenção e largura. Nenhuma linha adicionada em `src/` e `tests/` cita
+  identificador do plano (busca por `P1x`, `D2x`, `Tarefa`, `Task`, `[B..]`, `SEC-`, `L-0x`,
+  `MT`, `MB`, `MQ` e `checkpoint` sem resultado). Nenhuma linha acima de 120 colunas nas
+  linhas adicionadas ao plano nos três commits nem nas edições ainda não commitadas. O
+  README não cita o comando antigo e continua verdadeiro.
+
+### Achados
+
+- **Achado 1 · Lacuna · baixa · `eng-software`**: o `pyproject.toml` é lido sem tratamento
+  de erro.
+  - Ação: tratar `OSError` na leitura e devolver detecção acionável (por exemplo, status
+    `error` com o caminho procurado), sem traceback.
+  - Severidade: baixa. Premissa: só a instalação editável é documentada no README; se a
+    instalação não editável for considerada suportada, passa a média.
+  - Evidência: simulação com `detect.py` em
+    `lib/python3.12/site-packages/opencode_config/bootstrap/` devolveu
+    `FileNotFoundError: [Errno 2] No such file or directory:
+    '.../lib/python3.12/pyproject.toml'`. `main.run` só captura `InteractiveError` e
+    `UnsupportedEnvironmentError`.
+- **Achado 2 · Lacuna · baixa · `eng-software`**: o parser manual lê linha de comentário
+  como entrypoint e não reconhece cabeçalho com comentário.
+  - Ação: ignorar linha cuja forma sem espaços começa com `#`; aceitar comentário depois do
+    cabeçalho; cobrir com teste de conteúdo sintético (achado 3).
+  - Severidade: baixa. O `pyproject.toml` atual não usa essas formas.
+  - Evidência: `_project_script_entrypoints` com `[project.scripts]`, `a = "x:y"` e
+    `# b = "z:w"` devolve `('a', '# b')`, o que deixaria o pacote permanentemente
+    "ausente"; com `[project.scripts]  # scripts` devolve `()`, e a checagem cai em
+    silêncio para a lista antiga.
+- **Achado 3 · Lacuna de cobertura · baixa · `eng-software`**: o parser só é testado contra
+  o `pyproject.toml` real.
+  - Ação: teste parametrizado com conteúdo sintético (as formas do achado 2 e as já
+    cobertas) e um caso "todos os entrypoints presentes" pelo `pyproject.toml` real.
+  - Severidade: baixa. O teste existente falharia no caso do cabeçalho, mas não no do
+    comentário com `=`.
+  - Evidência: o arquivo novo tem duas funções de teste; a segunda só confere dois nomes no
+    arquivo real (linhas 62 a 69).
+- **Achado 4 · Lacuna de cobertura · baixa · `eng-software`** (plano: `qa`): o sufixo
+  `.exe` e o `PATHEXT` não são exercitados por teste nem por execução em Windows.
+  - Ação: teste com `requires_windows` que crie arquivos `.exe` sintéticos em `tmp_path` e
+    use o `shutil.which` real; enquanto não houver, registrar a conferência manual em
+    Windows no checkpoint B e na fase de Testes.
+  - Severidade: baixa. O código é o mesmo nas duas plataformas; o risco é de falta de
+    verificação, não de defeito conhecido.
+  - Evidência: nenhuma ocorrência de `requires_windows` no arquivo novo; a lambda substitui
+    `shutil.which` nos três parâmetros.
+- **Achado 5 · Inconsistência · baixa · `eng-software`, se P18 for aprovada**: o comando
+  manual exibido no `--check-only` não resolve a pendência de um pacote já instalado.
+  - Ação: alinhar `manual_commands` e `install_methods` de `opencode-config` no registro e
+    as duas menções do README para `pipx install --force --editable .`.
+  - Severidade: baixa. A linha `erro:` orienta corretamente e o valor é anterior à correção,
+    mas só ficou alcançável neste cenário por causa dela.
+  - Evidência: o `--check-only` real imprimiu "Comandos manuais pendentes" com
+    `pipx install --editable .`. No ambiente isolado do ensaio, o mesmo comando sem
+    `--force` devolveu "'pipx-shim-probe' (0.1.0) is already installed. Not modifying
+    existing installation" e saiu com 0, sem alterar a instalação (pipx 1.18.13).
+- **Achado 6 · Lacuna de evidência · baixa · `eng-software`**: o ensaio do shim está
+  registrado sem comando, versão do pipx e saída.
+  - Ação: acrescentar os três itens à evidência da construção e manter no checkpoint B a
+    conferência de que `~/.local/bin/opencode-scaffold-mapa` foi removido.
+  - Severidade: baixa. O resultado foi confirmado nos resíduos do ensaio (resposta (g)).
+  - Evidência: item "Ensaio sintético pipx" em `## Evidências de Testes — CONSTRUÇÃO` e
+    critério 4 da tarefa.
+- **Achado 7 · Inconsistência · baixa · `eng-software` (opcional)**: o detector ignora
+  `--repo-root` e repete a expressão de `main._default_repo_root()`.
+  - Ação: registrar como limitação conhecida; unificar quando o detector receber a raiz do
+    repositório.
+  - Severidade: baixa. Só diverge quando `opencode-bootstrap` é chamado com `--repo-root`
+    apontando para outro checkout; os entrypoints documentados não geram o caso.
+  - Evidência: `_checkout_root()` e `_default_repo_root()` têm a mesma expressão;
+    `detect_dependencies` não recebe a raiz.
+- **Achado 8 · Inconsistência · baixa · `eng-software` (opcional)**: a conferência
+  pós-instalação continua presa a um nome escrito à mão.
+  - Ação: quando o instalador puder ler a mesma lista, conferir todos os entrypoints depois
+    de instalar.
+  - Severidade: baixa. Uma reinstalação que não exponha o entrypoint novo seria reportada
+    como sucesso, e a execução seguinte voltaria a detectar a pendência.
+  - Evidência: `src/opencode_config/bootstrap/installers/core.py`, linha 1222:
+    `_require_pipx_entrypoint(context, "opencode-config-check", pipx_bin)`.
+
+### Observações sem achado
+
+- A descrição da tarefa fala em "desatualizado"; a implementação devolve `missing`. O
+  critério de aceitação admite as duas formas.
+- No modo normal, o motivo da reinstalação não é exibido; a tabela não tem a coluna de erro
+  e o comportamento é anterior a esta correção.
+- Nenhum teste existente foi alterado; a cobertura só cresceu, então não há mudança de
+  especificação a registrar.
+
+### Veredicto
+
+- [ ] Aprovado sem ressalvas
+- [x] Aprovado com melhorias opcionais
+- [ ] Bloqueado
+
+### Evidências (rev)
+
+- [x] Artefato lido: diff `83fd4746..9ca0c5bd` sem `plan/`; `detect.py`, `registry.py`,
+  `installers/core.py`, `interactive.py`, `main.py`, `pyproject.toml`, o teste novo e os
+  testes existentes de `tests/bootstrap/test_detect.py`.
+- [x] Plano ou insumos originais consultados: sim (tarefa nova, P17, D28, nove requisitos,
+  `AGENTS.md`).
+- [x] Checklist integrativo: 9 dimensões; BD e interface visual não se aplicam.
+- [x] Achados encontrados: 8 total, 0 bloqueantes, 0 médios, 8 baixos.
+- Verificações pontuais executadas:
+  - `.venv/bin/pytest tests/scripts/bootstrap_repo -m "unit or integration" -q -rs`:
+    74 passed, 1 skipped (`test_repo_state.py:278`, exige Windows).
+  - `.venv/bin/ruff check src tests`: All checks passed.
+  - `.venv/bin/pytest tests/bootstrap/test_detect.py
+    tests/bootstrap/test_installers.py::test_install_opencode_config_uses_editable_repo_with_pipx
+    -m "unit or integration" -q`: 23 passed.
+  - `bash ./scripts/bootstrap_repo/configurar-repo.sh --check-only`: saída 0, só
+    `opencode-config` pendente.
+  - `git diff --check 83fd4746..9ca0c5bd -- src tests`: sem erro de espaço.
+  - `.venv/bin/python` com scripts pontuais: parser no arquivo real e em 10 conteúdos
+    sintéticos, ausência de `pyproject.toml`, modo normal com instalador simulado e
+    reprodução do vermelho contra `83fd4746`.
+  - `PIPX_HOME=/tmp/opencode/pipx-home PIPX_BIN_DIR=/tmp/opencode/pipx-bin pipx install
+    --editable /tmp/opencode/pipx-shim-probe`, sem `--force`, no ambiente isolado do ensaio:
+    "already installed", saída 0, instalação intacta.
+- Não executados: Bootstrap com `--yes`, agregador `testes-produto`, suítes de especialidade
+  e qualquer execução em Windows. Nenhum arquivo do repo foi alterado, salvo este plano; os
+  arquivos temporários ficaram em `/tmp/opencode/`.
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -5749,9 +5980,71 @@ Dentro das faixas aceitas:
     já acumula cinco lotes e uma correção de contexto. Modelo
     `opencode-go/gpt-6-luna` (mapa de execução), esforço low (mapa:
     Construção). Último handoff conhecido antes do spawn: `83fd4746` (plano),
-    mais as edições do `devflow` ainda sem commit. Briefing autocontido com o
-    estado persistido em P17 e D28. Id da instância: anotado abaixo depois do
-    spawn.
+    mais as edições do `devflow` ainda sem commit.     Briefing autocontido com o
+    estado persistido em P17 e D28. Instância criada:
+    `ses_da070b24dffe7pp4hpKrjvGIj2`.
+    Resultado (2026-12-10): CONCLUÍDO com retorno. Tarefa nova registrada na
+    Task List; detector em `src/opencode_config/bootstrap/detect.py` passa a
+    exigir todos os entrypoints de `[project.scripts]` do checkout; teste novo
+    em `tests/scripts/bootstrap_repo/test_opencode_config_entrypoints.py`.
+    Commits `42d2c641` (plano), `a9b02973` (correção) e `9ca0c5bd` (plano).
+    Testes do diretório: 291 passando e 1 skip de plataforma; ruff sem erro.
+    Ensaio isolado em `/tmp/opencode/`: `pipx install --force` removeu o shim
+    antigo; nenhuma limpeza automática implementada. README sem edição
+    necessária. Checagem pontual do devflow: árvore limpa, os três commits
+    conferem, tarefa nova lida. Último handoff: `9ca0c5bd`. Sem perguntas
+    novas.
+  - Unidade de trabalho: Revisão da Construção da correção do Bootstrap.
+    Papel: `rev`. Decisão (2026-12-10): CRIAR instância nova (toda revisão
+    usa instância nova; nunca a do executor). Esforço high (mapa).
+    Estado a revisar: diff `83fd4746..9ca0c5bd`, sem `plan/`.
+    Falha de ferramenta: o primeiro spawn, com `opencode-go/qwen3.7-plus`
+    (modelo de revisão do mapa), terminou com "Tool execution aborted", sem
+    texto de retorno. Checagem do devflow: nenhuma seção nova do `rev` e
+    nenhum item novo em `## Perguntas` no plano; estado do repo intacto.
+    Novo spawn com `zai-coding-plan/glm-5.4`, esforço high, por ordem do humano
+    (D29).
+    Resultado (2026-12-10): CONCLUÍDO com retorno, instância
+    `ses_d9d9c7d6affeo1ANhIx6EaAptK`. APROVADO COM MELHORIAS OPCIONAIS; 0
+    bloqueantes, 0 médios, 8 baixos; pirâmide do módulo de teste novo 100% unit.
+    Seção `## Revisão da construção — correção do Bootstrap (rev)`. Pergunta
+    nova P18. Relatório lido pelo devflow.
+    Regra de severidade (primeira revisão, somente Baixas): seguir em frente é
+    permitido. Decisão do devflow: corrigir antes do checkpoint B os achados 1,
+    2, 3, 4 e 6 e o achado 5 (P18 acolhida como detalhe de implementação),
+    porque são defeitos de robustez e de evidência baratos, dentro do escopo
+    aprovado em D28; registrar os achados 7 e 8 como limitações conhecidas.
+    Sem nova revisão obrigatória depois da correção (só Baixas); o devflow
+    confere o resultado por leitura do diff e dos registros.
+  - Unidade de trabalho: correção dos achados baixos da revisão. Papel:
+    `eng-software`. Decisão (2026-12-10): REUTILIZAR a instância da tarefa
+    `ses_da070b24dffe7pp4hpKrjvGIj2` (mesma unidade de trabalho, mesmo papel,
+    correção local dos mesmos artefatos, contexto confiável; último handoff
+    `9ca0c5bd`). Modelo `opencode-go/gpt-6-luna`, esforço medium (mapa:
+    correção de achado). Único estado novo desde o handoff: a seção do `rev`, a
+    P18 e os registros do devflow.
+    Resultado (2026-12-10, 21:14): FALHA na primeira chamada de modelo, sem
+    nenhuma ferramenta executada pelo subagente. Log do harness:
+    `AI_APICallError: OpenCode Go usage limit reached (weekly, resets in
+    2d 23h)`, na sessão do executor. O mesmo erro tinha derrubado o primeiro
+    spawn do `rev` (`qwen3.7-plus`, 07:59, `resets in 3d 13h`), e a chamada
+    da ferramenta ficou pendurada até o aborto das 20:55. Checagem do devflow
+    (2026-12-10, 21:45): nenhum commit novo, árvore sem alteração fora do
+    plano; o executor não alterou código nem teste. Diagnóstico: falta de cota
+    do provedor `opencode-go`, não defeito de estado. O estado do executor é
+    considerado confiável (último handoff `9ca0c5bd`). A retomada depende da
+    decisão humana sobre o modelo do executor (P19).
+    Decisão humana registrada em D30 (2026-12-10): executor
+    `zai-coding-plan/glm-5.3-flash`, revisor `zai-coding-plan/glm-5.4`.
+    Nova decisão de instância (2026-12-10, depois de D30): CRIAR instância nova
+    de `eng-software`. Motivo: troca de modelo e de capacidade (mapa
+    alterado), e a instância anterior foi criada com o modelo sem cota. Modelo
+    `zai-coding-plan/glm-5.3-flash`, esforço medium (mapa: correção de
+    achado). Único estado novo desde o handoff `9ca0c5bd`: a seção do `rev`,
+    as perguntas P18 e P19, os registros do `devflow` e o mapa de modelos,
+    tudo ainda sem commit. Briefing autocontido, em lotes: lote 1 com o
+    checkpoint do plano e os achados 1, 2 e 3; lote 2 com os achados 4, 5 e 6.
+
 
 
 ## Registro de trabalho (mantido pelo `devflow` e pelos agentes que executam)
@@ -6291,6 +6584,49 @@ instâncias quando o subagente não a enxerga.
     novo em `tests/scripts/bootstrap_repo/`; commits `42d2c641` e `a9b02973`.
     Testes: 291 passed, 1 skip de plataforma; Ruff passou. Shim antigo removido
     no ensaio pipx isolado em `/tmp/opencode/`.
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: construção da correção recebida e conferida (três commits,
+    árvore limpa); `Status: REVISÃO DA CONSTRUÇÃO — correção do Bootstrap`;
+    primeiro spawn do `rev` abortado na ferramenta, sem efeito no repo; humano
+    ordenou revisar com `zai-coding-plan/glm-5.4` (D29); novo spawn do `rev`.
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | rev
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: high. Fase: REVISÃO DA CONSTRUÇÃO — correção do Bootstrap.
+  - Resultado: Veredicto: APROVADO COM MELHORIAS OPCIONAIS; 0 bloqueantes, 0 médios,
+    8 baixos.
+    Mais grave (baixo): `pyproject.toml` ausente derruba o Bootstrap; parser lê
+    comentário como entrypoint.
+    Pirâmide: 100% unit, 0% integration, 0% E2E (4 itens, 2 funções); dentro das
+    faixas.
+    Pergunta nova: P18, comando manual sem `--force` (depende de estender escopo ao
+    registro e ao README).
+    Skills: code-review-and-quality, code-explorer-priority, test-driven-development,
+    tests-as-spec, code-simplification
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: revisão recebida (só Baixas) e lida. P18 decidida pelo devflow
+    como detalhe de implementação (alinhar o comando manual). Correções dos
+    achados 1 a 6 delegadas ao executor da tarefa, em retomada com esforço
+    medium; achados 7 e 8 viram limitações conhecidas.
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: a pedido do humano ("Parece que essa seção travou,
+    investigue"), investigação do travamento no log do harness. Causa raiz:
+    cota do provedor `opencode-go` esgotada (limite semanal), que parou o
+    primeiro spawn do `rev` e a retomada do executor. Estado conferido no git
+    e no plano: sem efeito colateral. Levada ao humano a decisão de modelo do
+    executor (P19).
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: sessão principal. Modelo: `zai-coding-plan/glm-5.4`. Esforço:
+    low.
+  - Resultado: humano definiu revisor `glm-5.4` e executor `glm-5.3-flash`,
+    ambos de `zai-coding-plan` (D30; P19 decidida); mapa de modelos
+    atualizado; decisão de instância registrada (criar instância nova do
+    executor); spawn do executor em instância nova, esforço medium, lote 1.
 
 ## Perguntas
 
@@ -6568,6 +6904,47 @@ instâncias quando o subagente não a enxerga.
     uma vez, à mão, e o README continua prometendo o que o Bootstrap não
     entrega.
   - DECIDIDA em 2026-12-10 (D28): corrigir, pela recomendação acima.
+- **P18 Comando manual de `opencode-config` sem `--force` (acrécimo de 2026-12-10, `rev`,
+  na Revisão da Construção da correção do Bootstrap; não bloqueia).** Com a correção, o
+  `--check-only` passa a mostrar, no cenário que ela criou (pacote já instalado e
+  desatualizado), o comando manual do registro: `pipx install --editable .`. Sem
+  `--force`, o pipx não altera a instalação e sai com 0 (conferido com pipx 1.18.13 em
+  ambiente isolado). A linha `erro:` orienta corretamente ("reexecute o Bootstrap").
+  - Pergunta: alinhar o comando manual neste ciclo?
+  - Recomendação: sim. Trocar para `pipx install --force --editable .` os quatro literais
+    de `opencode-config` em `src/opencode_config/bootstrap/registry.py`
+    (`install_methods` e `manual_commands`) e as duas menções do `README.md` (linha da
+    tabela "entry points do repo" e frase "via `pipx install --editable .`").
+  - Alternativa: não alterar e registrar como limitação, já que a linha `erro:` é
+    acionável.
+  - Por que depende de decisão: os dois arquivos ficam fora da lista da tarefa
+    (`detect.py`, o teste novo e o plano).
+  - Severidade do achado relacionado: baixa (achado 5 da seção do `rev`).
+  - DECIDIDA em 2026-12-10 pelo `devflow`, como detalhe de implementação
+    dentro do escopo aprovado em D28 (o comando manual precisa resolver a
+    pendência que a própria correção passou a detectar): alinhar, pela
+    recomendação do `rev`, com os testes correspondentes.
+- **P19 Modelo do executor enquanto a cota do `opencode-go` estiver esgotada
+  (2026-12-10, `devflow`, depois da falha de cota).** O executor da correção
+  está mapeado para `opencode-go/gpt-6-luna`, que respondeu com `OpenCode Go
+  usage limit reached (weekly, resets in 2d 23h)` às 21:14. A cota semanal
+  reinicia por volta de 2026-12-13 à noite. O mesmo provedor derrubou o
+  primeiro spawn do `rev`; o humano já tinha ordenado revisar com
+  `zai-coding-plan/glm-5.4` (D29).
+  - Pergunta: qual modelo o executor usa neste ciclo enquanto a cota não
+    reinicia?
+  - Recomendação: `zai-coding-plan/glm-5.4`, em instância nova (troca de
+    modelo), esforço medium (mapa: correção de achado), com as correções
+    divididas em lotes pequenos, porque esse modelo já devolveu retorno vazio
+    em tarefa longa. O mapa de modelos volta ao padrão quando o humano
+    quiser.
+  - Alternativas: o humano ativa o saldo do plano (`Use balance`, como sugere
+    a mensagem de erro) e o executor segue com `gpt-6-luna`; ou o Fluxo espera
+    a reinicialização da cota.
+  - PENDENTE: perguntada ao humano em 2026-12-10.
+  - DECIDIDA em 2026-12-10 (D30): revisor `zai-coding-plan/glm-5.4` e executor
+    `zai-coding-plan/glm-5.3-flash`, com a formulação dos nomes exatos
+    confirmada pelo humano.
 
 
 
@@ -7002,3 +7379,20 @@ em `## Evidências de Testes — TESTES`.
   a conferir os entrypoints declarados no `pyproject.toml`; ensaio isolado
   confirmou a remoção do shim antigo por `pipx install --force`. Testes locais
   e Ruff passaram; commits `42d2c641` e `a9b02973`.
+- 2026-12-10: Humano ordenou usar `zai-coding-plan/glm-5.4` na revisão (D29),
+  depois de o primeiro spawn do `rev` ter sido abortado na ferramenta.
+  `Status: REVISÃO DA CONSTRUÇÃO — correção do Bootstrap`; novo spawn do `rev`.
+- 2026-12-10: Revisão da construção da correção do Bootstrap concluída pelo `rev`
+  (instância: não visível ao subagente; modelo `zai-coding-plan/glm-5.4`; esforço
+  high). Veredicto: APROVADO COM MELHORIAS OPCIONAIS; 0 bloqueantes, 0 médios, 8
+  baixos; pirâmide 100% unit (4 itens). P18 proposta; nenhuma edição fora das seções
+  do `rev`.
+- 2026-12-10: Revisão da correção do Bootstrap com só Baixas. P18 decidida pelo
+  `devflow` como detalhe de implementação; correções dos achados 1 a 6
+  delegadas ao executor da tarefa; achados 7 e 8 registrados como limitações.
+- 2026-12-10: Retomada do executor falhou por cota semanal do `opencode-go`
+  (`usage limit reached`), sem efeito colateral. Investigação pedida pelo
+  humano concluída; decisão de modelo do executor levada ao humano (P19).
+- 2026-12-10: Humano definiu os modelos de `zai-coding-plan` (D30): revisor
+  `glm-5.4` e executor `glm-5.3-flash` até a cota do `opencode-go` reiniciar.
+  Mapa de modelos atualizado; executor recriado em instância nova.
