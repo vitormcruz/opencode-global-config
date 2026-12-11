@@ -1962,24 +1962,35 @@ comando antigo no arquivo de testes dos templates. O registro histórico em
 **Tamanho:** M.
 
 #### Checkpoint: Fase B (Tasks 5, 13, 6 a 10 e 12)
-- [ ] `.venv/bin/pytest tests/agents tests/harnesses tests/cli tests/scaffold
+- [x] `.venv/bin/pytest tests/agents tests/harnesses tests/cli tests/scaffold
       tests/docs tests/test_package_setup.py -m "unit or integration"`
       verde (os testes de symlink real e de git real são `integration`);
-      `.venv/bin/ruff check src tests` limpo.
-- [ ] Ensaio do script em `/tmp/opencode/`: pasta sem repositório, pasta raiz
+      `.venv/bin/ruff check src tests` limpo. Lote 3: 564 passed; ruff
+      All checks passed.
+- [x] Ensaio do script em `/tmp/opencode/`: pasta sem repositório, pasta raiz
       de repositório, subpasta de repositório, nome com backtick, `GIT_DIR`
       definido, segunda execução recusada; nenhum `git init`, stage ou commit
-      feito pelo script; nada criado fora da pasta de teste.
-- [ ] `grep -rn "scaffold" pyproject.toml src/ tests/ README.md AGENTS.md
+      feito pelo script; nada criado fora da pasta de teste. Lote 3: seis casos
+      conforme com o executável do PATH, em `/tmp/opencode/ensaio-ckpt-b/`;
+      evidências na subseção `### Checkpoint B` desta revisão.
+- [x] `grep -rn "scaffold" pyproject.toml src/ tests/ README.md AGENTS.md
       harness-conf/ scripts/ adapters/ testes-produto/` sem resultado.
-- [ ] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
+      Lote 3: sem resultado em texto; matches só em `__pycache__` não
+      versionado, cache local de fontes antigos ou removidos.
+- [x] `grep -rnE "default-artifacts|agents/references" AGENTS.md README.md
       docs/specs harness-conf src tests --exclude-dir=opencode_config.egg-info`
       sem resultado fora das exceções declaradas no checkpoint A (8.07).
-- [ ] Pacote reinstalado na máquina (bootstrap ou `pip install -e .`): script
+      Lote 3: só nas exceções declaradas (`copilot.py`, testes de harness e
+      asserção negativa de `tests/test_agents_md.py`); matches restantes só em
+      `__pycache__` não versionado.
+- [x] Pacote reinstalado na máquina (bootstrap ou `pip install -e .`): script
       de console antigo ausente e `opencode-iniciar-diretrizes` presente.
-- [ ] Humano, com o OpenCode reiniciado depois do bootstrap: o curador aparece
+      Bootstrap executado pelo `devflow` em 2026-12-10, com autorização do
+      humano; evidências na subseção `### Checkpoint B` desta revisão.
+- [x] Humano, com o OpenCode reiniciado depois do bootstrap: o curador aparece
       na lista de agentes sem erro de frontmatter (D15); a negação dos sete
-      comandos no OpenCode é verificada na fase TESTES.
+      comandos no OpenCode é verificada na fase TESTES. Confirmado pelo humano
+      em 2026-12-10; a negação dos sete comandos segue para a fase TESTES.
 - [ ] Humano: repetir no Copilot CLI a verificação de que `curador-produto`
       continua na lista de agentes, agora com o frontmatter novo convertido
       pelo adapter (SEC-29; leitura no R13 do roteiro do `sec`).
@@ -6081,8 +6092,35 @@ Dentro das faixas aceitas:
     Lote 2 (2026-12-10): REUTILIZAR `ses_d9d6b7530ffexU93Qzz5gtx4VJ`. Mesma
     unidade de trabalho (correção dos achados da mesma revisão), mesmo papel,
     mesmo modelo, contexto confiável. Único estado novo: o resultado do lote
-    1. Escopo: achados 4, 5 (comando manual) e 6 (evidência do ensaio) e os
-    itens do Checkpoint B que não dependem de ação humana.
+     1. Escopo: achados 4, 5 (comando manual) e 6 (evidência do ensaio) e os
+     itens do Checkpoint B que não dependem de ação humana.
+     Resultado do lote 2 (2026-12-10): CONCLUÍDO com retorno. Commits
+     `6dd33033` (comando manual com `--force` no registro e no README, com
+     teste), `8a94a4ad` (teste `requires_windows` dos entrypoints) e
+     `f8fdc6bc` (plano: correções após a revisão, Checkpoint B, evidências do
+     ensaio do shim com pipx 1.18.13, registros). Testes do Bootstrap: 307
+     passando e 2 skips de plataforma; ruff sem erro. Checagem pontual do
+     devflow: árvore limpa, os três commits conferem por `git show --stat`,
+     os literais de `pipx install --force --editable .` estão no registro
+     (linhas 345 a 350) e no README (linhas 249 e 333). Último handoff:
+     `f8fdc6bc`. Unidade de trabalho encerrada. Observação de forma: o
+     executor criou título de evidências com sufixo "(lote 2)"; fica como está.
+     Próxima ação: Checkpoint B com o humano, que depende da reexecução do
+     Bootstrap nesta máquina.
+     Checkpoint B (2026-12-10): o humano autorizou o devflow a executar o
+     Bootstrap ("pode rodar.") e confirmou que o curador aparece na lista do
+     OpenCode sem erro ("apareceu."). Evidências na seção de evidências do
+     checkpoint B e no Registro de trabalho.
+     Lote 3 (2026-12-10): REUTILIZAR `ses_d9d6b7530ffexU93Qzz5gtx4VJ`. Mesma
+     unidade de trabalho (fechamento da correção do Bootstrap e do Checkpoint
+     B), mesmo papel, mesmo modelo, contexto confiável. Estado novo: o
+     resultado do lote 2 (`f8fdc6bc`) e as edições do devflow no plano
+     (Registro de instâncias, Registro de trabalho, evidências do Checkpoint
+     B, Histórico), sem commit. Escopo: reexecutar e marcar os itens
+     automatizáveis do Checkpoint B (suíte da Fase B, ruff, ensaio do script
+     pelo executável instalado, buscas de resíduo), marcar os itens com
+     evidência já produzida e commitar o plano.
+
 
 
 
@@ -6690,6 +6728,45 @@ instâncias quando o subagente não a enxerga.
     entrou também a edição do devflow no Registro de instâncias, já presente na
     árvore.
     Skills: test-driven-development, tests-as-spec, code-explorer-priority
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0` (sessão primária). Modelo:
+    `zai-coding-plan/glm-5.4`. Esforço: low.
+  - Resultado: checkpoint B, parte que depende de máquina. Com a autorização
+    do humano ("pode rodar."), o devflow executou o Bootstrap:
+    `--check-only` acusou `opencode-config | missing` e o entrypoint
+    `opencode-iniciar-diretrizes` ausente do PATH; `--yes` terminou com
+    EXIT=0 ("Instalando opencode-config...", "Pronto."), log em
+    `/tmp/opencode/bootstrap-ckpt-b.log`, backup em
+    `~/.config/opencode-backup/20261210-221931`. Conferido depois:
+    `which opencode-iniciar-diretrizes` responde
+    `/home/vitor/.local/bin/opencode-iniciar-diretrizes`;
+    `~/.local/bin/opencode-scaffold-mapa` não existe mais; `--check-only`
+    reexecutado sem pendência (`opencode-config | present`); três arquivos em
+    `~/.config/opencode/templates`, `~/.config/opencode/references`,
+    `~/.copilot/templates` e `~/.copilot/references`; `~/.copilot/agents` sem
+    as subpastas antigas; árvore do repo sem alteração fora do plano.
+    Limpeza local: as pastas `harness-conf/agents/default-artifacts` e
+    `harness-conf/agents/references` ficaram vazias no checkout depois do
+    `git mv` (não versionadas; nenhum `.md` dentro); removidas com `rmdir`.
+    Observação (fora do escopo de D28, comportamento anterior ao ciclo): o
+    modo `--check-only` sai com código 0 mesmo com dependência ausente (em
+    `check_only`, o status de saída só depende de `install_results`).
+    Ainda depende do humano: curador na lista do OpenCode sem erro de
+    frontmatter; Copilot CLI em tela não verificável para ele; Windows.
+    Skills: nenhuma
+- 2026-12-10 | REVISÃO DA CONSTRUÇÃO — correção do Bootstrap | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: lote 3 (fechamento automatizado do checkpoint B). Suíte da Fase
+    B verde: 564 passed; ruff limpo. Ensaio do `opencode-iniciar-diretrizes` em
+    `/tmp/opencode/ensaio-ckpt-b/`: seis casos conforme (sem repo, raiz,
+    subpasta, backtick, `GIT_DIR`, segunda execução), sem `git init`, stage ou
+    commit do script e nada criado fora da pasta de teste. Buscas de resíduo:
+    vazio no versionado; matches restantes só em `__pycache__` não versionado.
+    Itens marcados: suíte, ensaio, duas buscas, pacote reinstalado e
+    confirmação do humano. Pendentes: Copilot CLI, fluxo em projeto novo
+    (TESTES) e Windows. Commit do plano no retorno.
+    Skills: code-explorer-priority
 
 ## Perguntas
 
@@ -7247,6 +7324,64 @@ em `## Evidências de Testes — TESTES`.
      venv 'pipx-shim-probe'" com app único `new-cli`; `old-cli` removido de
      `pipx2-bin` e `new-cli` presente.
 
+### Checkpoint B: Bootstrap executado pelo devflow, com autorização do humano
+
+- Antes: `--check-only` (log `/tmp/opencode/bootstrap-ckpt-b-check.log`) —
+  `opencode-config | missing | - | - | pipx install --force --editable .` e
+  "erro: entrypoints do pacote ausentes no PATH: opencode-iniciar-diretrizes;
+  reexecute o Bootstrap para reinstalar o pacote via pipx". Exit 0.
+- Execução: `bash ./scripts/bootstrap_repo/configurar-repo.sh --yes` — EXIT=0;
+  log `/tmp/opencode/bootstrap-ckpt-b.log`; "Instalando opencode-config...";
+  backup `/home/vitor/.config/opencode-backup/20261210-221931`; seções
+  "Templates" e "References" com "OK"; "Pronto.".
+- Depois:
+  - `which opencode-iniciar-diretrizes` →
+    `/home/vitor/.local/bin/opencode-iniciar-diretrizes`.
+  - `ls ~/.local/bin/opencode-scaffold-mapa` → "No such file or directory".
+  - `--check-only` reexecutado (log `/tmp/opencode/bootstrap-ckpt-b-check2.log`):
+    `opencode-config | present`, zero linhas com `erro:` ou `missing`.
+  - `ls` de `~/.config/opencode/templates`, `~/.config/opencode/references`,
+    `~/.copilot/templates` e `~/.copilot/references`: três arquivos em cada.
+  - `~/.copilot/agents` sem `default-artifacts` e sem `references`.
+  - `find harness-conf/agents -mindepth 1 -type d` → 0 depois da remoção das
+    duas pastas vazias com `rmdir`.
+  - `git status --short` → só o Arquivo de Planejamento modificado.
+- Lote 3, suíte e lint: `.venv/bin/pytest tests/agents tests/harnesses
+  tests/cli tests/scaffold tests/docs tests/test_package_setup.py -m
+  "unit or integration"` — 564 passed; `.venv/bin/ruff check src tests` —
+  All checks passed.
+- Lote 3, ensaio do script com o executável do PATH
+  (`/home/vitor/.local/bin/opencode-iniciar-diretrizes`, sem argumentos), em
+  `/tmp/opencode/ensaio-ckpt-b/`, um caso por pasta:
+  1. `sem-repo` (sem git): "REPOSITORIO ausente", os três `CAMINHO` criados,
+     EXIT=0, sem `.git`.
+  2. `raiz-repo` (git init feito à mão): "REPOSITORIO raiz", três arquivos,
+     EXIT=0; `git log` → "does not have any commits yet"; nada em stage
+     (status --porcelain só com `??`).
+  3. `sub-repo/subpasta` (repo no pai): "REPOSITORIO subpasta", três arquivos
+     na subpasta, EXIT=0; sem commit nem stage no repo pai.
+  4. pasta com backtick no nome: "Nome de pasta inválido" com o nome citado e
+     a orientação de renomear, EXIT=2, nada criado.
+  5. `git-dir-probe` com `GIT_DIR=.../git-dir-falso` definido: "A variável de
+     ambiente GIT_DIR não é permitida.", EXIT=2, nada criado.
+  6. segunda execução em `sem-repo`: "Artefato já existente: docs/README.md,
+     docs/specs/testes/testes-validacao-produto.md, AGENTS.md", EXIT=1;
+     md5 dos três arquivos idêntico antes e depois.
+- Lote 3, conferências do ensaio: `.git` só nas duas pastas de repositório
+  criadas à mão (`raiz-repo`, `sub-repo`); nenhuma pasta sem repositório ganhou
+  `.git`; `git status --short` do repo do checkout inalterado além do plano.
+- Lote 3, busca 1 de resíduo: `grep -rn "scaffold" pyproject.toml src/ tests/
+  README.md AGENTS.md harness-conf/ scripts/ adapters/ testes-produto/` — sem
+  resultado em texto; matches só em `__pycache__` não versionado (cache local
+  de fontes antigos ou removidos).
+- Lote 3, busca 2 de resíduo: `grep -rnE "default-artifacts|agents/references"
+  AGENTS.md README.md docs/specs harness-conf src tests
+  --exclude-dir=opencode_config.egg-info` — só nas exceções declaradas
+  (`copilot.py` linhas 89 e 1065; fixtures e asserções de
+  `tests/harnesses/test_copilot.py` e `tests/harnesses/test_opencode.py`;
+  asserção negativa de `tests/test_agents_md.py`); matches restantes só em
+  `__pycache__` não versionado.
+
 ## Histórico de alterações
 
 - 2026-12-01: Criação do plano (devflow, sessão glm-5.4). Verificação inicial
@@ -7502,3 +7637,12 @@ em `## Evidências de Testes — TESTES`.
   teste Windows dos entrypoints declarado (`8a94a4ad`); ensaio do shim
   reexecutado com comando, versão e saída registrados; item manual de Windows
   acrescentado ao checkpoint B.
+- 2026-12-10: Lote 3 fechou os itens automatizados do checkpoint B: suíte da
+  Fase B verde (564 passed) e ruff limpo; ensaio dos seis casos do
+  `opencode-iniciar-diretrizes` conforme; buscas de resíduo limpas no
+  versionado. Itens humanos (Copilot CLI), do fluxo em projeto novo (TESTES) e
+  do Windows seguem abertos.
+- 2026-12-10: Checkpoint B, parte em máquina: com autorização do humano, o
+  devflow reexecutou o Bootstrap (EXIT=0); o pacote foi reinstalado, o comando
+  novo está no PATH e o antigo saiu; pastas vazias removidas do checkout.
+  Pendente do humano: curador na lista do OpenCode sem erro de frontmatter.
