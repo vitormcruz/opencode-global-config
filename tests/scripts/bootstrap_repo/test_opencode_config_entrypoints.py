@@ -15,6 +15,8 @@ from opencode_config.bootstrap.detect import (
 from opencode_config.bootstrap.interactive import run_bootstrap
 from opencode_config.bootstrap.registry import DEPENDENCY_REGISTRY
 from opencode_config.lib.environment import EnvironmentKind
+from opencode_config.lib.process import CommandResult
+from platform_requirements import requires_windows
 
 
 @pytest.mark.unit
@@ -157,3 +159,33 @@ def test_unreadable_pyproject_reports_actionable_error(
 
     assert detection.status is DependencyStatus.ERROR
     assert str(tmp_path / "pyproject.toml") in detection.error
+
+
+@pytest.mark.unit
+@requires_windows
+def test_detector_finds_declared_entrypoints_as_windows_executables(
+    tmp_path: Path,
+) -> None:
+    package_spec = next(
+        spec for spec in DEPENDENCY_REGISTRY if spec.name == "opencode-config"
+    )
+    checkout = Path(__file__).resolve().parents[3]
+    entrypoints = detector._project_script_entrypoints(checkout)
+    assert entrypoints
+    for name in entrypoints:
+        (tmp_path / f"{name}.exe").write_bytes(b"")
+
+    detection = detect_dependencies(
+        EnvironmentKind.WINDOWS,
+        specs=(package_spec,),
+        env={"PATH": str(tmp_path)},
+        runner=lambda command, **_: CommandResult(
+            args=tuple(command),
+            returncode=0,
+            stdout="opencode-config 0.1.0\n",
+            stderr="",
+        ),
+    )[0]
+
+    assert detection.status is DependencyStatus.PRESENT
+    assert detection.error == ""
