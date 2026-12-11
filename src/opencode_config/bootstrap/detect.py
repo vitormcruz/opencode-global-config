@@ -146,29 +146,44 @@ def _checkout_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def _project_script_entrypoints(checkout_root: Path) -> tuple[str, ...]:
-    pyproject = checkout_root / "pyproject.toml"
-    lines = pyproject.read_text(encoding="utf-8").splitlines()
+def _parse_project_script_entrypoints(content: str) -> tuple[str, ...]:
+    """Extrai os nomes declarados na secao [project.scripts] do conteudo."""
+
     in_scripts = False
     entrypoints: list[str] = []
 
-    for line in lines:
-        section = line.strip()
-        if section.startswith("["):
-            in_scripts = section == "[project.scripts]"
+    for line in content.lstrip("\ufeff").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            header = stripped.split("#", maxsplit=1)[0].strip()
+            in_scripts = header == "[project.scripts]"
+            continue
+        if stripped.startswith("#"):
             continue
         if in_scripts and "=" in line:
-            name = line.split("=", maxsplit=1)[0].strip().strip('"\'')
+            name = line.split("=", maxsplit=1)[0].strip().strip("\"'")
             if name:
                 entrypoints.append(name)
 
     return tuple(entrypoints)
 
 
-def _missing_project_script_entrypoints(path: str | None) -> tuple[str, ...]:
+def _project_script_entrypoints(checkout_root: Path) -> tuple[str, ...] | None:
+    pyproject = checkout_root / "pyproject.toml"
+    try:
+        content = pyproject.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    return _parse_project_script_entrypoints(content)
+
+
+def _missing_project_script_entrypoints(
+    entrypoints: Sequence[str],
+    path: str | None,
+) -> tuple[str, ...]:
     return tuple(
         name
-        for name in _project_script_entrypoints(_checkout_root())
+        for name in entrypoints
         if shutil.which(name, path=path) is None
     )
 
@@ -197,7 +212,26 @@ def detect_dependency(
 
     command_environment, path_environment = _command_environment(env)
     if spec.name == "opencode-config":
-        missing_entrypoints = _missing_project_script_entrypoints(path_environment)
+        checkout_root = _checkout_root()
+        entrypoints = _project_script_entrypoints(checkout_root)
+        if entrypoints is None:
+            pyproject = checkout_root / "pyproject.toml"
+            return DependencyDetection(
+                spec=spec,
+                status=DependencyStatus.ERROR,
+                version=None,
+                path=None,
+                install_method=spec.install_method_for(environment),
+                error=(
+                    f"nao foi possivel ler {pyproject}; "
+                    "confirme a instalacao editavel do pacote via pipx"
+                ),
+                environment=environment,
+            )
+        missing_entrypoints = _missing_project_script_entrypoints(
+            entrypoints,
+            path_environment,
+        )
         if missing_entrypoints:
             missing = ", ".join(missing_entrypoints)
             return _missing_result(
