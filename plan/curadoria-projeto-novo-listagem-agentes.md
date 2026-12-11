@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO — correção da colisão de nome de módulo de teste (volta da fase TESTES)
+Status: REVISÃO DA CONSTRUÇÃO — correção da colisão de nome de teste (segunda revisão)
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -457,6 +457,11 @@ não implementa o fluxo descrito:
   `rev`: teste unitário estático novo em `tests/` que varre `tests/**/test_*.py`
   e falha listando os basenames repetidos com os caminhos. Complemento: o
   `qa` acrescenta a mesma busca à seção 5 do plano de testes.
+- D33 (humano, 2026-12-11; fala do humano: "sim", resposta à pergunta sobre a
+  segunda revisão; regra de re-revisão da fase Revisão, achado médio na primeira
+  revisão da correção da colisão): haverá segunda revisão da correção da colisão
+  de nome de módulo de teste, cobrindo a guarda nova (D32) e o tratamento dos
+  achados da primeira revisão, antes da nova execução final.
 
 
 ## Mapa de modelos
@@ -2102,12 +2107,20 @@ final da suíte inteira.
       `find` e `uniq -d` vazia).
 - [x] Sem alteração de `conftest.py`, `pyproject.toml` ou modo de importação
       do pytest; sem `skip`.
+- [x] Ajuste da segunda revisão: a varredura considera somente arquivos
+      regulares (diretório com nome de `test_*.py` sai da contagem, com
+      teste sintético próprio); a mensagem de falha está extraída para
+      função própria, com teste sintético do texto (basename e todos os
+      caminhos); docstring de módulo em PT-BR, variáveis locais em inglês e
+      nenhuma linha acima de 88 colunas (`ruff --select E501` sem
+      ocorrência).
 
-**Verificação:** módulo novo 4 passed depois de 4 failed; módulos
-relacionados (`tests/test_test_file_names.py tests/cli tests/bootstrap
-tests/test_package_setup.py`) 350 passed; coleta completa
-`.venv/bin/pytest --collect-only -q -m all` exit 0 (1361/1392 coletados);
-`.venv/bin/ruff check src tests` limpo.
+**Verificação:** módulo novo 6 passed (RED do ajuste com 2 failed antes do
+código); módulos relacionados (`tests/test_test_file_names.py tests/cli
+tests/bootstrap tests/test_package_setup.py`) 352 passed; coleta completa
+`.venv/bin/pytest --collect-only -q -m all` exit 0 (1363/1394 coletados);
+`.venv/bin/ruff check src tests` limpo; `ruff --select E501` no arquivo sem
+ocorrência.
 
 **Dependências:** nenhuma.
 **Arquivos:** `tests/test_test_file_names.py` e este plano.
@@ -2315,7 +2328,9 @@ junto com ele e tem substituto na spec do script novo.
   teste existente foi alterado.
 - Novo teste `tests/test_test_file_names.py` (transversal na raiz de `tests/`,
   `unit`): guarda que varre `tests/**/test_*.py` e falha listando basenames
-  repetidos com os caminhos. Teste novo; nenhum teste existente foi alterado.
+  repetidos com os caminhos. Ajuste da segunda revisão: somente arquivos
+  regulares entram na contagem e a mensagem de falha é formada por função
+  própria com teste do texto. Teste novo; nenhum teste existente foi alterado.
 
 ## Impacto no Copilot
 
@@ -5862,6 +5877,258 @@ humano em P21.
   (seção nova, Registro de trabalho, Perguntas e Histórico). Os temporários ficaram em
   `/tmp/opencode/`.
 
+### Segunda revisão: guarda contra basename duplicado
+
+**Veredicto: APROVADO COM RESSALVAS** · 0 bloqueantes, 0 médios, 3 baixos.
+
+Sumário desta rodada:
+- Veredicto: APROVADO COM RESSALVAS (melhorias opcionais; apto para retomar o `qa` e seguir
+  para a nova execução final).
+- Achados desta rodada: 0 bloqueantes, 0 médios, 3 baixos.
+- Estado dos achados da primeira rodada:
+  - Achado 1 (médio, guarda automatizada contra basename duplicado): parte do `eng-software`
+    **resolvida** (`tests/test_test_file_names.py`, commit `f3cff8f1`); complemento aprovado
+    em D32 (acrescentar a busca à seção 5 do plano de testes) **pendente com responsável**
+    (`qa`, na retomada antes da nova execução final).
+  - Achado 2 (baixo, referência viva em `## Plano de testes (qa)`, Task 12 / `[B12-01]`):
+    **pendente com responsável** (`qa`, na retomada; não é falha do executor).
+  - Achado 3 (baixo, ponteiro errado no `## Histórico de alterações`): **resolvido**
+    (corrigido pelo `devflow` como correção mecânica e commitado em `248afec8`).
+- Achado mais grave desta rodada: baixo. Do ponto de vista de fluxo, o complemento da seção
+  5 aprovado em D32 não está lembrado nas notas de retomada do `qa` (responsável `qa`,
+  repasse pelo `devflow`). No código novo, a mensagem formatada de falha fica sem teste
+  sintético e `rglob` não filtra `is_file()` (responsável `eng-software`).
+
+Resumo do retorno:
+- APROVADO COM RESSALVAS (0 bloqueantes, 0 médios, 3 baixos); guarda resolve a lacuna da
+  parte do executor sem tocar `conftest.py` nem `pyproject.toml`, e números conferem.
+- 1ª rodada: Achado 1 resolvido no código (`f3cff8f1`) com complemento da seção 5 (D32)
+  pendente no `qa`; Achado 2 pendente no `qa` (linha 3902); Achado 3 resolvido (`248afec8`).
+- Mais grave (baixo): complemento da seção 5 de D32 fora das notas de retomada do `qa`
+  (`qa`/`devflow`); no código novo, mensagem de falha sem teste sintético e `rglob` sem
+  `is_file()` (`eng-software`).
+- Pirâmide: escopo 100% unit (4/4); suíte completa 89,2% unit (1241), 8,6% integration
+  (120), 0% E2E (31 `agent_eval` = 2,2% fora da pirâmide); dentro das faixas. Sem P22.
+- Skills: code-review-and-quality, code-explorer-priority, test-driven-development,
+  tests-as-spec, code-simplification
+
+#### Escopo revisado
+
+- Diff fora do plano (`git diff --stat b709ff6b..248afec8 -- . ':!plan'`): 1 arquivo novo,
+  91 inserções (`tests/test_test_file_names.py`).
+- Commits do delta:
+  - `f3cff8f1`: `test(tests): guarda contra basename repetido de arquivo de teste` (somente
+    `tests/test_test_file_names.py`, +91).
+  - `248afec8`: `docs(plan): registra guarda contra basename repetido e checkpoint` (somente
+    `plan/curadoria-projeto-novo-listagem-agentes.md`, +464/-1).
+  - Ambos seguem Conventional Commits em PT-BR e mantêm código/teste separados do checkpoint
+    do plano. `git diff --check b709ff6b..248afec8` sem erro; 0 linhas acima de 120 colunas
+    entre as 464 adicionadas ao plano em `248afec8`.
+- Branch `master-nova`, HEAD `248afec8` (mais a atualização de status, D33, Registro de
+  instâncias, Registro de trabalho e Histórico feita pelo `devflow` na árvore de trabalho).
+  Os números de linha do plano citados abaixo referem-se ao estado da árvore de trabalho
+  antes da inserção desta subseção. O repositório não está indexado no codebase-memory
+  (`list_projects` retornou `total: 0`), então a descoberta seguiu o fallback de
+  `grep`/`glob`.
+
+#### Conferência dos sete pontos do acionamento
+
+1. **A guarda resolve a lacuna do Achado 1? Sim, para a entrega do `eng-software`.**
+   - `tests/test_test_file_names.py` define `duplicate_test_basenames(tests_root: Path)` e
+     quatro testes marcados `@pytest.mark.unit`, sem `skip`, `xfail` nem `importorskip`.
+   - Varre `tests_root.rglob("test_*.py")` em ordem determinística (`sorted`) com caminhos
+     POSIX (`as_posix()`), ignorando qualquer diretório `__pycache__` ou oculto
+     (`parte.startswith(".")`) em `caminho_relativo.parts[:-1]`.
+   - Casos cobertos: sintético com duplicata (`test_lists_duplicated_basenames_with_every_path`),
+     sintético sem duplicata (`test_unique_basenames_produce_no_duplicate`), exclusão de
+     caches (`test_cache_directories_are_ignored`) e caso real sobre o repositório
+     (`test_repository_test_files_have_unique_basenames`).
+   - A falha do caso real lista cada basename repetido com todos os caminhos prefixados com
+     `tests/`. Validado por ensaio sintético chamando a função do teste com `repo_root`
+     temporário: `AssertionError: basenames repetidos de arquivo de teste: test_dup.py:
+     tests/a/test_dup.py, tests/b/test_dup.py`.
+   - Não toca `tests/conftest.py`, `pyproject.toml` nem o modo de importação do pytest.
+   - O nome `test_test_file_names.py` não colide com nenhum outro arquivo: `find tests
+     -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n' | sort | uniq -d` devolve
+     vazio entre os 101 arquivos `test_*.py` (e também para todos os `*.py` exceto
+     `conftest.py`, além de `testes-produto/`).
+   - **Avaliação dos limites da varredura (só `test_*.py`):** basta para o risco descrito e
+     aprovado em D32.
+     - `conftest.py`: excluir é obrigatório. O repositório já possui dois (`tests/conftest.py`
+       e `tests/integration/conftest.py`); o pytest carrega `conftest.py` por diretório e
+       múltiplos arquivos não causam `import file mismatch`.
+     - `*_test.py`: como `pyproject.toml` não redefine `python_files`, o pytest usa o padrão
+       `['test_*.py', '*_test.py']`. Ensaio sintético em `/tmp/opencode/` confirmou que dois
+       `foo_test.py` em pastas distintas também falham na coleta com `import file mismatch`
+       (exit 2). O risco residual é muito baixo porque o `AGENTS.md` padroniza `test_*.py`,
+       há 0 arquivos `*_test.py` no repositório e D32 aprovou explicitamente `tests/**/test_*.py`.
+     - Módulos auxiliares de teste (10 arquivos `*.py` não-`test_*` e não-`conftest.py` em
+       `tests/`): ensaio sintético confirmou que dois `helper.py` em pastas distintas não
+       quebram a coleta (exit 0), mas causam shadowing silencioso em `sys.modules` durante a
+       execução (`test_two.py` importou o módulo de `a/helper.py` e falhou com `assert 'a' == 'b'`).
+       É risco distinto (shadowing de helper, não colisão de coleta), sem duplicata hoje e
+       fora do escopo aprovado em D32.
+     - Alcance em execução parcial: como a guarda é um teste em `tests/test_test_file_names.py`,
+       só dispara quando o arquivo entra na seleção ou na suíte completa (trade-off já
+       aceito em D32 ao preterir o hook em `tests/conftest.py`, compensado pelo complemento
+       do `qa` na seção 5).
+   - Limites pontuais de implementação (ver Achado 1 desta rodada): a formatação da mensagem
+     de falha não é exercitada por caso sintético e `rglob` não verifica `arquivo.is_file()`.
+
+2. **Qualidade do código novo:**
+   - Legibilidade e simplicidade: código curto (91 linhas), direto, tipado, sem abstração
+     excessiva nem código morto.
+   - Autocontenção: busca por identificadores internos do plano (`P\d+`, `D\d+`, `Task`,
+     `Fase`, `checkpoint`, `SEC-`, `REQ-`, `AD-`, `RP-`, `[A/B]nn-`) devolveu zero
+     ocorrências. A docstring explica o motivo técnico de forma autônoma.
+   - Coesão de idioma e estilo ruff: `.venv/bin/ruff check src tests` passa (`All checks
+     passed!`), porque `pyproject.toml` seleciona apenas `["E4", "E7", "E9", "F"]`. Porém,
+     há mistura de inglês e PT-BR na docstring de módulo e em variáveis locais, além de uma
+     linha de 93 colunas contra `line-length = 88` de `[tool.ruff]` (ver Achado 2 desta
+     rodada).
+
+3. **Achados 1, 2 e 3 da primeira revisão:**
+   - Achado 1 (médio): guarda de código entregue pelo `eng-software` (`f3cff8f1`); falta o
+     complemento do `qa` previsto em D32 na seção 5 do plano de testes (linhas 4275 a 4303),
+     que ainda não lista a busca por basename duplicado (ver Achado 3 desta rodada).
+   - Achado 2 (baixo): referência viva `tests/cli/test_entrypoints.py` continua na Task 12,
+     item C1 do `## Plano de testes (qa)` (agora linha 3902, deslocada da antiga 3852).
+     Estado confirmado: **pendente com responsável (`qa`)**, fora do escopo do executor.
+   - Achado 3 (baixo): **resolvido**. Em `## Histórico de alterações` (linhas 8462 a 8466),
+     a linha do renome agora aponta corretamente para `## Evidências de Testes — CONSTRUÇÃO`
+     (corrigido pelo `devflow` como correção mecânica e persistido em `248afec8`).
+
+4. **Registros do executor no plano:** coerentes com o código e os commits.
+   - Tarefa nova em `## Task List` (linhas 2087 a 2121), ao lado da tarefa do Bootstrap, com
+     todos os critérios marcados e números conferidos.
+   - Lista `### Mudanças de testes existentes` (linhas 2321 a 2323) registra o arquivo novo
+     sem alteração de teste existente.
+   - Subseção `### Guarda contra basename repetido de arquivo de teste (eng-software)` em
+     `## Evidências de Testes — CONSTRUÇÃO` (linhas 7912 a 7937) traz RED/GREEN, comandos,
+     números e hash `f3cff8f1`; saída `/tmp/opencode/collect-guarda.txt` presente e coerente.
+   - Entradas em `## Registro de trabalho` (linhas 7289 a 7301) e `## Histórico de alterações`
+     (linhas 8479 a 8482) coerentes.
+
+5. **Verificação pontual (executor vs. observado):** todos os números batem exatamente.
+   - Novo módulo: `.venv/bin/pytest --collect-only -q tests/test_test_file_names.py` coleta
+     4 testes `unit` (executor: 4 testes novos).
+   - Módulos relacionados: `.venv/bin/pytest tests/test_test_file_names.py tests/cli
+     tests/bootstrap tests/test_package_setup.py -m "unit or integration" -q` → `350 passed
+     in 79.01s`, exit 0 (executor: 350 passed; soma exata de 346 anteriores + 4 novos).
+   - Coleta completa: `.venv/bin/pytest --collect-only -q -m all` → exit 0,
+     `1361/1392 tests collected (31 deselected)` (executor: 1361/1392, sem erro; +4 sobre
+     1357/1388 anteriores).
+   - Análise estática: `.venv/bin/ruff check src tests` → `All checks passed!`.
+
+6. **Pirâmide de testes (conforme `AGENTS.md` e `test-driven-development`):** dentro das
+   faixas aceitas (unit >= 70%, integration <= 25%, E2E <= 15%).
+   - Escopo revisado (`tests/test_test_file_names.py`): 4 unit (100,0%), 0 integration
+     (0,0%), 0 E2E (0,0%). Apesar de ler filesystem local (`tmp_path` e `repo_root / "tests"`),
+     roda em processo único, sem dependência externa e em milissegundos, alinhado à taxonomia
+     `unit` do `pyproject.toml` e aos demais testes estáticos transversais de `tests/`.
+   - Suíte completa (contexto; partição disjunta verificada com 0 testes em `unit and
+     integration` e 0 sem marker): 1392 testes coletados, sendo 1241 unit (89,2%), 120
+     integration (8,6%), 0 E2E (0,0%) e 31 `agent_eval` (2,2%, categoria própria fora da
+     pirâmide). Considerando apenas `-m all` (1361 testes): 91,2% unit e 8,8% integration.
+
+7. **Delta e commits:** `git diff --stat b709ff6b..248afec8 -- . ':!plan'` contém apenas
+   `tests/test_test_file_names.py` (+91 linhas). Mensagens `f3cff8f1` e `248afec8` em
+   Conventional Commits em PT-BR, sem filler e sem identificador interno do plano.
+
+#### Achados (segunda revisão)
+
+- **Achado 1 · Lacuna · baixa · `eng-software`**: a mensagem formatada de falha do caso
+  real não tem cobertura em teste sintético e `duplicate_test_basenames` não filtra arquivos
+  regulares (`is_file()`).
+  - Ação: opcionalmente extrair um helper de formatação ou asserção para testar o
+    `AssertionError` formatado num caso sintético em `tmp_path` e adicionar
+    `if not arquivo.is_file(): continue` na varredura.
+  - Severidade: baixa. A expressão atual em `tests/test_test_file_names.py:86-91` foi
+    validada por ensaio sintético e produz a mensagem correta; diretório chamado `test_*.py`
+    é caso de borda improvável.
+  - Evidência: leitura de `tests/test_test_file_names.py:22-31,40-51,84-91`; ensaio
+    sintético em Python chamando `duplicate_test_basenames` sobre diretório `a/test_x.py/`
+    mais arquivo `b/test_x.py` retornou `{'test_x.py': ['a/test_x.py', 'b/test_x.py']}`.
+
+- **Achado 2 · Inconsistência · baixa · `eng-software`**: mistura de inglês e PT-BR no
+  mesmo bloco de docstring e em variáveis locais de `tests/test_test_file_names.py`, além
+  da linha 73 com 93 colunas contra `line-length = 88` de `[tool.ruff]`.
+  - Ação: manter a docstring de módulo inteira em PT-BR, uniformizar as variáveis locais em
+    inglês (seguindo o padrão dos arquivos vizinhos `conftest.py`,
+    `test_environment_guard.py`, `test_isolated_home.py`, `test_taxonomy.py` e
+    `test_opencode_config_entrypoints.py`) e quebrar a linha 73 para até 88 colunas.
+  - Severidade: baixa. `.venv/bin/ruff check src tests` passa porque `E501` está fora de
+    `[tool.ruff.lint] select` (há outras 94 ocorrências de E501 em `src` e `tests`), mas o
+    código novo destoa da coesão dos vizinhos.
+  - Evidência: `tests/test_test_file_names.py:1-6` (linha 1 em inglês `"Guards the test
+    suite..."` seguida por linhas 3 a 5 em PT-BR `"Sem __init__.py..."`), linhas 43, 58 e
+    74 (`arquivo = base / relative` e `arquivo = base / cache_relative`); comando
+    `.venv/bin/ruff check --select E501 tests/test_test_file_names.py` retornou
+    `E501 Line too long (93 > 88)` em `tests/test_test_file_names.py:73:89`.
+
+- **Achado 3 · Lacuna · baixa · `qa` (repasse pelo `devflow`)**: o complemento aprovado em
+  D32 ("o `qa` acrescenta a mesma busca à seção 5 do plano de testes") segue pendente na
+  seção 5 de `## Plano de testes (qa)` e não aparece listado junto ao Achado 2 nas notas de
+  roteamento para a retomada do `qa`.
+  - Ação: ao retomar o `qa` antes da nova execução final, incluir o acréscimo da busca por
+    basename duplicado na seção 5 do plano de testes junto com a correção do Achado 2
+    (caminho de `[B12-01]` na linha 3902). Não é falha do executor.
+  - Severidade: baixa. A guarda principal já está em `tests/test_test_file_names.py`; o
+    complemento da seção 5 foi aprovado em D32 e convém constar explicitamente no briefing de
+    retomada do `qa` para não se perder.
+  - Evidência: D32 (`plan/curadoria-projeto-novo-listagem-agentes.md:458-459`: "Complemento:
+    o `qa` acrescenta a mesma busca à seção 5 do plano de testes"); seção 5 (linhas 4275 a
+    4303) sem busca `find tests -name 'test_*.py'`; notas de roteamento do `qa` nas linhas
+    6525 a 6539 e 7276 a 7277 citam apenas a referência viva do Achado 2.
+
+#### Veredicto (segunda revisão)
+
+- [ ] Aprovado sem ressalvas
+- [x] Aprovado com melhorias opcionais
+- [ ] Bloqueado
+
+No rótulo do acionamento: **APROVADO COM RESSALVAS** (0 bloqueantes, 0 médios, 3 baixos).
+A guarda está funcional, coerente com D32 e verificada; nenhum achado impede a retomada do
+`qa` para atualizar a seção do plano de testes (Achado 2 da 1ª rodada e complemento de D32)
+e executar a nova suíte final. Nenhum ponto requer decisão humana nova (sem P22).
+
+#### Evidências (rev, segunda revisão)
+
+- [x] Artefato lido: `tests/test_test_file_names.py`, `pyproject.toml`, `tests/conftest.py`,
+  testes vizinhos na raiz de `tests/` e `test_opencode_config_entrypoints.py`, diff
+  `b709ff6b..248afec8` (código e plano) e seções pertinentes do plano.
+- [x] Plano ou insumos originais consultados: sim (acionamento do `devflow`, D32, D33, P21,
+  primeira revisão, Task List, Mudanças de testes existentes, Evidências de CONSTRUÇÃO,
+  seções Task 12 e 5 do plano do `qa`, Registro de instâncias, Registro de trabalho,
+  Histórico e `AGENTS.md`).
+- [x] Checklist integrativo: 7 pontos do acionamento + pirâmide + autocontenção; BD e UI
+  não se aplicam.
+- [x] Achados encontrados: 3 total, 0 bloqueantes, 0 médios, 3 baixos.
+- Verificações pontuais executadas:
+  - `codebase-memory-mcp cli list_projects '{}'`: `total: 0` (fallback `grep`/`glob`).
+  - `git diff --stat b709ff6b..248afec8 -- . ':!plan'`: 1 arquivo, +91 linhas.
+  - `git diff --check b709ff6b..248afec8`: saída vazia.
+  - `.venv/bin/pytest --collect-only -q tests/test_test_file_names.py`: 4 tests collected.
+  - `.venv/bin/pytest tests/test_test_file_names.py tests/cli tests/bootstrap
+    tests/test_package_setup.py -m "unit or integration" -q`: 350 passed in 79.01s, exit 0.
+  - `.venv/bin/pytest --collect-only -q -m all`: exit 0, `1361/1392 tests collected
+    (31 deselected)` (saída em `/tmp/opencode/rev2-collect-all.txt`).
+  - Coleta por marker (`-m unit`, `-m integration`, `-m agent_eval`, `"unit and integration"`,
+    `"not unit and not integration and not agent_eval"`): 1241, 120, 31, 0 e 0 de 1392.
+  - `.venv/bin/ruff check src tests`: `All checks passed!`.
+  - `.venv/bin/ruff check --select E501 tests/test_test_file_names.py`: 1 ocorrência (L73,
+    93 > 88).
+  - `find tests -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n' | sort
+    | uniq -d`: vazio (101 arquivos). Idem para todos os `*.py` exceto `conftest.py` e para
+    `testes-produto/`.
+  - Ensaios sintéticos em `/tmp/opencode/rev2-limites-test` (removido ao final): `*_test.py`
+    (exit 2 na coleta), módulos auxiliares `helper.py` (coleta exit 0, shadowing na
+    execução), diretório `test_x.py` em `duplicate_test_basenames`, e mensagem `AssertionError`
+    de `test_repository_test_files_have_unique_basenames`.
+- Não executados: agregador `testes-produto`, suítes de especialidade, suíte completa e
+  Windows. Nenhum arquivo de código, teste ou configuração foi alterado; apenas este plano
+  (subseção da segunda revisão, Registro de trabalho e Histórico).
+
 ## Registro de instâncias (mantido pelo `devflow`)
 
 - 2026-12-01 | Inicialização | Verificação das Diretrizes | curador-produto
@@ -6532,6 +6799,35 @@ humano em P21.
       limpa, commits conferidos). Estado novo: D32 e os achados 2 e 3 do `rev`
       (o 3 foi corrigido pelo devflow como correção mecânica do ponteiro do
       Histórico; o 2 fica para a retomada do `qa`).
+      Resultado da retomada (2026-12-11): CONCLUÍDA com retorno. Guarda criada em
+      `tests/test_test_file_names.py` (4 testes `unit`: três sintéticos e o caso
+      real); vermelho antes do código, verde depois; coleta completa sem erro
+      (1361/1392); 350 passed nos módulos relacionados; ruff sem erro. Commits
+      `f3cff8f1` (guarda) e `248afec8` (checkpoint do plano). Checagem pontual do
+      devflow: árvore limpa, 4 passed no módulo novo, coleta com exit 0, nenhum
+      identificador interno do plano no arquivo. Último handoff: `248afec8`.
+      Segunda revisão da correção (2026-12-11, D33): CRIAR instância nova de `rev`
+      (`zai-coding-plan/glm-5.4`, high). Motivo: toda revisão usa instância
+      independente; a instância do primeiro `rev` desta correção
+      (`ses_d9b2bcca1ffeQAFjHVzSqKERRK`) fica encerrada e não é retomada, para
+      a segunda rodada não herdar a leitura da primeira. Escopo: o delta
+      `b709ff6b..248afec8` sem `plan/` (guarda nova) e o tratamento dos três
+      achados da primeira revisão.
+      Resultado do `rev` (2026-12-11, instância `ses_d9884bab6ffeQlb8fkTf3x78yo`,
+      glm-5.4 high, encerrada): APROVADO COM RESSALVAS; 0 bloqueantes, 0 médios,
+      3 baixos. Primeira rodada: achado 1 resolvido no código (complemento do
+      plano de testes pendente no `qa`), achado 2 pendente no `qa`, achado 3
+      resolvido. Regra de re-revisão (segunda revisão, só baixas): seguir em
+      frente sem nova rodada; o conjunto não é relevante para nova revisão.
+      Roteamento (2026-12-11): achados 1 e 2 desta rodada (filtro `is_file()` na
+      varredura, mensagem de falha sem teste sintético, coesão de idioma e
+      largura da linha 73) → REUTILIZAR o executor
+      `ses_d9b342618ffeV0KdwVcZQTn3RR` (correção local, mesmo papel e modelo,
+      contexto confiável), com checkpoint do plano; conferência do devflow por
+      leitura do diff. Achado 3 desta rodada (complemento da seção 5 do plano de
+      testes) junto com o achado 2 da primeira rodada (referência viva) →
+      REUTILIZAR o `qa` `ses_d9b54b705ffewU56bPztYKWuNt` antes da nova execução
+      final.
 
 
 
@@ -7280,6 +7576,60 @@ instâncias quando o subagente não a enxerga.
     em `## Perguntas`.
   - Skills: code-explorer-priority, test-driven-development, clean-code,
     code-simplification, git-workflow-and-versioning
+- 2026-12-11 | CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: guarda contra basename duplicado implementada pelo executor e
+    conferida (4 testes novos; coleta completa sem erro). Achados da revisão da
+    correção tratados: médio convertido em guarda (D32); baixos com responsável
+    definido. Regra de re-revisão: achado médio na primeira revisão desta
+    correção; pergunta sobre segunda revisão levada ao humano.
+  - Skills: nenhuma
+- 2026-12-11 | CONSTRUÇÃO → REVISÃO DA CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: D33 registrada (humano aceitou a segunda revisão da correção).
+    Status atualizado; decisão de instância nova para o `rev` registrada.
+  - Skills: nenhuma
+- 2026-12-11 | REVISÃO DA CONSTRUÇÃO | rev
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: high.
+  - Resultado: segunda revisão (guarda contra basename duplicado): APROVADO COM
+    RESSALVAS (0 bloqueantes, 0 médios, 3 baixos). 1ª rodada: Achado 1 resolvido
+    no código (`f3cff8f1`) com complemento da seção 5 (D32) pendente no `qa`;
+    Achado 2 pendente no `qa` (linha 3902); Achado 3 resolvido (`248afec8`).
+    Mais grave (baixo): complemento da seção 5 de D32 fora das notas de retomada
+    do `qa` (`qa`/`devflow`); no código novo, mensagem de falha sem teste
+    sintético e `rglob` sem `is_file()` (`eng-software`), além de mistura de
+    idiomas e L73 com 93 colunas (`eng-software`). Números do executor conferem
+    (4 testes novos, 350 passed, coleta 1361/1392 exit 0, ruff limpo). Pirâmide:
+    escopo 100% unit (4/4); suíte completa 89,2% unit, 8,6% integration, 0% E2E
+    (31 `agent_eval` fora da pirâmide). Sem pergunta nova.
+  - Skills: code-review-and-quality, code-explorer-priority,
+    test-driven-development, tests-as-spec, code-simplification
+- 2026-12-11 | REVISÃO DA CONSTRUÇÃO | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: segunda revisão da correção concluída: aprovado com ressalvas, só
+    baixas (3). Regra de re-revisão aplicada: seguir em frente sem nova rodada.
+    Dois achados roteados ao executor (robustez e coesão de idioma no teste
+    novo); um ao `qa` (complemento do plano de testes), junto com a referência
+    viva da primeira rodada.
+  - Skills: nenhuma
+- 2026-12-11 | CONSTRUÇÃO | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: medium.
+  - Resultado: dois achados baixos da segunda revisão da guarda aplicados por
+    TDD: filtro de arquivo regular na varredura (diretório com nome de
+    `test_*.py` sai da contagem) e mensagem de falha extraída para função
+    própria com teste do texto; docstring em PT-BR, variáveis locais em
+    inglês e linhas até 88 colunas. RED com 2 failed antes do código e GREEN
+    com 6 passed; módulos relacionados 352 passed; coleta completa exit 0
+    (1363/1394); ruff e E501 limpos. Detalhe no bloco de ajuste da subseção
+    da guarda em Evidências da CONSTRUÇÃO. Commit do ajuste `633c714a`;
+    checkpoint do plano na sequência. Sem pergunta nova em `## Perguntas`.
+  - Skills: test-driven-development, clean-code, code-simplification,
+    git-workflow-and-versioning
 
 ## Perguntas
 
@@ -7902,6 +8252,37 @@ em `## Evidências de Testes — TESTES`.
   repetido de arquivo de teste`); checkpoint do plano em commit próprio na
   sequência.
 
+#### Ajuste da segunda revisão (eng-software)
+
+- Achados aplicados: (1) a varredura considera somente arquivos regulares,
+  com filtro `is_file()` na função `duplicate_test_basenames` (um diretório
+  com nome de `test_*.py` sai da contagem); a mensagem de falha do caso
+  real saiu do corpo do teste e virou a função `_duplicates_message`, com
+  teste sintético que confere o texto (basename e todos os caminhos).
+  (2) docstring de módulo inteira em PT-BR, variáveis locais em inglês e a
+  linha do laço de pastas de cache quebrada para até 88 colunas.
+- RED: `.venv/bin/pytest tests/test_test_file_names.py -m unit -q` com os
+  dois testes novos antes do código — 2 failed, 4 passed (o teste do
+  diretório falhou por asserção: a versão sem filtro contava o diretório
+  como duplicata; o teste da mensagem falhou com a função ainda inexistente).
+  Durante o GREEN, a expectativa do teste do diretório foi corrigida de
+  `{"test_x.py": ["b/test_x.py"]}` para `{}`: com o filtro, o diretório sai
+  e o arquivo regular restante é único, sem duplicata.
+- GREEN: mesma execução — 6 passed (4 da criação + 2 novos).
+- Módulos relacionados: `.venv/bin/pytest tests/test_test_file_names.py
+  tests/cli tests/bootstrap tests/test_package_setup.py
+  -m "unit or integration" -q` — 352 passed.
+- Coleta completa: `.venv/bin/pytest --collect-only -q -m all` — exit 0,
+  1363/1394 coletados (31 deselecionados de `agent_eval`), sem erro
+  (`/tmp/opencode/collect-guarda2.txt`).
+- Análise estática: `.venv/bin/ruff check src tests` — passou;
+  `.venv/bin/ruff check --select E501 tests/test_test_file_names.py` — sem
+  ocorrência.
+- Checagem de basename duplicado: `find tests -name 'test_*.py' -not -path
+  '*/__pycache__/*' -printf '%f\n' | sort | uniq -d` — vazia.
+- Commit: `633c714a` (`test(tests): filtra arquivos regulares e extrai
+  mensagem da guarda`); checkpoint do plano na sequência.
+
 ## Evidências de Testes — REVISÃO DA CONSTRUÇÃO — Fase B
 
 - RED: `.venv/bin/pytest tests/agents/test_curador_produto.py -m
@@ -8446,3 +8827,21 @@ e estão conformes.
   TDD, vermelho antes do código e verde depois; commit `f3cff8f1`.
   Coleta completa sem erro (1361/1392 coletados); módulos relacionados
   350 passed; ruff limpo; nenhum basename duplicado em `tests/`.
+- 2026-12-11: Guarda conferida pelo `devflow`; plano em `248afec8`. Achados da
+  revisão da correção tratados. Pergunta sobre segunda revisão levada ao humano.
+- 2026-12-11: D33 registrada (humano): haverá segunda revisão da correção da
+  colisão, cobrindo a guarda nova. `Status: REVISÃO DA CONSTRUÇÃO — correção da
+  colisão de nome de teste (segunda revisão)`.
+- 2026-12-11: Segunda revisão da correção da colisão concluída (`rev`,
+  `zai-coding-plan/glm-5.4`, high): APROVADO COM RESSALVAS (0 bloqueantes,
+  0 médios, 3 baixos). Guarda `tests/test_test_file_names.py` (`f3cff8f1`)
+  verificada (4 `unit`, 350 passed nos módulos relacionados, coleta 1361/1392
+  exit 0, ruff limpo); Achado 3 resolvido; Achado 2 e complemento da seção 5
+  (D32) pendentes no `qa`; pirâmide dentro das faixas; sem pergunta nova.
+- 2026-12-11: Segunda revisão com só Baixas: seguir em frente sem nova rodada.
+  Dois achados roteados ao executor; um ao `qa`, junto com a referência viva.
+- 2026-12-11: Achados baixos da segunda revisão da guarda aplicados
+  (`633c714a`): somente arquivos regulares na contagem e mensagem de falha
+  extraída com teste do texto; idioma e largura (88 colunas) alinhados.
+  Módulo novo 6 passed; módulos relacionados 352 passed; coleta completa
+  sem erro (1363/1394); ruff limpo.
