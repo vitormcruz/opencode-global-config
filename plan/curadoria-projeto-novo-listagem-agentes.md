@@ -462,6 +462,15 @@ não implementa o fluxo descrito:
   revisão da correção da colisão): haverá segunda revisão da correção da colisão
   de nome de módulo de teste, cobrindo a guarda nova (D32) e o tratamento dos
   achados da primeira revisão, antes da nova execução final.
+- D34 (humano, 2026-12-11; fala do humano: "faça o push que eu teste depois, se
+  tiver problmea eu volto aquji."): adiar os ensaios manuais (MT1 a MT9) para
+  teste posterior pelo humano e executar `git push` de `master-nova` para
+  `origin/master-nova` agora, com confirmação explícita do humano (agregador
+  `testes-produto` já aprovado com `exit=0`, 1363 testes, cobertura 87%,
+  `gitleaks`, `pip-audit` e `bandit` sem bloqueante). O `Status` permanece
+  `TESTES` e o Arquivo de Planejamento segue preservado até a conclusão dos
+  ensaios manuais, MQ3, roteiro do `sec`, validação pelo `curador-produto` e
+  FINALIZAÇÃO.
 
 
 ## Mapa de modelos
@@ -6866,6 +6875,14 @@ e executar a nova suíte final. Nenhum ponto requer decisão humana nova (sem P2
       motivo: checkpoint de salvamento do Arquivo de Planejamento com a
       evidência aprovada do agregador antes dos testes manuais, mesmo papel e
       modelo, contexto confiável).
+      Resultado do checkpoint (2026-12-11, `ses_d9b342618ffeV0KdwVcZQTn3RR`):
+      commit `c692e8ce` (só o plano, worktree limpo, `master-nova` ahead 53).
+      Decisão para push autorizado (2026-12-11, D34): REUTILIZAR o executor
+      `ses_d9b342618ffeV0KdwVcZQTn3RR` (`eng-software`,
+      `zai-coding-plan/glm-5.3-flash`, esforço low; último handoff `c692e8ce`;
+      motivo: commitar o registro de D34 no plano e executar
+      `git push origin master-nova` com autorização explícita do humano, mesmo
+      papel e modelo, contexto confiável). `Status` permanece `TESTES`.
 
 
 
@@ -7702,6 +7719,25 @@ instâncias quando o subagente não a enxerga.
     `Status: TESTES`, os dois ajustes do `qa` na sua seção e a evidência da
     segunda execução final aprovada do agregador `testes-produto`. Somente o
     plano mudou; nenhum código ou teste alterado e nenhuma suíte executada.
+  - Skills: nenhuma
+- 2026-12-11 | TESTES | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: registrada D34 (humano pediu `git push` agora para testar os
+    ensaios manuais depois e voltar se houver problema). Conferido que o
+    agregador já rodou `gitleaks`, `pip-audit` e `bandit` com `status: pass` e
+    que `master-nova` faz tracking de `origin/master-nova` (ahead 53).
+    Encaminhado ao `eng-software` (`ses_d9b342618ffeV0KdwVcZQTn3RR`) o
+    checkpoint de D34 e o `git push origin master-nova`. `Status` mantido em
+    `TESTES`.
+  - Skills: nenhuma
+- 2026-12-11 | TESTES | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: low.
+  - Resultado: checkpoint do registro de D34 (humano autorizou o push para
+    testar os ensaios manuais depois) seguido de `git push origin
+    master-nova`, sem `--force` e sem push de outra branch. Somente o plano
+    mudou; nenhum código ou teste alterado e nenhuma suíte executada.
   - Skills: nenhuma
 
 ## Perguntas
@@ -9007,3 +9043,10 @@ corrigido e fechado.
 - 2026-12-11: Checkpoint do plano na fase TESTES: transição para `Status:
   TESTES`, ajustes do `qa` e segunda execução final aprovada do agregador
   registrados; somente o plano mudou, sem execução de suítes.
+- 2026-12-11: D34 registrada (humano pediu push agora para testar os ensaios
+  manuais depois). Encaminhado ao `eng-software` o checkpoint do registro e o
+  `git push origin master-nova`; `Status` permanece `TESTES` com o plano
+  preservado.
+- 2026-12-11: Checkpoint do registro de D34 commitado e `git push origin
+  master-nova` executado com a autorização do humano; somente o plano mudou,
+  sem execução de suítes.
