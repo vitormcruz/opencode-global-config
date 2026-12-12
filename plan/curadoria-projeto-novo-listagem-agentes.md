@@ -1,4 +1,4 @@
-Status: REVISÃO DA CONSTRUÇÃO — correção da colisão de nome de teste (segunda revisão)
+Status: TESTES
 
 # Plano — Curadoria em projeto novo e arquivos de apoio fora da lista de agentes
 
@@ -3909,8 +3909,10 @@ Arquivo `tests/agents/test_curador_produto.py`. Todos unit.
 
 #### Task 12: remover o comando antigo `opencode-scaffold-mapa`
 
-- C1, saída do entrypoint: [B12-01] novo, unit, `tests/cli/test_entrypoints.py`
-  (arquivo novo): a linha não consta de `[project.scripts]`. [B12-02] novo,
+- C1, saída do entrypoint: [B12-01] novo, unit,
+  `tests/cli/test_retired_entrypoint.py`
+  (arquivo novo, renomeado de `test_entrypoints.py` em `43cd07de`): a linha
+  não consta de `[project.scripts]`. [B12-02] novo,
   unit, mesmo arquivo: `importlib.util.find_spec` não acha o módulo. O teste
   do entrypoint novo é [B5-22].
 - C2, `tests/scaffold` coleta os 14 testes dos templates e `tests/cli` não
@@ -4310,6 +4312,8 @@ grep -rni "scaffold" pyproject.toml src tests README.md AGENTS.md harness-conf \
 grep -rnE "pytest\.skip|pytest\.mark\.skip|pytest\.xfail|pytest\.importorskip" tests
 git diff --name-only <base>..HEAD -- '*.md' \
   | xargs -r grep -nE '.{121,}'
+find tests -name 'test_*.py' -not -path '*/__pycache__/*' -printf '%f\n' \
+  | sort | uniq -d
 ```
 
 Como ler cada comando:
@@ -4348,6 +4352,9 @@ Como ler cada comando:
 - Último comando: linhas acima de 120 colunas nos Markdown tocados pelo ciclo.
   Saída vazia. Para os agentes e as duas pastas de apoio, o teste de largura
   estendido (D20) já acusa dentro da suíte.
+- Busca nova de basename duplicado (D32, aprovação do humano): saída vazia.
+  Repete, fora do agregador, o critério da guarda de
+  `tests/test_test_file_names.py`.
 
 ### 6. Critérios de aceite da fase TESTES
 
@@ -6828,6 +6835,37 @@ e executar a nova suíte final. Nenhum ponto requer decisão humana nova (sem P2
       testes) junto com o achado 2 da primeira rodada (referência viva) →
       REUTILIZAR o `qa` `ses_d9b54b705ffewU56bPztYKWuNt` antes da nova execução
       final.
+      Resultado do ajuste do executor (2026-12-11, retomada de
+      `ses_d9b342618ffeV0KdwVcZQTn3RR`, `zai-coding-plan/glm-5.3-flash`,
+      medium; commits `633c714a` e `2c0c7d75`): filtro `is_file()`, helper
+      `_duplicates_message` com teste do texto, docstring em PT-BR, variáveis
+      em inglês e linhas até 88 colunas; 6 passed no módulo novo, 352 passed
+      nos módulos relacionados, coleta 1363/1394 sem erro, ruff limpo.
+      Conferido pelo `devflow` (2026-12-11): 6 passed, `ruff --select E501`
+      limpo, coleta completa exit 0 e nenhum basename duplicado em `tests/`.
+      Decisão para a fase TESTES (2026-12-11): `Status` atualizado para
+      `TESTES`. REUTILIZAR a instância `ses_d9b54b705ffewU56bPztYKWuNt` do
+      `qa` (unidade de trabalho: execução final automatizada e evidências de
+      TESTES; papel: `qa`; modelo: `zai-coding-plan/glm-5.3-flash`, esforço
+      low; último handoff: evidência da primeira execução final com falha e
+      cache `~/.cache/opencode-qa/20261211-073508/`; motivo: continuação do
+      mesmo objetivo após correção externa do bloqueante e duas atualizações
+      locais na própria seção do `qa`, com contexto confiável). Esta será a
+      segunda execução final da regra de testes.
+      Resultado da retomada do `qa` (2026-12-11, `ses_d9b54b705ffewU56bPztYKWuNt`,
+      glm-5.3-flash low): segunda execução final aprovada (`exit=0`,
+      `status: pass`, 1363 testes, 0 falhas, 0 erros, 2 skips "exige Windows",
+      cobertura 87%, buscas da seção 5 conforme incluindo basename duplicado
+      vazio, `[B12-01]` e seção 5 atualizados, bloqueante fechado em
+      `### Falhas`, saídas em `~/.cache/opencode-qa/20261211-210226`).
+      Conferido pelo `devflow`: `git status` só com o plano, largura ≤ 120
+      colunas preservada.
+      Decisão para checkpoint do plano (2026-12-11): REUTILIZAR o executor
+      `ses_d9b342618ffeV0KdwVcZQTn3RR` (`eng-software`,
+      `zai-coding-plan/glm-5.3-flash`, esforço low; último handoff `2c0c7d75`;
+      motivo: checkpoint de salvamento do Arquivo de Planejamento com a
+      evidência aprovada do agregador antes dos testes manuais, mesmo papel e
+      modelo, contexto confiável).
 
 
 
@@ -7502,6 +7540,22 @@ instâncias quando o subagente não a enxerga.
     reexecução do agregador, MT do humano, MQ3, roteiro do `sec`, Copilot
     CLI e Windows.
   - Skills: code-explorer-priority, debugging-and-error-recovery
+- 2026-12-11 | TESTES | qa
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: low.
+  - Resultado: lote 2, segunda execução final. Agregador aprovado: `exit=0`,
+    `status: pass`, 1363 testes, 0 falhas, 0 erros, 2 skips "exige Windows";
+    cobertura `TOTAL` 87%, igual à Etapa 0; delta +145 testes e +1 skip de
+    plataforma, explicado pelas frentes do ciclo, da correção do Bootstrap,
+    dos 6 testes de D32 e de commits alheios. Buscas da seção 5 todas
+    conforme, inclusive a nova de basename duplicado (vazio). Ajustes do
+    plano aplicados antes da execução: [B12-01] aponta para
+    `tests/cli/test_retired_entrypoint.py` e busca de basename duplicado
+    acrescentada à seção 5. Bloqueante do lote 1 fechado em `### Falhas`.
+    MQ1 e MQ2 do lote 1 seguem válidos. Faltam os manuais do humano (MT1,
+    MT2 a MT9, MB2/MB3), MQ3, roteiro do `sec` e verificações de Windows
+    e Copilot CLI. Saídas em `~/.cache/opencode-qa/20261211-210226`.
+  - Skills: code-explorer-priority, debugging-and-error-recovery
 - 2026-12-11 | TESTES → CONSTRUÇÃO | devflow
   - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
     Esforço: low.
@@ -7630,6 +7684,25 @@ instâncias quando o subagente não a enxerga.
     checkpoint do plano na sequência. Sem pergunta nova em `## Perguntas`.
   - Skills: test-driven-development, clean-code, code-simplification,
     git-workflow-and-versioning
+- 2026-12-11 | TESTES | devflow
+  - Instância: `ses_dcc8f7bbdffe5ADgU1gvN6Ngl0`. Modelo: `zai-coding-plan/glm-5.4`.
+    Esforço: low.
+  - Resultado: conferido o ajuste do executor (`633c714a`, `2c0c7d75`: 6 passed,
+    E501 limpo, coleta completa exit 0 sem duplicata). `Status` atualizado para
+    `TESTES`. Registrada a decisão de reutilizar o `qa`
+    `ses_d9b54b705ffewU56bPztYKWuNt` (`zai-coding-plan/glm-5.3-flash`, low)
+    para fechar os dois achados pendentes na seção do `qa` (caminho de
+    `[B12-01]` e complemento da seção 5 de D32) e rodar a segunda execução
+    final do agregador `testes-produto`.
+  - Skills: nenhuma
+- 2026-12-11 | TESTES | eng-software
+  - Instância: não visível ao subagente. Modelo: `zai-coding-plan/glm-5.3-flash`.
+    Esforço: low.
+  - Resultado: checkpoint do Arquivo de Planejamento com a transição para
+    `Status: TESTES`, os dois ajustes do `qa` na sua seção e a evidência da
+    segunda execução final aprovada do agregador `testes-produto`. Somente o
+    plano mudou; nenhum código ou teste alterado e nenhuma suíte executada.
+  - Skills: nenhuma
 
 ## Perguntas
 
@@ -8494,6 +8567,75 @@ e estão conformes.
   o humano; MQ3; roteiro manual do `sec` (R1 a R14); MB2 e MB3; MA5,
   MT6 e Copilot CLI em tela (quando houver máquina); Windows.
 
+### Execução final automatizada (qa, lote 2, segunda execução final)
+
+Resumo: agregador aprovado. `exit=0`, `"status": "pass"`, 1363 testes no
+junit com 0 falhas, 0 erros e 2 skips de plataforma ("exige Windows");
+cobertura `TOTAL` de 87%, igual à Etapa 0. Buscas da seção 5 (incluída a
+nova de basename duplicado, D32) todas conforme. Bloqueante do lote 1
+corrigido e fechado.
+
+- Pasta persistente de saídas:
+  `/home/vitor/.cache/opencode-qa/20261211-210226` (`agregador.json`,
+  `agregador.err`, `agregador.exit`, `agregador.pretty.json`,
+  `pytest-junit.xml`, `coverage.txt` e um `grep-*.txt` por busca).
+- Ajustes pré-execução na seção `## Plano de testes (qa)` deste arquivo:
+  [B12-01] atualizado para `tests/cli/test_retired_entrypoint.py` na
+  cobertura da Task 12 e busca de basename duplicado acrescentada aos
+  comandos da seção 5 (comenta D32).
+- Pré-conferências: `git status --short` só com o plano; `.venv/bin` só
+  com `opencode-iniciar-diretrizes`; diff de `testes-produto` e
+  `src/opencode_config/product_tests` contra `6a937d34` vazio (suíte meta
+  fora do ciclo); `qa-eval` e `qa-e2e-1` a `qa-e2e-7` presentes e íntegros
+  (sem reexecução do script de pré-condições).
+- Comando prescrito executado uma vez, com
+  `PYTEST_ADDOPTS="--junitxml=$OUT/pytest-junit.xml"`. Resultado do
+  agregador: `exit=0`; `status: pass`; nenhum finding bloqueante; três
+  findings de melhoria de bandit (mesmos do lote 1: `revisao-jev.py:181`,
+  `iniciar_diretrizes.py:155` e `:159`). A saída JSON do agregador traz
+  só `status` e `findings`; o detalhe por suíte vem do junit e do stderr:
+  backend verde, segurança verde com os três findings de melhoria.
+- Contagem do junit `<testsuite>`: `tests="1363"`, `failures="0"`,
+  `errors="0"`, `skipped="2"` (dois, ambos com motivo "exige Windows",
+  os marcadores `requires_windows` de `test_repo_state.py`). Delta contra
+  a Etapa 0 (1218 passed, 1 skipped, 31 deselected): +145 testes e +1
+  skip de plataforma (o arquivo de estado do repositório do Bootstrap
+  ganhou um caso `requires_windows` novo na correção). Explicação: saíram
+  as 25 funções do comando antigo; entraram os testes do ciclo, os da
+  correção do Bootstrap, os 6 de `tests/test_test_file_names.py` (D32) e
+  eventuais de commits alheios ao ciclo (ex. `test_smart_planner_v2`).
+  A diferença residual, sem item nomeado acima para cobri-la por inteiro,
+  é atribuída a essas frentes acumuladas; nenhum teste sumiu sem motivo
+  conhecido.
+- Cobertura: `TOTAL` 5183 stmts, 666 miss, 87%, igual à Etapa 0 (87%);
+  critério de 70% atendido, sem queda.
+- Buscas da seção 5 (exclusões: `__pycache__`,
+  `opencode_config.egg-info`; `.venv` fora dos caminhos prescritos):
+  - Caminho antigo sem filtro: 12 linhas, só nas quatro origens das
+    exceções declaradas (`copilot.py` 2, `test_copilot.py` 7,
+    `test_opencode.py` 2, `test_agents_md.py` 1).
+  - Caminho antigo com filtro: vazio.
+  - `scaffold`: vazio.
+  - `skip`/`xfail`/`importorskip` em `tests`: só
+    `tests/platform_requirements.py` (linhas 12 e 17).
+  - Largura > 120 colunas nos `.md` tocados: 19 ocorrências, todas
+    pré-existentes em `docs/specs/framework-desenvolvimento-agentico.md`
+    (mesmas da base `6a937d34`, conferido no lote 1); nenhuma linha nova
+    do ciclo.
+  - Basename duplicado de teste (D32): vazio, conforme.
+- `UserWarning` do plugin de cota (`test_quota_plugin_version_vigiada`):
+  não apareceu nesta execução.
+- MQ1 e MQ2: evidência do lote 1 segue válida; nenhum arquivo avaliado
+  por eles mudou desde então (o renome de `43cd07de` tocou só teste em
+  `tests/`).
+- Pré-condições dos manuais: íntegras em `/tmp/opencode/` (conferidas
+  antes do agregador; script reexecutável continua em
+  `/home/vitor/.cache/opencode-qa/20261211-073508/criar-pre-condicoes.sh`).
+- Itens que faltam para fechar a fase TESTES: MT1 e MT2 a MT9 com o
+  humano; MQ3 (depois dos MT); roteiro manual do `sec` (R1 a R14);
+  MB2 e MB3; MA5, MT6, Copilot CLI em tela e Windows quando houver
+  máquina.
+
 ### Falhas
 
 - Bloqueante. Agregador `testes-produto` com `exit=1` e
@@ -8515,6 +8657,12 @@ e estão conformes.
   suíte, ex. renomear o arquivo novo ou adicionar `__init__.py`,
   decisão do `eng-software` com o humano) e nova execução só depois da
   Revisão.
+- Fechamento do bloqueante acima (lote 2, 2026-12-11): corrigido na
+  Construção por renome puro `git mv` (`43cd07de`) e guardada a regra por
+  `tests/test_test_file_names.py` (`f3cff8f1`, `633c714a`, 6 testes unit,
+  D32), revisado pelo `rev` em duas rodadas. Segunda execução final
+  aprovada (`exit=0`, `status: pass`; subseção do lote 2 acima). Os
+  findings de melhoria de bandit seguem registrados e não bloqueiam.
 - Não bloqueante (findings de melhoria do agregador, registrados):
   bandit em `scripts/revisao-jev.py:181` (esquema de URL),
   `src/opencode_config/cli/iniciar_diretrizes.py:155` (executável com
@@ -8845,3 +8993,17 @@ e estão conformes.
   extraída com teste do texto; idioma e largura (88 colunas) alinhados.
   Módulo novo 6 passed; módulos relacionados 352 passed; coleta completa
   sem erro (1363/1394); ruff limpo.
+- 2026-12-11: Ajuste do executor conferido pelo `devflow`. `Status` atualizado
+  para `TESTES`; `qa` (`ses_d9b54b705ffewU56bPztYKWuNt`) retomado para fechar
+  os dois achados pendentes do plano de testes e rodar a segunda execução final
+  do agregador `testes-produto`.
+- 2026-12-11: Segunda execução final aprovada. Agregador `testes-produto` com
+  `exit=0` e `status: pass`: 1363 testes, 0 falhas, 0 erros, 2 skips
+  "exige Windows"; cobertura `TOTAL` 87% (igual à Etapa 0). Buscas da seção 5
+  conforme, inclusive basename duplicado vazio (D32). Bloqueante do lote 1
+  fechado em `### Falhas`; MQ1 e MQ2 do lote 1 seguem válidos. Faltam os
+  manuais do humano, MQ3, roteiro do `sec` e verificações de Windows e
+  Copilot CLI.
+- 2026-12-11: Checkpoint do plano na fase TESTES: transição para `Status:
+  TESTES`, ajustes do `qa` e segunda execução final aprovada do agregador
+  registrados; somente o plano mudou, sem execução de suítes.
