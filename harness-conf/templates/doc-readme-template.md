@@ -83,6 +83,9 @@ O analista deve elicitar:
 #### Regras de Documentação
 
 ##### Regras Gerais
+- Toda especificação produzida ou alterada é sempre apresentada ao
+  humano para validação antes de considerar o trabalho concluído;
+  auto-revisão do agente não substitui essa validação
 - Documentação complementa o código, não o repete
 - Doc derivável do código não se armazena — gere sob demanda
 - Doc desatualizada é pior que ausência de doc
@@ -90,6 +93,12 @@ O analista deve elicitar:
 - Preferir especificações executáveis a documentação passiva —
   Concordion-Markdown é o formato padrão para regras que podem ser validadas
   por código
+- Disciplina de escrita: um conceito por item; frase curta; glossário
+  fixo, sem sinônimos para o mesmo termo; todo critério verificável e
+  com identificador estável
+- EARS é referência opcional para regras condicionais complexas;
+  não é obrigatório e não substitui o critério verificável
+- Sem formulários longos: campos só quando a informação é necessária
 
 ###### Regras de Negócio
 - Derivado das histórias de usuário
@@ -112,6 +121,8 @@ O analista deve elicitar:
 ###### RNFs Gerais
 - Arquivo sempre presente em `docs/specs/rnf-gerais.md`; fica vazio se não houver RNFs transversais
 - Formato Concordion-Markdown; cada RNF com identificador (ex: `RNF-G-001`)
+- Cada RNF declara sua medida quantitativa objetiva em frase curta
+  (ex: "p95 de resposta abaixo de 300 ms sob 200 requisições por segundo")
 - Critérios executáveis implementados em Concordion; estratégia de execução avaliada por RNF
 
 ###### Regras de Produto
@@ -126,9 +137,17 @@ O analista deve elicitar:
 
 ###### Threat Model
 - Um arquivo Concordion-Markdown por fluxo sensível (ex: autenticação, autorização por role, logout)
-- Estrutura por fluxo: Contexto | Ameaças STRIDE | Mitigações | Asserção executável
+- Guia de análise por fluxo, com as quatro perguntas de Shostack:
+  1. What are we building? (o que estamos construindo)
+  2. What can go wrong? (o que pode dar errado)
+  3. What are we going to do about it? (o que faremos a respeito)
+  4. Did we do a good enough job? (o trabalho foi suficiente)
+- Ameaças registradas em tabela de colunas fixas:
+  `ID | STRIDE | Componente | Vetor | Impacto | Mitigação | Risco residual`
 - Asserção executável valida que a mitigação está implementada (ex: endpoint protegido, CSRF habilitado)
 - Atualizar a cada nova rota autenticada ou dado sensível
+- O threat model e os requisitos de segurança derivados são sempre
+  apresentados ao humano para validação
 
 ###### Plano de Testes Manuais
 - Inclui: escopo, abordagem, critérios de entrada/saída, riscos
@@ -150,8 +169,15 @@ O analista deve elicitar:
 - ADRs nunca são deletados — apenas superseded (novo ADR referencia o anterior)
 
 ###### Arquitetura (Diagrama Gerado)
+- No planejamento, o especialista apresenta na conversa um esboço
+  curto do diagrama, no formato definido pela personalização deste
+  README, e o copia no arquivo de planejamento; nenhum arquivo
+  provisório de documentação é criado para o esboço
+- Na construção, o diagrama definitivo é gerado e o esboço é
+  descartado; mudança de alto nível que altere o diagrama acordado
+  é sempre apresentada ao humano para validação
 - Gerado pelo eng-software a partir dos ADRs + análise do código (codebase-memory)
-- Segue o modelo C4, níveis 1, 2 e 3:
+- Padrão personalizável deste template: modelo C4, níveis 1, 2 e 3:
   - L1 (diagrama-c4-l1.md): sistema e seus atores/sistemas externos
   - L2 (diagrama-c4-l2.md): containers internos do sistema
   - L3 (diagrama-c4-l3.md): componentes internos dos containers

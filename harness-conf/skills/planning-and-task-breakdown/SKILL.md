@@ -158,6 +158,15 @@ ser AUTOCONTIDO: jamais citar códigos de decisão (D1, D2...), números de
 task, seções ou vocabulário interno do plano. Conteúdo que só faz
 sentido com o plano na mão deve ser reescrito em linguagem autocontida.
 
+## O plano é artefato do agente
+
+O humano não lê o plano; no máximo lê as especificações produzidas no
+ciclo. Por isso, sempre prefira mostrar na conversa o texto, trecho ou
+diagrama que o humano precisa julgar, junto de uma referência ao arquivo
+onde ele vive para leitura opcional. Nunca peça ao humano que abra o
+plano para decidir algo. Perguntas ao humano passam pela skill
+`question-orchestration`, que define o protocolo de mediação.
+
 ## Anti-racionalizações
 
 | Racionalização | Realidade |
@@ -182,3 +191,6 @@ as tasks XL; sem checkpoint entre fases; ordem ignorando dependências.
 - [ ] Humano revisou e aprovou o plano apresentado na
       conversa (não o arquivo físico)
 - [ ] Nenhum artefato de produção cita identificadores do plano
+- [ ] Textos e diagramas que o humano precisa julgar foram
+      mostrados na conversa, com referência ao arquivo para
+      leitura opcional

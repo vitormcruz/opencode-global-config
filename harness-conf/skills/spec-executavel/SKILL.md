@@ -76,6 +76,20 @@ Esquema do Cenário: <frase curta> (origem: <requisito/regra>)
     | "B"     |
 ```
 
+## Disciplina de escrita e validação
+
+- Um conceito por cenário; frase curta; glossário fixo, sem sinônimos
+  para o mesmo termo ao longo da spec.
+- Todo critério é verificável e mantém identificador estável ligado à
+  origem do requisito.
+- EARS é referência opcional para regras condicionais complexas; não
+  é obrigatório e não substitui o critério verificável.
+- Escreva com síntese e clareza; não use outra skill de estilo para
+  reescrever especificação.
+- Toda especificação produzida ou alterada é sempre apresentada ao
+  humano para validação; auto-revisão do agente não substitui essa
+  validação.
+
 ## Checklist de qualidade (aplique a cada cenário)
 
 1. **Estrutura canônica**: `Cenário` + `Dado que` + `E` + exatamente

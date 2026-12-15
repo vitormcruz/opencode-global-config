@@ -129,6 +129,31 @@ const API_KEY = process.env.STRIPE_API_KEY;
 if (!API_KEY) throw new Error('STRIPE_API_KEY not configured');
 ```
 
+## Threat Modeling
+
+Before implementing security controls, model the threat with Shostack's
+four questions:
+
+1. What are we building? (map the components, data flows and trust
+   boundaries)
+2. What can go wrong? (enumerate threats per component, using STRIDE)
+3. What are we going to do about it? (define mitigations)
+4. Did we do a good enough job? (verify mitigations and re-review)
+
+Record every threat in a fixed-column table:
+
+```markdown
+| ID | STRIDE | Componente | Vetor | Impacto | Mitigação | Risco residual |
+|----|--------|-----------|-------|---------|-----------|----------------|
+```
+
+- One row per threat; stable `ID` (ex: `TM-001`) referenced by tests
+  and requirements.
+- `Risco residual` states what remains after the mitigation.
+- Always present the threat model and the derived security
+  requirements to the human for validation; agent self-review does
+  not replace that validation.
+
 ## Input Validation
 
 Validate at the boundary with a schema; the parsed result is typed and

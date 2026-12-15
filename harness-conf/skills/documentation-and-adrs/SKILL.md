@@ -94,6 +94,29 @@ Ciclo: `PROPOSED → ACCEPTED → (SUPERSEDED ou DEPRECATED)`.
 - Nunca delete ADR antigo: ele é o contexto histórico.
 - A decisão mudou? Escreva um novo ADR que cita e substitui o anterior.
 
+## Esboço e diagrama definitivo
+
+- No planejamento, apresente na conversa um esboço curto do diagrama
+  proposto e copie o esboço no arquivo de planejamento; não crie
+  arquivo provisório de documentação para o esboço.
+- Na construção, produza o diagrama definitivo no formato definido
+  pela Especificação do Produto do projeto; o esboço é descartado.
+- Mudança de alto nível que altere o diagrama acordado é sempre
+  apresentada ao humano para validação.
+- Quando o projeto adota artefato de diagrama gerado (ex: a partir
+  dos ADRs), regenere o artefato em vez de editá-lo manualmente.
+
+## Disciplina de escrita
+
+- Um conceito por item; frase curta; glossário fixo, sem sinônimos
+  para o mesmo termo.
+- Todo critério de aceite verificável, com identificador estável.
+- EARS é referência opcional para regras condicionais complexas.
+- Sem formulários longos: campos só quando a informação é necessária.
+- Toda especificação produzida ou alterada é sempre apresentada ao
+  humano para validação; auto-revisão do agente não substitui essa
+  validação.
+
 ## APIs públicas
 
 - TypeScript: documentação inline junto dos tipos (`@param`, `@returns`,
@@ -152,3 +175,5 @@ referência do issue:
 - [ ] Gotchas conhecidos documentados inline
 - [ ] Nenhum código comentado
 - [ ] Rules files (CLAUDE.md etc.) atualizados
+- [ ] Especificação produzida ou alterada apresentada ao humano
+      para validação
