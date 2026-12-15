@@ -374,10 +374,15 @@ A disposição dos agentes no processo de desenvolvimento foi otimizada para:
      agente quando isso não altera premissas nem planejamento.
 
 7. **Escalonamento ao humano**
-   - O `devflow` consulta o humano apenas quando o problema pode
-     alterar uma premissa, o escopo, o comportamento esperado,
-     a arquitetura, o design de alto nível ou o planejamento
-     apresentado.
+   - O `devflow` consulta o humano quando o problema pode
+      alterar uma premissa, o escopo, o comportamento esperado,
+      a arquitetura, o design de alto nível, o planejamento
+      apresentado ou uma especificação produzida no ciclo.
+   - Especificação, aqui, abrange qualquer artefato de
+      especificação do produto, como critérios de aceite,
+      requisitos, regras de negócio, RNFs, decisões de
+      arquitetura, modelo de dados, threat model com seus
+      requisitos de segurança e diagramas, entre outros.
    - Detalhes específicos de implementação, formatação dos
      arquivos de trabalho e registros usados apenas pelos agentes
      não são repassados ao humano quando puderem ser resolvidos
@@ -485,11 +490,26 @@ conforme as regras de falha.
 
    Cada agente registra o resultado no Arquivo de Planejamento e retorna um resumo curto.
 
-   2.2. **Dúvidas e decisões**: Agentes com dúvidas salvam o progresso parcial e retornam ao
+   2.2. **Validação das especificações**: Toda especificação produzida
+   ou alterada nas consultas é sempre apresentada ao humano para
+   validação, pela conversa, com referência ao arquivo para leitura
+   opcional. Abrange qualquer artefato de especificação do produto,
+   como critérios de aceite, requisitos, regras de
+   negócio, RNFs, decisões de arquitetura, modelo de dados, threat
+   model com seus requisitos de segurança e diagramas, entre outros.
+   Quando o item
+   envolver diagrama, o especialista apresenta na conversa um esboço
+   curto no formato definido pela Especificação do Produto do projeto,
+   também copiado no Arquivo de Planejamento; o diagrama definitivo é
+   gerado na Construção. O ciclo só transita depois da validação do
+   humano sobre o conjunto apresentado.
+
+   2.3. **Dúvidas e decisões**: Agentes com dúvidas salvam o progresso parcial e retornam ao
    `devflow` para mediação. Decisões não triviais são mediadas com o humano. Arquivos grandes
    podem exigir divisão de escopo e desvios de identidade visual exigem nova aprovação.
 
-   2.3. **Transição para a revisão do plano**: Depois de consolidar os retornos, o `devflow`
+   2.4. **Transição para a revisão do plano**: Depois de consolidar os retornos e das
+   validações humanas das especificações, o `devflow`
    atualiza o arquivo para `Status: REVISÃO DO PLANO`.
 
 3. **Revisão do plano**
@@ -528,7 +548,16 @@ conforme as regras de falha.
    3. `eng-software` para conduzir TDD, integrar os artefatos, normalizar o lote e criar o
       commit conforme a skill `git-workflow-and-versioning`.
 
-   4.2. **Gate e transição**: Se a execução atingir o gate de refatoração ou exigir mudança
+   4.2. **Alteração de especificação na construção**: Se a construção
+   produzir ou alterar qualquer especificação, inclusive diagrama que
+   represente design de alto nível, o especialista informa o `devflow`,
+   que apresenta a alteração ao humano para validação antes de
+   prosseguir e antes do commit. O diagrama definitivo previsto no
+   planejamento é gerado nesta etapa conforme a Especificação do
+   Produto do projeto. Mudança de alto nível que altere o diagrama
+   acordado exige nova validação do humano.
+
+   4.3. **Gate e transição**: Se a execução atingir o gate de refatoração ou exigir mudança
    significativa no plano, o `eng-software` informa o `devflow`, que apresenta ao humano o
    impacto da integração. O humano decide entre:
 

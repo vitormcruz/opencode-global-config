@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1260" viewBox="0 0 960 1260" role="img" aria-labelledby="title desc">
   <title id="title">Quem faz o quê no fluxo</title>
-  <desc id="desc">Sete momentos em ordem: inicialização, planejamento, revisão do plano, construção, revisão da construção, testes e finalização. O devflow coordena os especialistas e mantém o estado no Arquivo de Planejamento. Cada linha separa o trabalho dos agentes das decisões humanas e das regras de transição. Inicialização é rotina de entrada, não um Status do planejamento. Achados de revisão são classificados como bloqueante, média ou baixa. Na primeira revisão, um bloqueante corrigido aciona automaticamente a segunda; um achado de severidade média sem bloqueante exige decisão humana; somente achados de severidade baixa permitem seguir ou consultar o humano quando o conjunto parecer relevante. Da segunda revisão em diante, ausência de achados encerra a etapa; bloqueante ou média exige decisão humana sobre a próxima; somente achados de severidade baixa seguem a mesma regra de consulta opcional. Falhas de testes exigem construção, revisão e novos testes. Após duas execuções finais com falha, o humano decide se haverá nova rodada ou outra intervenção antes da terceira. Quando previsto, a finalização inclui o registro e o índice; depois da verificação, exclui o plano.</desc>
+  <desc id="desc">Sete momentos em ordem: inicialização, planejamento, revisão do plano, construção, revisão da construção, testes e finalização. O devflow coordena os especialistas e mantém o estado no Arquivo de Planejamento. Cada linha separa o trabalho dos agentes das decisões humanas e das regras de transição. Inicialização é rotina de entrada, não um Status do planejamento. No planejamento, toda especificação produzida ou alterada, incluindo esboços de diagrama, é apresentada ao humano para validação. Na construção, alteração de especificação ou mudança de alto nível que altere o diagrama acordado também passa por validação humana antes do commit. Achados de revisão são classificados como bloqueante, média ou baixa. Na primeira revisão, um bloqueante corrigido aciona automaticamente a segunda; um achado de severidade média sem bloqueante exige decisão humana; somente achados de severidade baixa permitem seguir ou consultar o humano quando o conjunto parecer relevante. Da segunda revisão em diante, ausência de achados encerra a etapa; bloqueante ou média exige decisão humana sobre a próxima; somente achados de severidade baixa seguem a mesma regra de consulta opcional. Falhas de testes exigem construção, revisão e novos testes. Após duas execuções finais com falha, o humano decide se haverá nova rodada ou outra intervenção antes da terceira. Quando previsto, a finalização inclui o registro e o índice; depois da verificação, exclui o plano.</desc>
   <defs><style>
     svg{fill:#172b42}text{font-family:"Segoe UI",Arial,sans-serif}
     .body{font-size:18px;fill:#475b70}.heading{font-size:22px;font-weight:650}.label{font-size:18px;font-weight:600;fill:#275ccc}
@@ -30,8 +30,9 @@
   <text x="108" y="370" class="heading">Planejamento</text>
   <text x="108" y="400" class="body">eng-software → front* → dba → sec → qa</text>
   <text x="108" y="429" class="body">Cada agente registra sua parte no plano.</text>
-  <text x="656" y="382" class="decision">Decide questões que</text>
-  <text x="656" y="410" class="decision">alteram o planejamento.</text>
+  <text x="656" y="374" class="decision">Valida especificações</text>
+  <text x="656" y="402" class="decision">e decide mudanças no</text>
+  <text x="656" y="430" class="decision">planejamento.</text>
 
   <rect x="88" y="466" width="524" height="112" rx="10" fill="#f7f9fc"/>
   <rect x="636" y="466" width="284" height="112" rx="10" fill="#fcf6eb"/>
@@ -48,8 +49,8 @@
   <text x="108" y="626" class="heading">Construção</text>
   <text x="108" y="656" class="body">dba e front* produzem seus artefatos.</text>
   <text x="108" y="685" class="body">eng-software faz TDD, integra e commita.</text>
-  <text x="656" y="638" class="decision">Decide no gate</text>
-  <text x="656" y="666" class="decision">de refatoração.</text>
+  <text x="656" y="638" class="decision">Valida mudança de</text>
+  <text x="656" y="666" class="decision">especificação e o gate.</text>
 
   <rect x="88" y="722" width="524" height="112" rx="10" fill="#f7f9fc"/>
   <rect x="636" y="722" width="284" height="112" rx="10" fill="#fcf6eb"/>
