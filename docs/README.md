@@ -12,6 +12,7 @@ código estejam sincronizadas com a sua especificação.
 | [Regras de Negócio](specs/regras-negocio.md) | `docs/specs/regras-negocio.md` |
 | [Critérios de Aceite + Requisitos](specs/) | `docs/specs/` |
 | [RNFs Gerais](specs/rnf-gerais.md) | `docs/specs/rnf-gerais.md` |
+| [Segurança (Threat Model e Requisitos)](specs/Seguranca.md) | `docs/specs/Seguranca.md` |
 | [ADR (Arquitetura)](adr/) | `docs/adr/` |
 | [Arquitetura (Diagrama Gerado)](adr/diagrama-c4-l1.md) | `docs/adr/diagrama-c4-l1.md` a `diagrama-c4-l3.md` |
 | [UPSTREAM.md (skills externas)](../harness-conf/skills/) | `harness-conf/skills/<skill>/UPSTREAM.md` |
@@ -74,6 +75,7 @@ O analista deve elicitar, para cada história de usuário:
 | Regras de Negócio | Lista Numerada | eng-software | docs/specs/regras-negocio.md |
 | Critérios de Aceite + Requisitos | Concordion-Markdown — spec executável (Concordion/Groovy) | eng-software | docs/specs/ |
 | RNFs Gerais | Concordion-Markdown — spec executável (Concordion/Groovy) | eng-software | docs/specs/rnf-gerais.md |
+| Threat Model e Requisitos de Segurança | Concordion-Markdown — spec executável | sec | docs/specs/Seguranca.md |
 | Regras de Produto | Tabela | eng-software | armazenado no planejamento e descartado depois |
 | ADR (Arquitetura) | Concordion-Markdown (asserção executável obrigatória) | eng-software | docs/adr/ |
 | Arquitetura (Diagrama Gerado) | Mermaid — C4 L1/L2/L3 gerado dos ADRs | eng-software | docs/adr/diagrama-c4-l1.md, docs/adr/diagrama-c4-l2.md, docs/adr/diagrama-c4-l3.md |
@@ -93,6 +95,17 @@ O analista deve elicitar, para cada história de usuário:
 - Doc desatualizada é pior que ausência de doc
 - Preferir formatos versionáveis (Markdown)
 - Preferir especificações executáveis a documentação passiva
+- Toda especificação produzida ou alterada é sempre apresentada ao
+  humano para validação antes de avançar; inclui threat model,
+  requisitos de segurança e especificações executáveis. A fonte da
+  regra é o Framework de Desenvolvimento Agêntico; este documento
+  referencia, não duplica. Alteração de especificação surgida durante
+  a construção é mostrada ou perguntada ao humano e validada antes
+  de commitar
+- Especificações com síntese e clareza: um conceito por item, frases
+  curtas, glossário fixo sem sinônimos, critério verificável e
+  identificador estável; EARS apenas como referência opcional para
+  regras condicionais complexas; sem formulários longos
 
 ###### Regras de Negócio
 - Derivado das histórias de usuário
@@ -122,7 +135,20 @@ O analista deve elicitar, para cada história de usuário:
 - Arquivo sempre presente em `docs/specs/rnf-gerais.md`; fica vazio se
   não houver RNFs transversais
 - Cada RNF com identificador (ex: `RNF-G-001`)
+- Cada RNF com medida quantitativa objetiva em frase curta (sem
+  formulário de campos)
 - Critérios executáveis; estratégia de execução avaliada por RNF
+
+###### Threat Model e Requisitos de Segurança
+- Especificação de segurança em `docs/specs/Seguranca.md`: threat
+  model e requisitos de segurança do pacote, com verificações
+  executáveis por tabela Concordion
+- O `sec` produz e altera; toda versão é sempre apresentada ao humano
+  para validação (regra geral acima, fonte no Framework)
+- Requisitos de segurança com critério verificável e identificador
+  estável, na disciplina de estilo das Regras Gerais
+- Specs de segurança executáveis pertencem à suíte da especialidade
+  correspondente (regra de Critérios de Aceite + Requisitos)
 
 ###### Regras de Produto
 - Formato tabular: Regra | Descrição | Exceções
