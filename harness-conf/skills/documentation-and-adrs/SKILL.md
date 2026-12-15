@@ -10,7 +10,8 @@ description: >
   "document this decision", "why did we", "trade-offs", "alternatives
   considered", "CHANGELOG", "technical docs", "onboarding docs", "README",
   "record decision", "context for future engineers", "decision log",
-  "docs/adr/", "runbook", "system design doc".
+  "docs/adr/", "runbook", "system design doc", "esboço de diagrama",
+  "diagrama definitivo".
 ---
 
 # Documentação e ADRs
