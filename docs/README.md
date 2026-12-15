@@ -169,6 +169,10 @@ O analista deve elicitar, para cada história de usuário:
   anterior)
 
 ###### Arquitetura (Diagrama Gerado)
+- No Planejamento, o esboço curto do diagrama usa o formato do
+  definitivo deste projeto e é apresentado ao humano na conversa,
+  copiado no Arquivo de Planejamento, sem criar arquivo provisório
+  de documentação (fonte: Framework de Desenvolvimento Agêntico)
 - Gerado pelo eng-software a partir dos ADRs + análise do código
   (codebase-memory)
 - Segue o modelo C4, níveis 1, 2 e 3:
