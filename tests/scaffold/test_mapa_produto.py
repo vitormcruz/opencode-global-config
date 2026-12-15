@@ -3,6 +3,8 @@ import re
 
 import pytest
 
+from guards_md import flat_read, read, require
+
 
 SPECIALTIES = ("backend", "dados", "segurança", "frontend")
 SPECIALTY_SCRIPTS = (
@@ -331,3 +333,97 @@ def test_default_testes_produto_artifacts_do_not_cite_plan_ids(
     for relative_path in artifact_paths:
         content = (repo_root / relative_path).read_text(encoding="utf-8")
         assert plan_id_pattern.search(content) is None, relative_path
+
+
+# ---------------------------------------------------------------------------
+# Guards do ciclo de validação de especificações (divisão RC-03/P9):
+# `docs/README.md` (caso 1, P5) e o template de README (P2/P7). O
+# template de Instruções por Agente ficou sem alteração no ciclo
+# (revogação da P4) e não recebe assert de conteúdo novo.
+# ---------------------------------------------------------------------------
+
+TEMPLATE_README = "harness-conf/templates/doc-readme-template.md"
+
+
+@pytest.mark.unit
+def test_docs_readme_indexes_security_spec_with_human_validation(
+    repo_root: Path,
+) -> None:
+    content = flat_read(repo_root, "docs/README.md")
+
+    require(
+        content,
+        (
+            "[Segurança (Threat Model e Requisitos)](specs/Seguranca.md)",
+            "| Threat Model e Requisitos de Segurança | Concordion-Markdown"
+            " — spec executável | sec | docs/specs/Seguranca.md |",
+            "###### Threat Model e Requisitos de Segurança",
+            "toda versão é sempre apresentada ao humano para validação",
+        ),
+        "docs/README.md",
+    )
+
+
+@pytest.mark.unit
+def test_doc_readme_template_has_shostack_stride_and_rnf_measure(
+    repo_root: Path,
+) -> None:
+    content = flat_read(repo_root, TEMPLATE_README)
+
+    require(
+        content,
+        (
+            "as quatro perguntas de Shostack",
+            "What are we building?",
+            "What can go wrong?",
+            "What are we going to do about it?",
+            "Did we do a good enough job?",
+            "`ID | STRIDE | Componente | Vetor | Impacto | Mitigação |"
+            " Risco residual`",
+            "Cada RNF declara sua medida quantitativa objetiva em frase"
+            " curta",
+            "é sempre apresentada ao humano para validação antes de"
+            " considerar o trabalho concluído",
+            "um conceito por item",
+            "glossário fixo, sem sinônimos",
+            "EARS é referência opcional",
+        ),
+        "doc-readme-template.md",
+    )
+
+
+@pytest.mark.unit
+def test_doc_readme_template_keeps_diagram_cycle_and_mermaid_default(
+    repo_root: Path,
+) -> None:
+    content = flat_read(repo_root, TEMPLATE_README)
+
+    require(
+        content,
+        (
+            "apresenta na conversa um esboço curto do diagrama",
+            "nenhum arquivo provisório de documentação é criado para o"
+            " esboço",
+            "Na construção, o diagrama definitivo é gerado e o esboço é"
+            " descartado",
+            "mudança de alto nível que altere o diagrama acordado é"
+            " sempre apresentada ao humano para validação",
+            "Padrão personalizável deste template: modelo C4",
+        ),
+        "doc-readme-template.md diagramas",
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("relative", [TEMPLATE_README])
+def test_edited_template_respects_120_columns(
+    repo_root: Path, relative: str
+) -> None:
+    long_lines = [
+        f"{number}: {line}"
+        for number, line in enumerate(
+            read(repo_root, relative).splitlines(), start=1
+        )
+        if len(line) > 120
+    ]
+    assert long_lines == [], f"{relative}: linhas acima de 120 colunas"

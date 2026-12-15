@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from guards_md import require
+
 
 @pytest.fixture
 def skill_content(repo_root: Path) -> str:
@@ -52,4 +54,40 @@ def test_planning_checklist_menciona_identificadores(
     assert (
         "Nenhum artefato de produção cita identificadores do plano"
         in skill_content
+    )
+
+
+@pytest.mark.unit
+def test_planning_skill_plan_is_agent_artifact_shown_in_conversation(
+    skill_content: str,
+) -> None:
+    """Guard do ciclo de validação de especificações (caso 3 da seção
+    7.4): o plano é artefato do agente, mostrado na conversa. Movido
+    do guard único pela divisão RC-03/P9."""
+    content = " ".join(skill_content.split())
+
+    require(
+        content,
+        (
+            "O humano não lê o plano; no máximo lê as especificações"
+            " produzidas no ciclo",
+            "sempre prefira mostrar na conversa o texto, trecho ou"
+            " diagrama que o humano precisa julgar",
+            "referência ao arquivo onde ele vive para leitura opcional",
+            "Nunca peça ao humano que abra o plano para decidir algo",
+            "`question-orchestration`",
+        ),
+        "planning-and-task-breakdown/SKILL.md",
+    )
+
+
+@pytest.mark.unit
+def test_lines_respect_120_columns(skill_content: str) -> None:
+    long_lines = [
+        f"{number}: {line}"
+        for number, line in enumerate(skill_content.splitlines(), start=1)
+        if len(line) > 120
+    ]
+    assert long_lines == [], "linhas acima de 120 colunas:\n" + "\n".join(
+        long_lines
     )

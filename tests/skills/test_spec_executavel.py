@@ -4,6 +4,8 @@ import re
 
 import pytest
 
+from guards_md import require
+
 
 @pytest.fixture
 def skill_path(repo_root: Path) -> Path:
@@ -154,3 +156,28 @@ def test_lines_respect_120_columns(skill_content: str) -> None:
     assert long_lines == [], "linhas acima de 120 colunas:\n" + "\n".join(
         long_lines
     )
+
+
+@pytest.mark.unit
+def test_spec_executavel_has_writing_discipline_and_human_validation(
+    skill_content: str,
+) -> None:
+    """Guard do ciclo de validação de especificações (caso 4 da seção
+    7.4): disciplina de escrita P7 e validação humana da spec.
+    Movido do guard único para cá pela divisão RC-03/P9; a largura de
+    120 colunas desta skill segue coberta pelo
+    `test_lines_respect_120_columns` acima, sem duplicação."""
+    content = " ".join(skill_content.split())
+
+    require(
+        content,
+        (
+            "Um conceito por cenário; frase curta; glossário fixo, sem"
+            " sinônimos",
+            "EARS é referência opcional para regras condicionais complexas",
+            "Toda especificação produzida ou alterada é sempre apresentada"
+            " ao humano para validação",
+        ),
+        "spec-executavel/SKILL.md",
+    )
+    assert "humanizer-br" not in skill_content, "P3: não citar humanizer-br"
