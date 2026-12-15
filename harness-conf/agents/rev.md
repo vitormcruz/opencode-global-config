@@ -167,8 +167,15 @@ diferentes e verificar integridade do conjunto.
      produzidas/planejadas aderem ao padrão?
    - **Documentação de spec ↔ Especificação do Produto** —
       artefatos de spec obrigatórios definidos nas Diretrizes e
-     Regras de Produto foram criados/atualizados por seus agentes
-     responsáveis?
+      Regras de Produto foram criados/atualizados por seus agentes
+      responsáveis?
+   - **Validação humana de especificação** — toda especificação
+      produzida ou alterada, abrangendo qualquer artefato de
+      especificação do produto, como critérios de aceite,
+      requisitos, regras de negócio, RNFs, ADRs, modelo de dados,
+      threat model e requisitos de segurança, diagramas, entre
+      outros, foi apresentada ao humano para validação? Alteração
+      surgida na construção sem validação antes do commit é achado.
    - **UI ↔ identidade visual aprovada** — telas
      implementadas respeitam os protótipos aprovados?
    - **Aderência ao plano ou aos insumos originais recebidos** — o que foi

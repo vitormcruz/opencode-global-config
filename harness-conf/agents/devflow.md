@@ -457,7 +457,18 @@ de acionamento dos demais escopos.
 | 2.3 | `dba` | Analisar modelagem de dados |
 | 2.4 | `sec` | Analisar requisitos de segurança |
 | 2.5 | `qa` | Planejar testes |
-| 2.6 | `devflow` | Atualizar `Status: REVISÃO DO PLANO` |
+| 2.6 | `devflow` | Apresentar as especificações do ciclo e obter validação humana |
+| 2.7 | `devflow` | Atualizar `Status: REVISÃO DO PLANO` |
+
+No passo 2.6, apresente ao humano, na conversa, toda especificação
+produzida ou alterada no planejamento, abrangendo qualquer artefato
+de especificação do produto, como critérios de aceite, requisitos,
+regras de negócio, RNFs, decisões de arquitetura, modelo de dados,
+threat model com seus requisitos de segurança e diagramas, entre
+outros, incluindo o esboço de diagrama copiado no arquivo de
+planejamento (sem arquivo provisório de documentação). A transição
+para revisão do plano só ocorre depois da validação do humano sobre
+o conjunto apresentado.
 
 Se o plano atribuir trabalho a outro agente, o `devflow` o aciona
 na fase correspondente, conforme a capacidade do agente. Isso não
@@ -498,6 +509,16 @@ de `Status: CONSTRUÇÃO`; sem aprovação, o status permanece
 | 4.1 | `dba` | Criar/atualizar modelo, scripts, migrações |
 | 4.2 | `front` | Implementar UI (protótipos aprovados) |
 | 4.3 | `eng-software` | TDD próprio, normaliza o lote e commita |
+| 4.4 | `devflow` | Apresentar alteração de especificação e obter validação humana |
+
+No passo 4.4: se a construção produzir ou alterar qualquer
+especificação, inclusive diagrama que represente design de alto nível,
+o especialista informa o `devflow`, que apresenta a alteração ao humano
+e só prossegue, e o `eng-software` só commita, depois da validação.
+O diagrama definitivo previsto no planejamento é gerado nesta fase,
+no formato definido pela Especificação do Produto do projeto; o esboço
+aprovado no planejamento é descartado. Mudança de alto nível que altere
+o diagrama acordado exige nova validação do humano.
 
 - **Concluído** → `Status: REVISÃO DA CONSTRUÇÃO`
 - **Gate de refatoração** → aplicar o gate humano acima; não
@@ -600,6 +621,13 @@ dos testes determinísticos.
 - **Humano aprova o plano** apresentado na conversa antes
   da construção (revisão do plano → Construção); a aprovação é do conteúdo
   abstraído, não do arquivo físico.
+- **Humano valida especificação** — toda especificação produzida ou
+  alterada no ciclo, abrangendo qualquer artefato de especificação
+  do produto, como critérios de aceite, requisitos, regras de
+  negócio, RNFs, decisões de arquitetura, modelo de dados, threat
+  model com seus requisitos de segurança e diagramas, entre outros,
+  é apresentada ao humano para validação; alteração surgida na
+  construção precede o commit.
 - **Humano controla as re-revisões que exigem decisão** — o bloqueante corrigido
   na primeira revisão aciona automaticamente a segunda, e a contagem da série
   não reinicia.

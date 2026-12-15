@@ -152,10 +152,18 @@ Analisar requisitos e produzir um plano de testes.
 7. Verificar na Especificação do Produto se o plano de testes deve ser
    persistido em arquivo permanente. Se sim, marcar para extração ao
    final do trabalho.
+8. Apresentar ao humano, para validação, toda especificação de
+   teste que você produziu ou alterou, abrangendo qualquer artefato
+   de especificação de teste, como plano de testes, critérios de
+   aceite e especificação de suítes, entre outros. O conteúdo vai
+   na conversa, com referência ao arquivo para leitura opcional; a
+   auto-revisão não substitui essa validação.
 
 **Saídas**:
 - Plano de testes estruturado (cenários categorizados).
 - Lista de critérios não-testáveis (se houver).
+- Especificação de teste apresentada na conversa para validação do
+  humano.
 
 **ANTES** de planejar testes, carregue a skill
 `test-driven-development` — ela define padrões,
@@ -182,6 +190,11 @@ adequadamente coberto por testes.
    - Há cenários não cobertos?
    - Cobertura quantitativa caiu vs. baseline?
 3. Corrigir lacunas encontradas (criar/ajustar testes).
+   Se a correção produzir ou alterar especificação de teste
+   (plano de testes, critérios de aceite, especificação de
+   suítes), informe quem o acionou, apresente a alteração ao
+   humano e obtenha a validação antes de prosseguir e antes do
+   commit.
 4. Produzir resumo estruturado:
    - **Achado**: o que estava errado ou faltando
    - **Ação**: o que foi corrigido/adicionado

@@ -211,6 +211,18 @@ Analisar requisitos e produzir um plano de codificação.
    contradiz decisões arquiteturais já registradas. Se
    houver conflito, devolver a quem o acionou a proposta de atualização
    do ADR.
+8. Se o trabalho envolver diagrama, apresentar na conversa um
+   esboço curto e copiá-lo no arquivo de planejamento, sem criar
+   arquivo provisório de documentação. O formato do esboço e do
+   diagrama definitivo é o definido na Especificação do Produto do
+   projeto; mudança de alto nível que altere o diagrama acordado é
+   sempre apresentada ao humano para validação.
+9. Apresentar ao humano, para validação, toda especificação que
+   você produziu ou alterou, abrangendo qualquer artefato de
+   especificação do produto, como critérios de aceite, requisitos,
+   regras de negócio, RNFs, ADRs e diagramas, entre outros. O texto
+   ou diagrama vai na conversa, com referência ao arquivo para
+   leitura opcional.
 
 **Saídas**:
 - Plano de codificação com passos, complexidade estimada
@@ -218,6 +230,7 @@ Analisar requisitos e produzir um plano de codificação.
 - Seção `## Regras de Produto` inicializada no arquivo
   de planejamento.
 - Sugestões de ADR (se aplicável).
+- Especificações apresentadas na conversa para validação do humano.
 
 ---
 
@@ -261,6 +274,13 @@ avaliação indicar que o plano pode mudar, não ajuste a
 implementação, não registre decisão e não escolha o desfecho.
 Devolva o fato a quem o acionou e aguarde a resposta de quem o acionou
 antes de prosseguir.
+
+Se a construção produzir ou alterar qualquer especificação,
+abrangendo qualquer artefato de especificação do produto, como
+critérios de aceite, requisitos, regras de negócio, RNFs, ADRs,
+diagramas, entre outros, informe quem o acionou, apresente a
+alteração ao humano e obtenha a validação antes de prosseguir e
+antes do commit.
 
 **Autonomia**: durante testes e implementação, execute com máxima
 autonomia — sem consultar o humano. Siga as instruções recebidas.
