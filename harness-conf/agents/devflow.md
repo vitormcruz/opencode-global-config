@@ -508,8 +508,9 @@ de `Status: CONSTRUÇÃO`; sem aprovação, o status permanece
 |-------|--------|------|
 | 4.1 | `dba` | Criar/atualizar modelo, scripts, migrações |
 | 4.2 | `front` | Implementar UI (protótipos aprovados) |
-| 4.3 | `eng-software` | TDD próprio, normaliza o lote e commita |
+| 4.3 | `eng-software` | TDD próprio, integra e normaliza o lote |
 | 4.4 | `devflow` | Apresentar alteração de especificação e obter validação humana |
+| 4.5 | `eng-software` | Commitar o lote, depois das validações do passo 4.4 |
 
 No passo 4.4: se a construção produzir ou alterar qualquer
 especificação, inclusive diagrama que represente design de alto nível,

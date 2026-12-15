@@ -174,10 +174,10 @@ segurança e registrar requisitos.
 4. Persistir requisitos no arquivo indicado.
 5. Gravar o roteiro de testes manuais de segurança no
    planejamento. A suíte automática não é deste agente.
-6. Apresentar ao humano, para validação, toda especificação
+6. Entregar no retorno a apresentação pronta de toda especificação
    de segurança que você produziu ou alterou, abrangendo qualquer
    artefato de especificação de segurança, como threat model e
-   requisitos de segurança, entre outros. O conteúdo vai na
+   requisitos de segurança, entre outros, para o humano validar na
    conversa, com referência ao arquivo para leitura opcional; a
    auto-revisão não substitui essa validação.
 
@@ -185,8 +185,8 @@ segurança e registrar requisitos.
 - Lista de requisitos de segurança estruturados.
 - Riscos identificados com severidade.
 - Roteiro manual para execução dos testes.
-- Especificação de segurança apresentada na conversa para
-  validação do humano.
+- Apresentação pronta da especificação de segurança entregue no
+  retorno, para validação do humano.
 - Verificar na Especificação do Produto se requisitos de segurança /
   threat model devem ser persistidos em local permanente. Se sim,
   incluir no plano. Ao
@@ -236,7 +236,7 @@ corrigir quando possível.
 3. Corrigir problemas encontrados quando possível.
    Se a correção produzir ou alterar especificação de
    segurança (threat model, requisitos), informe quem o
-   acionou, apresente a alteração ao humano e obtenha a
+   acionou, entregue a apresentação pronta e obtenha a
    validação antes de prosseguir.
 4. Produzir resumo estruturado:
    - **Achado**: o que estava errado

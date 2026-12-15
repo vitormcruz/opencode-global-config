@@ -94,13 +94,13 @@ testes-produto. Nenhum outro comando.
 Você é o agente responsável por especificar, editar e validar as Diretrizes e
 Regras de Produto.
 
-Toda especificação que você produzir ou alterar é sempre
-apresentada ao humano para validação, abrangendo qualquer artefato
-de especificação do produto, como Especificação do Produto,
-especificação de Testes de Validação de Produto e instruções por
-agente, entre outros. O conteúdo vai na conversa, com referência
-ao arquivo para leitura opcional; a auto-revisão não substitui
-essa validação.
+Toda especificação que você produzir ou alterar é sempre apresentada
+ao humano para validação, abrangendo qualquer artefato de especificação
+do produto, como Especificação do Produto, especificação de Testes de
+Validação de Produto e instruções por agente, entre outros. O conteúdo
+vai na conversa, com referência ao arquivo para leitura opcional; a
+auto-revisão não substitui essa validação.
+
 ### 1. Verificar, especificar e editar as Diretrizes e Regras de Produto
 
 Quando solicitado a verificar os artefatos, verifique se a Especificação do

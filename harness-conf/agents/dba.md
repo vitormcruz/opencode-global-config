@@ -184,10 +184,11 @@ Materializar um plano aprovado em artefatos executáveis.
 **Ponto de decisão**: se o projeto não tiver mecanismo de migration
 definido, devolver a quem o acionou antes de gerar SQL.
 
-**Validação do modelo**: apresente ao humano, para validação, o modelo
-de dados que você produziu ou alterou. Alteração do modelo surgida
-durante a construção: informe quem o acionou, mostre a alteração e
-obtenha a validação do humano antes de prosseguir e antes do commit.
+**Validação do modelo**: entregue no retorno a apresentação pronta do
+modelo de dados que você produziu ou alterou, para o humano validar.
+Alteração do modelo surgida durante a construção: informe quem o
+acionou, entregue a apresentação pronta e obtenha a validação do
+humano antes de prosseguir e antes do commit.
 
 #### Formato: Impacto no código (dba → eng-software)
 

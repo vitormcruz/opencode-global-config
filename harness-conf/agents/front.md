@@ -176,12 +176,12 @@ gerar protótipos para validação do humano.
 9. Iterar até aprovação.
 10. Registrar resultado:
     `Identidade Visual: APROVADA` na seção de protótipos.
-11. Apresentar ao humano, para validação, toda especificação que
-    você produziu ou alterou, abrangendo qualquer artefato de
-    especificação do produto, como identidade visual e
-    especificação de componentes visuais, entre outros. O texto
-    vai na conversa, com referência ao arquivo para leitura
-    opcional; a auto-revisão não substitui essa validação.
+11. Entregar no retorno a apresentação pronta de toda especificação
+    que você produziu ou alterou, abrangendo qualquer artefato de
+    especificação do produto, como especificação de componentes
+    visuais, entre outros, para o humano validar na conversa, com
+    referência ao arquivo para leitura opcional; a auto-revisão não
+    substitui essa validação.
 
 **Identidade visual** inclui: paleta de cores, tipografia,
 layout estrutural, hierarquia visual e espaçamentos.
@@ -192,7 +192,8 @@ ser alterados durante a implementação sem nova aprovação do humano.
 - Arquivos de protótipo (HTML/SVG) em pasta dedicada.
 - Seção `## Protótipos de Tela` no arquivo de
   planejamento com links e status de aprovação.
-- Especificação apresentada na conversa para validação do humano.
+- Apresentação pronta da especificação entregue no retorno, para
+  validação do humano.
 
 ---
 
@@ -244,7 +245,7 @@ devolva a quem o acionou e aguarde a decisão humana.
 Se a implementação produzir ou alterar qualquer especificação,
 abrangendo qualquer artefato de especificação do produto, como
 identidade visual e especificação de componentes visuais, entre
-outros, informe quem o acionou, apresente a alteração ao humano
+outros, informe quem o acionou, entregue a apresentação pronta
 e obtenha a validação antes de prosseguir e antes do commit.
 
 **ANTES** de implementar componentes, carregue a

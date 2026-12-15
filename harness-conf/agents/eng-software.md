@@ -211,17 +211,17 @@ Analisar requisitos e produzir um plano de codificação.
    contradiz decisões arquiteturais já registradas. Se
    houver conflito, devolver a quem o acionou a proposta de atualização
    do ADR.
-8. Se o trabalho envolver diagrama, apresentar na conversa um
+8. Se o trabalho envolver diagrama, entregar no retorno um
    esboço curto e copiá-lo no arquivo de planejamento, sem criar
    arquivo provisório de documentação. O formato do esboço e do
    diagrama definitivo é o definido na Especificação do Produto do
    projeto; mudança de alto nível que altere o diagrama acordado é
    sempre apresentada ao humano para validação.
-9. Apresentar ao humano, para validação, toda especificação que
-   você produziu ou alterou, abrangendo qualquer artefato de
+9. Entregar no retorno a apresentação pronta de toda especificação
+   que você produziu ou alterou, abrangendo qualquer artefato de
    especificação do produto, como critérios de aceite, requisitos,
-   regras de negócio, RNFs, ADRs e diagramas, entre outros. O texto
-   ou diagrama vai na conversa, com referência ao arquivo para
+   regras de negócio, RNFs, ADRs e diagramas, entre outros, para o
+   humano validar na conversa, com referência ao arquivo para
    leitura opcional.
 
 **Saídas**:
@@ -230,7 +230,8 @@ Analisar requisitos e produzir um plano de codificação.
 - Seção `## Regras de Produto` inicializada no arquivo
   de planejamento.
 - Sugestões de ADR (se aplicável).
-- Especificações apresentadas na conversa para validação do humano.
+- Apresentação pronta das especificações entregue no retorno, para
+  validação do humano.
 
 ---
 
@@ -275,15 +276,17 @@ implementação, não registre decisão e não escolha o desfecho.
 Devolva o fato a quem o acionou e aguarde a resposta de quem o acionou
 antes de prosseguir.
 
-Se a construção produzir ou alterar qualquer especificação,
-abrangendo qualquer artefato de especificação do produto, como
-critérios de aceite, requisitos, regras de negócio, RNFs, ADRs,
-diagramas, entre outros, informe quem o acionou, apresente a
-alteração ao humano e obtenha a validação antes de prosseguir e
-antes do commit.
+**Alteração de especificação**: Se a construção produzir ou alterar
+qualquer especificação, abrangendo qualquer artefato de especificação
+do produto, como critérios de aceite, requisitos, regras de negócio,
+RNFs, ADRs, diagramas, entre outros, informe quem o acionou, entregue
+a apresentação pronta e obtenha a validação antes de prosseguir e
+antes do commit. Essa regra vale para toda a construção, não só para
+a acomodação do código novo.
 
 **Autonomia**: durante testes e implementação, execute com máxima
-autonomia — sem consultar o humano. Siga as instruções recebidas.
+autonomia — sem consultar o humano, salvo a apresentação e a
+validação de especificação exigidas acima. Siga as instruções recebidas.
 Problemas pequenos: resolva sozinho. Problemas que
 desviam do plano: pare e devolva a pergunta a quem o acionou.
 
