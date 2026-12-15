@@ -492,18 +492,19 @@ conforme as regras de falha.
 
    2.2. **Validação das especificações**: Toda especificação produzida
    ou alterada nas consultas é sempre apresentada ao humano para
-   validação, pela conversa, com referência ao arquivo para leitura
-   opcional. Abrange qualquer artefato de especificação do produto,
-   como critérios de aceite, requisitos, regras de
-   negócio, RNFs, decisões de arquitetura, modelo de dados, threat
-   model com seus requisitos de segurança e diagramas, entre outros.
-   Quando o item
-   envolver diagrama, o especialista apresenta na conversa um esboço
-   curto no formato definido pela Especificação do Produto do projeto,
-   também copiado no Arquivo de Planejamento; o diagrama definitivo é
-   gerado na Construção. O ciclo só transita depois da validação do
-   humano sobre o conjunto apresentado.
-
+   validação. O especialista entrega a apresentação pronta (texto ou
+   esboço) no retorno, e o `devflow` a apresenta ao humano na
+   conversa, com referência ao arquivo para leitura opcional. Abrange
+   qualquer artefato de especificação do produto, como critérios de
+   aceite, requisitos, regras de negócio, RNFs, decisões de
+   arquitetura, modelo de dados, threat model com seus requisitos de
+   segurança e diagramas, entre outros. Quando o item envolver
+   diagrama, o especialista entrega no retorno um esboço curto no
+   formato definido pela Especificação do Produto do projeto, também
+   copiado no Arquivo de Planejamento, sem criar arquivo provisório de
+   documentação; o diagrama definitivo é gerado na Construção. O ciclo
+   só transita depois da validação do humano sobre o conjunto
+   apresentado.
    2.3. **Dúvidas e decisões**: Agentes com dúvidas salvam o progresso parcial e retornam ao
    `devflow` para mediação. Decisões não triviais são mediadas com o humano. Arquivos grandes
    podem exigir divisão de escopo e desvios de identidade visual exigem nova aprovação.
@@ -546,7 +547,8 @@ conforme as regras de falha.
       banco previstos no plano;
    2. `front`, se houver interface, para implementar as telas conforme o protótipo aprovado;
    3. `eng-software` para conduzir TDD, integrar os artefatos, normalizar o lote e criar o
-      commit conforme a skill `git-workflow-and-versioning`.
+      commit conforme a skill `git-workflow-and-versioning`, depois das validações do passo
+      4.2, quando a construção produzir ou alterar especificação.
 
    4.2. **Alteração de especificação na construção**: Se a construção
    produzir ou alterar qualquer especificação, inclusive diagrama que
@@ -556,7 +558,6 @@ conforme as regras de falha.
    planejamento é gerado nesta etapa conforme a Especificação do
    Produto do projeto. Mudança de alto nível que altere o diagrama
    acordado exige nova validação do humano.
-
    4.3. **Gate e transição**: Se a execução atingir o gate de refatoração ou exigir mudança
    significativa no plano, o `eng-software` informa o `devflow`, que apresenta ao humano o
    impacto da integração. O humano decide entre:
