@@ -169,9 +169,9 @@ O analista deve elicitar:
 - ADRs nunca são deletados — apenas superseded (novo ADR referencia o anterior)
 
 ###### Arquitetura (Diagrama Gerado)
-- No planejamento, o especialista apresenta na conversa um esboço
-  curto do diagrama, no formato definido pela personalização deste
-  README, e o copia no arquivo de planejamento; nenhum arquivo
+- No planejamento, um esboço curto do diagrama, no formato definido
+  pela personalização deste README, é apresentado ao humano na
+  conversa e copiado no arquivo de planejamento; nenhum arquivo
   provisório de documentação é criado para o esboço
 - Na construção, o diagrama definitivo é gerado e o esboço é
   descartado; mudança de alto nível que altere o diagrama acordado
