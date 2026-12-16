@@ -1,6 +1,6 @@
 # Validação de especificações com o humano
 
-Encerrado em 2026-12-15.
+Encerrado em 2026-12-16.
 
 ## Resumo
 
@@ -40,14 +40,15 @@ template de Instruções por Agente não foram alterados.
 
 ## Decisões do humano
 
-Uma linha por decisão. P9 e P10 foram decididas pelo agente, dentro do que o humano
-delegou; as demais são do humano, tomadas entre 2026-12-13 e 2026-12-15.
+Uma linha por decisão. A P9 foi delegada pelo humano; a P10 foi classificada pelo agente
+como detalhe da P2, com o humano informado. As demais são do humano, tomadas entre
+2026-12-13 e 2026-12-16.
 
 - P1: o `AGENTS.md` global fica como está; nenhum bloco migra para skill.
-- P2: no Planejamento, o esboço do diagrama é um Mermaid curto mostrado na
-  conversa e copiado no arquivo de planejamento, sem arquivo provisório em
-  `docs/`; o diagrama definitivo é gerado na Construção; mudança de alto
-  nível que altere o diagrama acordado pede validação humana.
+- P2: o esboço do diagrama é um esboço curto mostrado na conversa e copiado no
+  arquivo de planejamento, sem arquivo provisório em `docs/`; o diagrama
+  definitivo é gerado na Construção; mudança de alto nível que altere o
+  diagrama acordado pede validação humana. O formato fica na P6.
 - P3: `humanizer-br` não é aplicado a especificações; o estilo humanizado e
   sintético entra por orientação textual nas regras de documentação e nas
   skills.
