@@ -1,4 +1,4 @@
-Status: REVISÃO DA CONSTRUÇÃO
+Status: TESTES
 
 # Plano: Validação Genérica de Especificações, Skill de Planejamento e Enxugamento do AGENTS.md Global
 
@@ -165,7 +165,9 @@ Origem: conversa direta com o humano em 2026-12-12.
   (mesmos artefatos e objetivo), com contexto curto e confiável; esforço `low`. Handoff de
   entrada: validação humana dos cinco trechos ("ok", seção 10) e o estado novo desde a saída
   anterior (junção de duas linhas no passo 2.4 do Framework pelo `devflow`; registros do
-  `devflow`, do `qa` e do `sec` no plano).
+  `devflow`, do `qa` e do `sec` no plano). Handoff de saída: cinco commits (`a63b64f6`
+  Framework, `6c39e26e` skills, `cdea1881` template, `4c7ee40b` testes, `72dd75b8` checkpoint
+  do plano); 467 testes `unit` passando antes dos commits; working tree limpo; sem push.
 - Correção Revisão Construção U15, `qa`, instância nova, `glm-5.3-flash` / `medium`. Motivo:
   registros da seção 7.4 (itens ii, iii e v da N3), com os valores finais depois da U14;
   instância nova pela dúvida sobre a confiabilidade do contexto acumulado da U3.
@@ -178,6 +180,23 @@ Origem: conversa direta com o humano em 2026-12-12.
   na seção 7.3 (duas skills com `UPSTREAM.md`); observação fora do escopo registrada na seção
   5 (o `UPSTREAM.md` da skill de segurança também declara `description_lang: en`, com a
   description em PT-BR desde antes do ciclo); pergunta para a Finalização.
+- Checkpoint U14 (reutilizada), `eng-software`, `glm-5.3-flash` / `low`, 2026-12-15: checkpoint do
+  plano na entrada da fase Testes, depois da decisão humana de não fazer terceira rodada de
+  revisão; instância reaproveitada por ser commit trivial da mesma unidade de trabalho.
+- Testes U17, `qa`, reutiliza a instância da correção da N3 (`ses_d838dded7ffePajpS0uD5yBSkP`),
+  `glm-5.3-flash` / `low`. Motivo: mesma unidade do plano de testes (seção 7.4), contexto curto
+  e confiável, e a instância acabou de atualizar o roteiro manual. Handoff de entrada:
+  `Status: TESTES`; intervalo do ciclo `14683dce..HEAD`; executar o agregador `testes-produto`
+  (execução final sobre o conjunto acumulado do ciclo) e o roteiro manual da seção 7.4;
+  evidências em `## 9.4. Evidências de Testes — TESTES`.
+- Testes U18, `sec`, reutiliza a instância da correção da N3 (`ses_d83874c1cffePthBNERvkIjz6p`),
+  `glm-5.3-flash` / `medium`. Motivo: mesma unidade da análise de segurança (seção 7.3), com
+  contexto curto; roteiro manual da seção 7.3; evidências na seção 9.4.
+- Testes U19, `curador-produto`, instância nova, `glm-5.3-flash` / `medium`. Motivo: validar a
+  evidência do agregador é unidade nova, de revisão, e a U7 acumulou contexto longo (Tasks 3 e
+  11, reversão, correções e commits). Handoff de entrada: seção 9.4 do plano e a especificação
+  `docs/specs/testes/testes-validacao-produto.md`.
+  Id da instância: preenchido pelo `devflow` após o spawn.
 
 Notas: U1 reutiliza a instância para incorporar as decisões P1-P4 e revisar os prompts
 de agentes; U2 (`sec`) e U3 (`qa`) são unidades novas que partem depois de U1 consolidar
@@ -3347,6 +3366,13 @@ caminho explícito, sem push e sem `--no-verify`:
   template de README; ressalva de fluxo orquestrado nas skills de documentação, segurança e
   planejamento; Framework só com formatação. Commit do lote autorizado para o `eng-software`
   (U14, reutilizada). Pendente a pergunta ao humano sobre uma terceira rodada de revisão.
+- **2026-12-15 (`devflow`, `zai-coding-plan/glm-5.4`, esforço `low`):** Lote da 2ª rodada
+  commitado pelo `eng-software` (U14): `a63b64f6`, `6c39e26e`, `cdea1881`, `4c7ee40b` e
+  `72dd75b8`; working tree limpo; sem push. O humano decidiu não fazer terceira rodada da
+  Revisão da Construção (resposta "segue."), depois da recomendação do `devflow` de seguir para
+  Testes (achados só Baixos, corrigidos, com os diffs de especificação validados). Etapa de
+  revisão encerrada pela regra da segunda revisão em diante (somente Baixas). `Status`
+  atualizado para `TESTES`.
 - **2026-12-15 (`eng-software`, `zai-coding-plan/glm-5.3-flash`):** Correções N1, N2 e N4 da 2ª rodada da
   Revisão da Construção (U14), sem commit. N1: resíduo do sujeito que apresenta corrigido em quatro documentos,
   com voz passiva no template (`doc-readme-template.md`, sem agente nomeado) e ressalva curta "fluxo orquestrado /
