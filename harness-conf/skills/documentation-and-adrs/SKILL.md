@@ -97,9 +97,12 @@ Ciclo: `PROPOSED → ACCEPTED → (SUPERSEDED ou DEPRECATED)`.
 
 ## Esboço e diagrama definitivo
 
-- No planejamento, apresente na conversa um esboço curto do diagrama
-  proposto e copie o esboço no arquivo de planejamento; não crie
-  arquivo provisório de documentação para o esboço.
+- No planejamento, produza um esboço curto do diagrama proposto e
+  copie o esboço no arquivo de planejamento; não crie arquivo
+  provisório de documentação para o esboço. Em fluxo orquestrado,
+  entregue o esboço pronto no retorno, e quem apresenta na conversa
+  é o agente que conversa com o humano; em sessão direta,
+  apresente-o na conversa.
 - Na construção, produza o diagrama definitivo no formato definido
   pela Especificação do Produto do projeto; o esboço é descartado.
 - Mudança de alto nível que altere o diagrama acordado é sempre

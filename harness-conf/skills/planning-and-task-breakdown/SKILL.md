@@ -161,11 +161,14 @@ sentido com o plano na mão deve ser reescrito em linguagem autocontida.
 ## O plano é artefato do agente
 
 O humano não lê o plano; no máximo lê as especificações produzidas no
-ciclo. Por isso, sempre prefira mostrar na conversa o texto, trecho ou
-diagrama que o humano precisa julgar, junto de uma referência ao arquivo
-onde ele vive para leitura opcional. Nunca peça ao humano que abra o
-plano para decidir algo. Perguntas ao humano passam pela skill
-`question-orchestration`, que define o protocolo de mediação.
+ciclo. Por isso, sempre prefira que o texto, trecho ou diagrama que o
+humano precisa julgar seja mostrado na conversa, junto de uma referência
+ao arquivo onde ele vive para leitura opcional. Nunca peça ao humano que
+abra o plano para decidir algo. Em fluxo orquestrado, entregue o material
+pronto no retorno, e quem apresenta na conversa é o agente que conversa
+com o humano; em sessão direta, apresente-o na conversa. Perguntas ao
+humano passam pela skill `question-orchestration`, que define o protocolo
+de mediação.
 
 ## Anti-racionalizações
 

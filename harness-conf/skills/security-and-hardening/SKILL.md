@@ -150,9 +150,12 @@ Record every threat in a fixed-column table:
 - One row per threat; stable `ID` (ex: `TM-001`) referenced by tests
   and requirements.
 - `Risco residual` states what remains after the mitigation.
-- Always present the threat model and the derived security
-  requirements to the human for validation; agent self-review does
-  not replace that validation.
+- The threat model and the derived security requirements are always
+  presented to the human for validation; agent self-review does not
+  replace that validation. In an orchestrated flow, deliver the
+  finished material in your return, and the agent talking to the
+  human presents it; in a direct session, present it in the
+  conversation.
 
 ## Input Validation
 
