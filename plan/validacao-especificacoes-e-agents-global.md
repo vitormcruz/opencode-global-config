@@ -1,4 +1,4 @@
-Status: TESTES
+Status: FINALIZAÇÃO
 
 # Plano: Validação Genérica de Especificações, Skill de Planejamento e Enxugamento do AGENTS.md Global
 
@@ -188,15 +188,31 @@ Origem: conversa direta com o humano em 2026-12-12.
   e confiável, e a instância acabou de atualizar o roteiro manual. Handoff de entrada:
   `Status: TESTES`; intervalo do ciclo `14683dce..HEAD`; executar o agregador `testes-produto`
   (execução final sobre o conjunto acumulado do ciclo) e o roteiro manual da seção 7.4;
-  evidências em `## 9.4. Evidências de Testes — TESTES`.
+  evidências em `## 9.4. Evidências de Testes — TESTES`. Handoff de saída: agregador
+  consolidado `pass` (`backend` sem findings; `seguranca` com 3 findings de melhoria do bandit,
+  pré-existentes); suíte meta não executada por não haver mudança em `testes-produto/`;
+  roteiro manual da 7.4 conforme nos 6 itens; evidências na seção 9.4.
 - Testes U18, `sec`, reutiliza a instância da correção da N3 (`ses_d83874c1cffePthBNERvkIjz6p`),
   `glm-5.3-flash` / `medium`. Motivo: mesma unidade da análise de segurança (seção 7.3), com
-  contexto curto; roteiro manual da seção 7.3; evidências na seção 9.4.
+  contexto curto; roteiro manual da seção 7.3; evidências na seção 9.4. Obs.: a retomada não
+  ocorreu (o id passado ao harness saiu com um caractere a mais e o harness criou a instância
+  `ses_d7fd24eceffettBzDbR4PVr6mC`); o briefing era autocontido, então o resultado da instância
+  nova foi aceito. Handoff de saída: roteiro manual da 7.3 conforme nos 6 itens; os 3 findings
+  do bandit confirmados fora do diff do ciclo e classificados "somente registrar"; evidências
+  na seção 9.4.
 - Testes U19, `curador-produto`, instância nova, `glm-5.3-flash` / `medium`. Motivo: validar a
   evidência do agregador é unidade nova, de revisão, e a U7 acumulou contexto longo (Tasks 3 e
   11, reversão, correções e commits). Handoff de entrada: seção 9.4 do plano e a especificação
   `docs/specs/testes/testes-validacao-produto.md`.
-  Id da instância: preenchido pelo `devflow` após o spawn.
+  Id da instância: `ses_d7fcd4a03ffegNHA3qKRfaaqk2`. Handoff de saída: evidência do agregador
+  considerada válida (cobertura completa, consistência com a especificação de testes, roteiros
+  manuais executados, suíte meta justificada, links de `docs/README.md` íntegros); lacunas já
+  conhecidas registradas sem reprovação (orçamento de tempo; findings do bandit).
+- Finalização U20, `curador-produto`, reutiliza a U19 (`ses_d7fcd4a03ffegNHA3qKRfaaqk2`),
+  `glm-5.3-flash` / `medium`. Motivo: continuação do mesmo papel e da mesma unidade (revisão das
+  especificações, links e artefatos obrigatórios), com contexto recente e confiável. Handoff de
+  entrada: `Status: FINALIZAÇÃO`; lacunas já registradas na seção 5 (fora do escopo por decisão
+  humana); Registro de Alterações previsto em `docs/README.md` (`docs/changes/`).
 
 Notas: U1 reutiliza a instância para incorporar as decisões P1-P4 e revisar os prompts
 de agentes; U2 (`sec`) e U3 (`qa`) são unidades novas que partem depois de U1 consolidar
@@ -3075,6 +3091,192 @@ caminho explícito, sem push e sem `--no-verify`:
       mesmo stage e o mesmo assunto, sem `--amend`
 - Checkpoint deste plano em commit próprio, após este registro
 
+## 9.4. Evidências de Testes — TESTES
+
+### Evidências (qa)
+
+Execução final da fase TESTES (passo 6.1 do Fluxo) sobre o conjunto acumulado do ciclo
+(`14683dce..e58b02be`), em 2026-12-15, instância U17 do `qa`
+(`zai-coding-plan/glm-5.3-flash`). Suíte meta `testes-produto/tests/` não executada:
+nenhum script de `testes-produto/` mudou no ciclo (`git diff --stat 14683dce..HEAD --
+testes-produto/` sem saída); ela só roda quando os scripts mudam.
+
+#### Agregador `testes-produto` (testes da aplicação)
+
+- [x] Comando: `python3 testes-produto` no checkout (o nome `python` sem sufixo não
+      existe no ambiente WSL; mesmo entrypoint previsto no `testes-produto/README.md`);
+      saída capturada em `/tmp/opencode/testes-produto.log`; exit 0; duração: 342 s.
+- [x] Consolidado: `status: pass`, com 3 findings, todos severidade `melhoria` (não
+      bloqueante), tool `bandit`, em arquivos pré-existentes fora do diff do ciclo:
+      `scripts/revisao-jev.py:181` (url open com esquema auditado),
+      `src/opencode_config/cli/iniciar_diretrizes.py:155` e `:159` (subprocess).
+- [x] Suíte `backend`: pass (nenhum finding). Componentes previstos executados dentro
+      dela: pytest `-m all` da `.venv`, ruff, shellcheck, PSScriptAnalyzer, cobertura
+      igual ou acima de 70% e specs executáveis backend via Concordion.
+- [x] Suíte `seguranca`: pass (os 3 findings de melhoria do bandit; gitleaks e
+      pip-audit sem findings). Specs executáveis segurança via Concordion.
+- [x] Contagens: o contrato do agregador (`src/opencode_config/product_tests/interface.py`)
+      emite apenas `{status, findings}`; contagens por ferramenta (ex.: resumo do pytest)
+      não são expostas no relatório do agregador e por isso não constam aqui; o veredito
+      por suíte deriva do consolidado (backend sem findings; seguranca só melhoria).
+- [x] Orçamento de tempo: fora do escopo deste ciclo por decisão do humano (é apenas
+      tempo de aviso na spec, não timeout); o output do agregador não exibiu orçamento;
+      nada a tratar.
+
+#### Roteiro manual da seção 7.4 (item a item, estado `e58b02be`)
+
+- [x] Item 1 (validação humana das especificações): `git status` sem saída (working tree
+      limpo); nenhum diff de especificação sem commit e sem validação; lote do ciclo
+      validado pelo humano e commitado (`f63e8e5b`, `7dad88fe`, `a4ad37ef`, `a46df4d6`,
+      `73694d04`, `87656b81`, `a63b64f6`, `6c39e26e`, `cdea1881`, `4c7ee40b`,
+      `72dd75b8`, `e58b02be`; seção 10).
+- [x] Item 2 (diffs de agentes, P8): working tree limpo; os 8 prompts alterados estão
+      commitados (`a4ad37ef`, 1ª rodada; `6c39e26e`, N1); nenhum diff pendente.
+- [x] Item 3 (intocados): `git diff --name-only 14683dce..HEAD` não lista
+      `harness-conf/AGENTS.base.md`, o `AGENTS.md` do repo, o template de Instruções por
+      Agente, os 6 prompts intocados, os dois workflows nem
+      `harness-conf/references/principios-documentacao.md`; lista confinada a
+      `docs/README.md`, Framework, SVG, 8 prompts, 4 skills, template de README, plano e
+      arquivos de teste.
+- [x] Item 4 (sincronização dos harnesses): `./scripts/bootstrap_repo/configurar-repo.sh
+      --yes` com exit 0; as 4 skills do ciclo idênticas ao fonte em
+      `~/.config/opencode/skills/<skill>/SKILL.md` e em
+      `~/.copilot/referencias/skills/<skill>/SKILL.md` (destino Copilot de skills de
+      domínio conforme o próprio log do bootstrap); `~/.copilot/AGENTS.md` idêntico a
+      `harness-conf/AGENTS.base.md`.
+- [x] Item 5 (largura de linha): nenhuma linha Markdown adicionada no ciclo passa de 120
+      colunas (checagem por awk sobre `git diff 14683dce..HEAD -- '*.md'`); os guards de
+      largura passaram dentro do agregador.
+- [x] Item 6 (entregável da Task 14, pelos critérios da seção 7.1): critérios (linhas
+      1049-1051) e prompt pronto (linhas 1066-1100) cobrem os dois pontos da P11 (14 usos
+      de `[origem-sec]` com destinos permanentes `docs/specs/regras-negocio.md` e ADRs
+      0008/0013; threat model ausente com decisão entre criar a seção ou ajustar o
+      índice); nenhum arquivo produtivo alterado pela task (confirmado pelo diff do
+      ciclo). A entrega do prompt ao humano é entregável da Finalização (Tasks 1-13);
+      nesta fase ficou conferido o texto e os critérios.
+
+#### Falhas e classificação para roteamento
+
+- Nenhuma falha bloqueante; nenhum item do agregador ou do roteiro manual falhou.
+- Para o `devflow` (melhoria, sem bloqueio): os 3 findings de melhoria do bandit são
+  pré-existentes (fora do diff do ciclo) e seguem para `sec` como melhoria de segurança,
+  a critério do roteamento.
+- Sem pergunta ao humano nesta fase.
+
+### Evidências (sec)
+
+Roteiro manual da seção 7.3 executado item a item pelo `sec` (U18, passo 6.2 do Fluxo) no estado `e58b02be`,
+working tree só com este plano modificado; nenhuma suíte automatizada executada (o agregador já rodou no passo
+6.1 do `qa`); skill `security-and-hardening` carregada antes da avaliação.
+
+- [x] Item 1 (diffs dos 8 prompts, P8): nenhum bloco `permission:` alterado (grep por `permission` no diff dos
+      8 prompts sem match); 5 linhas removidas no total, todas com substituição aprovada no ciclo (tabelas
+      2.6/2.7 e 4.3-4.5 do `devflow.md`, RC-01; linha de autonomia do `eng-software.md` com ressalva, RC-05a;
+      itens 8 do `qa.md`, RC-05c); nenhuma regra inviolável removida (grep por bloqueante, não commitar, nunca
+      e trade-off nas linhas removidas sem match); frases obrigatórias intactas
+      (`test_executores_instrucoes` coberto pelo pytest `-m all` do agregador, suíte `backend` pass).
+- [x] Item 2 (caminhos proibidos e agnosticismo, só linhas acrescentadas): nos 7 prompts fora de `devflow.md`,
+      nenhum `docs/readme.md`, `plan/`, `docs/adr/`, `devflow`, fase, etapa ou Fluxo; `devflow.md` menciona o
+      próprio `devflow` legitimamente; template de README e as três skills sem caminho proibido ("fluxo
+      orquestrado" é a ressalva aprovada da N1, não conceito proibido); `documentation-and-adrs` com
+      `docs/adr/` só na description, token pré-existente da linha tocada pelos gatilhos RC-05d; Framework e
+      `docs/README.md` sem caminho proibido nas linhas novas (única batida, cabeçalho do diff).
+- [x] Item 3 (segredos e URLs nos diffs novos): nenhum `password`, `secret`, `api_key` ou `https://`
+      acrescentado em nenhum arquivo do ciclo; ocorrências de "token" são nomes de variável de teste
+      (`tests/guards_md.py`) e o texto do próprio plano citando os padrões do grep; nenhuma credencial;
+      nenhuma URL externa nova.
+- [x] Item 4 (regra de validação humana): Framework 2.2 (L494, "sempre apresentada ao humano"; L502, transição
+      só depois da validação) e 4.1/4.2 (L546-547, commit depois das validações do passo 4.2; L548-554,
+      validação antes de prosseguir e antes do commit); `docs/README.md` com a regra nas Regras Gerais e na
+      linha do `sec` (L146); regra presente no corpo dos 8 prompts (grep por "entregar no retorno a
+      apresentação pronta"/"validação" com batida nos oito); os 7 arquivos de guard da P9 e os helpers
+      `tests/guards_md.py` presentes no repo (existência conferida; execução já coberta pelo agregador do `qa`).
+- [x] Item 5 (largura de linha, 120 colunas): nenhuma linha Markdown acrescentada no ciclo acima de 120
+      colunas (awk sobre o diff do ciclo); a única linha acima de 120 acrescentada é o `<desc>` do
+      `FluxoDetalhado.svg` (XML, fora da regra de MD e da cobertura de `test_line_width.py`; o SVG tinha 4
+      linhas longas antes do ciclo e continua com 4).
+- [x] Item 6 (skills editadas e `UPSTREAM.md`): `spec-executavel` e `planning-and-task-breakdown` sem
+      `UPSTREAM.md`, com o conteúdo do ciclo no `SKILL.md` local ("Disciplina de escrita e validação" L79;
+      "O plano é artefato do agente" L161), não sobrescrito por sync. `security-and-hardening`: `UPSTREAM.md`
+      consistente com o roteiro (upstream `addyosmani/agent-skills`, commit `8c65303`, sync 2026-07-03; corpo
+      do `SKILL.md` copiado só na criação inicial e `references/security-checklist.md` sincronizados;
+      `SKILL.md` adaptado declarado fora do sync; `description_lang: en`; sem `sincronizacao: congelada`);
+      edição do ciclo presente (`## Threat Modeling` L132, com as quatro perguntas de Shostack e a tabela
+      STRIDE L146); description do `SKILL.md` em PT-BR contra `description_lang: en`: reportada, sem corrigir
+      (já registrada na seção 5). `documentation-and-adrs`: mesmo padrão no `UPSTREAM.md`; seções do ciclo
+      presentes (L98 e L113); divergência da description conferida e reportada, sem corrigir (registro da
+      seção 5).
+
+#### Avaliação dos 3 findings do bandit (do agregador do `qa`)
+
+- Confirmação fora do ciclo: `git diff 14683dce..HEAD --stat` sem saída para os dois arquivos; último commit
+  que os tocou é `bc165733` (2026-12-07, `feat(cli): classifica repositório e protege ambiente Git`), anterior
+  ao início do ciclo. Achados pré-existentes, como descrito pelo `qa`.
+- `scripts/revisao-jev.py:181` (bandit B310, url open com esquema auditado): o endpoint do revisor JEV vem de
+  env/config do operador, não de entrada externa, e a chamada tem `timeout` fixo; o vetor real exigiria o
+  próprio operador configurar esquema hostil (ex.: `file://`). Severidade baixa (melhoria).
+  **Classificação: somente registrar.** Justificativa: pré-existente, fora do diff do ciclo, não bloqueante
+  pela regra 2 do `sec`, risco mitigado por controle do próprio operador; correção de produto não pertence a
+  este passo (roteiro da fase Testes não corrige produto) e viria como unidade de construção roteada pelo
+  `devflow`.
+- `src/opencode_config/cli/iniciar_diretrizes.py:155` e `:159` (bandit B603, subprocess.run): argumentos em
+  lista com `shell=False`, comando fixo `git`, `cwd` fixo no projeto, ambiente saneado (variáveis removidas,
+  `LC_ALL=C`), `timeout` e `check=True`; sem entrada externa nos argumentos. Severidade baixa (melhoria).
+  **Classificação: somente registrar**, mesma justificativa do item anterior.
+- Nenhum dos 3 é high/critical: 0 bloqueantes; 0 ações neste ciclo; registro fica disponível para roteamento
+  futuro de manutenção de código, a critério do humano e do `devflow`.
+
+Resultado: roteiro manual da 7.3 conforme nos 6 itens; 0 falhas; 0 bloqueantes; sem pergunta ao humano.
+
+### Evidências (curador-produto)
+
+Validação da evidência do agregador `testes-produto` (passo 6.3 do Fluxo) pelo `curador-produto`
+(U19, `zai-coding-plan/glm-5.3-flash`), em 2026-12-15, sobre os blocos do `qa` e do `sec` desta
+seção, a especificação `docs/specs/testes/testes-validacao-produto.md` e o estado `e58b02be`.
+Validação de evidência apenas: o agregador não foi reexecutado (reexecução é do `devflow`) e
+nenhum arquivo de produto foi alterado.
+
+#### Validação item a item
+
+- [x] Completude contra a especificação: a evidência cobre a execução final exigida pela spec
+      (agregador sobre o conjunto acumulado do ciclo, depois de todas as construções e revisões),
+      as duas especialidades definidas (`backend`: pytest `-m all` da `.venv`, ruff, shellcheck,
+      PSScriptAnalyzer, cobertura e specs Concordion; `seguranca`: gitleaks, pip-audit, bandit e
+      specs Concordion) e os artefatos previstos pela interface (`{status, findings}`): comando,
+      exit 0, duração (342 s), status por suíte e findings. Contagens por ferramenta não são
+      previstas na interface e a ausência está registrada na evidência.
+- [x] Consistência: consolidado `pass` com 3 findings de melhoria do bandit é coerente com a
+      regra da spec (`status` é `fail` se qualquer suíte falhar; na suíte de segurança só achado
+      high/critical é bloqueante, demais severidades são melhoria). Não há contradição entre a
+      evidência do `qa`, a do `sec` e a spec: o `sec` confirma os 3 findings fora do diff do
+      ciclo (última alteração `bc165733`, 2026-12-07, anterior ao ciclo) e classifica os três
+      como "somente registrar", sem ação neste ciclo.
+- [x] Evidência dos roteiros manuais: os 6 itens do roteiro da 7.4 aparecem executados item a
+      item pelo `qa`, com resultado explícito por item; os 6 itens do roteiro da 7.3 aparecem
+      executados item a item pelo `sec`, com resultado explícito e avaliação individual dos 3
+      findings do bandit. Nenhum item sem resultado.
+- [x] Decisão sobre a suíte meta `testes-produto/tests/`: justificativa válida. Conferido com
+      `git diff --stat 14683dce..HEAD -- testes-produto/` sem saída (nenhum script de
+      `testes-produto/` mudou no ciclo); a própria spec determina que esses testes rodam somente
+      quando os scripts mudam, nunca no ciclo normal.
+- [x] Integridade de links: os 13 links de `docs/README.md` resolvem a partir do próprio arquivo
+      (todos os destinos existem, inclusive os que apontam para diretório);
+      `docs/specs/testes/testes-validacao-produto.md` não contém links. Os 14 links quebrados de
+      `docs/specs/Seguranca.md` são conhecidos e fora do escopo (entrega da Task 14 em outra
+      sessão); não contam como reprovação.
+
+#### Observações e lacunas
+
+- Orçamento de tempo ausente da especificação de testes: lacuna já conhecida, declarada fora do
+  escopo pelo humano (na spec o orçamento é apenas tempo de aviso, não timeout). Não reprova a
+  evidência; a evolução da spec fica para decisão humana em ciclo futuro.
+- Os 3 findings de melhoria do bandit seguem registrados para roteamento futuro de manutenção de
+  código, a critério do humano e do `devflow` (avaliação já feita pelo `sec`; nenhuma ação neste
+  ciclo).
+
+Veredicto: evidência VÁLIDA. Todas as suítes e etapas exigidas pela execução final estão
+cobertas e consistentes com a especificação; 0 bloqueantes; sem pergunta ao humano.
+
 ## 10. Histórico de Alterações Relevantes
 
 - **2026-12-12 (`devflow`, `zai-coding-plan/glm-5.4`):** Criação do Arquivo de Planejamento após verificação
@@ -3426,3 +3628,44 @@ caminho explícito, sem push e sem `--no-verify`:
   1 deselecionado, 0 falhas; `ruff check` limpo. Obs.: `index.lock` transitivo derrubou três `git add`
   intermediários; sem processo git ativo, o lock sumiu sozinho e cada passo foi reexecutado com o mesmo stage e
   o mesmo assunto, sem `--amend`. Commit seguinte do checkpoint deste plano.
+- **2026-12-15 (`qa`, `zai-coding-plan/glm-5.3-flash`):** Execução final da fase TESTES (passo 6.1, U17)
+  sobre o conjunto acumulado `14683dce..e58b02be`. Agregador `testes-produto` (`python3 testes-produto`,
+  342 s, exit 0): consolidado `pass`; suíte `backend` sem findings e suíte `seguranca` com 3 findings de
+  melhoria do bandit (não bloqueantes, pré-existentes e fora do diff do ciclo, para `sec` via `devflow`);
+  o contrato do agregador emite só `{status, findings}`, sem contagens por ferramenta (registrado na 9.4).
+  Suíte meta `testes-produto/tests/` não executada: nenhum script de `testes-produto/` mudou no ciclo. Roteiro
+  manual da seção 7.4 conforme nos 6 itens: working tree limpo sem diff de especificação pendente; intocados
+  preservados no diff do ciclo; bootstrap exit 0 com as 4 skills idênticas nos destinos OpenCode e Copilot
+  (`referencias/skills`) e `~/.copilot/AGENTS.md` idêntico à base; nenhuma linha Markdown nova acima de 120
+   colunas; critérios e prompt da Task 14 cobrem os dois pontos da P11, com entrega na Finalização. Sem falha
+   bloqueante; sem pergunta ao humano. Evidências na nova seção 9.4.
+- **2026-12-15 (`sec`, `zai-coding-plan/glm-5.3-flash`):** Execução do roteiro manual da seção 7.3 na fase
+  Testes (passo 6.2, U18) sobre o estado `e58b02be`, sem suíte automatizada (agregador já executado pelo
+  `qa`; passo é só o roteiro). Conforme nos 6 itens: `permission:` e regras invioláveis intactas nos 8 prompts
+  (5 remoções, todas com substituição aprovada, RC-01 e RC-05); sem caminho proibido nem conceito proibido nas
+  linhas acrescentadas (7 prompts fora de `devflow.md`, template, skills, Framework e `docs/README.md`); sem
+  segredo ou URL nova; regra de validação humana presente no Framework (2.2, 4.1/4.2), no `docs/README.md` e
+  nos 8 prompts, com os 7 guards da P9 e helpers presentes; nenhuma linha Markdown nova acima de 120 colunas
+  (única linha longa nova é o `<desc>` do SVG, XML fora da regra); `UPSTREAM.md` das duas skills consistentes,
+  edições do ciclo nos `SKILL.md` locais e divergências `description_lang: en` reportadas sem corrigir
+  (seção 5). Os 3 findings de melhoria do bandit do agregador avaliados: fora do diff do ciclo (última
+  alteração `bc165733`, 2026-12-07), severidade baixa (B310 urlopen com endpoint do operador e timeout; B603
+  subprocess com lista, `shell=False`, ambiente saneado e timeout), os 3 classificados "somente registrar",
+   0 ações neste ciclo. 0 bloqueantes; sem pergunta ao humano. Evidências na seção 9.4.
+- **2026-12-15 (`curador-produto`, `zai-coding-plan/glm-5.3-flash`):** Validação da evidência do agregador
+  `testes-produto` na fase Testes (passo 6.3, U19), sem reexecutar o agregador (reexecução é do `devflow`).
+  Veredicto: evidência VÁLIDA. Completude contra a especificação confirmada (as duas especialidades, interface
+  `{status, findings}`, comando, exit 0, duração e findings registrados); consolidado `pass` com 3 findings de
+  melhoria do bandit coerente com a regra de bloqueância da spec (só high/critical bloqueia), sem contradição
+  entre `qa`, `sec` e spec; roteiros manuais das seções 7.3 e 7.4 executados item a item com resultado explícito;
+  suíte meta justificada (`git diff --stat` sem saída em `testes-produto/` no ciclo); 13 links de `docs/README.md`
+  íntegros e a spec de testes sem links (os 14 quebrados de `Seguranca.md` são conhecidos e fora do escopo,
+  Task 14). Lacuna já conhecida registrada sem reprovação: a spec não define orçamento de tempo (evolução da spec
+  fica para decisão humana em ciclo futuro). Evidências na seção 9.4.
+- **2026-12-15 (`devflow`, `zai-coding-plan/glm-5.4`, esforço `low`):** Fase Testes concluída
+  sem falha: agregador `testes-produto` consolidado `pass` (U17), roteiro manual de segurança
+  conforme (U18) e evidência validada pelo `curador-produto` (U19). Os 3 findings de melhoria
+  do bandit ficam registrados para manutenção futura, sem ação neste ciclo. `Status` atualizado
+  para `FINALIZAÇÃO`. Próximo passo: revisão de especificações, links e artefatos obrigatórios
+  pelo `curador-produto` (U20), depois a pergunta "Autorizar finalização?" ao humano, com a
+  entrega do prompt da Task 14.
