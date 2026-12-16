@@ -138,7 +138,46 @@ Origem: conversa direta com o humano em 2026-12-12.
   humano aprovou os diffs em 2026-12-14 ("ok" para os pontos 1 e 2; "sim" para os pontos 3 a
   6); commit de Framework, 7 prompts, skill de documentação e testes divididos, mais o
   checkpoint do plano, depois do commit do `docs/README.md` pelo U7.
-  Id da instância: preenchido pelo `devflow` após o spawn.
+  Id da instância: `ses_d84950e69ffe720Gt3GikCJ4Wd`. Handoff de saída: quatro commits (`7dad88fe`
+  Framework, `a4ad37ef` agentes, `a46df4d6` skills, `73694d04` testes) e checkpoint `87656b81`;
+  476 testes `unit` passando antes dos commits; working tree limpo; sem push.
+- Revisão Construção U13, `rev`, instância nova, `glm-5.4` / `high`. Motivo: 2ª rodada da
+  Revisão da Construção autorizada pelo humano em 2026-12-14 ("sim"), porque a 1ª rodada teve
+  duas Médias (RC-01 e RC-02), já corrigidas; revisão em instância independente, sem
+  reutilizar instância do executor e sem usar o histórico dele como contexto. Handoff de
+  entrada: intervalo `20b56ebc..87656b81` (`f63e8e5b`, `7dad88fe`, `a4ad37ef`, `a46df4d6`,
+  `73694d04`, `87656b81`), com todos os diffs validados pelo humano; relatório da 1ª rodada
+  na seção 8 e correções nas seções 9.3 e 10.
+  Id da instância: `ses_d83b76b38ffer3rKNuPi06ipLN`. Handoff de saída: 0 Bloqueantes, 0 Médias,
+  4 Baixas (N1 a N4); RC-01, RC-02, RC-03, RC-04 e RC-06 resolvidos, RC-05 e RC-07 parciais;
+  relatório na seção 8, evidências na 9.3 e histórico na seção 10.
+- Correção Revisão Construção U14, `eng-software`, instância nova, `glm-5.3-flash` / `medium`.
+  Motivo: unidade nova de correção (achados da 2ª rodada) e contexto longo acumulado na U11,
+  cuja correção da RC-07a introduziu a regressão da N2; briefing autocontido com o estado
+  persistido. Handoff de entrada: N1 (redação de quem apresenta no template e em três skills,
+  mais literais dos guards), N2 (repor linhas em branco no Framework) e N4 (remover os nove
+  itens de largura redundantes; decisão do `devflow` pela P9), com o relatório da 2ª rodada na
+  seção 8. Sem commit até o humano validar os diffs de especificação.
+  Id da instância: `ses_d83a0bf36ffeOllJo5v2cYHcmq`. Handoff de saída: N1, N2 e N4 aplicadas
+  sem commit; 467 testes `unit` passaram no escopo (1 deselecionado); igualdade de conteúdo do
+  Framework provada contra `HEAD`; lista "trecho anterior → trecho novo" na seção 9.3.
+  Reutilizada em 2026-12-15 para o commit do lote: continuação da mesma unidade de trabalho
+  (mesmos artefatos e objetivo), com contexto curto e confiável; esforço `low`. Handoff de
+  entrada: validação humana dos cinco trechos ("ok", seção 10) e o estado novo desde a saída
+  anterior (junção de duas linhas no passo 2.4 do Framework pelo `devflow`; registros do
+  `devflow`, do `qa` e do `sec` no plano).
+- Correção Revisão Construção U15, `qa`, instância nova, `glm-5.3-flash` / `medium`. Motivo:
+  registros da seção 7.4 (itens ii, iii e v da N3), com os valores finais depois da U14;
+  instância nova pela dúvida sobre a confiabilidade do contexto acumulado da U3.
+  Id da instância: `ses_d838dded7ffePajpS0uD5yBSkP`. Handoff de saída: itens ii, iii e v da N3
+  corrigidos na seção 7.4; pirâmide recontada (repositório 1253, escopo 455, 468 coletados).
+- Correção Revisão Construção U16, `sec`, instância nova, `glm-5.3-flash` / `medium`. Motivo:
+  registro da seção 7.3 (item iv da N3: `security-and-hardening` também possui `UPSTREAM.md`);
+  instância nova pela dúvida sobre a confiabilidade do contexto acumulado da U2.
+  Id da instância: `ses_d83874c1cffePthBNERvkIjz6p`. Handoff de saída: item iv da N3 corrigido
+  na seção 7.3 (duas skills com `UPSTREAM.md`); observação fora do escopo registrada na seção
+  5 (o `UPSTREAM.md` da skill de segurança também declara `description_lang: en`, com a
+  description em PT-BR desde antes do ciclo); pergunta para a Finalização.
 
 Notas: U1 reutiliza a instância para incorporar as decisões P1-P4 e revisar os prompts
 de agentes; U2 (`sec`) e U3 (`qa`) são unidades novas que partem depois de U1 consolidar
@@ -310,8 +349,9 @@ Correções roteadas sem decisão humana, por serem defeito de implementação o
 dentro do escopo aprovado: RC-01 (ordem dos passos da Construção), RC-02 (roteiros da fase
 Testes no plano), RC-05 (redação de prompts e gatilho da skill de documentação) e RC-07
 (formato e registros). Aplicadas em 2026-12-14 (U11, U2, U3 e U7; evidências na seção 9.3).
-Os diffs de Framework, `docs/README.md`, prompts e skill seguem sem commit, aguardando a
-validação do humano.
+Os diffs de Framework, `docs/README.md`, prompts e skill foram validados pelo humano em
+2026-12-14 ("ok" nos pontos 1 e 2; "sim" nos pontos 3 a 6) e commitados em seguida
+(`f63e8e5b`, `7dad88fe`, `a4ad37ef`, `a46df4d6`, `73694d04` e `87656b81`; seção 10).
 
 **Observação fora do escopo (reportada pelo `eng-software` na U11, 2026-12-14).** O
 `UPSTREAM.md` da skill `documentation-and-adrs` declara `description_lang: en`, mas a
@@ -320,6 +360,16 @@ divergência é anterior ao ciclo. Este ciclo manteve a língua do arquivo e acr
 gatilhos em PT-BR. Pendência para a Finalização, na revisão de artefatos do
 `curador-produto`: o humano decide se o `UPSTREAM.md` passa a registrar PT-BR
 (`description_lang` e `description_note`). Não bloqueia a correção atual.
+
+**Observação fora do escopo (reportada pelo `sec` na correção N3, item iv, 2026-12-15).** O
+`UPSTREAM.md` da skill `security-and-hardening` declara `description_lang: en` ("kept in
+English"), mas a description do `SKILL.md` já está em PT-BR desde antes deste ciclo
+(conferido em `14683dce`, início do ciclo; reescrita prévia da description em `f01cc343`,
+2026-09-23). A divergência é análoga à da skill `documentation-and-adrs` (observação acima).
+Este ciclo não alterou a description (o diff do `SKILL.md` toca só a seção de Threat
+Modeling). Pendência para a Finalização, na revisão de artefatos do `curador-produto`: o
+humano decide se o `UPSTREAM.md` passa a registrar PT-BR (`description_lang` e
+`description_note`). Não bloqueia a correção atual.
 
 
 ## 6. Regras de Produto
@@ -1034,14 +1084,16 @@ faça o stage apenas dos arquivos cujo diff foi aprovado.
 #### Ordem e checkpoints
 
 1. Fase A (Tasks 1-5): fundação de especificação, fundação primeiro conforme grafo.
-   Tasks 3 e 11 têm edição e commit do `curador-produto` (Diretrizes; Premissa 1).
+   A Task 3 tem edição e commit do `curador-produto` (Diretrizes; Premissa 1). A Task 11 foi
+   revertida pela decisão do humano de 2026-12-14 (P4 revogada; registro na seção 5).
 2. Checkpoint A: Framework, `FluxoDetalhado.svg` e templates prontos; apresentar as
    alterações de especificação ao humano e obter validação antes de commitar (regra do
    ciclo).
 3. Fase B (Tasks 6-8): skills; podem paralelizar entre si após a Fase A.
-4. Fase C (Tasks 10 e 11): prompts dos agentes e `AGENTS.md` do repo, conforme decisões
-   P2-P5; lista de agentes afetados já apresentada (análise por agente); diffs de agentes
-   exigem aprovação humana antes de commit.
+4. Fase C (Tasks 10 e 11): prompts dos agentes, conforme as decisões P2, P3, P5 e P8; lista
+   de agentes afetados já apresentada (análise por agente); diffs de agentes exigem aprovação
+   humana antes de commit. A parte da Task 11 (`AGENTS.md` do repo, decisão P4) foi revertida
+   pela decisão do humano de 2026-12-14.
 5. Fase D (Tasks 12 e 13): guards e regressão do escopo, em duas unidades.
 6. Checkpoint final: regressão verde; pronto para a revisão da construção (`rev`).
 7. Task 9 encerrada sem alteração (decisão P1); sem execução.
@@ -1189,10 +1241,24 @@ controle.
    `docs/README.md` e no corpo dos 8 prompts com a regra (P8; sem templates nem
    `AGENTS.md` do repo, P4 revogada): guards por artefato da P9 e grep manual.
 5. Conferir largura de linha (120 colunas) nos arquivos alterados.
-6. Skills editadas: entre elas, só `documentation-and-adrs` possui `UPSTREAM.md` —
-   conferir a consistência desse arquivo e que o `SKILL.md` local não foi sobrescrito;
-   `spec-executavel` e `planning-and-task-breakdown` não têm `UPSTREAM.md` — para elas,
-   conferir apenas que o `SKILL.md` local não foi sobrescrito por sync.
+6. Skills editadas: `documentation-and-adrs` e `security-and-hardening` possuem `UPSTREAM.md`;
+   `spec-executavel` e `planning-and-task-breakdown` não têm `UPSTREAM.md`: para elas, conferir
+   apenas que o `SKILL.md` local não foi sobrescrito por sync. Nas duas com `UPSTREAM.md`,
+   conferir a consistência do arquivo, o que ele declara e que o `SKILL.md` local não foi
+   sobrescrito pelo sync (regra do repo: o sync nunca sobrescreve o `SKILL.md` local, que é
+   adaptação manual).
+   - `security-and-hardening`: o `UPSTREAM.md` declara sincronizados o corpo do `SKILL.md`
+     (copiado só na criação inicial) e `references/security-checklist.md`, o `SKILL.md`
+     adaptado como não sincronizado, `description_lang: en` e nenhum campo
+     `sincronizacao: congelada`; conferir esses pontos e que a edição do ciclo (seção nova
+     de Threat Modeling, com as quatro perguntas de Shostack e a tabela STRIDE de colunas
+     fixas) está no `SKILL.md` local. O `UPSTREAM.md` declara a description em inglês
+     (`description_lang: en`), mas ela já está em PT-BR desde antes do ciclo (mesma
+     divergência da `documentation-and-adrs`, observação registrada na seção 5): reportar,
+     sem corrigir.
+   - `documentation-and-adrs`: conferir também a divergência registrada na seção 5 (o
+     `UPSTREAM.md` declara `description_lang: en`, mas a description está em PT-BR desde
+     antes do ciclo) e reportá-la, sem corrigir (decisão do humano na Finalização).
 
 ### 7.4. Plano de Testes (`qa`)
 
@@ -1201,9 +1267,10 @@ Análise original da fase PLANEJAMENTO (leitura de `tests/agents/`, `tests/skill
 `docs/specs/testes/testes-validacao-produto.md`), atualizada na Revisão da Construção
 (RC-02, 2026-12-14) ao estado real pós-construção: P4 revogada pelo humano (`AGENTS.md`
 do repo e template de Instruções por Agente sem alteração), P8 (regra de validação no
-corpo dos 8 prompts) e P9 (guard dividido por tipo de artefato). Contagens desta
-atualização por `pytest --collect-only` (sem executar suíte); nenhuma suíte executada
-nesta fase.
+corpo dos 8 prompts) e P9 (guard dividido por tipo de artefato). Contagens recontadas
+em 2026-12-15 na correção N3 (AST e `pytest --collect-only`, sem executar suíte),
+ajustadas à N4, que removeu dois guardes de largura redundantes; nenhuma suíte
+executada nesta fase.
 
 #### Guards do ciclo (estado pós-construção, divisão P9)
 
@@ -1219,21 +1286,23 @@ Todos os guards novos do ciclo são `unit`, com helpers compartilhados em
   lista de especificações como exemplos abertos; esboço no Planejamento e diagrama
   definitivo na Construção (P2; RC-04a/P10 incluiu no passo 2.2 o literal "sem criar
   arquivo provisório de documentação"); numeração sem sub-passo duplicado.
-- **`docs/README.md` e template de README (caso 6):** 4 itens do ciclo em
-  `tests/scaffold/test_mapa_produto.py` (19 no total, 15 pré-existentes):
+- **`docs/README.md` e template de README (caso 6):** 3 itens do ciclo em
+  `tests/scaffold/test_mapa_produto.py` (18 no total, 15 pré-existentes):
   `docs/specs/Seguranca.md` no índice com validação humana; Shostack/STRIDE e medida
-  de RNF no template; ciclo esboço → diagrama definitivo com Mermaid como default;
-  largura de 120 colunas. O template de Instruções por Agente ficou sem alteração
-  (revogação da P4) e sem assert de conteúdo novo.
+  de RNF no template; ciclo esboço → diagrama definitivo com Mermaid como default. A
+  largura de 120 colunas do template segue coberta por `test_line_width.py` (o item
+  do ciclo foi removido na N4 por redundância). O template de Instruções por Agente
+  ficou sem alteração (revogação da P4) e sem assert de conteúdo novo.
 - **Prompts (caso 7):** `tests/agents/test_validacao_especificacao_prompts.py`
-  (18 itens): os 8 prompts alterados (`dba`, `curador-produto`, `devflow`,
+  (10 itens): os 8 prompts alterados (`dba`, `curador-produto`, `devflow`,
   `eng-software`, `front`, `qa`, `rev`, `sec`; extensão P8) com a regra de validação
   como capacidade no corpo do prompt; ordem validação-antes-de-commit na tabela
   4.3-4.5 do `devflow.md` (RC-01); formato P2 do esboço só em `eng-software.md`, com
   redação agnóstica de caminho ("sem criar arquivo provisório de documentação");
   `rev.md` com checagem passiva ("foi apresentada ao humano?"); verbo de entrega no
-  retorno (RC-05c); nenhum caminho de doc do repo no texto novo; largura de 120
-  colunas para os 8 arquivos.
+  retorno (RC-05c); nenhum caminho de doc do repo no texto novo. A largura de 120
+  colunas dos prompts segue coberta por `test_line_width.py` (o item do ciclo foi
+  removido na N4 por redundância).
 - **Skills (casos 3, 4 e 5):** `tests/skills/test_planning_and_task_breakdown.py`
   (6 itens: 4 pré-existentes + 1 do ciclo + 1 largura),
   `tests/skills/test_spec_executavel.py` (14 itens: 13 pré-existentes + 1 do ciclo;
@@ -1254,22 +1323,23 @@ Todos os guards novos do ciclo são `unit`, com helpers compartilhados em
 #### Pirâmide de testes (estado pós-construção, ADR-0005)
 
 Contagem por AST (funções `test_*`, sem execução de suíte), conferida pelo `rev` na
-Revisão da Construção e conferida nesta atualização:
+Revisão da Construção e recontada nesta atualização em 2026-12-15, após a N4 remover
+os dois guardes de largura redundantes com `tests/agents/test_line_width.py`:
 
 | Escopo | Total | `unit` | `integration` | `agent_eval` (E2E) | Conformidade |
 |---|---|---|---|---|---|
-| Repositório (`tests/`) | 1249 | 1108 (88,7%) | 112 (9,0%) | 29 (2,3%) | Conforme |
-| Escopo revisado (`agents`, `skills`, `scaffold`, `agents_md`) | 451 | 450 (99,8%) | 1 (0,2%) | 0 (0,0%) | Conforme |
+| Repositório (`tests/`) | 1253 | 1112 (88,7%) | 112 (8,9%) | 29 (2,3%) | Conforme |
+| Escopo revisado (`agents`, `skills`, `scaffold`, `agents_md`) | 455 | 454 (99,8%) | 1 (0,2%) | 0 (0,0%) | Conforme |
 
 - Método: AST conta funções; a coleta por `pytest --collect-only -q` conta itens
-  parametrizados e dá 477 itens no escopo revisado (476 `unit` + 1 `integration`
-  deselecionado), coerente com a última execução registrada (476 passaram, 1
+  parametrizados e dá 468 itens no escopo revisado (467 `unit` + 1 `integration`
+  deselecionado), coerente com a última execução registrada (467 passaram, 1
   deselecionado).
 - Faixas aceitas (`unit >= 70%`, `integration <= 25%`, `E2E <= 15%`): atendidas nos
   dois recortes. O único teste `integration` do escopo é
   `tests/skills/test_web_research.py::test_published_crwl_examples_execute` (fora do
   ciclo; a regressão usa `-m unit` para não dispará-lo).
-- Testes novos deste ciclo são todos `unit` (36 itens no ciclo, 7 arquivos + helpers
+- Testes novos deste ciclo são todos `unit` (27 itens no ciclo, 7 arquivos + helpers
   compartilhados): verificam regras documentais por leitura de arquivo, sem nova
   fronteira de integração. Nenhum teste `integration` ou `agent_eval` novo é
   necessário.
@@ -1318,16 +1388,17 @@ especificação documental, e o padrão consolidado de verificação é o guard 
    sintético (sem `humanizer-br`), gatilhos "esboço de diagrama" e "diagrama definitivo"
    na description (RC-05d) e largura de 120 colunas.
 6. **Templates (template de README):** implementado em
-   `tests/scaffold/test_mapa_produto.py` (4 itens do ciclo): Shostack/STRIDE e medida de
-   RNF, ciclo esboço → diagrama definitivo com Mermaid como default, largura de 120
-   colunas e `docs/specs/Seguranca.md` em `docs/README.md`. O template é consumido por
+   `tests/scaffold/test_mapa_produto.py` (3 itens do ciclo): Shostack/STRIDE e medida de
+   RNF, ciclo esboço → diagrama definitivo com Mermaid como default e
+   `docs/specs/Seguranca.md` em `docs/README.md` (a largura de 120 colunas do template
+   segue coberta por `test_line_width.py` desde a N4). O template é consumido por
    projetos-alvo sem este Framework: redação autocontida e livre de
    `FORBIDDEN_CONCEPTS` de `test_agnosticismo_agentes.py`, exceto a exceção registrada
    ("Fluxos de autenticação e autorização por perfil"). O template de Instruções por
    Agente ficou sem alteração (revogação da P4): nenhum assert de conteúdo novo e o
    item de largura saiu do guard (RC-07c).
 7. **Prompts (P8):** implementado em `tests/agents/test_validacao_especificacao_prompts.py`
-   (18 itens) para os 8 prompts alterados (`dba`, `curador-produto`, `devflow`,
+   (10 itens) para os 8 prompts alterados (`dba`, `curador-produto`, `devflow`,
    `eng-software`, `front`, `qa`, `rev`, `sec`): regra de validação como capacidade;
    `devflow.md` roteia a validação no Planejamento e na Construção, com a ordem
    validação-antes-de-commit na tabela 4.3-4.5 (RC-01); `eng-software.md` com o formato
@@ -1338,7 +1409,8 @@ especificação documental, e o padrão consolidado de verificação é o guard 
    `qa.md` e `curador-produto.md` com a regra no corpo, sem o formato P2 e sem caminho
    de doc do repo no texto novo (o token de template
    `testes-validacao-produto-template.md`, pré-existente e legítimo do curador, fica
-   fora do assert de caminho); largura de 120 colunas para os 8. Os 6 prompts sem
+   fora do assert de caminho); a largura de 120 colunas dos prompts segue coberta por
+   `test_line_width.py` desde a N4. Os 6 prompts sem
    mudança (`analista`, `aws-analista`, `revisor-comunicacao`, `revisor-historia`,
    `smart-planner`, `smart-planner-v2`) permanecem intocados (conferência por diff).
 8. **`AGENTS.md` do repo (revogação da P4):** caso removido; o arquivo e o template de
@@ -1347,7 +1419,7 @@ especificação documental, e o padrão consolidado de verificação é o guard 
    `test_workflow_consistency.py`.
 9. **Regressão pontual do escopo (REV-04):**
    `.venv/bin/pytest tests/agents tests/skills tests/scaffold tests/test_agents_md.py
-   -m unit -q` verde sobre o conjunto acumulado (última execução: 476 passaram,
+   -m unit -q` verde sobre o conjunto acumulado (última execução: 467 passaram,
    1 deselecionado); volta a rodar na fase TESTES após todas as construções e revisões.
    O `-m unit` é obrigatório: sem ele, dispara
    `tests/skills/test_web_research.py::test_published_crwl_examples_execute`
@@ -1387,12 +1459,13 @@ quebra o guard.
 
 #### Roteiro de verificação manual (fase TESTES)
 
-1. **Validação humana das especificações (item 7 do escopo):** apresentar ao humano os
-   diffs pendentes de validação no working tree: `docs/specs/framework-desenvolvimento-
-   agentico.md` (correções RC-01, RC-04a e RC-05c) e
-   `docs/specs/svgImage/FluxoDetalhado.svg` (sem mudança desde a Construção);
-   `docs/README.md` já foi editado e commitado pelo `curador-produto` (REV-08d);
-   validação registrada antes de commitar.
+1. **Validação humana das especificações (item 7 do escopo):** os diffs de
+   especificação do ciclo (Framework, `docs/README.md`, prompts, skills e template)
+   são validados pelo humano antes do commit, com registro na seção 10 (lote
+   commitado em 2026-12-14: `f63e8e5b`, `7dad88fe`, `a4ad37ef`, `a46df4d6`,
+   `73694d04` e `87656b81`). Na execução da fase, conferir com `git status` e
+   `git diff` que não há diff de especificação sem commit e sem validação; se
+   houver, parar e devolver ao `devflow` para validação humana antes de seguir.
 2. **Validação dos diffs de agentes (P8):** apresentar `git diff` dos 8 prompts
    alterados (`dba.md`, `curador-produto.md`, `devflow.md`, `eng-software.md`,
    `front.md`, `qa.md`, `rev.md`, `sec.md`) antes de commitar; o `AGENTS.md` do repo
@@ -1413,14 +1486,17 @@ quebra o guard.
    `%USERPROFILE%\.config\opencode` e `%USERPROFILE%\.copilot`.
 5. **Largura de linha (120 colunas):** conferência manual dos diffs em Markdown
    complementa os guards (`test_line_width.py` cobre agents, templates, references e
-   base; o ciclo cobre largura por tipo de artefato na divisão P9: os 8 prompts,
-   `planning-and-task-breakdown`, `documentation-and-adrs`, `security-and-hardening`,
-   o template de README em `test_mapa_produto.py` e `spec-executavel` pelo teste
-   pré-existente do próprio arquivo).
-6. **Entregável da Task 14 (Finalização):** conferir que o prompt entregue ao humano
-   menciona as 14 referências quebradas de `docs/specs/Seguranca.md` e os destinos
-   permanentes corretos (specs e ADRs 0008/0013), e que nenhum arquivo produtivo foi
-   alterado por essa task.
+   base, incluindo os 8 prompts e o template de README; os dois guardes de largura
+   que o ciclo criava para prompts e template foram removidos na N4 por redundância).
+   Na divisão P9, a largura das skills segue nos guards por skill
+   (`planning-and-task-breakdown`, `documentation-and-adrs`, `security-and-hardening`
+   e `spec-executavel` pelo teste pré-existente do próprio arquivo).
+6. **Entregável da Task 14 (Finalização):** conferir, pelos critérios da Task 14
+   (seção 7.1), que o prompt entregue ao humano cobre os dois pontos da decisão P11:
+   as 14 referências quebradas de `docs/specs/Seguranca.md` com os destinos
+   permanentes corretos (specs e ADRs 0008/0013) e a ausência de threat model nesse
+   arquivo (`docs/README.md` anuncia "Threat Model e Requisitos de Segurança"); e que
+   nenhum arquivo produtivo foi alterado por essa task.
 
 Critérios não automatizáveis: juízo de estilo (humanizado e sintético) e aprovação
 humana de conteúdo. Os guards verificam presença e ligação das regras; qualidade
@@ -1878,6 +1954,243 @@ Pendente por desenho: a Task 14 (prompt para os 14 links de `docs/specs/Seguranc
 
 Pela regra do Framework para a primeira revisão, achado médio sem bloqueante exige
 decisão humana sobre a correção e sobre uma segunda rodada.
+
+### Revisão da Construção, 2ª rodada
+
+Instância independente (`rev`, `zai-coding-plan/glm-5.4`, esforço `high`, 2026-12-15, U13).
+Escopo: delta das correções `20b56ebc..87656b81` (foco), com regressão sobre o ciclo completo
+`14683dce..87656b81` nos pontos tocados pelas correções. Método: revisão estática (leitura,
+`git diff`, busca por padrão, contagem por AST e `pytest --collect-only` no escopo); nenhuma
+suíte executada; nenhum arquivo de produto alterado. O repo não está indexado no
+codebase-memory (`list_projects` vazio), logo a descoberta usou grep/glob. As evidências dos
+executores (seção 9.3) serviram só de roteiro; cada ponto foi conferido no repositório.
+
+#### Conferência por achado da 1ª rodada
+
+**RC-01 (Média): Resolvido.**
+- Framework 4.1, sub-passo 3 (L549-551): criar o commit "depois das validações do passo 4.2,
+  quando a construção produzir ou alterar especificação". Framework 4.2 (L553-560): validação
+  antes de prosseguir e antes do commit; o especialista informa o `devflow`, que apresenta.
+- `devflow.md`, tabela da Construção (L509-513): 4.3 "TDD próprio, integra e normaliza o
+  lote"; 4.4 `devflow` "Apresentar alteração de especificação e obter validação humana"; 4.5
+  `eng-software` "Commitar o lote, depois das validações do passo 4.4". Parágrafo do 4.4
+  (L515-522) coerente. Na Construção do `devflow.md` não resta outra ocorrência de commit.
+- Coerentes: Governança (`devflow.md` L625-631), `docs/README.md` L101-104 ("validada antes
+  de commitar"), `rev.md` L172-178 (ausência de validação antes do commit é achado),
+  `eng-software.md` L279-285 antes de "### 4. Revisar e commitar" (L339).
+- Guards: `test_devflow_construction_table_orders_validation_before_commit` e literal novo no
+  guard do Framework.
+- SVG: argumento do executor conferido e aceito. O quadro Construção (L49-53) só lista
+  "eng-software faz TDD, integra e commita" e a decisão humana ao lado, sem ordenar as duas
+  coisas; o `<desc>` (L3) declara "validação humana antes do commit". Sem alteração necessária.
+- Observação sem achado: na fase Testes (`devflow.md` L577-581; Framework 6.3, L615-616) o
+  commit após correção não repete a regra; os prompts dos especialistas exigem validação antes
+  do commit nas correções e a Governança cobre o ciclo inteiro. Trecho anterior ao delta.
+
+**RC-02 (Média): Resolvido no essencial; resíduos de registro no achado N3.**
+- Task 12 (L871-920) e Task 13 (L922-972): oito prompts, guard do Framework em arquivo próprio,
+  helpers em `tests/guards_md.py`, template de Instruções por Agente sem assert, skill de
+  segurança com guard próprio. Conferido contra os arquivos.
+- Seção 7.3 (L1108-1205): oito prompts (L1112, L1187-1188); sem `AGENTS.md` do repo nem
+  template de diretrizes (L1113-1114, L1198-1200); guard por artefato (L1130-1136, L1181-1183).
+- Seção 7.4 (L1207-1437): guards por arquivo (L1224-1262); oito prompts e seis intocados
+  (L1239-1240, L1351-1353); ex-caso 8 (L1254-1256, L1354-1357); coleta de 476 `unit` e 1
+  `integration` (L1274-1277), conferida com `pytest --collect-only` no escopo (477 itens).
+- Resíduos: itens ii a v do achado N3.
+
+**RC-03 / P9 (Baixa): Resolvido.**
+- Divisão: `tests/guards_md.py` (helpers; import no padrão de `platform_requirements.py` e
+  `fake_winreg.py`), `tests/agents/test_validacao_especificacao_prompts.py` (11 funções, 18
+  itens), `tests/agents/test_validacao_especificacao_framework.py` (6),
+  `tests/skills/test_documentation_and_adrs.py` (3), `tests/skills/test_security_and_hardening.py`
+  (2), `tests/skills/test_spec_executavel.py` (13 pré-existentes + 1),
+  `tests/skills/test_planning_and_task_breakdown.py` (4 + 1 + 1 de largura) e
+  `tests/scaffold/test_mapa_produto.py` (15 + 4).
+- Comparação por AST entre o guard antigo (`20b56ebc`: 23 funções, 89 literais positivos, 10
+  negativos) e a união nova: nenhum assert semântico do ciclo se perdeu. Os literais que
+  mudaram decorrem da redação da RC-05 (b e c) ou ficaram mais fortes ("sem criar arquivo
+  provisório de documentação" no passo 2.2; rótulo "Alteração de especificação" no
+  `eng-software.md`). Os 10 asserts negativos antigos permanecem; 3 novos.
+- Literais conferidos estaticamente contra os arquivos vigiados: todos existem. `ruff check`
+  limpo nos oito arquivos de teste; sem basenames duplicados (`test_test_file_names.py`); 29
+  funções novas, todas com marker `unit`; docstrings coerentes com o novo conteúdo.
+- Falso positivo do `.index` do teste de ordem: as duas strings ocorrem uma única vez no
+  `devflow.md` (L512 e L513), e a ordem também fica guardada pelos números das linhas da tabela.
+- Redundância com guard pré-existente: achado N4.
+
+**RC-04 / P10 (Baixa): Resolvido.**
+- (a) Framework 2.2 (L502-505): "também copiado no Arquivo de Planejamento, sem criar arquivo
+  provisório de documentação".
+- (b) `docs/README.md` L172-175: bullet novo em "Arquitetura (Diagrama Gerado)"; commit
+  `f63e8e5b` só com esse arquivo (+4 linhas).
+- Coerência com o template (L172-176), com a skill `documentation-and-adrs` (L100-104) e com
+  `devflow.md` L468-469: mesmo ciclo, formato do definitivo definido pela Especificação do
+  Produto. Resíduo de redação no template: achado N1.
+
+**RC-05 (Baixa): Parcial.**
+- (a) Resolvido: `eng-software.md` L279-285 (bloco com rótulo próprio, "vale para toda a
+  construção") e L287-289 (ressalva na Autonomia).
+- (b) Resolvido: `front.md`, item 11 (L179) sem "identidade visual"; a lista permanece só no
+  parágrafo de alteração durante a implementação (L245-249); assert negativo novo no guard.
+- (c) Resolvido nos pontos listados na 1ª rodada: Framework 2.2 (L495-497) e 4.2 (L555-557);
+  `devflow.md` L463 e L517; `eng-software.md` itens 8 e 9 (L214-225) e saída (L233-234);
+  `dba.md` L187-190; `sec.md` L177-182; `front.md` L179 e L248; `qa.md` L155. `rev.md`
+  (L172-178) e `curador-produto.md` (L97-102) em voz passiva. Residual no template e em três
+  skills: achado N1.
+- (d) Resolvido: description da skill (L13-14) com "esboço de diagrama" e "diagrama
+  definitivo"; guard novo `test_description_triggers_cover_sketch_and_final_diagram`.
+- Observação sem achado: a regra de correção do `sec.md` (L237-240) diz "antes de prosseguir"
+  sem repetir "antes do commit", frase presente nos outros quatro prompts. Como o commit só
+  ocorre depois de prosseguir, não há conflito.
+
+**RC-06 / P11 (Baixa): Resolvido conforme a decisão.**
+- Premissa conferida: `docs/specs/Seguranca.md` tem 13 cenários (SEC-01 a SEC-11, SEC-21 e
+  SEC-22; não existem SEC-12 a SEC-20) e nenhuma menção a threat model, STRIDE ou Shostack;
+  `docs/README.md` L142-146 anuncia "Threat Model e Requisitos de Segurança". A descrição do
+  índice fica como está; a escolha entre criar a seção e ajustar o índice vai no prompt.
+- Task 14 (L974-1041): descrição, critérios (L991, L995-996) e prompt (L1024-1036) cobrem os
+  dois pontos; prompt autocontido, com linhas de até 80 colunas.
+- Fatos do prompt conferidos: `[origem-sec]` definido nas linhas 7-8 para
+  `../../plan/otimizacao-custo-contexto.md` (arquivo removido); 14 usos fora da definição
+  (linha 5 e 13 cabeçalhos); `docs/adr/0008-ai-memory-bootstrap-mcp.md`,
+  `docs/adr/0013-ai-memory-rootless-sidecar.md` e `docs/specs/regras-negocio.md` existem.
+- Precisão de registro: "SEC-01 a SEC-22" (P11, L312) é o intervalo dos identificadores, não
+  uma contagem de 22 cenários; o prompt não cita contagem. Roteiro da 7.4: item iii do N3.
+
+**RC-07 (Baixa): Parcial.**
+- (a) `curador-produto.md` resolvido: linha em branco antes do `### 1.` (L105) e largura de 67
+  a 72 colunas, igual à predominante no arquivo. No Framework o reflow uniformizou as quebras
+  do passo 2.2, mas a remoção das linhas em branco criou regressão: achado N2.
+- (b) "36 itens do ciclo" confere (18 + 6 + 3 + 2 + 1 + 2 + 4). A tabela da pirâmide da seção
+  7.4 ficou com contagem anterior à divisão: item v do N3.
+- (c) Resolvido: a lista `EDITED_MARKDOWN` não existe mais; a largura usa `PROMPT_FILES` (os
+  oito prompts editados) e `TEMPLATE_README`; o template de Instruções por Agente saiu; a skill
+  de segurança ganhou teste de largura próprio.
+- (d) Tipos de commit: apenas registrado, como pedido.
+
+#### Conferência por artefato sem achado
+
+- Commits do delta: um assunto por commit, stage por caminho, nenhum arquivo fora do escopo;
+  working tree só com o plano.
+- P1 e P4: `git diff 14683dce..87656b81` vazio para `harness-conf/AGENTS.base.md`, para o
+  `AGENTS.md` do repo e para o template de Instruções por Agente.
+- P3: nenhum `humanizer-br` nas linhas adicionadas do ciclo.
+- P6: nenhuma ocorrência de Mermaid ou C4 no Framework, nos 14 prompts e nas quatro skills.
+- P8: regra presente nos oito prompts; ausente em `analista`, `aws-analista`,
+  `revisor-comunicacao`, `revisor-historia` e `smart-planner-v2`. As duas ocorrências de
+  `smart-planner.md` (L157 e L314) tratam de outro assunto e são anteriores ao ciclo.
+- Agnosticismo: nenhuma linha adicionada em prompt (fora de `devflow.md`) no ciclo contém
+  `devflow`, etapa, fase, Fluxo ou workflow.
+- Largura: nenhuma das 294 linhas adicionadas no ciclo em Markdown do produto passa de 120
+  colunas; arquivos de teste do delta com até 86 colunas.
+- Guards pré-existentes: `test_framework_anchors.py`, `test_workflow_consistency.py` e
+  `test_executores_instrucoes.py` não assertam texto tocado pelo delta.
+- Evidências da seção 9.3 conferidas: contagens por arquivo (6, 11, 3, 2, 14, 6 e 19 funções) e
+  coleta de 477 itens no escopo.
+
+#### Achados novos
+
+**N1 · Inconsistência (resíduo da RC-05c): o sujeito que apresenta ao humano ainda varia fora
+do Framework e dos prompts.**
+- `harness-conf/templates/doc-readme-template.md` L172: "o especialista apresenta na conversa
+  um esboço curto do diagrama". No Framework 2.2 (L495-497) e no `devflow.md` (L463 e L517) o
+  especialista entrega no retorno e o `devflow` apresenta. O `docs/README.md` L172-173 já usa
+  voz passiva ("é apresentado ao humano na conversa").
+- `harness-conf/skills/documentation-and-adrs/SKILL.md` L100: "apresente na conversa um esboço
+  curto do diagrama proposto", contra o item 8 do `eng-software.md` (L214-216: "entregar no
+  retorno um esboço curto").
+- `harness-conf/skills/security-and-hardening/SKILL.md` L153-154: "Always present the threat
+  model and the derived security requirements to the human", contra o item 6 do `sec.md`
+  (L177-182).
+- `harness-conf/skills/planning-and-task-breakdown/SKILL.md` L164: "sempre prefira mostrar na
+  conversa o texto, trecho ou diagrama"; no Fluxo, quem planeja é subagente.
+- Guards que fixam essa redação: `tests/skills/test_documentation_and_adrs.py` L34,
+  `tests/scaffold/test_mapa_produto.py` L404 e `tests/skills/test_planning_and_task_breakdown.py`
+  L74.
+- Ação: `eng-software` reescreve em voz passiva ou com ressalva (em fluxo orquestrado, entrega
+  no retorno; quem apresenta é o agente que conversa com o humano), sem citar `devflow` no
+  template (`FORBIDDEN_CONCEPTS` de `test_agnosticismo_agentes.py`), e atualiza os literais dos
+  guards. As skills também valem em sessão direta com o humano, por isso a ressalva é
+  preferível à troca de sujeito. Diffs de skill e de template voltam ao humano antes do commit.
+- Severidade: Baixa. Responsável: `eng-software`; o aceite do texto é do humano.
+
+**N2 · Inconsistência (regressão introduzida pela correção da RC-07a): o Framework perdeu a
+linha em branco depois dos passos novos.**
+- Sem linha em branco entre 2.2 e 2.3 (L507-508) e entre 4.2 e 4.3 (L560-561). Todos os outros
+  pares de passos vizinhos se separam por linha em branco (L492, L511, L523, L533, L552 e L564),
+  padrão que já existia antes do ciclo (`14683dce`: L487, L491, L502, L512 e L530).
+- Em `20b56ebc` as linhas L506 e L559 seguiam esse padrão. A observação da 1ª rodada ("linha
+  em branco só depois dos passos novos") não correspondia ao arquivo, e a correção removeu as
+  duas linhas.
+- Efeito em Markdown: sem a linha em branco, o passo seguinte vira continuação do mesmo
+  parágrafo do passo novo.
+- Cosmético: a largura de quebra do passo 2.2 (máximo 70 colunas) e do 4.2 (71) ficou abaixo
+  dos vizinhos (85 a 100); a evidência do executor registra "na largura dos passos vizinhos".
+- Ação: `eng-software` repõe as duas linhas em branco; a largura é opcional. O diff do
+  Framework volta ao humano antes do commit.
+- Severidade: Baixa. Responsável: `eng-software`.
+
+**N3 · Lacuna (registro do plano desatualizado; desdobramento da RC-02).**
+- (i) Seção 5, L323-324: os diffs "seguem sem commit, aguardando a validação do humano". Foram
+  commitados depois de validados (`7dad88fe`, `a4ad37ef`, `a46df4d6` e `f63e8e5b`; seção 10).
+  Responsável: `devflow`.
+- (ii) Seção 7.4, roteiro manual, item 1 (L1400-1405): manda apresentar "diffs pendentes de
+  validação no working tree"; o working tree só tem o plano. Responsável: `qa`.
+- (iii) Seção 7.4, roteiro manual, item 6 (L1430-1433): a conferência do entregável da Task 14
+  cita só os 14 links; depois da P11 a Task 14 leva também o threat model ausente (L1024-1036),
+  e o critério da própria task (L995-996) já cobre os dois pontos. Responsável: `qa`.
+- (iv) Seção 7.3, roteiro manual, item 6 (L1202-1205): "só `documentation-and-adrs` possui
+  `UPSTREAM.md`". Falso: `security-and-hardening` também possui o arquivo e foi editada no
+  ciclo; a skill não aparece no item. Responsável: `sec`.
+- (v) Seção 7.4, tabela da pirâmide (L1271-1272): 1249 e 451 são contagens anteriores à divisão
+  da P9, com a nota "conferida nesta atualização". Valores atuais na seção "Pirâmide de testes"
+  deste relatório. Responsável: `qa`.
+- (vi) "Ordem e checkpoints" (L1047 e L1052-1054): os itens 1 e 4 ainda tratam a Task 11 como
+  ativa, embora tenha sido revertida (L848-858). Responsável: `devflow`.
+- Severidade: Baixa (registro; não altera comportamento).
+
+**N4 · Duplicação: nove itens de largura do ciclo repetem guard pré-existente.**
+- `test_edited_prompts_respect_120_columns` (8 itens) e
+  `test_edited_template_respects_120_columns` (1 item) conferem a mesma largura de 120 colunas
+  que
+  `tests/agents/test_line_width.py::test_agent_instruction_files_have_no_lines_over_120_columns`,
+  que já cobre `harness-conf/agents/*.md` e `harness-conf/templates/*.md`.
+- A redundância já vinha do guard antigo (13 itens de largura) e foi preservada na divisão; os
+  nove itens entram na contagem "36 itens do ciclo". Nas skills, o teste de largura por arquivo
+  segue o padrão do repo e não é redundante.
+- Ação: `eng-software` remove os dois testes e ajusta os registros (27 itens do ciclo), ou o
+  conjunto é aceito como está (P9: a organização dos testes é dos agentes).
+- Severidade: Baixa (melhoria opcional). Responsável: `eng-software`.
+
+#### Pirâmide de testes
+
+Contagem por AST (funções `test_*`, marker efetivo entre função, classe e módulo; nenhum teste
+sem marker), sem executar suíte:
+
+| Recorte | Total | `unit` | `integration` | `agent_eval` | Faixas |
+|---|---|---|---|---|---|
+| Repositório (`tests/`, 105 arquivos) | 1255 | 1114 (88,8%) | 112 (8,9%) | 29 (2,3%) | Conforme |
+| Escopo revisado (`agents`, `skills`, `scaffold`, `agents_md`) | 457 | 456 (99,8%) | 1 (0,2%) | 0 | Conforme |
+
+- Faixas aceitas (`unit` >= 70%, `integration` <= 25%, E2E <= 15%): atendidas nos dois recortes.
+  Nenhum achado.
+- `pytest --collect-only` no escopo: 477 itens (476 `unit` e 1 `integration`, de
+  `test_web_research.py`). No ciclo, 29 funções novas, todas `unit` (36 itens coletados, nove
+  deles de largura redundante; ver N4).
+- Diferença para a 1ª rodada (1249 e 451): a divisão da P9 trocou 23 funções por 29. A
+  proporção por nível não muda de forma relevante.
+- Pendência de desenho mantida: a Task 14 é entregável da Finalização e não tem teste.
+
+#### Veredicto (Revisão da Construção, 2ª rodada)
+
+- [ ] Aprovado sem ressalvas
+- [x] Não bloqueado: 0 Bloqueantes, 0 Médias e 4 Baixas (N1 a N4)
+- [ ] Bloqueado
+
+Pela regra do Framework para a segunda revisão, somente Baixas permitem seguir em frente ou
+perguntar ao humano quando o conjunto parecer relevante. Perguntas ao humano: nenhuma. N1 e N2
+exigem diff de especificação validado pelo humano antes do commit (regra do ciclo); N3 e N4 são
+registro e organização de testes.
 
 ## 9. Evidências de Testes — Planejamento
 
@@ -2568,6 +2881,181 @@ decisão humana sobre a correção e sobre uma segunda rodada.
   provisório de documentação (fonte: Framework de Desenvolvimento Agêntico)",
   seguido do bullet anterior intocado; nenhum outro trecho do arquivo muda.
 
+### Evidências (rev) — 2ª rodada da Revisão da Construção
+
+Revisão estática (U13, 2026-12-15). Nenhuma suíte executada; nenhum arquivo de produto
+alterado; sem `git add`, commit, stash, checkout ou restore.
+
+- [x] Artefatos lidos: delta `20b56ebc..87656b81` e ciclo `14683dce..87656b81` (19 e 25
+      arquivos). Leitura direta do Framework, `devflow.md`, oito prompts, quatro skills, dois
+      templates, `docs/README.md`, `docs/specs/Seguranca.md`, `FluxoDetalhado.svg`, oito
+      arquivos de teste do delta e `tests/agents/test_line_width.py`.
+- [x] Plano ou insumos originais consultados: sim (seções 1, 4, 5, 6, 7.1 com Tasks 11 a 14,
+      7.3, 7.4, 8 e 9.3).
+- [x] Checklist integrativo: 8 dimensões verificadas. BD e código: não aplicável (sem banco no
+      escopo). Segurança e implementação, cobertura e requisitos, documentação e Diretrizes,
+      artefatos de spec e Especificação do Produto, aderência ao plano e cobertura do escopo:
+      sem achado novo. UI e identidade visual: não aplicável.
+- [x] Achados da 1ª rodada: 7 conferidos no repositório (5 resolvidos, 2 parciais).
+- [x] Achados novos: 4 no total, 0 bloqueantes, 0 médias, 4 baixas.
+- [x] Pirâmide validada: repositório com 1255 funções (88,8% `unit`, 8,9% `integration`, 2,3%
+      `agent_eval`); escopo com 457 (99,8%, 0,2%, 0,0%); coleta no escopo de 477 itens.
+- [x] Verificações pontuais: `ruff check` nos oito arquivos de teste (limpo); `pytest
+      --collect-only` no escopo (477 itens coletados); contagem por AST (script próprio).
+- [x] Conferências por comando: `git diff --stat` e `git diff -U0` nos dois intervalos;
+      largura das 294 linhas Markdown adicionadas no ciclo; ocorrências de Mermaid, C4,
+      `humanizer-br`, termos de agnosticismo e da regra de validação nos prompts.
+
+### Evidências (eng-software — correções N1, N2 e N4 da 2ª rodada da Revisão da Construção, 2026-12-15)
+
+Correções U14 (2026-12-15). Sem `git add`, commit, stash, checkout ou restore; os diffs de
+Framework, skills e template aguardam validação do humano na conversa (regra do ciclo).
+
+- [x] Testes totais: `.venv/bin/pytest tests/agents tests/skills tests/scaffold
+      tests/test_agents_md.py -m unit -q` → **467 passaram, 1 deselecionado**, 0 falhas
+      (476 na Construção menos os 9 itens removidos na N4)
+- [x] N4 pré-checagem: `tests/agents/test_line_width.py` lido e executado antes da remoção;
+      cobre `harness-conf/agents/*.md` e `harness-conf/templates/*.md` (mais `references/` e
+      `AGENTS.base.md`) e passa em `-m unit`; os 8 prompts e o template de README do ciclo
+      estão dentro da cobertura; `test_edited_prompts_respect_120_columns` (8 itens, em
+      `test_validacao_especificacao_prompts.py`) e `test_edited_template_respects_120_columns`
+      (1 item, em `tests/scaffold/test_mapa_produto.py`) removidos, com `read` sem uso saído
+      do import do segundo arquivo; os testes de largura por skill ficam (padrão do repo)
+- [x] Prova de igualdade N2: passos 2.2 e 4.2 do Framework comparados entre `HEAD`
+      (`87656b81`) e o working tree com espaços em branco normalizados
+      (`" ".join(texto.split())`): **2.2 IGUAL (899 caracteres normalizados)** e
+      **4.2 IGUAL (486 caracteres normalizados)**; linhas em branco repostas antes de 2.3
+      (agora L504) e de 4.3 (agora L556); reflow dos dois passos nas larguras dos vizinhos
+      (linhas internas de 87 a 100 colunas); `FluxoDetalhado.svg` intocado
+- [x] Testes novos: 0 criados nesta fase (correções alteram literais de guards existentes e
+      removem dois testes de largura redundantes)
+- [x] Análise estática: `ruff check` limpo nos cinco arquivos de teste alterados; nenhuma
+      linha nova acima de 120 colunas nos cinco Markdown alterados (as linhas > 120 do
+      Framework são pré-existentes e fora dos passos editados, conferido no `git diff`)
+- [x] Regressão incremental: suíte do escopo verde após cada grupo de correção (N1, N2, N4)
+- [x] Caixas das Tasks 12 e 13 (seção 7.1) conferidas por leitura: nenhuma cita contagem de
+      itens do ciclo nem os nomes dos testes removidos; a única contagem nelas ("476 passaram,
+      1 deselecionado", AC da Task 13) é registro da Construção e foi preservada, conforme a
+      convenção do histórico de 2026-12-14 (registros valem para a rodada em que foram escritos)
+
+Trecho anterior → trecho novo (uma entrada por passagem, para validação na conversa):
+
+- `harness-conf/templates/doc-readme-template.md`: "No planejamento, o especialista apresenta
+  na conversa um esboço curto do diagrama, no formato definido pela personalização deste
+  README, e o copia no arquivo de planejamento" → "No planejamento, um esboço curto do
+  diagrama, no formato definido pela personalização deste README, é apresentado ao humano na
+  conversa e copiado no arquivo de planejamento" (voz passiva, sem agente nomeado)
+- `harness-conf/skills/documentation-and-adrs/SKILL.md`: "No planejamento, apresente na
+  conversa um esboço curto do diagrama proposto e copie o esboço no arquivo de planejamento" →
+  "No planejamento, produza um esboço curto do diagrama proposto e copie o esboço no arquivo
+  de planejamento", mais a ressalva "Em fluxo orquestrado, entregue o esboço pronto no
+  retorno, e quem apresenta na conversa é o agente que conversa com o humano; em sessão
+  direta, apresente-o na conversa"
+- `harness-conf/skills/security-and-hardening/SKILL.md` (em inglês): "Always present the
+  threat model and the derived security requirements to the human for validation" → "The
+  threat model and the derived security requirements are always presented to the human for
+  validation", mais a ressalva "In an orchestrated flow, deliver the finished material in your
+  return, and the agent talking to the human presents it; in a direct session, present it in
+  the conversation"
+- `harness-conf/skills/planning-and-task-breakdown/SKILL.md`: "sempre prefira mostrar na
+  conversa o texto, trecho ou diagrama que o humano precisa julgar" → "sempre prefira que o
+  texto, trecho ou diagrama que o humano precisa julgar seja mostrado na conversa", mais a
+  ressalva "Em fluxo orquestrado, entregue o material pronto no retorno, e quem apresenta na
+  conversa é o agente que conversa com o humano; em sessão direta, apresente-o na conversa"
+- `docs/specs/framework-desenvolvimento-agentico.md` passos 2.2 e 4.2: só quebra de linha nas
+  larguras dos vizinhos e linha em branco antes de 2.3 e 4.3; conteúdo comprovado idêntico a
+  `HEAD` (prova acima)
+- `tests/scaffold/test_mapa_produto.py`: literal "apresenta na conversa um esboço curto do
+  diagrama" → "esboço curto do diagrama, no formato definido pela personalização deste README,
+  é apresentado ao humano na conversa"; `test_edited_template_respects_120_columns` removido
+- `tests/skills/test_documentation_and_adrs.py`: literal do ciclo atualizado para a redação
+  nova ("produza um esboço curto ... e copie o esboço no arquivo de planejamento") e ressalva
+  acrescentada aos asserts
+- `tests/skills/test_planning_and_task_breakdown.py`: literal atualizado ("sempre prefira que
+  ... seja mostrado na conversa") e ressalva acrescentada aos asserts
+- `tests/skills/test_security_and_hardening.py`: literal atualizado para a voz passiva e
+  ressalva acrescentada aos asserts
+- `tests/agents/test_validacao_especificacao_prompts.py`: `test_edited_prompts_respect_120_columns`
+  removido; docstring do módulo passa a apontar `tests/agents/test_line_width.py` como guard
+  de largura desses caminhos
+
+### Evidências (qa — correção N3 na seção 7.4, 2026-12-15)
+
+- [x] Ajuste de registro na seção 7.4 (achado N3, itens ii, iii e v da 2ª rodada); nenhuma
+      suíte executada e nenhum arquivo de produto alterado
+- [x] Item ii: roteiro manual 1 reescrito (validação do humano antes do commit, registros na
+      seção 10; conferência com `git status` e `git diff` na execução; diff de especificação
+      sem commit e sem validação → parar e devolver ao `devflow`)
+- [x] Item iii: roteiro manual 6 cobre os dois pontos da P11 (14 links de
+      `docs/specs/Seguranca.md` + threat model ausente) e remete aos critérios da Task 14
+      (seção 7.1)
+- [x] Item v: pirâmide recontada sem executar suíte; comandos: script temporário AST em
+      `/tmp/opencode/contagem_piramide.py` (funções `test_*`; marker efetivo função >
+      classe > módulo) e
+      `.venv/bin/pytest tests/agents tests/skills tests/scaffold tests/test_agents_md.py
+      --collect-only -q`
+- [x] Contagens novas: repositório 1253 (1112 `unit` 88,7%, 112 `integration` 8,9%,
+      29 `agent_eval` 2,3%); escopo 455 (454 `unit` 99,8%, 1 `integration` 0,2%);
+      468 itens coletados no escopo (467 `unit` + 1 `integration` deselecionado), coerente
+      com a última execução registrada (467 passaram, 1 deselecionado)
+- [x] Contagens por arquivo do guard (`--collect-only -q`): framework 6, mapa_produto 18
+      (antes 19), prompts 10 (antes 18), planning 6, spec_executavel 14, documentation 3,
+      security 2 — 27 itens do ciclo (antes 36)
+- [x] Conferência cruzada com o `rev` (pré-N4: repo 1255, escopo 457, 477 itens): menos as
+      2 funções removidas na N4 (8 + 1 itens parametrizados) fecha com as contagens novas
+      (repo 1253 = 1255 − 2; escopo 455 = 457 − 2; 468 = 477 − 9)
+- [x] Menções ajustadas na 7.4: "36 itens" → 27; largura de prompts e template removida das
+      listas do ciclo (cobertura por `test_line_width.py`); execução registrada 476 → 467
+
+### Evidências (sec — correção N3, item iv, na seção 7.3, 2026-12-15)
+
+- [x] Ajuste de registro na seção 7.3 (achado N3, item iv da 2ª rodada); nenhuma suíte
+      executada e nenhum arquivo de produto alterado; sem `git add`, commit, stash, checkout
+      ou restore; campo `Status` intocado.
+- [x] Item iv: item 6 do roteiro manual reescrito com o estado real do repo, conferido por
+      leitura direta: os dois `UPSTREAM.md` existem
+      (`harness-conf/skills/documentation-and-adrs/UPSTREAM.md` e
+      `harness-conf/skills/security-and-hardening/UPSTREAM.md`), e a afirmação anterior
+      ("só `documentation-and-adrs` possui `UPSTREAM.md`") era falsa; `spec-executavel` e
+      `planning-and-task-breakdown` seguem sem `UPSTREAM.md` (listagem de
+      `harness-conf/skills/`).
+- [x] `security-and-hardening/UPSTREAM.md` lido na íntegra: upstream `addyosmani/agent-skills`,
+      commit `8c65303`, sincronizado em 2026-07-03; arquivos sincronizados: corpo do
+      `SKILL.md` (copiado só na criação inicial) e `references/security-checklist.md`;
+      `SKILL.md` adaptado declarado como não sincronizado; `description_lang: en` com note
+      "kept in English"; nenhum campo `sincronizacao: congelada`.
+- [x] Edição do ciclo conferida no working tree: seção `## Threat Modeling` no `SKILL.md` de
+      `security-and-hardening` (L132), com as quatro perguntas de Shostack e a tabela STRIDE
+      de colunas fixas; `git diff HEAD` confirma que o diff do ciclo toca só os bullets dessa
+      seção (a partir da L150), sem alterar a description nem o frontmatter.
+- [x] Divergência análoga confirmada e registrada na seção 5: a description da skill de
+      segurança está em PT-BR no working tree e já estava em `14683dce` (início do ciclo;
+      reescrita prévia em `f01cc343`, 2026-09-23), contra `description_lang: en` do
+      `UPSTREAM.md`; decisão do humano fica para a Finalização, como na skill de
+      documentação; o roteiro confere e reporta, sem corrigir.
+
+### Evidências (eng-software — commits do lote N1/N2/N4, 2026-12-15)
+
+Commits U14 depois da validação humana dos cinco trechos na conversa ("ok"), com stage por
+caminho explícito, sem push e sem `--no-verify`:
+
+- (a) `a63b64f6` `docs(framework): repõe a separação entre passos vizinhos` (só o Framework;
+      inclui a correção mecânica de formatação do passo 2.4 feita pelo `devflow`, sem mudança
+      de conteúdo)
+- (b) `6c39e26e` `docs(skills): ressalva de fluxo orquestrado em quem apresenta ao humano`
+      (três skills)
+- (c) `cdea1881` `docs(templates): esboço do diagrama em voz passiva no template de README`
+      (só o template de README)
+- (d) `4c7ee40b` `test(agentes): remove itens de largura redundantes e atualiza guards da
+      ressalva` (cinco arquivos de teste)
+- [x] Verificação pré-commit: `.venv/bin/pytest tests/agents tests/skills tests/scaffold
+      tests/test_agents_md.py -m unit -q` → **467 passaram, 1 deselecionado**, 0 falhas;
+      `ruff check` limpo nos cinco arquivos de teste
+- [x] Obs.: `index.lock` transitivo derrubou o `git add` seguinte após os commits (a), (b) e
+      (c); sem processo git ativo, o lock sumiu sozinho e cada passo foi reexecutado com o
+      mesmo stage e o mesmo assunto, sem `--amend`
+- Checkpoint deste plano em commit próprio, após este registro
+
 ## 10. Histórico de Alterações Relevantes
 
 - **2026-12-12 (`devflow`, `zai-coding-plan/glm-5.4`):** Criação do Arquivo de Planejamento após verificação
@@ -2801,6 +3289,11 @@ decisão humana sobre a correção e sobre uma segunda rodada.
   visual; ponto 5, gatilhos na description de `documentation-and-adrs`; ponto 6, `docs/README.md` (esboço do
    diagrama no Planejamento). Com isso, todos os diffs de Framework, `docs/README.md`, prompts e skill do ciclo
    estão validados e podem ser commitados.
+- **2026-12-14 (`devflow`, `glm-5.4`):** Commits das correções: `f63e8e5b` (`curador-produto`,
+  `docs/README.md`), `7dad88fe`, `a4ad37ef`, `a46df4d6`, `73694d04` e `87656b81` (`eng-software` U12:
+  Framework, sete prompts, skill de documentação, testes divididos e checkpoint do plano); sem push. O humano
+  autorizou a 2ª rodada da Revisão da Construção ("sim") e foi avisado do custo de uma rodada a mais antes da
+  fase de Testes.
 - **2026-12-14 (`curador-produto`, `zai-coding-plan/glm-5.3-flash`):** Commit de `docs/README.md` (RC-04b/P10) após
   a validação humana do diff na conversa ("sim"): hash `f63e8e5bb2cff9a9bc33bab0cba918ac0d4799a0`, mensagem
   `docs(readme): registra o esboço do diagrama no planejamento`; stage exclusivo do arquivo (+4 linhas), sem push.
@@ -2822,3 +3315,88 @@ decisão humana sobre a correção e sobre uma segunda rodada.
   ativo, refetch falhou e o commit foi reexecutado com o mesmo stage e o mesmo assunto.
   Commit seguinte do checkpoint deste plano: `chore(plano): checkpoint das correções da
   revisão da construção` (hash registrado no retorno ao `devflow`).
+- **2026-12-15 (`rev`, `zai-coding-plan/glm-5.4`):** 2ª rodada da Revisão da Construção (U13), em
+  instância independente e revisão estática sobre `20b56ebc..87656b81` e o ciclo
+  `14683dce..87656b81`. Veredicto: Não bloqueado, 0 Bloqueantes, 0 Médias e 4 Baixas. Achados da
+  1ª rodada: RC-01, RC-02, RC-03, RC-04 e RC-06 resolvidos; RC-05 e RC-07 parciais. Novos: N1
+  resíduo do sujeito que apresenta (template L172 e três skills); N2 regressão de linha em
+  branco no Framework (2.2 e 2.3; 4.2 e 4.3); N3 registros do plano desatualizados (seção 5,
+  7.3, 7.4 e "Ordem e checkpoints"); N4 nove itens de largura redundantes com
+  `test_line_width.py`. Correções pendentes com `eng-software` (N1, N2 e N4), `devflow` (N3,
+  itens i e vi), `qa` (N3, itens ii, iii e v) e `sec` (N3, item iv). Diffs de Framework, skill
+  e template voltam ao humano antes do commit. Relatório na seção 8 e evidências na 9.3;
+  nenhuma pergunta ao humano; nenhum arquivo de produto alterado.
+- **2026-12-15 (`devflow`, `zai-coding-plan/glm-5.4`, esforço `low`):** Roteamento dos achados
+  da 2ª rodada, só Baixas: N1, N2 e N4 para o `eng-software` (U14, instância nova); N3, itens
+  ii, iii e v para o `qa` (U15) e item iv para o `sec` (U16); itens i e vi da N3 corrigidos
+  diretamente por serem registros do `devflow` (seção 5 e "Ordem e checkpoints", com a Task 11
+  marcada como revertida). N4 decidida pelo `devflow` com base na P9 ("Organização interna dos
+  testes é dos agentes."): remover os nove itens de largura redundantes com
+  `test_line_width.py`. N1 e N2 são redação e formato dentro do escopo aprovado e não pedem
+  decisão prévia; os diffs de Framework, skills e template voltam ao humano antes do commit
+  (regra do ciclo). Id da U13 registrado na seção 4.
+- **2026-12-15 (`devflow`, `zai-coding-plan/glm-5.4`, esforço `low`):** Correção mecânica de
+  formatação no Framework, passo 2.4 (junção de duas linhas curtas na largura dos passos
+  vizinhos), sem alteração de conteúdo: a sequência de tokens entre `HEAD` e o working tree é
+  idêntica (também para o reflow dos passos 2.2 e 4.2 feito na U14); 40 testes `unit` dos guards
+  do Framework passaram (`test_validacao_especificacao_framework.py`, `test_framework_anchors.py`
+  e `test_workflow_consistency.py`). Entra na mesma validação humana do diff do Framework, antes
+  do commit. Ids das instâncias U14, U15 e U16 registrados na seção 4.
+- **2026-12-15 (`devflow`, `zai-coding-plan/glm-5.4`, esforço `low`):** O humano validou os
+  cinco trechos de especificação do lote da 2ª rodada, resposta "ok": frase do esboço no
+  template de README; ressalva de fluxo orquestrado nas skills de documentação, segurança e
+  planejamento; Framework só com formatação. Commit do lote autorizado para o `eng-software`
+  (U14, reutilizada). Pendente a pergunta ao humano sobre uma terceira rodada de revisão.
+- **2026-12-15 (`eng-software`, `zai-coding-plan/glm-5.3-flash`):** Correções N1, N2 e N4 da 2ª rodada da
+  Revisão da Construção (U14), sem commit. N1: resíduo do sujeito que apresenta corrigido em quatro documentos,
+  com voz passiva no template (`doc-readme-template.md`, sem agente nomeado) e ressalva curta "fluxo orquestrado /
+  sessão direta" nas três skills (`documentation-and-adrs`, `security-and-hardening` em inglês,
+  `planning-and-task-breakdown`); quatro guards com literais atualizados e ressalva acrescentada
+  (`test_documentation_and_adrs.py`, `test_planning_and_task_breakdown.py`, `test_security_and_hardening.py`,
+  `test_mapa_produto.py`). N2: linhas em branco repostas antes dos passos 2.3 e 4.3 do Framework e reflow dos
+  passos 2.2 e 4.2 nas larguras dos vizinhos; prova de igualdade com espaços normalizados contra `HEAD`
+  (`87656b81`): 2.2 com 899 caracteres e 4.2 com 486, ambos idênticos. N4: dois testes de largura redundantes
+  com `test_line_width.py` removidos (8 itens de prompts em `test_validacao_especificacao_prompts.py` e 1 item
+  de template em `test_mapa_produto.py`, com import sem uso ajustado); itens do ciclo de 36 para 27. Verificação:
+  `.venv/bin/pytest tests/agents tests/skills tests/scaffold tests/test_agents_md.py -m unit -q` → 467 passaram,
+  1 deselecionado, 0 falhas; `ruff check` limpo nos cinco arquivos de teste; nenhuma linha nova acima de 120
+  colunas nos Markdown alterados; `FluxoDetalhado.svg` intocado; caixas das Tasks 12 e 13 conferidas e sem
+  contagem a ajustar (detalhe na evidência da 9.3). Evidências na seção 9.3; sem pergunta ao humano.
+- **2026-12-15 (`qa`, `zai-coding-plan/glm-5.3-flash`):** Correção do achado N3 (itens ii,
+  iii e v) da 2ª rodada da Revisão da Construção na seção 7.4, só registro. Item ii: roteiro
+  manual 1 reescrito (os diffs de especificação do ciclo são validados pelo humano antes do
+  commit, com registros na seção 10; na execução, conferir com `git status` e `git diff` que
+  não há diff de especificação sem commit e sem validação; se houver, devolver ao `devflow`).
+  Item iii: roteiro manual 6 cobre os dois pontos da P11 (14 links quebrados de
+  `docs/specs/Seguranca.md` e threat model ausente do arquivo) com remissão aos critérios da
+  Task 14 (seção 7.1). Item v: pirâmide recontada por AST e `pytest --collect-only` (sem
+  executar suíte): repositório 1253 (1112 `unit` 88,7%, 112 `integration` 8,9%,
+  29 `agent_eval` 2,3%), escopo 455 (454 `unit` 99,8%, 1 `integration` 0,2%) e 468 itens
+  coletados no escopo (467 `unit` + 1 `integration`), coerente com a execução do `eng-software`
+  (467 passaram, 1 deselecionado); contagens por arquivo do guard atualizadas (prompts 18 → 10
+   e template 19 → 18; 27 itens do ciclo) e menções aos dois testes de largura removidos na N4
+   ajustadas. Nenhuma suíte executada; sem pergunta ao humano. Evidências na seção 9.3.
+- **2026-12-15 (`sec`, `zai-coding-plan/glm-5.3-flash`):** Correção do achado N3, item iv, da
+  2ª rodada da Revisão da Construção na seção 7.3, só registro. Item 6 do roteiro manual
+  reescrito ao estado real: `documentation-and-adrs` e `security-and-hardening` possuem
+  `UPSTREAM.md`; para a skill de segurança, o roteiro confere o que o arquivo declara
+  (corpo do `SKILL.md` sincronizado só na criação inicial, `references/security-checklist.md`
+  sincronizado, `SKILL.md` adaptado fora do sync, `description_lang: en`, sem campo de
+  congelação) e que o sync nunca sobrescreve o `SKILL.md` local (regra do repo); para a
+  skill de documentação, a divergência `description_lang: en` contra description em PT-BR
+  segue como conferir e reportar, sem corrigir (decisão humana na Finalização). Divergência
+  análoga encontrada na skill de segurança e registrada na seção 5 para decisão do humano
+  na Finalização (description em PT-BR desde antes do ciclo; conferido em `14683dce` e
+  `f01cc343`). Nenhuma suíte executada; nenhum arquivo de produto alterado. Evidências na
+  seção 9.3.
+- **2026-12-15 (`eng-software`, `zai-coding-plan/glm-5.3-flash`):** Commits do lote de correções N1, N2 e N4 da
+  2ª Revisão da Construção (U14), com os diffs de Framework, skills e template validados pelo humano na conversa
+  ("ok"); stage exclusivo por caminho, sem `git add -A`, sem push e sem `--no-verify`. Ordem e hashes:
+  (a) `a63b64f6` `docs(framework): repõe a separação entre passos vizinhos` (Framework, incluindo a correção
+  mecânica do passo 2.4 do `devflow`); (b) `6c39e26e` `docs(skills): ressalva de fluxo orquestrado em quem
+  apresenta ao humano` (três skills); (c) `cdea1881` `docs(templates): esboço do diagrama em voz passiva no
+  template de README`; (d) `4c7ee40b` `test(agentes): remove itens de largura redundantes e atualiza guards da
+  ressalva` (cinco arquivos de teste). Antes dos commits: suíte do escopo `-m unit` → 467 passaram,
+  1 deselecionado, 0 falhas; `ruff check` limpo. Obs.: `index.lock` transitivo derrubou três `git add`
+  intermediários; sem processo git ativo, o lock sumiu sozinho e cada passo foi reexecutado com o mesmo stage e
+  o mesmo assunto, sem `--amend`. Commit seguinte do checkpoint deste plano.
