@@ -4,11 +4,13 @@ especificação (caso 7 da seção 7.4 do ciclo).
 Cobertura: os oito prompts alterados (`devflow`, `eng-software`,
 `dba`, `sec`, `rev`, `front`, `qa`, `curador-produto`), a ordem
 validação-antes-de-commit na tabela da Construção do `devflow.md`
-(RC-01), caminhos proibidos e largura de 120 colunas. Asserts
-literais: mexer no texto que o guard cita quebra o teste. Guards de
-Framework, skills, template de README e `docs/README.md` vivem em
+(RC-01) e caminhos proibidos. Asserts literais: mexer no texto que o
+guard cita quebra o teste. Guards de Framework, skills, template de
+README e `docs/README.md` vivem em
 `test_validacao_especificacao_framework.py`, `tests/skills/` e
-`tests/scaffold/test_mapa_produto.py` (divisão da RC-03/P9).
+`tests/scaffold/test_mapa_produto.py` (divisão da RC-03/P9). A largura
+de 120 colunas desses caminhos é guardada por
+`tests/agents/test_line_width.py`.
 """
 
 from pathlib import Path
@@ -273,18 +275,3 @@ def test_prompts_new_sections_do_not_cite_repo_doc_paths(repo_root: Path) -> Non
         name = relative.rsplit("/", 1)[1]
         for token in scoped.get(name, tokens):
             assert token not in content, f"{name} cita caminho: {token}"
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("relative", PROMPT_FILES)
-def test_edited_prompts_respect_120_columns(
-    repo_root: Path, relative: str
-) -> None:
-    long_lines = [
-        f"{number}: {line}"
-        for number, line in enumerate(
-            read(repo_root, relative).splitlines(), start=1
-        )
-        if len(line) > 120
-    ]
-    assert long_lines == [], f"{relative}: linhas acima de 120 colunas"

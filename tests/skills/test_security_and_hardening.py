@@ -35,8 +35,11 @@ def test_security_skill_has_shostack_questions_and_stride_table(
             "Did we do a good enough job?",
             "| ID | STRIDE | Componente | Vetor | Impacto | Mitigação |"
             " Risco residual |",
-            "Always present the threat model and the derived security"
-            " requirements to the human for validation",
+            "The threat model and the derived security requirements are"
+            " always presented to the human for validation",
+            "In an orchestrated flow, deliver the finished material in"
+            " your return, and the agent talking to the human presents"
+            " it; in a direct session, present it in the conversation",
         ),
         "security-and-hardening/SKILL.md",
     )

@@ -71,8 +71,12 @@ def test_planning_skill_plan_is_agent_artifact_shown_in_conversation(
         (
             "O humano não lê o plano; no máximo lê as especificações"
             " produzidas no ciclo",
-            "sempre prefira mostrar na conversa o texto, trecho ou"
-            " diagrama que o humano precisa julgar",
+            "sempre prefira que o texto, trecho ou diagrama que o"
+            " humano precisa julgar seja mostrado na conversa",
+            "Em fluxo orquestrado, entregue o material pronto no"
+            " retorno, e quem apresenta na conversa é o agente que"
+            " conversa com o humano; em sessão direta, apresente-o na"
+            " conversa",
             "referência ao arquivo onde ele vive para leitura opcional",
             "Nunca peça ao humano que abra o plano para decidir algo",
             "`question-orchestration`",

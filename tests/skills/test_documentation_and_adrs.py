@@ -31,8 +31,11 @@ def test_documentation_skill_has_sketch_cycle_and_writing_discipline(
     require(
         content,
         (
-            "apresente na conversa um esboço curto do diagrama proposto"
-            " e copie o esboço no arquivo de planejamento",
+            "produza um esboço curto do diagrama proposto e copie o"
+            " esboço no arquivo de planejamento",
+            "Em fluxo orquestrado, entregue o esboço pronto no retorno,"
+            " e quem apresenta na conversa é o agente que conversa com"
+            " o humano; em sessão direta, apresente-o na conversa",
             "não crie arquivo provisório de documentação para o esboço",
             "produza o diagrama definitivo no formato definido pela"
             " Especificação do Produto do projeto",

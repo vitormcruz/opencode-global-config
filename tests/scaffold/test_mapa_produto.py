@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from guards_md import flat_read, read, require
+from guards_md import flat_read, require
 
 
 SPECIALTIES = ("backend", "dados", "segurança", "frontend")
@@ -401,7 +401,9 @@ def test_doc_readme_template_keeps_diagram_cycle_and_mermaid_default(
     require(
         content,
         (
-            "apresenta na conversa um esboço curto do diagrama",
+            "esboço curto do diagrama, no formato definido pela"
+            " personalização deste README, é apresentado ao humano na"
+            " conversa",
             "nenhum arquivo provisório de documentação é criado para o"
             " esboço",
             "Na construção, o diagrama definitivo é gerado e o esboço é"
@@ -412,18 +414,3 @@ def test_doc_readme_template_keeps_diagram_cycle_and_mermaid_default(
         ),
         "doc-readme-template.md diagramas",
     )
-
-
-@pytest.mark.unit
-@pytest.mark.parametrize("relative", [TEMPLATE_README])
-def test_edited_template_respects_120_columns(
-    repo_root: Path, relative: str
-) -> None:
-    long_lines = [
-        f"{number}: {line}"
-        for number, line in enumerate(
-            read(repo_root, relative).splitlines(), start=1
-        )
-        if len(line) > 120
-    ]
-    assert long_lines == [], f"{relative}: linhas acima de 120 colunas"
