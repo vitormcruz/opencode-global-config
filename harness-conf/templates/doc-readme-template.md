@@ -78,7 +78,7 @@ O analista deve elicitar:
 | ADR (Arquitetura) | Concordion - Markdown | eng-software | docs/adr/ |
 | Arquitetura (Diagrama Gerado) | Mermaid | eng-software | docs/adr/diagrama-c4-l1.md a diagrama-c4-l3.md |
 | Testes de Validação de Produto | Markdown | curador-produto | docs/specs/testes/testes-validacao-produto.md |
-| Registro de Alterações | Markdown curto por ciclo + índice | curador-produto | docs/changes/ |
+| Registro de Alterações | Markdown de até 50 linhas por ciclo + índice | curador-produto | docs/changes/ |
 
 #### Regras de Documentação
 
@@ -206,14 +206,27 @@ O analista deve elicitar:
 
 ###### Registro de Alterações
 - É o registro histórico do ciclo, derivado do arquivo de planejamento.
-- Resume a alteração, referencia as especificações relacionadas e identifica
-  todas as pessoas participantes conhecidas no ciclo, com os papéis que
-  exerceram. Todo registro identifica pelo menos uma pessoa.
-- Cada ciclo tem um arquivo próprio e uma entrada no índice. `docs/changes/` é
-  recomendação, não caminho obrigatório; outro destino deve ser registrado
-  nas próprias Diretrizes e Regras de Produto.
-- O registro não substitui as especificações nem o plano durante a execução.
-  É conciso, não reproduz o conteúdo operacional do ciclo e não é um plano de
-  execução, ADR ou especificação executável. Depois de escrito, não é editado.
-- Na finalização autorizada, transforma o plano em registro, atualiza ou cria
-  o índice, verifica ambos e só então exclui o plano e os artefatos auxiliares.
+- Conta o que mudou no produto em nível conceitual: a decisão ou regra nova, o motivo dela e as especificações
+  que mudaram junto, linkadas no texto. Detalhe operacional fica no plano e não entra no registro: agentes e
+  modelos usados, hashes de commit, evidências de teste, histórico de tarefas e caminhos de código.
+- Todo registro identifica pelo menos uma pessoa. Pessoa é ser humano que participou das decisões do ciclo;
+  agentes e modelos não são pessoas do registro.
+- Estrutura fixa, nesta ordem:
+  - Título curto, com o nome conceitual da mudança;
+  - Linha "Encerrado em AAAA-MM-DD.";
+  - `## Resumo`: parágrafos curtos, com links para as especificações alteradas;
+  - `## Pessoas`: uma linha por pessoa, com o papel que exerceu;
+  - Linha final apontando o arquivo de planejamento no histórico do git.
+- Padrão personalizável deste template: até 50 linhas físicas no arquivo, contadas pelo guard do projeto, cada
+  linha dentro do limite de 120 colunas. Se passar do teto, o registro tem excesso; corte o que não for mudança
+  conceitual; conceito não se corta sem decisão do humano.
+- Escrita sintética e direta: frases curtas, um conceito por parágrafo, linguagem de pessoa fora do ciclo, sem
+  jargão de execução nem lista técnica. Quem ler só o registro entende o que mudou no produto e por quê.
+- Cada ciclo tem um arquivo próprio e uma entrada no índice. `docs/changes/` é recomendação, não caminho
+  obrigatório; outro destino deve ser registrado nas próprias Diretrizes e Regras de Produto. A entrada do
+  índice traz a data, o título linkado ao arquivo e uma frase com a mudança conceitual.
+- O registro não substitui as especificações nem o plano durante a execução. Não é um plano de execução, ADR
+  ou especificação executável. Depois de escrito, não é editado; o ciclo seguinte cria outro.
+- Na finalização autorizada, o `curador-produto`, sempre por solicitação de quem o acionou, transforma o plano
+  em registro dentro desta regra, atualiza ou cria o índice, verifica ambos e só então exclui o plano e os
+  artefatos auxiliares.
