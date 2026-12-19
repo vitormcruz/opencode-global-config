@@ -338,8 +338,10 @@ a especificação de Testes de Validação de Produto e os destinos obrigatório
 4. Excluir o Arquivo de Planejamento ou artefatos auxiliares somente
    por solicitação explícita de quem o acionou, após autorização humana.
 5. Na finalização autorizada, por solicitação de quem o acionou, produzir o
-   registro de alterações e atualizar o índice no destino lido da
-   Especificação do Produto; verificar ambos antes de excluir.
+   registro de alterações dentro da regra da Especificação do Produto (seções
+   fixas, teto de linhas, sem conteúdo proibido), atualizar o índice no
+   destino lido da Especificação do Produto e conferir tamanho e conteúdo do
+   registro e do índice antes de commitar; verificar ambos antes de excluir.
 
 O `curador-produto` só revisa, produz o registro e o índice ou exclui quando
 quem o acionou solicita.

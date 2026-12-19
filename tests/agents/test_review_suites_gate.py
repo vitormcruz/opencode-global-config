@@ -237,7 +237,11 @@ def test_finalization_authorization_handles_change_record_branches(
 
     assert '**"autorizar finalização?"**' in normalized
     assert "registro de alterações" in normalized
-    assert "transformar o plano temporário em um registro curto" in normalized
+    assert (
+        "transformar o plano temporário em um registro conforme a regra "
+        "da especificação do produto (sintético, conceitual, dentro do teto)"
+        in normalized
+    )
     assert "atualizar ou criar o índice" in normalized
     assert "verificar o registro e o índice" in normalized
     assert "só então excluir o arquivo de planejamento" in normalized

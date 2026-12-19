@@ -607,13 +607,15 @@ dos testes determinísticos.
 5. Quando o curador retornar OK, informe ao humano que o Fluxo está pronto
    para finalização e pergunte: **"Autorizar finalização?"**. Se o Registro
    de Alterações estiver previsto na Especificação do Produto, a autorização
-   já inclui transformar o plano temporário em um registro curto, atualizar ou
-   criar o índice, verificar o registro e o índice e só então excluir o Arquivo
-   de Planejamento e os artefatos auxiliares. Se o registro não estiver
+   já inclui transformar o plano temporário em um registro conforme a regra
+   da Especificação do Produto (sintético, conceitual, dentro do teto),
+   atualizar ou criar o índice, conferir tamanho e conteúdo proibido antes de
+   commitar, verificar o registro e o índice e só então excluir o Arquivo de
+   Planejamento e os artefatos auxiliares. Se o registro não estiver
    previsto, o Fluxo não o cria nem atualiza, e a autorização cobre apenas a
    exclusão ordenada do plano e dos artefatos auxiliares. Após a autorização,
-   o curador executa as ações aplicáveis na ordem indicada. Sem autorização de
-   finalização, o plano e os artefatos auxiliares permanecem preservados.
+   o curador executa as ações aplicáveis na ordem indicada. Sem autorização
+   de finalização, o plano e os artefatos auxiliares permanecem preservados.
 
 ---
 
