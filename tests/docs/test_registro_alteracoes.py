@@ -36,12 +36,8 @@ def test_spec_table_declares_change_record_element(repo_root: Path) -> None:
         "#### Regras de Documentação", 1
     )[0]
 
-    # Tolerante às duas redações da linha da tabela: a antiga ("curto")
-    # e a nova com o teto de 50 linhas.
     assert (
         "| Registro de Alterações | Markdown de até 50 linhas por ciclo + índice "
-        "| curador-produto | docs/changes/ |" in table
-        or "| Registro de Alterações | Markdown curto por ciclo + índice "
         "| curador-produto | docs/changes/ |" in table
     )
 
@@ -60,6 +56,14 @@ def test_documentation_rules_declare_change_record_section(
         "não é editado",
         "finalização autorizada",
         "atualiza ou cria o índice",
+        "Pessoa é ser humano",
+        "agentes e modelos não são pessoas do registro",
+        "Até 50 linhas",
+        "`## Resumo`",
+        "`## Pessoas`",
+        "hashes de commit",
+        "evidências de teste",
+        "histórico de tarefas",
     ):
         assert phrase in section
 
