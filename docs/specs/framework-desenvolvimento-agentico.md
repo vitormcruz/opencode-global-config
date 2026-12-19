@@ -63,12 +63,13 @@ e uma entrada no índice do destino definido pelo projeto. Esse elemento é o ú
 referenciado aqui, pois é importante do ponto de vista de auditoria do workflow de 
 desenvolvimento.
 
-O registro resume a alteração, referencia as especificações criadas ou
-modificadas e identifica todas as pessoas participantes conhecidas no ciclo,
-com o papel que exerceram. Todo registro identifica ao menos uma pessoa. É
-um resumo histórico. Depois de escrito, o arquivo não é editado; o ciclo seguinte 
-cria outro. Se o elemento não estiver previsto, o Fluxo não cria nem atualiza 
-esse registro.
+O registro é um resumo conceitual e sintético da mudança: o que mudou no
+produto, as especificações alteradas e as pessoas humanas participantes, com
+o papel que exerceram. Todo registro identifica ao menos uma pessoa. Tamanho
+máximo, seções fixas e o que fica de fora são definidos na Especificação do
+Produto do projeto. É um resumo histórico: depois de escrito, o arquivo não
+é editado; o ciclo seguinte cria outro. Se o elemento não estiver previsto,
+o Fluxo não cria nem atualiza esse registro.
 
 ## Ideação
 
@@ -642,9 +643,11 @@ conforme as regras de falha.
    7.3. **Conclusão, registro e exclusão do planejamento**: Quando os gates forem concluídos, o
    `devflow` informa ao humano que o Fluxo está pronto para finalização e solicita a autorização
    de finalização. Se o Registro de Alterações estiver previsto na Especificação do Produto, essa
-   autorização já inclui, sem pedido separado, transformar o plano temporário em um registro curto,
-   atualizar ou criar o índice, verificar o registro e o índice e só então excluir o Arquivo de
-   Planejamento e os artefatos auxiliares. Se o registro não estiver previsto, o Fluxo não o cria
-   nem atualiza, e a autorização cobre apenas a exclusão ordenada do plano e dos artefatos auxiliares.
+   autorização já inclui, sem pedido separado, transformar o plano temporário em um registro conforme a
+   regra da Especificação do Produto (sintético, conceitual, dentro do teto), atualizar ou criar o índice,
+   conferir tamanho e conteúdo proibido antes de commitar, verificar o registro e o índice e só então
+   excluir o Arquivo de Planejamento e os artefatos auxiliares. Se o registro não estiver previsto, o
+   Fluxo não o cria nem atualiza, e a autorização cobre apenas a exclusão ordenada do plano e dos
+   artefatos auxiliares.
    Após a autorização, o `curador-produto` executa as ações aplicáveis na ordem indicada. Sem
    autorização de finalização, o plano e os artefatos auxiliares permanecem preservados.
