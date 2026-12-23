@@ -173,8 +173,13 @@ def test_doc_readme_template_declares_change_record_contract(
 
     assert "cada ciclo tem um arquivo próprio e uma entrada no índice" in normalized
     assert "`docs/changes/` é recomendação, não caminho obrigatório" in normalized
+    assert "contadas por um teste automatizado do repositório" in normalized
     assert "na finalização autorizada" in normalized
     assert "atualiza ou cria o índice" in normalized
+    assert (
+        "confere em ambos o tamanho e o conteúdo proibido antes de commitar"
+        in normalized
+    )
     assert "só então exclui o plano" in normalized
     assert "todo registro identifica pelo menos uma pessoa" in normalized
     assert "não é um plano de execução, adr ou especificação executável" in normalized

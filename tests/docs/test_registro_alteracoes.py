@@ -67,6 +67,15 @@ def test_documentation_rules_declare_change_record_section(
     ):
         assert phrase in section
 
+    # A frase da contagem cabe numa linha; a da conferência cruza a quebra
+    # de linha do texto aprovado, então o whitespace vem normalizado.
+    assert "contadas por um teste automatizado do repositório" in section
+    normalized = " ".join(section.split())
+    assert (
+        "confere em ambos o tamanho e o conteúdo proibido antes de commitar"
+        in normalized
+    )
+
 
 @pytest.mark.unit
 def test_specification_index_points_to_change_records(repo_root: Path) -> None:
@@ -309,6 +318,49 @@ def test_model_name_as_part_of_word_passes(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
+def test_word_ending_with_model_name_passes(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "A conversa sobre o ChatGPT rendeu a decisão do ciclo.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto) == []
+
+
+# Os nomes são literais para cada caso existir de forma independente da
+# lista do guard: a retirada de qualquer nome de `PADROES_DE_MODELO`
+# deixa o caso correspondente vermelho, sem menção que passe em silêncio.
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "modelo",
+    (
+        "qwen",
+        "claude",
+        "gpt",
+        "gemini",
+        "llama",
+        "sonnet",
+        "opus",
+        "haiku",
+        "deepseek",
+        "mistral",
+    ),
+)
+def test_model_mention_fails_for_each_listed_name(
+    tmp_path: Path, modelo: str
+) -> None:
+    assert modelo in PADROES_DE_MODELO
+    texto = _registro_limpo().replace(
+        "- humano: decisões do ciclo.",
+        "- humano: decisões do ciclo.\n"
+        f"- revisão registrada pelo modelo {modelo}.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    violacoes = _violacoes_registro(texto)
+    assert any("menção a modelo" in violacao for violacao in violacoes)
+
+
+@pytest.mark.unit
 def test_clean_record_passes(tmp_path: Path) -> None:
     texto = _escrever_registro(tmp_path, _registro_limpo())
     assert _violacoes_registro(texto) == []
@@ -339,6 +391,16 @@ def test_hash_glued_to_letter_passes(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "O identificador za9c1d2e3 é interno do produto.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto) == []
+
+
+@pytest.mark.unit
+def test_hash_followed_by_non_hex_letter_passes(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "O identificador 7b3e9a1x é interno do produto.",
     )
     texto = _escrever_registro(tmp_path, texto)
     assert _violacoes_registro(texto) == []
