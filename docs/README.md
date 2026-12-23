@@ -262,9 +262,9 @@ O analista deve elicitar, para cada história de usuário:
   - `## Resumo`: parágrafos curtos, com links para as especificações alteradas;
   - `## Pessoas`: uma linha por pessoa, com o papel que exerceu;
   - Linha final apontando o arquivo de planejamento no histórico do git.
-- Até 50 linhas físicas no arquivo, contadas pelo guard, cada linha dentro do limite de 120 colunas do
-  repositório. Se passar do teto, o registro tem excesso; corte o que não for mudança conceitual; conceito não
-  se corta sem decisão do humano.
+- Até 50 linhas físicas no arquivo, contadas por um teste automatizado do repositório, cada linha dentro
+  do limite de 120 colunas do repositório. Se passar do teto, o registro tem excesso; corte o que não
+  for mudança conceitual; conceito não se corta sem decisão do humano.
 - Escrita sintética e direta: frases curtas, um conceito por parágrafo, linguagem de pessoa fora do ciclo, sem
   jargão de execução nem lista técnica. Quem ler só o registro entende o que mudou no produto e por quê.
 - Cada ciclo tem um arquivo próprio e uma entrada no índice. O destino deste produto é `docs/changes/`,
@@ -272,7 +272,7 @@ O analista deve elicitar, para cada história de usuário:
   uma frase com a mudança conceitual.
 - O registro não substitui as especificações nem o plano durante a execução. Não é um plano de execução, ADR
   ou especificação executável. Depois de escrito, não é editado; o ciclo seguinte cria outro.
-- Na finalização autorizada, o `curador-produto`, sempre por solicitação de quem o acionou, transforma o plano
-  em registro dentro desta regra, atualiza ou cria o índice, verifica ambos e só então exclui o plano e os
-  artefatos auxiliares.
+- Na finalização autorizada, o `curador-produto`, sempre por solicitação de quem o acionou, transforma o
+  plano em registro dentro desta regra, atualiza ou cria o índice, confere em ambos o tamanho e o
+  conteúdo proibido antes de commitar e só então exclui o plano e os artefatos auxiliares.
 
