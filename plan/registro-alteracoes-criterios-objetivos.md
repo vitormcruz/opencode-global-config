@@ -1,4 +1,4 @@
-Status: CONSTRUÇÃO
+Status: REVISÃO DA CONSTRUÇÃO
 
 # Plano: Critérios Objetivos para o Registro de Alterações
 
@@ -161,11 +161,10 @@ Lista em vez de tabela: os identificadores de sessão têm 30 caracteres e não 
   `ses_d7474de79ffevRcOSAcag3v3Lc` (primeira tentativa do commit 1: `-m all` verde, `-m agent_eval` com
   impedimento de ambiente, árvore devolvida sem commit) e retomada pela mesma chave em 2026-12-18, depois da
   D9 (commit 1 `4a078334` com `-m all` verde na árvore; árvore do commit 2 validada; árvore devolvida completa).
-  Decisão: criar (unidade nova, de implementação; a E2 encerrou na correção da 6.2). Último handoff: commits 3,
-  4 e 5 feitos com regressão verde na própria árvore (10.8); árvore devolvida ao estado completo (quatro
-  arquivos modificados e dois planos untracked). Entregas cumpridas: Tasks 1 e 2 (RED de quatro e guard
-  verde); Tasks 4 a 7 e suíte relacionada (Checkpoint B); Task 8, commits 1, 3, 4 e 5. Entrega restante: Task 8,
-  commits 6 e 7 (retomada pela mesma chave).
+  Decisão: criar (unidade nova, de implementação; a E2 encerrou na correção da 6.2). Último handoff: Task 8
+  encerrada (10.9), com os sete commits e working tree limpo exceto o plano da outra sessão. Entregas
+  cumpridas: Tasks 1 e 2 (RED de quatro e guard verde); Tasks 4 a 7 e suíte relacionada (Checkpoint B); Task 8,
+  commits 1 e 3 a 7. Instância encerrada na Construção.
 - **C1, Construção (`curador-produto`): Task 3, commit 2 e registro da Finalização.** Papel: `curador-produto`.
   Instância: `ses_d74eed49affept2ehUz5ZmSOqt`. Modelo / esforço: `glm-5.3-flash` / `low`. Decisão: criar (unidade
   nova: aplicar o texto validado em `docs/README.md`; a V1 encerrou no planejamento, com contexto longo).
@@ -173,10 +172,39 @@ Lista em vez de tabela: os identificadores de sessão têm 30 caracteres e não 
   pela E3). Decisão: reutilizar para o commit 2 (mesmo artefato `docs/README.md`, contexto curto e
   confiável). Entrega cumprida: commit 2 `13047430`, só de `docs/README.md` (10.7). Entrega restante: o
   registro do ciclo, na Finalização.
+- **R3, Revisão da Construção, 1ª rodada (`rev`).** Papel: `rev`. Instância: nova. Modelo / esforço: `glm-5.4` /
+  `high`. Decisão: criar (toda revisão usa instância nova, sem reutilizar a do executor; a R2 encerrou na
+  revisão do plano). Último handoff: Task 8 encerrada com os sete commits (`117d7bc5..50759791`), working tree
+  limpo exceto o plano da outra sessão. Entrega cumprida em 2026-12-22: relatório consolidado na seção 7 (não
+  bloqueado; 3 Médias, RC1, RC2 e RC7; 6 Baixas), evidências na seção 11 e entrada na seção 9. A rodada teve
+  duas execuções com o mesmo pedido: a primeira gravou o relatório por volta das 20:23 e o retorno não chegou
+  ao `devflow` (id de sessão não capturado); a segunda, `ses_d5fe96648ffeYiPnCd7WQTwdWC`, reconferiu cada
+  afirmação e consolidou RC1 a RC9.
+- **C1 (reuso), Proposta dos trechos novos de RC5 e RC9 e correção da 6.1.8 (RC4b).** Papel:
+  `curador-produto`. Mesma instância `ses_d74eed49affept2ehUz5ZmSOqt`. Modelo / esforço: `glm-5.3-flash` /
+  `medium`. Decisão: reutilizar (mesmo artefato, `docs/README.md`, que a instância aplicou na Task 3;
+   contexto curto e confiável). Último handoff: entrega cumprida (2026-12-22), proposta verbatim na 5.1 (P8) e
+   6.1.8 corrigida. Próxima entrega: aplicar em `docs/README.md` os dois bullets aprovados (D12), sem commit;
+   depois do Checkpoint B, o commit `docs(readme)`; na Finalização, o registro do ciclo.
+- **E4, Correção da Revisão da Construção (`eng-software`): testes (RC1, RC3, RC6, RC7, RC8c) e registros das
+   Tasks (RC4b).** Papel: `eng-software`. Instância: `ses_d5fd028ffffeHIpz4LyIqvKAFC`. Modelo / esforço:
+   `glm-5.3-flash` / `medium`. Decisão: criar (a E3 encerrou na Construção com contexto longo, ligado às sete
+   regressões completas; correção é unidade de trabalho nova). Último handoff: relatório da 1ª rodada na seção
+   7. Entrega cumprida (2026-12-22): testes corrigidos sem commit (guard com 27 testes, asserções da
+   conferência antes do commit nos três testes), suíte relacionada verde, evidências na seção 11 e entrada na
+   seção 9. Próxima entrega: aplicar no template de README os dois bullets aprovados (D12), sem commit, com a
+   suíte relacionada; depois do Checkpoint B, os commits da correção (testes, template e checkpoint do plano).
+- **Q1 (reuso 3), Atualização da 6.3 (RC4a, RC8 a, b e d, e os desenhos de RC1, RC3 e RC7).** Papel: `qa`.
+  Mesma instância `ses_d7a97ba4effeq6Q82Tj2FoOfAI`. Modelo / esforço: `glm-5.3-flash` / `medium`. Decisão:
+  reutilizar (edição pontual da seção que a própria instância escreveu). Último handoff: 6.3 corrigida (B5 e
+  B6). Entrega cumprida (2026-12-22): 6.3.1, 6.3.2, 6.3.4 e 6.3.5 alinhadas ao estado depois da E4
+  (23 testes `unit` novos no ciclo; escopo 217, 100% `unit`; repo 1276 funções por AST, 1444 itens por
+  coleta, dentro das faixas), evidências na seção 11 e entrada na seção 9. Próxima entrega: fase de Testes
+  (agregador `testes-produto` e roteiro manual da 6.3.4).
 
 ## 5. Perguntas e Decisões
 
-### 5.1 Perguntas (P1 valida-se no Checkpoint V; P2 a P7 estão resolvidas)
+### 5.1 Perguntas (P1 validou-se no Checkpoint V; P2 a P8 estão resolvidas; P9 pendente)
 
 - **P1.** Texto novo da regra do Registro de Alterações (proposta do `curador-produto` na seção 6.1, a validar pelo
   humano antes de qualquer persistência em `docs/README.md`).
@@ -242,6 +270,108 @@ Lista em vez de tabela: os identificadores de sessão têm 30 caracteres e não 
     `-m all` na árvore de cada um; o impedimento do `-m agent_eval` fica registrado neste plano e no
     fechamento do ciclo, sem skip silencioso. Corrigir o ambiente do contêiner de teste (Docker rootless e
     `opencode serve`) fica fora deste ciclo.
+- **P8 (2026-12-22, `rev`; achados RC9 e RC5, baixos; resolvida em 2026-12-22).** Dois trechos da regra do Registro de
+  Alterações e do espelho do template, validados verbatim pelo humano nos Checkpoints V e B, têm lacuna.
+  RC9: nem a regra nem o template dizem que tamanho e conteúdo proibido são conferidos antes de commitar;
+  só o Framework e os dois prompts dizem. RC5: os dois chamam de "guard" o teste de vigência, palavra que as
+  especificações ativas deste repo não definem (o termo consolidado em `docs/specs/regras-negocio.md` e na
+  ADR 0012 é "guarda", e a própria regra pede linguagem de pessoa fora do ciclo). Decisão: manter os textos
+  como estão, ou aprovar os trechos novos propostos pelo `curador-produto` (texto verbatim abaixo), aplicados
+  só depois da aprovação. Recomendação do `rev`: incluir a conferência (RC9) e trocar a palavra só no
+  template (RC5). Recomendação do `devflow`: aprovar os dois, com a mesma redação na regra e no template,
+   para o espelho continuar exato.
+  - **Decisão do humano, 2026-12-22 ("ok" para cada trecho, em duas mensagens):** RC9 aprovado como proposto, na
+    regra e no template (bullet final com "confere em ambos o tamanho e o conteúdo proibido antes de
+    commitar"). RC5 aprovado na redação recomendada ("contadas por um teste automatizado do repositório"), na
+    regra e no template; a alternativa com "guarda de vigência" não foi usada. Registro em D12.
+  - Texto proposto pelo `curador-produto` (2026-12-22), pendente de aprovação; aplicação só depois do aval.
+    Mesma redação na regra e no template, exceto as duas diferenças já acordadas entre eles (no template, o
+    teto entra como "Padrão personalizável deste template: ..." e o destino entra como recomendação). Dois
+    bullets mudam em cada arquivo. Nada mais muda: teto, estrutura fixa, definição de pessoa e a frase
+     "Depois de escrito, não é editado" permanecem. Os blocos abaixo trazem cada bullet com quebras de linha
+     de até 120 colunas, como no arquivo; a validação é do texto, não da quebra.
+    - **`docs/README.md`, seção `###### Registro de Alterações`, bullet do teto (RC5; troca da palavra
+      "guard" por linguagem de pessoa fora do ciclo).**
+
+      Como está hoje:
+
+      ```markdown
+       - Até 50 linhas físicas no arquivo, contadas pelo guard, cada linha dentro do limite de 120 colunas do
+         repositório. Se passar do teto, o registro tem excesso; corte o que não for mudança conceitual;
+         conceito não se corta sem decisão do humano.
+      ```
+
+      Como fica (redação recomendada):
+
+      ```markdown
+       - Até 50 linhas físicas no arquivo, contadas por um teste automatizado do repositório, cada linha dentro
+         do limite de 120 colunas do repositório. Se passar do teto, o registro tem excesso; corte o que não
+         for mudança conceitual; conceito não se corta sem decisão do humano.
+      ```
+
+      Alternativa para o mesmo ponto, em uma linha, se o humano preferir manter o termo consolidado
+      ("guarda" é o que `docs/specs/regras-negocio.md` e a ADR 0012 usam): trocar "contadas pelo guard" por
+      "contadas pela guarda de vigência do repositório", deixando o resto do bullet como está.
+    - **`docs/README.md`, bullet final da seção (RC9; conferência antes do commit).**
+
+      Como está hoje:
+
+      ```markdown
+       - Na finalização autorizada, o `curador-produto`, sempre por solicitação de quem o acionou, transforma o
+         plano em registro dentro desta regra, atualiza ou cria o índice, verifica ambos e só então exclui o
+         plano e os artefatos auxiliares.
+      ```
+
+      Como fica:
+
+      ```markdown
+       - Na finalização autorizada, o `curador-produto`, sempre por solicitação de quem o acionou, transforma o
+         plano em registro dentro desta regra, atualiza ou cria o índice, confere em ambos o tamanho e o
+         conteúdo proibido antes de commitar e só então exclui o plano e os artefatos auxiliares.
+      ```
+
+      A frase nova diz o que se confere (tamanho e conteúdo proibido) e quando (antes de commitar), na
+      mesma redação já usada pelo passo 7.3 do Framework e pelos dois prompts.
+    - **`harness-conf/templates/doc-readme-template.md`, seção `###### Registro de Alterações`, bullet do
+      teto (RC5 + RC9; no template o teto entra como padrão personalizável).**
+
+      Como está hoje:
+
+      ```markdown
+       - Padrão personalizável deste template: até 50 linhas físicas no arquivo, contadas pelo guard do projeto,
+         cada linha dentro do limite de 120 colunas. Se passar do teto, o registro tem excesso; corte o que não
+         for mudança conceitual; conceito não se corta sem decisão do humano.
+      ```
+
+      Como fica (redação recomendada):
+
+      ```markdown
+       - Padrão personalizável deste template: até 50 linhas físicas no arquivo, contadas por um teste
+         automatizado do repositório, cada linha dentro do limite de 120 colunas. Se passar do teto, o registro
+         tem excesso; corte o que não for mudança conceitual; conceito não se corta sem decisão do humano.
+      ```
+
+      A alternativa do RC5 ("contadas pela guarda de vigência do repositório") vale aqui da mesma forma,
+      trocando só a expressão de contagem.
+    - **`harness-conf/templates/doc-readme-template.md`, bullet final da seção (RC9; idêntico ao da regra).**
+
+      Como está hoje e como fica: exatamente os mesmos blocos do bullet final de `docs/README.md`,
+      apresentados acima; o template usa o mesmo texto.
+    - **Frases protegidas por teste, conferidas contra a proposta (nenhuma deixa de casar):**
+      `test_documentation_rules_declare_change_record_section`
+      (`tests/docs/test_registro_alteracoes.py`) asserta 14 frases na seção do README; as três tocadas
+      pelos editais permanecem verbatim: "Até 50 linhas" (início do bullet do teto intacto),
+      "finalização autorizada" e "atualiza ou cria o índice" (bullet final mantém as duas). Nenhum teste
+      asserta "contadas pelo guard" nem "verifica ambos" (conferido por busca em `tests/`), então a troca
+      desses trechos não quebra asserção nenhuma. `test_doc_readme_template_declares_change_record_contract`
+      (`tests/scaffold/test_mapa_produto.py`) asserta 7 frases normalizadas no template; as três tocadas
+      permanecem: "na finalização autorizada", "atualiza ou cria o índice" e "só então exclui o plano"
+      (presente na frase nova, em "e só então exclui o plano e os artefatos auxiliares"). Consequência: se
+      a P8 for aprovada, nenhum teste precisa mudar por causa de RC5 e RC9.
+- **P9 (2026-12-22, `rev`; pendente).** Haverá 2ª rodada da Revisão da Construção depois das correções, ou o
+  ciclo segue para Testes? Regra: primeira revisão com achado médio e sem bloqueante, a 2ª rodada depende de
+  decisão humana. Recomendação do `rev`: fazer, porque RC1 e RC7 mudam testes de guard e de prompt e RC2
+  toca o histórico do plano. A pergunta vai ao humano depois de a P8 estar decidida.
 
 ### 5.2 Decididas
 
@@ -290,6 +420,31 @@ Lista em vez de tabela: os identificadores de sessão têm 30 caracteres e não 
   preparação: Docker rootless e `opencode serve` que não sobe no contêiner de teste), sem skip silencioso.
   A nota da D4 passa a valer como: `-m all` em todas as árvores; `-m agent_eval` só onde os pré-requisitos
   existirem.
+- **D10 (2026-12-22, decisão do `devflow`; achado RC6).** Os dezesseis nomes de teste novos do guard passam para
+  o inglês, no mesmo commit das correções do guard. Motivo: os quatro testes vizinhos do arquivo e cerca de 90%
+  dos nomes do repo estão em inglês, não há regra que fixe o idioma e o custo marginal é zero (mesma regressão
+  completa do commit). Organização interna de testes é decisão dos agentes; o humano já delegou essa frente.
+- **D11 (2026-12-22, decisão do `devflow`; achado RC8).** Item (c): o guard passa a reprovar qualquer cabeçalho
+  de nível 2 ou maior fora de `## Resumo` e `## Pessoas`, porque a regra aprovada já diz "Estrutura fixa"; a
+  frase da 6.3.1 sobre seção de tarefa passa a valer para todo nível. Itens (a), (b) e (d) ficam registrados
+  como riscos aceitos na 6.3.2: título com a palavra "evidência" falha; pessoa com nome igual a nome de modelo
+  falha em `## Pessoas`; código curto com dígito e letra de `a` a `f` falha como hash. Os três apontam linha e
+   trecho, e o registro real de 2026-12-16 não é afetado.
+- **D12 (2026-12-22, decisão do humano; achados RC9 e RC5 da 1ª Revisão da Construção).** Os dois trechos novos
+  da regra do Registro de Alterações e do template de README foram aprovados, em duas respostas "ok", uma por
+  trecho. RC9: bullet final passa a dizer "confere em ambos o tamanho e o conteúdo proibido antes de commitar e
+  só então exclui o plano e os artefatos auxiliares". RC5: o bullet do teto troca "contadas pelo guard" (no
+  template, "contadas pelo guard do projeto") por "contadas por um teste automatizado do repositório". Texto
+  verbatim na P8 (seção 5.1). Consequência: a aplicação voltou ao Checkpoint B (diff ao humano antes do
+  commit); nenhuma asserção de teste muda, então os commits da correção não precisam das versões tolerante e
+  restrita.
+- **D13 (2026-12-22, decisão do humano).** Checkpoint B da correção aprovado ("Aprovo e resuma tudo o que foi
+  feito nessa seção.") depois de conferência do `devflow`: o diff de `docs/README.md` e do template de README
+  contém só os dois bullets da D12; testes com as correções do E4; suíte relacionada 210 passed. Quatro
+  commits autorizados, cada um com regressão completa (`-m all`) verde na árvore antes dele: 1 `test(docs)`,
+  os quatro arquivos de teste (`eng-software`); 2 `docs(readme)`, só `docs/README.md` (`curador-produto`);
+  3 `docs(templates)`, só o template de README (`eng-software`); 4 `chore(plano)`, checkpoint
+  (`eng-software`). Sem push.
 
 ## 6. Planejamento
 
@@ -470,6 +625,11 @@ não citam número e remetem à Especificação do Produto do projeto; o texto e
 Validação humana pendente e bloqueadora: o Checkpoint V aprova os textos verbatim desta seção antes da
 aplicação (ver 6.2); fora ele, nenhuma pergunta pendente ao humano.
 
+Nota de 2026-12-22: o Checkpoint V foi aprovado pelo humano em 2026-12-17, em duas partes (registro na P1):
+parte 1 com o "ok" para a linha da tabela e a seção da regra em `docs/README.md`; parte 2 com o "sim" para os
+espelhos (seção e linha do template, parágrafo e passo 7.3 do Framework, item 5 do `curador-produto` e passo 5
+do `devflow`). O parágrafo acima registra o estado de quando foi escrito; a validação já não está pendente.
+
 ### 6.2 Implementação (`eng-software`)
 
 Plano de implementação da proposta da 6.1, no formato de tasks com critérios de aceitação, verificação,
@@ -517,13 +677,15 @@ Checkpoint após as Tasks 1-2:
 
 #### Checkpoint V: validação humana dos textos verbatim (bloqueador, antes das Tasks 3 a 7)
 
-- [ ] O `devflow` apresenta na conversa os textos verbatim que as Tasks 3 a 7 aplicarão: seção e linha
+- [x] O `devflow` apresenta na conversa os textos verbatim que as Tasks 3 a 7 aplicarão: seção e linha
   88 de `docs/README.md` (6.1.2 corrigida), seção do template e linha 81 da tabela (texto verbatim em
   6.1.7), parágrafo da seção `### Registro de alterações` e frase do passo 7.3 do Framework (Task 5),
   item 5 do prompt do `curador-produto` (Task 6) e passo 5 do prompt do `devflow` (Task 7).
-- [ ] Nenhuma task que edita Diretrizes, Framework, template ou prompts roda sem o veredito humano.
+  Cumprido em 2026-12-17, em duas partes (P1); caixa marcada em 2026-12-22 (achado RC4b).
+- [x] Nenhuma task que edita Diretrizes, Framework, template ou prompts roda sem o veredito humano.
   Motivo: o `AGENTS.md` do repo exige aprovação humana antes da aplicação de mudança de conteúdo em
   agentes ou workflows, e `harness-conf/` é link na configuração viva do harness (achado A1, P3).
+  As Tasks 3 a 7 só rodaram depois do veredito; caixa marcada em 2026-12-22 (achado RC4b).
 
 #### Task 1: Atualizar quatro testes para as frases novas (RED de quatro)
 
@@ -564,17 +726,20 @@ Checkpoint B rodam com ela. A versão de commit 1 só entra na preparação do c
 cópias vivem fora do repo e são removidas após o commit 3.
 
 **Acceptance criteria:**
-- [ ] RED confirmado nos quatro testes, com o arquivo no estado final.
-- [ ] Versão de commit 1 do arquivo preparada: asserção tolerante às duas redações e proteção com as
+- [x] RED confirmado nos quatro testes, com o arquivo no estado final.
+- [x] Versão de commit 1 do arquivo preparada: asserção tolerante às duas redações e proteção com as
   seis frases antigas.
-- [ ] Cópias da versão final e da versão de commit 1 guardadas fora do repo; a versão final segue
+- [x] Cópias da versão final e da versão de commit 1 guardadas fora do repo; a versão final segue
   vigente no worktree.
-- [ ] Nenhum outro teste existente é alterado.
+- [x] Nenhum outro teste existente é alterado.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py
+- [x] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py
   tests/agents/test_curador_produto.py tests/agents/test_review_suites_gate.py -m unit`
   (vermelho nos quatro, com o arquivo de docs no estado final do RED).
+
+  Nota de 2026-12-22 (achado RC4b): caixas marcadas como cumpridas; RED confirmado em 2026-12-17 e
+  cópias regeradas em 2026-12-18 (evidências na 10.1 e 10.4, entradas no histórico).
 
 **Dependencies:** nenhuma.
 
@@ -611,7 +776,7 @@ Cobertura:
   passa; registro sem `## Resumo` falha (função de teste e fixture próprios, no estilo dos casos
   existentes); registro sem `## Pessoas` falha; `## Evidências` falha; `## Detalhes` falha; hash
   `a3f9c2e` falha; menção a modelo falha; registro limpo passa. Um fixture para cada caso do A8:
-  número inteiro de oito dígitos sem letra (por exemplo "2000000") não é tratado como hash (passa);
+  número inteiro de oito dígitos sem letra (por exemplo "20000000") não é tratado como hash (passa);
   hash em maiúsculas (por exemplo `A3F9C2E`) falha; `## Evidencias` sem acento falha; registro de 51
   linhas sem newline final falha. Ordem TDD: testes sintéticos primeiro (RED sem a função), função
   depois (GREEN), então a checagem dos registros reais.
@@ -620,17 +785,20 @@ Cobertura:
   como decidido.
 
 **Acceptance criteria:**
-- [ ] Testes sintéticos violadores falham antes da função existir e passam depois.
-- [ ] Guard exige `## Resumo` e `## Pessoas` presentes, conta também a última linha sem newline final,
+- [x] Testes sintéticos violadores falham antes da função existem e passam depois.
+- [x] Guard exige `## Resumo` e `## Pessoas` presentes, conta também a última linha sem newline final,
   exige letra de `a` a `f` no hash em 7 a 64 caracteres sem diferenciar maiúsculas e ignora o acento em
   "evidência", conforme os ajustes da 6.3.2 e do A8.
-- [ ] Caso de registro sem `## Resumo` com função de teste e fixture próprios, no estilo dos casos
+- [x] Caso de registro sem `## Resumo` com função de teste e fixture próprios, no estilo dos casos
   existentes, falhando antes da função e passando depois.
-- [ ] Registros reais vigentes verdes; nome e docstring autocontidos, sem identificador deste plano;
+- [x] Registros reais vigentes verdes; nome e docstring autocontidos, sem identificador deste plano;
   marcador `unit` em todos os testes novos.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py -m unit`.
+- [x] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py -m unit`.
+
+  Nota de 2026-12-22 (achado RC4b): caixas marcadas como cumpridas (evidências na 10.1 e 10.4; guard
+  verde contra os registros reais nas mesmas evidências).
 
 **Dependencies:** nenhuma (o guard não depende de `docs/README.md`).
 
@@ -648,17 +816,20 @@ corrigida, com até 120 colunas por linha. O diff deste arquivo é a peça centr
 do `eng-software`; a Task 3 só aplica o texto.
 
 **Acceptance criteria:**
-- [ ] `test_spec_table_declares_change_record_element` e
+- [x] `test_spec_table_declares_change_record_element` e
   `test_documentation_rules_declare_change_record_section` verdes na versão final do arquivo de testes:
   asserção restrita à redação nova e catorze frases (as seis antigas e as oito novas da 6.1.6, na forma
   conferida contra a 6.1.2 corrigida). Verificação rodada pelo `eng-software` (o `curador-produto` não
   roda `pytest`).
-- [ ] Nenhuma linha acima de 120 colunas.
+- [x] Nenhuma linha acima de 120 colunas.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py -m unit` no worktree, rodado
+- [x] Testes: `.venv/bin/pytest tests/docs/test_registro_alteracoes.py -m unit` no worktree, rodado
   pelo `eng-software` com a versão final do arquivo de testes; a árvore do commit 2 é verificada na
   Task 8.
+
+  Nota de 2026-12-22 (achado RC4b): caixas marcadas como cumpridas (verificação do texto aplicado na
+  10.3, em 2026-12-17; árvore do commit 2 na 10.6, em 2026-12-18).
 
 **Dependencies:** Checkpoint V; Tasks 1 e 2. O commit do arquivo acontece na Task 8 (commit 2, só
 `docs/README.md`).
@@ -829,7 +1000,9 @@ na preparação do commit 1. Ordem e dono (D4 reformulada):
    (asserção da tabela tolerante às duas redações, proteção com as seis frases antigas, guard de
    vigência). Preparação: `cp /tmp/opencode/test_registro_alteracoes.commit1.py
    tests/docs/test_registro_alteracoes.py` e `git stash push` por caminhos explícitos de
-   `docs/README.md`, do Framework, do template, dos dois prompts e deste plano. Testes antes:
+   `docs/README.md`, do Framework, do template e dos dois prompts. Nota de 2026-12-22 (achado RC4d):
+   o texto original incluía "e deste plano"; na execução os arquivos de `plan/` ficaram fora do stash
+   (desvio registrado na 10.5) e a lista acima já reflete o que foi feito. Testes antes:
    `.venv/bin/pytest tests/docs/test_registro_alteracoes.py -m unit` na árvore do commit; depois a
    regressão completa na mesma árvore. Stage e commit por caminho explícito. Se o commit falhar (por
    exemplo, hook rejeita): o arquivo permanece na versão de commit 1, a falha é diagnosticada e o
@@ -875,21 +1048,31 @@ na preparação do commit 1. Ordem e dono (D4 reformulada):
 Nenhum push.
 
 **Acceptance criteria:**
-- [ ] Regressão completa verde na árvore de cada um dos sete commits, antes dele (`-m all`; e
+- [x] Regressão completa verde na árvore de cada um dos sete commits, antes dele (`-m all`; e
   `-m agent_eval` com Docker e o llama-server disponíveis), conforme a D4 e a nota de 2026-12-17;
   sete execuções.
-- [ ] Versão final do arquivo de testes de docs vigente no worktree até o commit 3; versão de commit 1
+
+  Nota de 2026-12-22 (achado RC4b): cumprido na forma da D9 (2026-12-18): `-m all` verde nas sete
+  árvores, antes de cada commit; `-m agent_eval` dispensado neste ciclo por impedimento de ambiente
+  (evidências na 10.6 a 10.9).
+- [x] Versão final do arquivo de testes de docs vigente no worktree até o commit 3; versão de commit 1
   usada só na preparação do commit 1; nenhuma cópia temporária sobra após o commit 3.
-- [ ] `test_line_width` verde; edições em `docs/` também dentro de 120 colunas.
-- [ ] Sete commits atômicos com Conventional Commits em PT-BR; stage só por caminho explícito; só
+- [x] `test_line_width` verde; edições em `docs/` também dentro de 120 colunas.
+- [x] Sete commits atômicos com Conventional Commits em PT-BR; stage só por caminho explícito; só
   arquivos reportados; push não executado.
 
 **Verification:**
-- [ ] Testes: `.venv/bin/pytest -m all` (e `-m agent_eval` com pré-requisitos disponíveis) na árvore
+- [x] Testes: `.venv/bin/pytest -m all` (e `-m agent_eval` com pré-requisitos disponíveis) na árvore
   de cada commit, antes dele; as listas "Testes antes" são o cheque rápido que roda primeiro em cada
   commit; a evidência prometida é a regressão completa.
-- [ ] Git: `git log --oneline` e `git status` conferidos; worktree limpo após os commits, sem estado
+
+  Nota de 2026-12-22 (achado RC4b): executado na forma da D9 (2026-12-18): `-m all` verde na árvore de
+  cada um dos sete commits; `-m agent_eval` não executado (impedimento da P7, dispensa da D9).
+- [x] Git: `git log --oneline` e `git status` conferidos; worktree limpo após os commits, sem estado
   temporário.
+
+  Nota de 2026-12-22 (achado RC4b): caixas marcadas como cumpridas (sete commits registrados na 10.6 a
+  10.9 e conferidos no histórico; worktree final limpo, exceto o plano de outra sessão, untracked).
 
 **Dependencies:** Tasks 3 a 7 e Checkpoints V e B.
 
@@ -966,8 +1149,10 @@ Cada critério da regra nova (6.1.2 e 6.1.3) e o que o verifica. Três formas: t
   item 4 do escopo e só entra com pedido do humano (lacuna B5 da 2ª rodada). A verificação fica no
   roteiro manual (6.3.4, item 4); o registro de 2026-12-16 já cumpre (linha mais longa com 78
   colunas).
-- **Seções fixas, só `## Resumo` e `## Pessoas` em nível 2:** guard (Task 2): cabeçalho de nível 2
-  fora delas falha e a presença das duas é exigida (desenho na 6.3.2). Texto da regra protegido por
+- **Seções fixas, só `## Resumo` e `## Pessoas`, estrutura fixa em qualquer nível:** guard (Task 2):
+  cabeçalho de nível 2 fora das duas seções falha e a presença delas é exigida; pela D11 (Revisão da
+  Construção, 2026-12-22), qualquer cabeçalho de nível 2 ou maior fora de `## Resumo` e `## Pessoas`
+  reprova, inclusive subseção de nível 3 dentro delas (desenho na 6.3.2). Texto da regra protegido por
   frase (Task 1: "`## Resumo`" e "`## Pessoas`").
 - **Proibido: agentes e modelos usados:** guard (Task 2): lista de padrões com word boundary e
   case-insensitive; nome de modelo fora da lista fica para o curador (lista não exaustiva por
@@ -976,12 +1161,15 @@ Cada critério da regra nova (6.1.2 e 6.1.3) e o que o verifica. Três formas: t
 - **Proibido: hashes de commit:** guard (Task 2): padrão hexadecimal isolado (desenho na 6.3.2).
   Texto da regra protegido por frase (Task 1: "hashes de commit").
 - **Proibido: evidências de teste:** guard (Task 2): cabeçalho contendo "evidência", em qualquer
-  nível, sem diferenciar acento. Texto da regra protegido por frase (Task 1: "evidências de
-  teste"). Contagens de teste soltas em prosa ficam para o curador: regex de contagem teria falso
-  positivo alto em texto conceitual legítimo.
+  nível, sem diferenciar acento. Desde o RC1 (2026-12-22), os dois casos usam cabeçalho de nível 3
+  e afirmam a mensagem "cabeçalho de evidência" na violação, provando a cláusula que só ela cobre
+  esse padrão (nível 2 já cairia na regra de seções fixas). Texto da regra protegido por frase
+  (Task 1: "evidências de teste"). Contagens de teste soltas em prosa ficam para o curador: regex
+  de contagem teria falso positivo alto em texto conceitual legítimo.
 - **Proibido: histórico de tarefas e decisões operacionais:** guard (Task 2): seção de tarefa é
-  cabeçalho fora das seções fixas e falha. Texto da regra protegido por frase (Task 1: "histórico
-  de tarefas"). Lista de tarefas sem cabeçalho fica para o curador.
+  cabeçalho fora das seções fixas e falha; pela D11 (2026-12-22), vale para cabeçalho de qualquer
+  nível (2 ou maior), inclusive subseção `### Tarefas`. Texto da regra protegido por frase (Task 1:
+  "histórico de tarefas"). Lista de tarefas sem cabeçalho fica para o curador.
 - **Proibido: caminhos de arquivos de código:** sem automação e sem frase protegida no teste de
   frase (a lista de oito frases não a inclui). Regex de caminho colidiria com os links legítimos
   de especificação, que a regra exige no Resumo (`docs/README.md`, `docs/specs/...`): falso
@@ -989,6 +1177,16 @@ Cada critério da regra nova (6.1.2 e 6.1.3) e o que o verifica. Três formas: t
 - **Pessoa é ser humano (texto da regra):** teste de frase (Task 1: "Pessoa é ser humano").
 - **Pessoa é ser humano (aplicação no registro):** sem automação: regex não distingue nome humano
   de agente com confiança. Fica para o curador na finalização e para a validação humana do diff.
+- **Conferência de tamanho e conteúdo antes do commit (aplicação da regra):** desde o RC7
+  (2026-12-22), asserção da frase da conferência nos três artefatos que a instruem, em testes
+  existentes (mudança de spec registrada na seção 11): passo 7.3 do Framework em
+  `test_framework_defines_change_record_before_plan_deletion` (`tests/agents/test_devflow.py`),
+  passo 5 do prompt do `devflow` em
+  `test_finalization_authorization_handles_change_record_branches`
+  (`tests/agents/test_review_suites_gate.py`) e item 5 do prompt do `curador-produto` em
+  `test_curador_produto_waits_for_caller_before_revalidation_or_deletion`
+  (`tests/agents/test_curador_produto.py`). Edição que remova a frase de qualquer um dos três
+  deixa a suíte vermelha.
 - **Linha "Encerrado em AAAA-MM-DD.":** sem automação por custo-benefício: regex trivial, mas de
   baixa guarda (o formato é fixo pela regra e o guard de estrutura já protege o arquivo). Fica
   para o curador e para a validação humana.
@@ -1065,6 +1263,39 @@ dígito não casa mais. Os dois bullets de hash desta seção e o texto da Task 
 anterior como registro histórico do desenho original, superado por esta nota; a contagem de fixtures da
 6.3.5 (14 `unit` novos) passa a 16 e cabe ao `qa` atualizar.
 
+Desenho final de 2026-12-22 (correções da 1ª Revisão da Construção, evidência na seção 11): o arquivo do
+guard fica com 27 testes `unit` (4 pré-existentes de frase e índice + 23 do ciclo), nomes em inglês (D10:
+21 renomeados, os 2 do RC8c já criados em inglês), um fixture sintético por caso. Ampliações e casos
+novos sobre o registro anterior:
+
+- **Estrutura fixa em qualquer nível de cabeçalho (RC8c, D11):** a checagem por linha casa `#{2,}` e
+  reprova qualquer cabeçalho de nível maior que 2; no nível 2, só `Resumo` e `Pessoas` são aceitos.
+  Casos novos com fixture próprio: subseção de nível 3 dentro de `## Resumo` (`### Contexto`) e
+  depois de `## Pessoas` (`### Ajustes`) falham; os dois ficaram vermelhos contra o guard anterior e
+  verdes depois da ampliação.
+- **Cláusula de evidência provada (RC1):** os dois casos passam a usar cabeçalho de nível 3
+  (`### Evidências` e `### Evidencias`) e afirmam a mensagem "cabeçalho de evidência" na violação.
+  Prova de vermelho com a cláusula desativada em cópia fora do repo: os dois ficam vermelhos, porque
+  a violação que sobra ("seção fora do padrão") não satisfaz a asserção da mensagem.
+- **Casos que matam mutantes (RC3):** hash de 64 caracteres falha; nome de modelo em maiúsculas
+  (`GLM`) falha (`IGNORECASE`); nome de modelo como parte de palavra (`Claudette`) passa (fronteira
+  de palavra); token hexadecimal colado em letra à esquerda (`za9c1d2e3`) passa (fronteira antes do
+  hash); hash de seis caracteres (`a3f9c2`) passa (mínimo de 7). Cada fixture fica vermelho contra o
+  próprio mutante e verde no guard real.
+
+Riscos aceitos do RC8 (decisão D11; cada um reprova o registro e aponta linha e trecho, e a saída é
+reescrever o trecho):
+
+- **(a)** título do registro com a palavra "evidência" (ex.: ciclo sobre evidência de teste) falha por
+  "cabeçalho de evidência": a cláusula casa por substring, em qualquer nível.
+- **(b)** pessoa humana com nome igual a nome de modelo (`Claude`) falha por "menção a modelo" dentro
+  de `## Pessoas`.
+- **(d)** código curto com dígito e letra de `a` a `f` (placa `abc1d23`, cor de oito dígitos) falha por
+  "possível hash".
+
+Nenhum dos três afeta o registro real de 2026-12-16. O item (c) do RC8 (subseção de nível 3 fora das
+seções fixas) deixou de ser risco e virou comportamento do guard pela D11.
+
 #### 6.3.3 O que a fase de Testes executa
 
 Dois níveis do Framework:
@@ -1090,6 +1321,14 @@ Dois níveis do Framework:
 A lista de arquivos pytest não muda com os ajustes da revisão do plano: as oito frases da regra
 entram em teste existente (Task 1), e o passo 7.3 do Framework e a linha 81 da tabela do template
 não têm teste novo (conferência no roteiro manual, 6.3.4, item 1).
+
+Nota de 2026-12-22 (correções da 1ª Revisão da Construção): a lista segue a mesma. Os três arquivos
+de teste que leem Framework e prompts (`test_devflow.py`, `test_review_suites_gate.py`,
+`test_curador_produto.py`) já estavam nela; as asserções do RC7 (frase da conferência antes do
+commit) entram em um teste existente de cada um. A suíte meta de `testes-produto/tests/` segue sem
+executar: as correções editam só arquivos de `tests/`, nenhum script de `testes-produto/`. Suíte
+relacionada rodada pelo `eng-software` (E4): 210 passed em 8 arquivos, `-m unit`, ruff limpo; a
+coleta do escopo completa está medida na 6.3.5.
 
 A regressão completa da Task 8 (construção) já cobre `-m all` com `-m agent_eval` onde houver
 Docker e o llama-server do Qwen, sem skip silencioso; o agregador a abrange novamente na fase de
@@ -1125,6 +1364,12 @@ Itens verificáveis, um resultado objetivo cada:
    arquivos de teste e o checkpoint do plano. A unidade da regra entra por três commits (D4
    reformulada): asserção tolerante na linha da tabela com o guard; `docs/README.md` com o texto
    novo; asserção restrita à redação nova, cada commit com a suíte verde.
+6. **Correções da 1ª Revisão da Construção (E4):** no diff das correções de teste, nenhum arquivo
+   de produto alterado (as provas de vermelho usaram cópias fora do repo); a frase da conferência
+   antes do commit segue nos três artefatos vigentes (passo 7.3 do Framework, passo 5 do prompt do
+   `devflow`, item 5 do prompt do `curador-produto`), conferidos por `git show` e agora também
+   cobertos pelas asserções do RC7; e o guard corrigido reprova subseção de nível 3 (`### Contexto`
+   dentro de `## Resumo`, `### Ajustes` após `## Pessoas`, pelos dois casos do RC8c).
 
 #### 6.3.5 Pirâmide de testes
 
@@ -1147,6 +1392,24 @@ módulo), com conferência possível por `--collect-only` na execução. Baselin
   baseline + 14 novos), 100% `unit`. Dentro das faixas (`unit` >= 70%; `integration` 0%; E2E 0%).
 
 Na leitura da pirâmide, `agent_eval` conta como E2E.
+
+Medição real de 2026-12-22, depois das correções da 1ª Revisão da Construção (método
+`.venv/bin/pytest --collect-only -q`, conferência por AST; substitui as estimativas acima):
+
+- **Testes `unit` novos do ciclo: 23**, todos no guard: 16 da construção (os 14 planejados + 2 do
+  ajuste do detector de hash de 2026-12-18), 5 do RC3 e 2 do RC8c; o arquivo do guard fica com 27
+  testes (4 pré-existentes). O RC1 redesenha 2 dos 16 sem mudar a contagem e o RC6 renomeia 21 para
+  o inglês (D10). O RC7 não cria teste: acrescenta a asserção da frase da conferência em 3 testes
+  existentes de Framework e prompts.
+- **Escopo (9 arquivos da 6.3.3):** 217 testes (194 na baseline + 23 novos), 217 `unit` (100%),
+  0 `integration`, 0 `agent_eval`. Dentro das faixas (`unit` >= 70%; `integration` 0%; E2E 0%).
+- **Repositório, por coleta:** 1444 itens, com 1293 `unit` (89.5%), 120 `integration` (8.3%) e 31
+  `agent_eval` (2.1%); a soma dos três markers fecha o total.
+- **Repositório, por AST** (funções `test_*`, marker na função ou no `pytestmark` do módulo,
+  incluída a forma anotada): 1276 funções em 105 arquivos, com 1135 `unit` (88.9%), 112
+  `integration` (8.8%) e 29 `agent_eval` (2.3%); nenhuma função sem marker; coerente com a medição
+  do `rev` antes do E4 (1269) mais os 7 testes novos do E4.
+- Quatro leituras dentro das faixas (`unit` >= 70%, `integration` <= 25%, E2E <= 15%), com folga.
 
 ## 7. Revisão do Plano
 
@@ -1540,6 +1803,266 @@ próxima revisão.
   testes do escopo, que já leem arquivos do repo sob esse marker. Pela skill `test-driven-development`, teste
   que grava e lê arquivo seria de integração; prevalece a taxonomia do repo.
 
+### Revisão da Construção, 1ª rodada
+
+Revisão integrativa do `rev` em instância independente dos executores (R3, `glm-5.4`, esforço `high`).
+Objetivo: conferir se o que foi construído no intervalo `117d7bc5..50759791` (sete commits, nenhum push)
+corresponde ao plano aprovado e aos insumos originais, e se as partes produzidas por agentes diferentes são
+consistentes entre si. Insumos comparados: seção 1 (escopo), 5.2 (D0 a D9), os textos verbatim da 6.1 e das
+Tasks 5 a 7, o desenho de testes da 6.3 e as evidências da seção 10, contra o estado real do repo em `HEAD`
+(`docs/README.md`, template, Framework, prompts do `curador-produto` e do `devflow`, guard, testes dos
+prompts e registros em `docs/changes/`) e contra o histórico do git. Vale a escala de severidade definida no
+topo desta seção. Os achados usam o prefixo RC (de Revisão da Construção) porque a letra C sozinha já nomeia a
+instância do `curador-produto` na seção 4. As linhas do plano citadas abaixo são as da versão commitada em
+`50759791`; as de produto e de teste são as de `HEAD`, iguais às do worktree.
+
+**Registro das execuções.** Esta rodada teve duas execuções do `rev`, ambas em 2026-12-22. A primeira gravou
+o relatório neste arquivo por volta das 20:23, sem commit, e não há registro de retorno a quem a acionou. A
+segunda foi acionada com o mesmo pedido, encontrou o relatório já gravado e, em vez de duplicá-lo ou de
+endossá-lo, reconferiu cada afirmação por conta própria. Deixou nesta subseção o resultado consolidado: RC1 a
+RC6 confirmados, com um mutante a mais no RC3, e RC7 a RC9 acrescentados. Os identificadores seguem sem
+hífen (RC1 a RC9), como os das rodadas anteriores (A1 a A11, B1 a B7). Mediu só a primeira execução: a
+execução das funções de teste sobre a árvore de cada commit, a proporção de nomes de teste em inglês (RC6) e
+a coleta do repo inteiro por `--collect-only`. O resto foi reconferido na segunda, com evidências na seção 11.
+
+#### Veredicto
+
+[ ] Aprovado sem ressalvas
+[x] Aprovado com melhorias opcionais
+[ ] Bloqueado: resolver achados bloqueantes antes de prosseguir
+
+Não bloqueado: nenhum achado bloqueante. Contagem consolidada: 3 médios (RC1, RC2 e RC7) e 6 baixos (RC3 a
+RC6, RC8 e RC9). Os oito trechos verbatim validados pelo humano estão aplicados como aprovados, a árvore de
+`HEAD` está completa e o guard se comporta como a 6.3.2 descreve sobre os registros reais. RC1 e RC7 são
+lacuna de cobertura (cláusula nova do guard sem teste que a proteja; conferência antes do commit sem asserção)
+e RC2 é dano no histórico deste plano, em edição posterior ao checkpoint e ainda
+sem commit. Pela regra do Framework para a primeira revisão (seção Revisão, linhas 246-249), com achado médio
+e sem bloqueante o `devflow` pergunta ao humano se haverá segunda revisão (pergunta registrada no fim desta
+subseção).
+
+#### Achados
+
+**Médias**
+
+1. **RC1 · Lacuna · Média**: a cláusula "cabeçalho de evidência" do guard não tem teste que a proteja.
+   - Onde: `tests/docs/test_registro_alteracoes.py`, cláusula das linhas 175-180; testes
+     `test_secao_de_evidencia_falha` (linhas 233-237) e `test_evidencia_sem_acento_falha` (linhas 314-318);
+     plano 6.3.2 (bullet "Cabeçalho de evidência", "caso coberto por fixture próprio") e 6.3.5.
+   - O que está errado: os dois testes usam `## Evidências` e `## Evidencias`, cabeçalho de nível 2. Nível 2
+     fora de `## Resumo` e `## Pessoas` já falha pela regra das seções fixas, e os testes só afirmam que a
+     lista de violações não é vazia. Em cópia do arquivo fora do repo, com a cláusula de evidência removida,
+     os 15 fixtures sintéticos continuam verdes e `### Evidências` e `### Evidencias` passam sem violação,
+     enquanto o guard commitado acusa "linha 13: cabeçalho de evidência". A regra (6.1.2) vale para cabeçalho
+     de qualquer nível e ignora acento; o guard está correto, mas nenhuma asserção prova as duas partes que só
+     essa cláusula cobre.
+   - Ação: redesenhar os dois casos (ou acrescentar um terceiro) com cabeçalho de nível 3 ou maior e com
+     asserção da mensagem "cabeçalho de evidência" na violação. É mudança de teste já escrito, portanto
+     mudança de spec a registrar no plano (skill `tests-as-spec`); a contagem da 6.3.5 só muda se forem
+     criadas funções novas.
+   - Responsável: `qa` (redesenho e registro da mudança de spec); `eng-software` (aplicar, com a suíte
+     relacionada verde, em commit próprio).
+2. **RC2 · Inconsistência · Média**: duas entradas do histórico (seção 9) foram fundidas no worktree.
+   - Onde: seção 9 do worktree, linhas 1929-1935 (edição sem commit); em `HEAD` (`50759791`) o histórico está
+     íntegro, linhas 1924-1933.
+   - O que está errado: a entrada do `eng-software` sobre os commits 3, 4 e 5 ("segunda parte da Task 8 na
+     E3") termina em "stashes temporários consumidos pelos pops e os antigos de" e emenda com a cauda da
+     entrada do `devflow` ("cópias de `/tmp/opencode/` removidas; stashes antigos de `master` intactos;
+     nenhuma linha do plano acima de 120 colunas). E3 retomada pela mesma chave para os commits 6 e 7.").
+     Deixaram de existir "`master` intocados. Pendente: commits 6 e 7 na próxima retomada." e o começo da
+     entrada do `devflow` (conferência local dos commits 3, 4 e 5: um arquivo por commit, 8, 13 e 25
+     inserções, `HEAD` = `a14fc356`, cinco commits à frente de `origin/master-nova`). O registro deixa de
+     provar a conferência desses três commits e mistura dois executores em uma entrada. A edição é do
+     `devflow`, posterior ao checkpoint (diff do worktree: 17 inserções e 10 remoções).
+   - Ação: restaurar as duas entradas como estão em `HEAD` e registrar à parte o que aconteceu depois do
+     checkpoint; entrada de histórico se acrescenta, nunca se funde.
+   - Responsável: `devflow`.
+
+**Baixas**
+
+3. **RC3 · Lacuna · Baixa**: cinco mutantes do guard sobrevivem à suíte.
+   - Onde: `tests/docs/test_registro_alteracoes.py`; plano 6.2, Task 2 (faixa de 7 a 64 caracteres "para
+     cobrir SHA-256"; lista de modelos "com word boundary e case-insensitive") e 6.3.2.
+   - O que está errado: teste de mutação em cópia do arquivo fora do repo, 13 mutantes (um por cláusula ou
+     parâmetro). A suíte do guard mata 8 (dígito obrigatório no hash, teto, data de corte, mínimo de 7
+     caracteres, newline final, `## Pessoas`, `## Resumo`, maiúsculas do hash) e deixa sobreviver 4, além do
+     RC1: limite superior do hash em 40 em vez de 64 (a fixture `test_hash_de_40_caracteres_falha` usa 40
+     caracteres e não há fixture de 64); `IGNORECASE` dos nomes de modelo (`test_mencao_a_modelo_falha` usa
+     `glm` em minúsculas); fronteira de palavra dos nomes de modelo; fronteira de palavra antes do hash;
+     mínimo de 7 caracteres reduzido para 6 (mutante da segunda execução: nenhum fixture de seis caracteres
+     que deva passar; a primeira execução registrou o mínimo como morto, sem dizer em qual sentido mudou).
+     O guard commitado está correto; o risco é uma regressão futura passar sem teste vermelho.
+   - Ação: acrescentar os casos que matam cada mutante (hash de 64 caracteres falha; nome de modelo em
+     maiúsculas falha; nome de modelo como parte de palavra passa; hash colado em letra à esquerda passa;
+     hash de seis caracteres passa) e atualizar a contagem da 6.3.5. Mudança de spec a registrar no plano.
+   - Responsável: `qa`.
+4. **RC4 · Inconsistência · Baixa**: o plano ainda descreve o estado anterior à construção em cinco pontos.
+   - Onde e o que está errado (linhas da versão commitada em `50759791`):
+     - (a) 6.3.5: "14 `unit` novos", repositório com 1267 testes e escopo com 208. Real: 16 testes novos (o
+       ajuste do detector de hash criou dois casos), 1269 e 210. A nota de 2026-12-18 no fim da 6.3.2 (linha
+       1066) já registra o ajuste e dá a 6.3.5 ao `qa`. Responsável: `qa`.
+     - (b) 21 checkboxes desmarcados em blocos que a seção 10 e o histórico registram como cumpridos:
+       Checkpoint V (linhas 520 e 524), Task 1 (567, 568, 570, 572 e 575), Task 2 (623, 624, 627, 629 e 633),
+       Task 3 (651, 656 e 659) e Task 8 (878, 881, 883, 884, 888 e 891). O critério 1 e a Verification da Task 8
+       ainda pedem `-m agent_eval` sem nota da D9. A 6.1.8 (linha 470) ainda chama o Checkpoint V de
+       "validação humana pendente e bloqueadora", e ele foi aprovado em 2026-12-17. Responsável:
+       `eng-software` (checkboxes e nota da D9 nas Tasks); `devflow` (Checkpoint V); `curador-produto`
+       (6.1.8).
+     - (c) Task 2 (linha 614): "número inteiro de oito dígitos (por exemplo "2000000")"; o exemplo tem sete
+       dígitos. Responsável: `devflow`.
+     - (d) Task 8 (linhas 821-826 e 832) ainda prescreve `git stash push` para os arquivos dos commits
+       seguintes, "e deste plano"; o desvio (planos nunca vão para stash) só está registrado na 10.5.
+       Responsável: `devflow`.
+   - Ação: ajustes de registro, sem mudança de decisão; nota datada no ponto, sem reescrever as evidências.
+5. **RC5 · Inconsistência · Baixa**: a palavra "guard" aparece nas especificações ativas sem definição.
+   - Onde: `docs/README.md`, linha 265 ("contadas pelo guard"); template `doc-readme-template.md`, linha 220
+     ("contadas pelo guard do projeto").
+   - O que está errado: antes deste ciclo a palavra não existia em `docs/README.md`, no template nem no
+     Framework da base `117d7bc5`. As Regras Gerais de `docs/README.md` (linhas 104-108) e do template (linha
+     96) pedem glossário fixo, e a regra nova pede linguagem de pessoa fora do ciclo; no template, exportado
+     para outros projetos, "o guard do projeto" aponta para algo que o projeto de destino pode não ter. Os
+     dois textos são os validados verbatim pelo humano nos Checkpoints V e B; a troca exige validação nova.
+   - Ação: só se o humano decidir trocar (pergunta no fim desta subseção): o `curador-produto` propõe o
+     texto novo, submete ao humano antes do commit e atualiza as frases protegidas pelo guard e pelo teste do
+     template.
+   - Responsável: `curador-produto`, condicionado à decisão do humano.
+6. **RC6 · Inconsistência · Baixa (opcional)**: idioma dos nomes dos testes novos.
+   - Onde: `tests/docs/test_registro_alteracoes.py`, 16 testes novos.
+   - O que está errado: os 16 nomes novos estão em PT-BR; os 4 testes vizinhos do mesmo arquivo e cerca de
+     90% dos nomes do repo (1139 de 1269) estão em inglês. Nenhuma regra do repo fixa o idioma de nome de
+     teste; é só inconsistência de estilo.
+   - Ação: opcional; renomear os 16 em inglês, em commit próprio, se o humano quiser uniformizar.
+   - Responsável: `eng-software`.
+
+**Acrescentados na segunda execução**
+
+7. **RC7 · Lacuna · Média**: a conferência de tamanho e conteúdo antes do commit não tem teste que a proteja.
+   - Onde: `docs/specs/framework-desenvolvimento-agentico.md`, passo 7.3; `harness-conf/agents/devflow.md`,
+     passo 5; `harness-conf/agents/curador-produto.md`, item 5; `tests/agents/test_devflow.py`,
+     `tests/agents/test_review_suites_gate.py` e `tests/agents/test_curador_produto.py`; plano, Task 1.
+   - O que está errado: as frases novas "conferir tamanho e conteúdo proibido antes de commitar" (Framework e
+     `devflow`) e "conferir tamanho e conteúdo do registro e do índice antes de commitar" (`curador-produto`)
+     não aparecem em nenhuma asserção de `tests/`. A Task 1 trocou uma frase em cada teste, como planejado, e
+     nenhuma das frases trocadas cobre a conferência. Uma edição futura que a remova de um dos três artefatos
+     deixa a suíte verde, e é a conferência que faz a regra nova ser aplicada.
+   - Ação: acrescentar asserção da frase nos três testes, com mudança de spec registrada no plano; sem
+     decisão humana nova.
+   - Responsável: `qa` (desenho e registro); `eng-software` (aplicar, com a suíte relacionada verde).
+8. **RC8 · Lacuna · Baixa**: riscos residuais do guard que a 6.3.2 não lista.
+   - Onde: `tests/docs/test_registro_alteracoes.py`, cláusulas das linhas 169-185 e 186-197; plano 6.3.1
+     (item "histórico de tarefas") e 6.3.2 ("Riscos avaliados sem ajuste").
+   - O que está errado, verificado com a função real de `HEAD`: (a) título do registro com "evidência" (ciclo
+     sobre evidência de teste, por exemplo) falha por "cabeçalho de evidência", porque a cláusula vale para
+     cabeçalho de qualquer nível e por substring; (b) pessoa humana com nome que também é nome de modelo
+     ("Claude", por exemplo) falha por "menção a modelo" dentro de `## Pessoas`; (c) subseção de nível 3 ou
+     maior fora das seções fixas (`### Tarefas`, por exemplo) passa, enquanto a 6.3.1 afirma que seção de
+     tarefa "é cabeçalho fora das seções fixas e falha" (vale só para nível 2); (d) código curto com dígito e
+     letra de `a` a `f` (placa `abc1d23`, cor de oito dígitos) falha por "possível hash". Os quatro apontam
+     linha e trecho. Nenhum afeta o registro de 2026-12-16.
+   - Ação: registrar (a), (b) e (d) como riscos aceitos na 6.3.2. Em (c), o humano decide: manter a regra só
+     em nível 2 e corrigir a frase da 6.3.1, ou ampliar o guard a qualquer nível (mudança de spec do guard).
+   - Responsável: `qa`; a ampliação de (c) é decisão humana.
+9. **RC9 · Inconsistência · Baixa**: a conferência antes do commit não aparece na regra nem no template.
+   - Onde: `docs/README.md`, seção Registro de Alterações (bullet de teto, linha 265, e último bullet);
+     template, linhas 220 e 231; contra o passo 7.3 do Framework e os dois prompts.
+   - O que está errado: Framework e prompts mandam conferir tamanho e conteúdo proibido antes de commitar.
+     A regra, que é a referência a que eles remetem, só diz "contadas pelo guard" e "verifica ambos", sem
+     dizer quando nem o que se confere. O template, que vai para outros projetos, repete a regra e também
+     não traz a conferência. Está conforme o plano aprovado (os textos verbatim foram validados assim): não é
+     desvio de implementação, é lacuna do espelho.
+   - Ação: decisão do humano: manter, ou incluir a frase da conferência na regra e no template, com texto
+     proposto pelo `curador-produto` e nova validação antes do commit.
+   - Responsável: decisão humana; `curador-produto`.
+
+#### Conferência sem achado
+
+- **Textos verbatim (itens 1 a 6 da 6.1 e Tasks 5 a 7):** oito trechos do plano estão no texto aplicado em
+  `HEAD`, com whitespace normalizado, e ausentes na base `117d7bc5`: linha da tabela (`docs/README.md`,
+  linha 88); seção da regra (linhas 252-277, 26 linhas); linha 81 e seção do registro do template (linhas
+  207-232); item 5 do `curador-produto` (linhas 340-344); passo 5 do `devflow` (linhas 607-618); parágrafo
+  do Framework (linhas 66-72) e trecho novo do passo 7.3, que também aparece literal no passo 5 do
+  `devflow`. O trecho antigo ("registro curto") só existe em `plan/`.
+- **Árvore final e mecânica dos três commits:** o commit 1 (`4a078334`) tem a tabela tolerante e as seis
+  frases; o commit 2 (`13047430`) muda só `docs/README.md`, com o arquivo de testes idêntico ao do commit 1;
+  o commit 3 (`2ff25ec0`) tem a tabela restrita e as catorze frases, igual a `HEAD` e ao worktree. Funções
+  reais de cada versão do teste, rodadas por script sobre a árvore de cada commit (sem checkout): os quatro
+  testes de frase e os dezesseis do guard passam nos sete commits e na base.
+- **Guard contra o texto final:** asserções de frase conferidas com `docs/README.md` de `HEAD`; data de corte
+  `date(2026, 12, 16)`; teto 50; contagem de `count("\n")` mais um sem newline final; seções fixas `## Resumo`
+  e `## Pessoas`, nível 2 fora delas falha; 11 nomes de modelo com word boundary e `IGNORECASE`; hash de 7 a
+  64 caracteres com dígito e letra de `a` a `f`; mensagem com linha e trecho. `ruff check` limpo. Registros
+  reais: `2026-12-16` (28 linhas) é o único vigente, zero violações; `2026-10-26` e `2026-11-15` ficam fora do
+  corte; o `README.md` do índice fica fora da coleta.
+- **Template:** linha 81 e seção do registro com a frase de padrão personalizável; README e template diferem
+  exatamente nos dois bullets previstos (teto como padrão personalizável; destino como recomendação);
+  `FORBIDDEN_CONCEPTS` e `FORBIDDEN_BRANCHES` sem casamento nas linhas novas; o template não nomeia o
+  `devflow`; as sete frases de `test_doc_readme_template_declares_change_record_contract` presentes.
+- **Framework:** só duas edições no intervalo (parágrafo das linhas 66-72 e passo 7.3), sem o número 50 e sem
+  `docs/changes/`; a ordem dos quatro marcadores do passo 7.3 está preservada; as menções antigas ao registro
+  (linhas 59-64 e 152-158) não conflitam com a regra nova.
+- **Prompts:** item 5 do `curador-produto` e passo 5 do `devflow` sem número e remetendo à Especificação do
+  Produto do projeto; os dois arquivos de teste dos prompts com uma asserção trocada em cada, como previu a
+  Task 1.
+- **Sem identificador do plano:** nenhuma das 369 linhas adicionadas fora do plano cita D1, D4, Task,
+  Checkpoint ou seção do plano.
+- **Git contra o plano:** `4a078334` (282 inserções e 1 remoção), `13047430` (25 e 13, um arquivo),
+  `2ff25ec0` (8 e 4), `202b6e56` (13 e 10), `a14fc356` (25 e 12), `0783f5da` (quatro arquivos, 20 e 9) e
+  `50759791` (plano, 2374 linhas) conferem com a seção 10; nove arquivos no intervalo; sete commits à frente
+  de `origin/master-nova`, sem push; worktree com só o plano modificado e o plano alheio untracked.
+- **Largura e links:** nenhuma linha Markdown nova acima de 120 colunas (mais largas novas: template 111,
+  README 110, Framework 106); as acima de 120 são pré-existentes (README 4, Framework 19). Nenhuma linha
+  nova com link; 13 links do README e 8 do Framework sem quebra; os links do template apontam ao projeto de
+  destino, por desenho. `git diff --check` limpo.
+- **Autoconsistência da regra:** os cinco critérios, as seções fixas, a definição de pessoa e a proibição de
+  hash são os mesmos em `docs/README.md`, template, Framework e prompts; o número 50 aparece só onde a D1 e
+  a D3 preveem.
+- **Validação humana e cobertura do escopo:** Checkpoint V (2026-12-17) e Checkpoint B (D8, "aprovo.")
+  registrados, e os textos aplicados são iguais aos validados; os itens 1 a 4 da seção 1 estão cobertos.
+- **Desvios já registrados:** D9 (suíte `agent_eval` dispensada, `-m all` verde por árvore), detector de hash
+  com dígito, planos fora do stash e hash do commit 7 fora do plano estão coerentes com o repo, exceto nos
+  pontos do RC4.
+- **Reconferência da segunda execução (2026-12-22):** os oito trechos verbatim, por script sobre `git show`
+  do plano commitado, de `HEAD` e da base; README e template diferentes só nos dois bullets previstos; os
+  três commits da unidade da regra com a estrutura esperada (seis frases e tabela tolerante, só
+  `docs/README.md`, catorze frases e tabela restrita); numstat dos sete commits; 369 linhas adicionadas
+  fora do plano, sem identificador do plano e sem linha acima de 120 colunas; `git diff --check` limpo;
+  nove arquivos do escopo com 210 testes em `-m unit`; guard real sobre os quatro arquivos de
+  `docs/changes/` (2026-12-16 com 28 linhas e zero violações; os dois antigos fora do corte, com 6 e 22
+  violações se fossem lidos); 14 mutantes (6 mortos, 8 sobreviventes) e 21 textos de falso positivo e
+  falso negativo; sete commits à frente de `origin/master-nova`, sem push; seção 10 coerente com o git
+  (`1404 passed`, `2 skipped` e `31 deselected` fecham os 1437 itens da coleta); pirâmide por AST e por
+  coleta com os mesmos números abaixo.
+- **Dimensões não aplicáveis:** banco de dados, segurança e interface visual.
+
+#### Pirâmide de testes (instrução do `rev` no `AGENTS.md`)
+
+- **Escopo (9 arquivos da 6.3.3):** 210 testes na coleta (`--collect-only -q`): 210 `unit`, 0 `integration`,
+  0 `agent_eval`, ou 100% `unit`. Dentro das faixas (`unit` >= 70%, `integration` <= 25%, E2E <= 15%).
+- **Repo, por AST** (funções `test_*`, marker na função ou no `pytestmark` do módulo): 1269 funções em 105
+  arquivos, com 1128 `unit` (88,9%), 112 `integration` (8,8%) e 29 `agent_eval` (2,3%); 16 `unit` a mais que
+  a linha de base da 6.3.5 (1253). Nenhuma função sem marker.
+- **Repo, por coleta:** 1437 itens, com 1286 `unit` (89,5%), 120 `integration` (8,4%) e 31 `agent_eval`
+  (2,2%).
+- **Leitura:** as duas medições ficam dentro das faixas, com `agent_eval` contado como E2E. Os 16 testes
+  novos são `unit`, coerente com a ADR-0005 e com os vizinhos do escopo. Pela skill `test-driven-development`,
+  teste que grava e lê arquivo seria de integração: reclassificados os 15 fixtures novos, o escopo fica com
+  195 `unit` (92,9%) e 15 `integration` (7,1%), ainda dentro das faixas; prevalece a taxonomia do repo.
+
+#### Perguntas ao humano
+
+- **Pergunta da 1ª rodada da Revisão da Construção (a fazer pelo `devflow`).** Com RC1, RC2 e RC7 médios e
+  nenhum bloqueante: haverá 2ª rodada da Revisão da Construção depois das correções, ou o ciclo segue para
+  Testes? Recomendação do `rev`: fazer a 2ª rodada, porque RC1 e RC7 mudam teste de guard e de prompt (mudança
+  de spec) e RC2 toca o histórico do plano, e as correções merecem conferência independente.
+- **Pergunta condicionada ao RC5.** As duas especificações ativas chamam de "guard" o teste de vigência, sem
+  definir a palavra (`docs/README.md`, linha 265; template, linha 220). Mantém o texto validado nos
+  Checkpoints V e B, ou troca por linguagem de pessoa (por exemplo, "pelo teste automatizado de vigência"),
+  com nova validação antes do commit? Recomendação do `rev`: trocar no template, que vai para outros
+  projetos; no `docs/README.md`, aceitar o termo, pelo contexto da mesma seção.
+- **Pergunta condicionada ao RC9.** A regra do registro (`docs/README.md`) e o template não dizem que tamanho
+  e conteúdo são conferidos antes de commitar; só o Framework e os dois prompts dizem. Mantém como está, ou
+  a frase entra na regra e no template, com nova validação antes do commit? Recomendação do `rev`: incluir,
+  porque a regra é a referência a que os outros três remetem.
+
 ## 8. Evidências de Testes — PLANEJAMENTO
 
 A preencher pelos executores (o marcador de fase recebe o valor da fase corrente: `PLANEJAMENTO`, `CONSTRUÇÃO`,
@@ -1925,7 +2448,7 @@ Evidências (rev):
   commits 3 (`2ff25ec0`, versão final do arquivo de testes de docs), 4 (`202b6e56`, Framework) e 5
   (`a14fc356`, template), cada um com cheque rápido e `-m all` verde na própria árvore, antes dele; cópias
   de `/tmp/opencode/` removidas após o commit 3; stashes temporários consumidos pelos pops e os antigos de
-   `master` intocados. Pendente: commits 6 e 7 na próxima retomada.
+  `master` intocados. Pendente: commits 6 e 7 na próxima retomada.
 - 2026-12-18: `devflow` (`glm-5.4`): commits 3 (`2ff25ec0`), 4 (`202b6e56`) e 5 (`a14fc356`) conferidos
   localmente (um arquivo por commit, 8, 13 e 25 inserções; `HEAD` = `a14fc356`, cinco commits à frente de
   `origin/master-nova`, sem push; quatro arquivos modificados e dois planos untracked; cópias de
@@ -1936,6 +2459,109 @@ Evidências (rev):
   commit 7 (checkpoint deste plano), cada um com `-m all` verde na própria árvore, antes dele; Task 8
   encerrada com os sete commits completos, sem push e sem skip silencioso. Restam do ciclo as fases de
   Testes e Finalização.
+- 2026-12-18: `devflow` (`glm-5.4`): commits 6 (`0783f5da`, quatro arquivos, 20 inserções e 9 remoções) e 7
+  (`50759791`, checkpoint deste plano) conferidos localmente; intervalo do ciclo `117d7bc5..50759791` com sete
+  commits e nove arquivos; working tree limpo exceto o plano da outra sessão; sete commits à frente de
+  `origin/master-nova`, sem push. Construção concluída: `Status: REVISÃO DA CONSTRUÇÃO`. Decisão de instância:
+  criar a R3 (`rev`, instância nova, `glm-5.4` / `high`) para a 1ª rodada da Revisão da Construção.
+- 2026-12-18: `rev` (`zai-coding-plan/glm-5.4`, `high`): 1ª rodada da Revisão da Construção (relatório na
+  seção 7, evidências em "Evidências de Testes, REVISÃO DA CONSTRUÇÃO"): não bloqueado, 0 bloqueantes,
+  2 médios (RC1, cláusula de evidência do guard sem teste que a proteja, `qa` e `eng-software`; RC2, duas
+  entradas deste histórico fundidas no worktree, `devflow`) e 4 baixos (RC3 a RC6). Oito trechos verbatim
+  idênticos aos aplicados; árvore final completa; guard correto sobre os registros reais; pirâmide dentro
+  das faixas. Duas perguntas ao humano: 2ª rodada da Revisão da Construção (regra do Framework para a
+  primeira revisão) e troca da palavra "guard" (RC5). Data de registro indicada pelo `devflow`; data do
+  ambiente na execução: 2026-12-22. Nenhum arquivo fora deste plano foi alterado.
+- 2026-12-18: `rev` (`zai-coding-plan/glm-5.4`, `high`): segunda execução da 1ª rodada da Revisão da
+  Construção, acionada com o mesmo pedido depois de a primeira gravar o relatório sem retorno registrado.
+  Reconferência independente: RC1 a RC6 confirmados, com um mutante a mais no RC3; acrescentados RC7 (médio,
+  conferência antes do commit sem asserção nos três testes, `qa` e `eng-software`), RC8 (baixo, riscos
+  residuais do guard fora da 6.3.2, `qa`) e RC9 (baixo, conferência antes do commit ausente da regra e do
+  template, decisão humana). Resultado consolidado na seção 7: não bloqueado, 0 bloqueantes, 3 médios e 6
+  baixos; evidências na seção 11; três perguntas ao humano (2ª rodada, palavra "guard" e RC9). Data de
+  registro indicada pelo `devflow`; data do ambiente na execução: 2026-12-22. Nenhum arquivo fora deste plano
+  foi alterado; nenhum commit.
+- 2026-12-22: `devflow` (`glm-5.4`): retorno da segunda execução da R3 recebido
+  (`ses_d5fe96648ffeYiPnCd7WQTwdWC`); id registrado na seção 4. RC2 corrigido: as duas entradas de 2026-12-18
+  (segunda parte da Task 8, pelo `eng-software`, e conferência dos commits 3 a 5, pelo `devflow`)
+  restauradas como estavam em `50759791`, com a indentação da linha de `master` normalizada para dois espaços;
+  entrada de histórico se acrescenta, nunca se funde. Triagem: RC1, RC3, RC4, RC6, RC7 e RC8 vão aos agentes
+  sem decisão humana (organização interna de testes e registros do plano); RC5 e RC9, que alteram texto de
+  especificação validado, viram a P8; a 2ª rodada da Revisão da Construção virou a P9. Instâncias registradas:
+  C1 (reuso), E4 (nova) e Q1 (reuso 3). Nenhum commit.
+- 2026-12-22: `curador-produto` (`glm-5.3-flash`, `low`): proposta verbatim para a P8 gravada na 5.1 (RC5 com
+  redação recomendada e alternativa em uma linha; RC9 com a conferência antes do commit, alinhada ao passo 7.3
+  do Framework e aos dois prompts); frases protegidas pelos dois testes de frase conferidas contra a proposta,
+  nenhuma deixa de casar; nota datada de 2026-12-22 na 6.1.8 (RC4b: Checkpoint V aprovado em 2026-12-17, em
+  duas partes). Só o plano foi editado (5.1, 6.1.8, 11 e este histórico); nenhum arquivo de produto ou de teste
+  alterado; sem commit, sem `pytest`. Pendente: aprovação do texto da P8 pelo humano; aplicação só depois do
+  aval.
+- 2026-12-22: `curador-produto` (`glm-5.3-flash`, `low`): P8 aprovada pelo humano em duas respostas "ok"
+  (RC9 e depois RC5, na redação recomendada; alternativa "guarda de vigência" não usada; D12) e aplicada em
+  `docs/README.md`: bullet do teto ("contadas por um teste automatizado do repositório") e bullet final
+  ("confere em ambos o tamanho e o conteúdo proibido antes de commitar"). Conferências na evidência da
+  seção 11. Sem commit, sem `pytest`; template não tocado (edição do `eng-software`). Nada fora de
+  `docs/README.md`, da seção 11, da 5.2 (D12, pelo `devflow`) e deste histórico foi alterado por mim.
+- 2026-12-22: `eng-software` (`glm-5.3-flash`, `medium`): correção dos achados de teste da 1ª rodada da
+  Revisão da Construção (E4, sem commit). RC8c: guard passa a reprovar qualquer cabeçalho de nível 2 ou maior
+  fora de `## Resumo` e `## Pessoas` (D11), com dois fixtures novos (subseção dentro de `## Resumo` e depois
+  de `## Pessoas`), vermelho confirmado contra o guard antigo antes da ampliação. RC1: `### Evidências` e
+  `### Evidencias` nos dois testes, com asserção da mensagem "cabeçalho de evidência"; vermelho provado por
+  mutação em cópia (cláusula desativada deixa os dois vermelhos). RC3: cinco fixtures novos (hash de 64
+  caracteres; modelo em maiúsculas; modelo como parte de palavra; hash colado em letra à esquerda; hash de
+  seis caracteres), utilidade provada por mutação em cópia. RC6: 21 nomes de teste para o inglês (16
+  existentes e os 5 novos). RC7: asserção da frase de conferência antes de commitar nos três testes
+  (`tests/agents/test_devflow.py`, `tests/agents/test_review_suites_gate.py`,
+  `tests/agents/test_curador_produto.py`); vermelho provado por simulação em cópia da remoção da frase em
+  cada artefato. RC4b: caixas das Tasks 1, 2, 3 e 8 da 6.2 marcadas com notas datadas (D9 no critério 1 e no
+  Verification da Task 8). Suíte relacionada verde: 210 passed (`-m unit`, 8 arquivos, inclusive o guard de
+  largura); ruff limpo nos quatro arquivos editados; registro real de 2026-12-16 com zero violações.
+  Evidências na 11. Nada fora dos quatro arquivos de teste, das caixas da 6.2, da subseção nova da 11 e deste
+  histórico foi alterado; sem `git add`, sem commit, sem push.
+- 2026-12-22: `qa` (`glm-5.3-flash`, `medium`): seção 6.3 atualizada ao estado da construção corrigida (1ª
+  Revisão da Construção; retomada da instância Q1). 6.3.1: D11 nos critérios de seções fixas e histórico de
+  tarefas (qualquer nível), RC1 nos casos de evidência (nível 3 com asserção da mensagem) e RC7 registrado
+  como critério (asserção da frase da conferência em teste existente de cada um dos três artefatos); 6.3.2:
+  desenho final do guard (27 testes), ampliação a qualquer nível de cabeçalho, casos do RC1 e RC3 e os três
+  riscos aceitos do RC8 (a, b e d) com a consequência prática; 6.3.3: lista de arquivos confirmada (os três
+  de Framework e prompts já estavam nela) e suíte meta segue sem executar; 6.3.4: item 6 novo (diff do E4
+  sem produto, frase da conferência nos três artefatos, subseção de nível 3 reprovada); 6.3.5: números
+  reais, 23 `unit` novos do ciclo, todos no guard (escopo 217, 100% `unit`; repo por coleta 1444 com
+  89.5% `unit`; por AST 1276 com 88.9% `unit`; dentro das faixas). Evidências na 11. Nenhuma suíte executada
+   (só coleta e contagens); nada fora da seção 6.3, da subseção nova da 11 e deste histórico foi alterado.
+- 2026-12-22: `devflow` (`glm-5.4`, `low`): P8 decidida pelo humano em duas respostas "ok" (RC9 e depois RC5,
+  redação recomendada), registrada em D12; RC2 corrigido (duas entradas deste histórico restauradas como em
+  `50759791`); partes do RC4 corrigidas (caixas do Checkpoint V, exemplo "20000000", nota de planos fora do
+  stash na Task 8). Próximo passo: aplicar os dois bullets na regra (`curador-produto`, C1) e no template
+  (`eng-software`, E4), sem commit; depois Checkpoint B e os commits da correção.
+- 2026-12-22: `eng-software` (`glm-5.3-flash`, `medium`): aplicação da P8/D12 no template (evidências na 11):
+  os dois bullets da seção Registro de Alterações de `harness-conf/templates/doc-readme-template.md` com o
+  texto aprovado pelo humano (RC5 na redação recomendada e RC9); diff com só os dois bullets (6 inserções e 6
+  remoções); frases protegidas presentes; bullet final idêntico em texto ao de `docs/README.md`; nenhuma
+  linha nova acima de 120 colunas (máximo de 108); suíte relacionada verde (210 passed, `-m unit`, os 8
+  arquivos da correção E4); regressão completa não rodada nesta rodada (fica para a preparação dos
+  commits). Sem `git add`, sem commit, sem push, sem stash; `docs/README.md` e o plano de outra sessão
+  intocados.
+- 2026-12-22: `eng-software` (`glm-5.3-flash`, `medium`): commit 1 da correção executado e árvore do commit 2
+  preparada (D13; evidências na 11). Árvore do commit 1 por stash dos dois caminhos de produto (planos fora
+  do stash); cheque rápido 217/217 e `-m all` verde (1411 passed, 2 skipped, 31 deselected, 8m34s) antes do
+  commit; commit `ef7aef39` (`test(docs): fecha fugas do guard do registro e garante a conferência antes do
+  commit`), só os quatro arquivos de teste, sem push. Devolução com stash pop; árvore do commit 2 preparada
+  (template no stash `correcao-commit3`) e validada (cheque rápido 217/217; `-m all` verde, 8m02s). Estado
+  deixado: `docs/README.md` modificado no worktree, para o commit 2 do `curador-produto`; planos fora de
+  stash e o plano alheio intocado. Pendente: commit 2, commit 3 (template) e o checkpoint do plano.
+- 2026-12-23: `curador-produto` (`glm-5.3-flash`, `low`): commit 2 da correção executado (D13; evidências na
+  11): diff de `docs/README.md` conferido antes (só os dois bullets da D12); stage só desse caminho; commit
+  `603b6c7a` (`docs(readme): esclarece a contagem do registro e a conferência antes do commit`), um arquivo,
+  6 inserções e 6 remoções, sem push. Sem `pytest` (evidência da árvore na 11, pelo `eng-software`); stash,
+  template, testes e o plano alheio intocados. Pendente na retomada do E4: commit 3 (template, do stash
+  `correcao-commit3`) e o checkpoint do plano.
+- 2026-12-23: `eng-software` (`glm-5.3-flash`, `medium`): commit 3 da correção executado (D13; evidências na
+  11): template trazido do stash `correcao-commit3` com `git stash pop` (stash consumido); cheque rápido
+  217/217 e `-m all` verde (1411 passed, 2 skipped, 31 deselected, 6m35s) antes do commit; commit
+  `bd3431f4` (`docs(templates): esclarece a contagem do registro e a conferência antes do commit`), só o
+  template, sem push. Pendente nesta retomada: regressão da árvore do checkpoint do plano e o commit
+  `chore(plano)`.
 
 ## 10. Evidências de Testes — CONSTRUÇÃO
 
@@ -2372,3 +2998,457 @@ os dois stashes antigos em `master` intocados; `git status --short` com apenas
       retomada fixado pelo `devflow` (commits 6 e 7, encerrando a Task 8).
 - [x] Pendências: nenhuma da Task 8. Restam do ciclo as fases de Testes e Finalização
       (`qa`, `sec`, `curador-produto`), conforme o Fluxo.
+
+## 11. Evidências de Testes — REVISÃO DA CONSTRUÇÃO
+
+### Revisão da Construção, 1ª rodada (`rev`, 2026-12-18)
+
+Revisão integrativa em instância independente (R3). Só leitura sobre o repo e o histórico do git, scripts de
+leitura sobre cópias em `/tmp/opencode/`, coleta (`pytest --collect-only -q`) e execuções pontuais com
+`-m unit`. A suíte completa (`-m all`) não foi executada, por regra da revisão, e já tem evidência por árvore
+na seção 10. Único arquivo editado: este plano. Evidência produzida:
+
+- Relatório na seção 7: 6 achados, nenhum bloqueante (2 médios, RC1 e RC2; 4 baixos, RC3 a RC6); 2 perguntas
+  ao humano.
+- Descoberta: `codebase-memory-mcp cli list_projects` devolveu `"projects": []`; a busca seguiu por `grep -n`
+  em arquivo único, como prevê a skill `code-explorer-priority`.
+- Intervalo: `git log --oneline 117d7bc5..50759791` com os sete commits do ciclo;
+  `git diff --numstat 117d7bc5..50759791` com nove arquivos, 2743 inserções e 45 remoções, sendo 369 linhas
+  adicionadas fora do plano; `git status --short` do worktree com só este plano modificado e
+  `plan/seguranca-links-threat-model.md` untracked (nunca tocado).
+- Textos verbatim: script Python sobre `git show <commit>:<caminho>` da base `117d7bc5`, de `HEAD` e do
+  worktree, com whitespace normalizado. Oito trechos do plano presentes no texto aplicado em `HEAD` e
+  ausentes na base: linha 88 e seção (linhas 252-277) de `docs/README.md`; linha 81 e seção (linhas 207-232)
+  do template; item 5 do `curador-produto` (linhas 340-344); passo 5 do `devflow` (linhas 607-618); parágrafo
+  (linhas 66-72) e trecho novo do passo 7.3 do Framework.
+- Árvore por commit: conteúdo de `tests/docs/test_registro_alteracoes.py` em cada commit por `git show`;
+  versões carregadas como módulo em cópia e rodadas por script sobre a árvore de cada commit, sem checkout.
+  Quatro testes de frase e dezesseis do guard passam nos sete commits e na base.
+- Guard: função real de `HEAD` aplicada aos quatro arquivos de `docs/changes/`. `2026-12-16`: 28 linhas,
+  zero violações, linha de maior largura com 78 colunas. `2026-10-26` (42 linhas) e `2026-11-15` (71) ficam
+  fora do corte e teriam 6 e 22 violações. `README.md` do índice fica fora da coleta.
+- Mutação: `rodar_mutantes.py`, com 13 cópias mutadas do arquivo de testes carregadas fora do repo. Mortos:
+  M2, M3, M4, M5, M10, M11, M12 e M13. Sobreviventes: M1 (cláusula de evidência removida, base do RC1), M6,
+  M7, M8 e M9 (base do RC3).
+- Testes pontuais: `.venv/bin/pytest` com os nove arquivos da 6.3.3, `-m unit -q`, deu `210 passed in 6.89s`;
+  só o guard deu `20 passed in 0.59s`; `.venv/bin/ruff check tests/docs/test_registro_alteracoes.py` deu
+  `All checks passed!`.
+- Pirâmide: `piramide_ast.py` (1269 funções em 105 arquivos) e `pytest --collect-only -q` (1437 itens no
+  repo; 210 no escopo).
+- Formatação e links: largura das linhas adicionadas medida por script sobre `git diff` (máximo de 111
+  colunas); nenhuma linha de Markdown novo acima de 120; `git diff --check 117d7bc5..50759791` e
+  `git diff --check` do worktree sem saída; links do README (13) e do Framework (8) conferidos contra os
+  caminhos do repo.
+- Agnosticismo: `FORBIDDEN_CONCEPTS` e `FORBIDDEN_BRANCHES` de `tests/agents/test_agnosticismo_agentes.py`
+  aplicados por script às linhas novas do template, dos dois prompts, do README e do Framework: sem
+  casamento.
+- Identificadores do plano: script sobre as linhas adicionadas fora do plano, com as expressões regulares
+  `\bD[0-9]\b`, `\bTask\b`, `Checkpoint [VA-B]`, `\bA[0-9]{1,2}\b`, `\bB[0-9]{1,2}\b` e os números de seção
+  do plano: 369 linhas lidas, nenhum casamento.
+
+Evidências (rev):
+- [x] Artefato lido: `plan/registro-alteracoes-criterios-objetivos.md` (versão commitada em `50759791` e
+      worktree), os oito arquivos de produto e de teste do intervalo, os quatro arquivos de `docs/changes/` e
+      os testes que leem esses artefatos.
+- [x] Plano ou insumos originais recebidos consultados: sim (seção 1; 5.2, D0 a D9; seções 6.1, 6.2, 6.3
+      e 10).
+- [x] Checklist integrativo: 10 dimensões, 7 aplicáveis verificadas (cobertura de testes, documentação,
+      especificação, validação humana, aderência ao plano, cobertura do escopo, contradições e lacunas) e 3
+      não aplicáveis (banco de dados, segurança e interface visual); mais a pirâmide de testes do `rev`.
+- [x] Achados encontrados: 6 no total, 0 bloqueantes (2 médios e 4 baixos).
+- [x] Testes executados: só pontuais com `-m unit` (210 passed nos nove arquivos do escopo; 20 passed no
+      guard); suíte completa não executada, por regra da revisão.
+
+### Revisão da Construção, 1ª rodada, segunda execução (`rev`, 2026-12-18)
+
+Segunda execução da mesma rodada, em instância nova e com o mesmo pedido (ver "Registro das execuções" na
+seção 7). Só leitura sobre o repo e o histórico do git. Scripts próprios em `/tmp/opencode/rev-r3b/`, que
+não reaproveitou os arquivos da primeira execução. Suíte completa não executada, por regra da revisão. Único
+arquivo editado: este plano. Evidência produzida:
+
+- Relatório consolidado na seção 7: 9 achados, nenhum bloqueante (3 médios, RC1, RC2 e RC7; 6 baixos, RC3 a
+  RC6, RC8 e RC9); 3 perguntas ao humano.
+- Textos verbatim (`verbatim.py`): oito trechos do plano commitado em `50759791`, com whitespace normalizado,
+  presentes em `HEAD` e ausentes na base `117d7bc5`; o trecho novo do passo 7.3 do Framework aparece literal
+  no passo 5 do `devflow`. README e template diferem em exatamente dois bullets (teto e destino).
+- Commits (`mecanica.py`): `tests/docs/test_registro_alteracoes.py` lido em cada commit. Commit 1 com seis
+  frases e tabela tolerante; commit 2 com o arquivo idêntico ao do commit 1 e só `docs/README.md` no numstat;
+  commits 3 a 7 com catorze frases e tabela restrita. Numstat: 282/1, 25/13, 8/4, 13/10, 25/12, 20/9 em
+  quatro arquivos e 2374/0 no plano. Mensagens sem corpo.
+- Linhas adicionadas fora do plano: 369; nenhuma casa as expressões de identificador do plano; nenhuma acima
+  de 120 colunas. `git diff --check 117d7bc5..50759791` sem saída.
+- Testes pontuais: `.venv/bin/pytest` nos nove arquivos da 6.3.3, `-m unit -q`, deu `210 passed in 10.63s`;
+  `--collect-only -q` deu 210 testes; `-m "integration or agent_eval"` não coletou nenhum.
+- Mutação (`mutacao.py`): 14 cópias mutadas do arquivo de testes, carregadas fora do repo, com os 15 testes
+  sintéticos cada. Mortos: teto, exigências de dígito e letra no hash, maiúsculas do hash, newline final,
+  `## Resumo` e `## Pessoas`. Sobreviventes: cláusula de evidência removida, restrita ao nível 2 e sem
+  normalizar acento (RC1); hash em `{7,40}`, hash em `{6,64}`, modelo sem `IGNORECASE`, modelo sem fronteira
+  de palavra e hash sem fronteira à esquerda (RC3).
+- Falsos positivo e negativo (`casos.py`): 21 textos pela função real de `HEAD`; resultados no RC8. Guard
+  sobre `docs/changes/`: 2026-12-16 com 28 linhas e zero violações; 2026-10-26 e 2026-11-15 com 42 e 71
+  linhas, fora do corte; o `README.md` do índice fica fora da coleta.
+- Pirâmide (`piramide.py`, contagem própria por AST): repo com 1269 funções `test_*`, 1128 `unit` (88,9%),
+  112 `integration` (8,8%) e 29 `agent_eval` (2,3%), nenhuma sem marker; escopo com 210, todos `unit`.
+- Registros do plano: seção 9 de `HEAD` contra o worktree (entrada do `devflow` sobre os commits 3, 4 e 5
+  ausente no worktree); 21 checkboxes abertos nos critérios de aceite de Checkpoint V, Tasks 1, 2, 3 e 8;
+  seção 10 com `1404 passed`, `2 skipped` e `31 deselected` em cada árvore; `git rev-list --count
+  origin/master-nova..HEAD` igual a 7.
+- Descoberta de código: não houve. Os artefatos foram lidos por caminho conhecido, e a busca em arquivo único
+  usou `grep -n` pelo bash.
+
+Evidências (rev):
+- [x] Artefato lido: `plan/registro-alteracoes-criterios-objetivos.md` (versão commitada em `50759791` e
+      worktree), os oito arquivos de produto e de teste do intervalo, os quatro arquivos de `docs/changes/` e
+      o relatório já gravado pela primeira execução.
+- [x] Plano ou insumos originais recebidos consultados: sim (seção 1; 5.2, D0 a D9; seções 6.1, 6.2, 6.3,
+      9 e 10).
+- [x] Checklist integrativo: 10 dimensões, 7 aplicáveis verificadas (cobertura de testes, documentação,
+      especificação, validação humana, aderência ao plano, cobertura do escopo, contradições e lacunas) e 3
+      não aplicáveis (banco de dados, segurança e interface visual); mais a pirâmide de testes do `rev`.
+- [x] Achados encontrados: 9 no total, 0 bloqueantes (3 médios e 6 baixos); 6 confirmados da primeira
+      execução e 3 novos.
+- [x] Testes executados: só pontuais com `-m unit` (210 passed nos nove arquivos do escopo); suíte completa
+      não executada, por regra da revisão.
+
+### Proposta P8 e nota da 6.1.8 (`curador-produto`, 2026-12-22)
+
+Redação da proposta para a P8 (RC5 e RC9) e correção da 6.1.8 (RC4b). Só leitura de arquivos de produto e de
+teste; nenhum arquivo de produto ou teste editado; nenhuma suíte executada (nenhum `pytest` nesta etapa).
+Evidência produzida:
+
+- Proposta verbatim gravada na 5.1 (P8): dois bullets mudam em cada arquivo (bullet do teto e bullet final),
+  mesma redação na regra e no template exceto as duas diferenças acordadas; RC5 com redação recomendada
+  ("contadas por um teste automatizado do repositório") e alternativa em uma linha ("guarda de vigência");
+  RC9 com "confere em ambos o tamanho e o conteúdo proibido antes de commitar", alinhada ao passo 7.3 do
+  Framework e aos dois prompts. Blocos em linha única por instrução do `devflow` (fidelidade da validação);
+  essas linhas de bloco excedem 120 colunas de propósito.
+- Frases protegidas conferidas por leitura: `test_documentation_rules_declare_change_record_section` (14
+  frases no README) e `test_doc_readme_template_declares_change_record_contract` (7 frases normalizadas no
+  template); nenhuma deixa de casar com a proposta. Busca por `contadas pelo guard`, `guard do projeto` e
+  `verifica ambos` em `tests/`: nenhum casamento (nenhuma asserção depende dos trechos trocados).
+- RC4b: nota datada de 2026-12-22 acrescentada à 6.1.8, abaixo do parágrafo antigo, sem reescrevê-lo:
+  Checkpoint V aprovado pelo humano em 2026-12-17, em duas partes (P1).
+- Nenhuma dúvida aberta além da própria aprovação do texto da P8 pelo humano.
+
+Evidências (curador-produto):
+- [x] Artefato lido: seção `###### Registro de Alterações` de `docs/README.md` (linhas 252-277) e do
+      template (linhas 207-232); os dois testes de frase citados; P8 na 5.1; 6.1.8.
+- [x] Plano ou insumos originais recebidos consultados: sim (RC5, RC9 e RC4b do relatório na seção 7).
+- [x] Testes executados: 0 (só leitura e `grep` de conferência; `pytest` não é desta etapa).
+- [x] Achados encontrados: 0 novos; RC4b corrigido com nota datada.
+
+### Aplicação da P8 em `docs/README.md` (`curador-produto`, 2026-12-22)
+
+Aplicação dos dois trechos aprovados pelo humano (D12: RC5 na redação recomendada, "contadas por um teste
+automatizado do repositório"; RC9, "confere em ambos o tamanho e o conteúdo proibido antes de commitar";
+a alternativa "guarda de vigência" não foi usada). Sem commit, sem stage, sem push; sem `pytest` (suíte e
+preparação dos commits com o `eng-software`). O template não foi tocado (edição do `eng-software`).
+
+**O que mudou em `docs/README.md` (nada mais no arquivo):**
+
+- Bullet do teto da seção `###### Registro de Alterações`: "contadas pelo guard" → "contadas por um teste
+  automatizado do repositório"; resto do bullet intacto.
+- Bullet final da seção: "verifica ambos e só então exclui" → "confere em ambos o tamanho e o conteúdo
+  proibido antes de commitar e só então exclui"; resto do bullet intacto.
+
+**Conferências feitas (sem pytest):**
+
+- `git diff -- docs/README.md`: só as duas mudanças acima (cada bullet com quebras repostas dentro de 120
+  colunas, no estilo de wrap do arquivo; quebra de linha não é conteúdo).
+- Texto aplicado idêntico em conteúdo aos blocos "Como fica (redação recomendada)" e "Como fica" da P8
+  (seção 5.1): mesma sequência de palavras; as quebras de linha do bloco do plano foram ajustadas ao wrap
+  do README, sem alterar palavra, ordem ou pontuação.
+- Largura: filtro de linhas acima de 120 colunas sobre o arquivo retorna só as quatro linhas pré-existentes
+  (20, 23, 76 e 81); nenhuma linha nova passa do teto.
+- Frases protegidas presentes no texto aplicado: "Até 50 linhas" (início do bullet do teto), "finalização
+  autorizada" e "atualiza ou cria o índice" (bullet final); "contadas pelo guard" zerou no arquivo.
+
+Evidências (curador-produto):
+- [x] Artefato lido: P8 na 5.1 (blocos aprovados) e seção `###### Registro de Alterações` de
+      `docs/README.md`.
+- [x] Plano ou insumos originais recebidos consultados: sim (D12 e nota de decisão na P8).
+- [x] Testes executados: 0 (por separação de papéis; `pytest` com o `eng-software`).
+- [x] Pendência: aplicação do mesmo par de bullets no template, pelo `eng-software`; depois o fluxo segue
+      para o ponto seguinte da Revisão da Construção.
+
+### Correção dos achados RC1, RC3, RC4b, RC6, RC7 e RC8c (`eng-software`, 2026-12-22)
+
+Instância E4, correção dos achados de teste da 1ª rodada da Revisão da Construção, sem commit. Arquivos
+de teste editados: `tests/docs/test_registro_alteracoes.py` (guard), `tests/agents/test_devflow.py`,
+`tests/agents/test_review_suites_gate.py` e `tests/agents/test_curador_produto.py`. Nenhum arquivo de
+produto alterado: as provas de vermelho do RC1, do RC3 e do RC7 usaram cópias carregadas de
+`/tmp/opencode/rc-e4/`, sem editar os artefatos. Mudança de spec de testes registrada: RC1 redesenha
+dois testes existentes; RC6 renomeia 21 funções (as 16 do guard e os 5 fixtures novos, para o inglês);
+RC7 acrescenta uma asserção em cada um dos três testes citados; RC8c amplia o comportamento do guard
+conforme a D11. Evidência produzida:
+
+- **Comando e contagem:** `.venv/bin/pytest tests/docs/test_registro_alteracoes.py
+  tests/agents/test_workflow_consistency.py tests/agents/test_devflow.py
+  tests/agents/test_curador_produto.py tests/agents/test_review_suites_gate.py
+  tests/scaffold/test_mapa_produto.py tests/agents/test_agnosticismo_agentes.py
+  tests/agents/test_line_width.py -m unit -q`: **210 passed**, 0 failed (baseline antes das edições,
+  sem o guard de largura: 202 passed). `.venv/bin/ruff check` nos quatro arquivos Python editados:
+  `All checks passed!`. O registro real `docs/changes/2026-12-16-validacao-especificacoes-agents-global.md`
+  segue com zero violações (`test_valid_records_pass_the_guard` verde).
+- **TDD do RC8c:** os dois testes de subseção ficaram vermelhos contra o guard antigo (2 failed) e
+  verdes depois da ampliação: a checagem por linha passa a casar `#{2,}` e reprova qualquer cabeçalho
+  de nível maior que 2, e o nível 2 só aceita `Resumo` e `Pessoas`.
+- **Prova de vermelho do RC1** (`/tmp/opencode/rc-e4/prova_mutantes.py`, cópia com a cláusula de
+  evidência desativada, carregada fora do repo): `test_evidence_section_fails` e
+  `test_evidence_without_accent_fails` ficam VERMELHOS. Com `### Evidências`, a violação que sobra
+  ("seção fora do padrão", da regra de seções ampliada) não satisfaz a asserção da mensagem
+  "cabeçalho de evidência", que é o que a cláusula única cobre.
+- **Prova do RC3** (mesmo script): cada fixture novo fica VERMELHO contra o próprio mutante e verde no
+  guard real: `test_hash_of_64_characters_fails` x faixa `{7,40}`; `test_model_name_in_uppercase_fails`
+  x `IGNORECASE` removido; `test_model_name_as_part_of_word_passes` ("Claudette") x boundary removida;
+  `test_hash_glued_to_letter_passes` ("za9c1d2e3") x boundary esquerdo removido;
+  `test_hash_of_six_characters_passes` ("a3f9c2") x mínimo reduzido a 6.
+- **Prova de vermelho do RC7** (`/tmp/opencode/rc-e4/prova_rc7.py`, frase removida em memória de cada
+  artefato): a asserção nova falha nos três casos; com o texto original, os três testes passam.
+- **Lista final dos testes do guard (23 `unit`) e o que cada um protege:**
+  - `test_record_with_51_lines_fails` e `test_51_lines_without_trailing_newline_fails`: teto de 50
+    linhas, com e sem newline final (a contagem inclui a última linha física).
+  - `test_record_with_50_lines_passes`: teto no limite não reprova.
+  - `test_record_without_resumo_fails` e `test_record_without_pessoas_fails`: presença das seções fixas.
+  - `test_evidence_section_fails` e `test_evidence_without_accent_fails`: cláusula "cabeçalho de
+    evidência" em cabeçalho de nível 3, com e sem acento, com asserção da mensagem (RC1).
+  - `test_details_section_fails`: seção de nível 2 fora das fixas.
+  - `test_subsection_inside_resumo_fails` e `test_subsection_after_pessoas_fails`: subseção de nível 3
+    dentro de `## Resumo` e depois de `## Pessoas` (RC8c, D11).
+  - `test_hexadecimal_hash_fails`, `test_uppercase_hash_fails`, `test_hash_of_40_characters_fails` e
+    `test_hash_of_64_characters_fails`: hash de 7, em maiúsculas, de 40 e de 64 caracteres falha (RC3).
+  - `test_model_mention_fails` e `test_model_name_in_uppercase_fails`: menção a modelo, minúsculas e
+    maiúsculas (RC3).
+  - `test_clean_record_passes`: registro conforme não gera violação.
+  - `test_long_number_without_letter_is_not_hash` e `test_word_without_digit_is_not_hash`: número
+    inteiro longo e palavra sem dígito não são hash (exigência de dígito e de letra de `a` a `f`).
+  - `test_model_name_as_part_of_word_passes`: nome de modelo como parte de palavra ("Claudette") passa:
+    fronteira de palavra (RC3).
+  - `test_hash_glued_to_letter_passes`: token hexadecimal colado em letra à esquerda ("za9c1d2e3")
+    passa: fronteira antes do hash (RC3).
+  - `test_hash_of_six_characters_passes`: seis caracteres não alcançam o mínimo de 7 (RC3).
+  - `test_valid_records_pass_the_guard`: registros reais vigentes, zero violações.
+- **Asserções do RC7 e arquivo de destino de cada uma:**
+  - `tests/agents/test_devflow.py`,
+    `test_framework_defines_change_record_before_plan_deletion`: "conferir tamanho e conteúdo proibido
+    antes de commitar" na seção de finalização do Framework (passo 7.3).
+  - `tests/agents/test_review_suites_gate.py`,
+    `test_finalization_authorization_handles_change_record_branches`: a mesma frase no passo 5 do
+    prompt do `devflow`.
+  - `tests/agents/test_curador_produto.py`,
+    `test_curador_produto_waits_for_caller_before_revalidation_or_deletion`: "conferir tamanho e
+    conteúdo do registro e do índice antes de commitar" no item 5 do `curador-produto`.
+- **RC4b:** caixas das Tasks 1, 2, 3 e 8 da 6.2 marcadas como cumpridas, com notas datadas de
+  2026-12-22; no critério 1 e no Verification da Task 8, nota da D9 (`-m all` nas sete árvores;
+  `-m agent_eval` dispensado por impedimento de ambiente).
+- Largura: linhas novas do plano dentro de 120 colunas, conferidas por filtro.
+
+Evidências (eng-software):
+- [x] Testes novos: 7 criados (2 do RC8c e 5 do RC3). Os 2 do RC8c falharam antes da mudança da função
+      (vermelho confirmado); os 5 do RC3 nascem verdes por desenho (matam mutantes futuros) e a
+      utilidade de cada um foi provada por mutação em cópia.
+- [x] Testes alterados: 16 renomeados para o inglês (RC6); 2 deles também redesenhados (RC1); 1 regra
+      do guard ampliada (RC8c, D11); 3 testes de Framework e prompts com asserção nova (RC7). Mudança
+      de spec registrada nesta subseção e no histórico.
+- [x] Testes totais: 210 executados na suíte relacionada, 210 passed; arquivo do guard com 27 `unit`
+      (4 de frase + 23 do guard).
+- [x] Análise estática: `.venv/bin/ruff check` limpo nos quatro arquivos Python editados.
+- [x] Regressão incremental: pytest rodado após cada passo (RC8c vermelho e verde; RC1; RC3; RC6; RC7)
+      e suíte relacionada completa ao fim.
+- [x] Decisão recebida de quem o acionou: escopo fixado pelo `devflow` (RC1, RC3, RC4b, RC6, RC7 e
+      RC8c; D10 e D11 já decididas; sem commit).
+
+### Atualização da 6.3 ao estado corrigido (`qa`, 2026-12-22)
+
+Retomada da instância Q1. Só leitura, coleta (`--collect-only`) e contagens; nenhuma suíte executada;
+nenhum arquivo de teste ou de produto editado; só o plano mudou. Evidência produzida:
+
+- Arquivo do guard lido integralmente (`tests/docs/test_registro_alteracoes.py`, 419 linhas): 27
+  testes `unit` contados (4 pré-existentes de frase e índice + 23 do ciclo), conferindo a evidência
+  do `eng-software`; ampliação da D11 presente na função (checagem por linha casa `#{2,}` e nível 2
+  só aceita `Resumo` e `Pessoas`); cláusula de evidência por substring sem acento, em qualquer nível
+  que comece por `#`; hash de 7 a 64 caracteres com exigência de dígito E letra de `a` a `f`; data
+  de corte por `date.fromisoformat` do nome.
+- Asserções do RC7 confirmadas nos três arquivos e nos testes citados pela evidência do
+  `eng-software` (frase da conferência: Framework passo 7.3, passo 5 do `devflow`, item 5 do
+  `curador-produto`); são testes existentes com asserção nova, nenhum teste novo.
+- Coleta do repo (`--collect-only -q`): 1444 itens; por marker, 1293 `unit` + 120 `integration` +
+  31 `agent_eval` (soma fecha o total). Escopo (9 arquivos da 6.3.3): 217 testes, 217 `unit`, 0
+  `integration`, 0 `agent_eval`.
+- Contagem por AST (script próprio, marker na função e `pytestmark` do módulo, incluindo a forma
+  anotada): 1276 funções em 105 arquivos, com 1135 `unit` (88.9%), 112 `integration` (8.8%) e 29
+  `agent_eval` (2.3%), nenhuma função sem marker; coerente com a medição do `rev` (1269 antes do
+  E4) mais os 7 testes novos do E4.
+- Percentuais dentro das faixas nas duas leituras e no escopo: coleta 89.5/8.3/2.1; AST
+  88.9/8.8/2.3; escopo 100/0/0 (`unit` >= 70%, `integration` <= 25%, E2E <= 15%).
+- 6.3 atualizada com notas datadas de 2026-12-22, sem reescrever os registros anteriores: 6.3.1 (D11
+  em seções fixas e histórico de tarefas; RC1 no critério de evidência; RC7 como critério de
+  cobertura), 6.3.2 (desenho final, casos do RC1 e RC3, riscos aceitos do RC8 com a consequência
+  prática), 6.3.3 (lista confirmada, suíte meta segue sem executar), 6.3.4 (item 6 novo, diff do
+  E4), 6.3.5 (números reais, 23 `unit` novos do ciclo).
+- Largura conferida: nenhuma linha nova do plano acima de 120 colunas.
+
+Evidências (qa):
+- [x] Plano de testes atualizado ao estado real da construção corrigida (guard com 27 testes, 23
+      `unit` novos no ciclo, RC7 em asserções de testes existentes).
+- [x] Testes executados: 0 (só coleta e contagens; suíte proibida nesta retomada).
+- [x] Cobertura: repo por coleta 1444 itens (89.5% `unit`, 8.3% `integration`, 2.1% `agent_eval`);
+      por AST 1276 funções (88.9/8.8/2.3); escopo 217 (100% `unit`); dentro das faixas.
+- [x] Cenários sem automação mantidos na 6.3.1: largura de linha do registro, aplicação de "pessoa
+      humana", linha de encerramento, estilo de escrita, linha final do git, entrada do índice,
+      caminhos de código e contagens soltas.
+
+### Aplicação da P8 no template (`eng-software`, 2026-12-22)
+
+Retomada da instância E4, aplicação do trecho aprovado na P8/D12 no template, sem commit. Único arquivo de
+produto editado: `harness-conf/templates/doc-readme-template.md`. `docs/README.md` (aplicado pelo
+`curador-produto`) não foi tocado. Evidência produzida:
+
+- **Edição:** os dois bullets da seção `###### Registro de Alterações` substituídos pelo texto dos blocos
+  "Como fica (redação recomendada)" da P8 (5.1): bullet do teto (RC5 + RC9, "contadas por um teste
+  automatizado do repositório", teto como "Padrão personalizável deste template: ...") e bullet final
+  (RC9, "confere em ambos o tamanho e o conteúdo proibido antes de commitar e só então exclui o plano e
+  os artefatos auxiliares"). Nada mais muda no arquivo.
+- **Diff conferido:** `git diff -- harness-conf/templates/doc-readme-template.md` com 6 inserções e 6
+  remoções, exatamente os dois bullets (3 linhas cada); nenhum outro hunk.
+- **Conferência de conteúdo:** os dois blocos da P8 presentes no template, por comparação com whitespace
+  normalizado; o bullet final fica idêntico em texto ao aplicado em `docs/README.md` (mesma frase
+  normalizada presente nos dois arquivos); as três frases protegidas permanecem ("na finalização
+  autorizada", "atualiza ou cria o índice", "só então exclui o plano").
+- **Largura:** nenhuma linha nova acima de 120 colunas; máximo das seis linhas novas: 108 colunas.
+- **Suíte relacionada** (os mesmos 8 arquivos da correção E4): `.venv/bin/pytest
+  tests/docs/test_registro_alteracoes.py tests/agents/test_workflow_consistency.py
+  tests/agents/test_devflow.py tests/agents/test_curador_produto.py
+  tests/agents/test_review_suites_gate.py tests/scaffold/test_mapa_produto.py
+  tests/agents/test_agnosticismo_agentes.py tests/agents/test_line_width.py -m unit -q`:
+  **210 passed**, 0 failed (inclui `test_doc_readme_template_declares_change_record_contract`, que
+  asserta o template, e `test_valid_records_pass_the_guard`). Regressão completa (`-m all`) não rodada
+  nesta rodada, conforme instrução: roda na preparação de cada commit, na próxima rodada.
+- Sem `git add`, sem commit, sem push, sem stash; `plan/seguranca-links-threat-model.md` intocado.
+
+Evidências (eng-software):
+- [x] Testes novos: 0 (nenhum nesta etapa; a P8 já foi conferida contra as frases protegidas e nenhum
+      teste muda por causa dela).
+- [x] Testes totais: 210 executados na suíte relacionada, 210 passed.
+- [x] Análise estática: largura das linhas novas conferida por filtro (nenhuma acima de 120 colunas;
+      máximo de 108).
+- [x] Regressão incremental: suíte relacionada rodada após a edição do template.
+- [x] Decisão recebida de quem o acionou: D12 (texto aprovado pelo humano nos dois trechos, na
+      redação recomendada do RC5); aplicação sem commit; `docs/README.md` fora do meu escopo.
+
+### Commit 1 da correção e árvore do commit 2 (`eng-software`, 2026-12-22)
+
+Retomada da instância E4, execução do commit 1 da correção (D13) e preparação da árvore do commit 2,
+sem push. `docs/README.md` (do `curador-produto`) e o plano alheio intocados por mim; planos fora de
+qualquer stash. Evidência produzida:
+
+- **Árvore do commit 1:** `git stash push -m correcao-commit1 -- docs/README.md
+  harness-conf/templates/doc-readme-template.md` (dois caminhos; planos nunca entram em stash);
+  `git status --short` com só os quatro arquivos de teste modificados, o plano do ciclo modificado e o
+  plano alheio untracked.
+- **Cheque rápido:** `.venv/bin/pytest` nos 9 arquivos da 6.3.3, `-m unit -q`: 217 passed.
+- **Regressão completa:** `.venv/bin/pytest -m all -q`: 1411 passed, 2 skipped (marcadores de
+  plataforma `requires_windows`), 31 deselected, em 514.61s (8m34s). Verde na árvore do commit 1,
+  antes dele.
+- **Commit 1 `ef7aef39`:** stage só dos quatro caminhos de teste (`git diff --cached --name-only`
+  conferido com exatamente os quatro); assunto
+  `test(docs): fecha fugas do guard do registro e garante a conferência antes do commit`; 4 files
+  changed, 107 insertions(+), 21 deletions(-); hook não rejeitou; sem push, sem `--no-verify`.
+- **Devolução:** `git stash pop` consumiu o stash `correcao-commit1` e devolveu `docs/README.md` e o
+  template; `git status --short` com os três arquivos modificados (README, template, plano) e o plano
+  alheio untracked.
+- **Árvore do commit 2:** `git stash push -m correcao-commit3 -- harness-conf/templates/doc-readme-template.md`;
+  `git status --short` com `docs/README.md` modificado, o plano do ciclo modificado e o plano alheio
+  untracked; `git stash list` com `correcao-commit3` no topo e os dois stashes antigos de `master`
+  intocados.
+- **Validação da árvore do commit 2:** cheque rápido (9 arquivos, `-m unit -q`): 217 passed;
+  regressão completa `-m all -q`: 1411 passed, 2 skipped, 31 deselected, em 482.48s (8m02s). Verde.
+- **Estado deixado:** o template permanece no stash `correcao-commit3`; o `curador-produto` commita só
+  `docs/README.md` (commit 2); o E4 é retomado depois para o commit 3 (template) e o checkpoint do
+  plano.
+- Sem `git add -A` nem `git add .`; sem push; `plan/seguranca-links-threat-model.md` nunca tocado,
+  nunca em stage, nunca em stash.
+
+Evidências (eng-software):
+- [x] Testes novos: 0 (nenhum nesta etapa).
+- [x] Testes totais: cheques rápidos 217/217 passed nas duas árvores; `-m all` verde nas duas
+      (1411/1411 passed, 2 skips de plataforma).
+- [x] Análise estática: não aplicável nesta etapa (nenhum código novo).
+- [x] Regressão incremental: cheque rápido antes da regressão completa em cada árvore.
+- [x] Decisão recebida de quem o acionou: D13 (commits da correção aprovados pelo humano); ordem e
+      conteúdo dos dois commits fixados pelo `devflow`; `-m all` verde por árvore antes de cada commit.
+- [x] Pendências: commit 2 (dono: `curador-produto`, só `docs/README.md`); commit 3 (template, do
+      stash `correcao-commit3`) e checkpoint do plano na retomada do E4.
+
+### Commit 2 da correção (`curador-produto`, 2026-12-23)
+
+Retomada da instância C1 para o commit 2 da correção (D13), dono pela regra 1: o `curador-produto` commita
+só o arquivo que editou. Nenhum `pytest` nesta etapa: a evidência de commit verde da árvore do commit 2
+foi gerada pelo `eng-software` e está na subseção anterior (cheque rápido 217/217; `-m all` com
+1411 passed, 2 skipped).
+
+**Conferências antes do commit:**
+
+- `git rev-parse --show-toplevel` na raiz do repo; `git status --short` com ` M docs/README.md`,
+  ` M plan/registro-alteracoes-criterios-objetivos.md` e `?? plan/seguranca-links-threat-model.md`,
+  como previsto.
+- `git diff -- docs/README.md` com só os dois bullets da D12: teto ("contadas por um teste automatizado
+  do repositório") e bullet final ("confere em ambos o tamanho e o conteúdo proibido antes de commitar");
+  nenhuma terceira edição no arquivo.
+
+**Stage e commit:**
+
+- `git add -- docs/README.md` (caminho explícito, sem curinga); `git diff --cached --name-only` com um
+  único caminho (`docs/README.md`).
+- Commit `603b6c7a` — `docs(readme): esclarece a contagem do registro e a conferência antes do commit`
+  (assunto único, Conventional Commits em PT-BR; sem `--no-verify`, sem push; hook não rejeitou).
+
+**Conferências pós-commit:**
+
+- `git show --stat HEAD`: um único arquivo (`docs/README.md`, `1 file changed, 6 insertions(+),
+  6 deletions(-)`), mensagem igual à do commit.
+- `git status --short`: ` M plan/registro-alteracoes-criterios-objetivos.md` (checkpoint do plano, do
+  `eng-software` na retomada do E4) e `?? plan/seguranca-links-threat-model.md` (intocado); nenhum
+  arquivo do commit 2 sobrando; o template segue no stash `correcao-commit3`, sem mudança de stash.
+
+Evidências (curador-produto):
+- [x] Testes novos: 0 (nenhum nesta etapa); teste não executado por mim, conforme a separação de papéis
+      (evidência da árvore na subseção anterior).
+- [x] Testes totais: herdados da árvore do commit 2 (cheque rápido 217/217; `-m all` verde, 1411 passed,
+      2 skipped), gerada e validada pelo `eng-software` antes do commit.
+- [x] Análise estática: não aplicável (nenhum código novo; só a especificação editada por mim).
+- [x] Regressão incremental: cobertura completa da árvore do commit 2 feita pelo `eng-software` antes do
+      commit, conforme a D13.
+- [x] Decisão recebida de quem o acionou: D13 (commits da correção aprovados pelo humano); mensagem e
+      escopo do commit fixados pelo `devflow`.
+- [x] Pendências: commit 3 (template, do stash `correcao-commit3`) e o checkpoint do plano, na retomada
+      do E4.
+
+### Commit 3 da correção (`eng-software`, 2026-12-23)
+
+Retomada da instância E4 para o commit 3 da correção (D13). O template voltou do stash
+`correcao-commit3` com `git stash pop` (stash consumido); planos fora de stash e o plano alheio
+intocado. Evidência produzida:
+
+- **Estado inicial:** `git status --short` com ` M harness-conf/templates/doc-readme-template.md`,
+  ` M plan/registro-alteracoes-criterios-objetivos.md` e `?? plan/seguranca-links-threat-model.md`;
+  `git log --oneline -1` com `603b6c7a` (commit 2, do `curador-produto`).
+- **Cheque rápido:** `.venv/bin/pytest` nos 9 arquivos da 6.3.3, `-m unit -q`: 217 passed.
+- **Regressão completa:** `.venv/bin/pytest -m all -q`: 1411 passed, 2 skipped (marcadores de
+  plataforma), 31 deselected, em 395.34s (6m35s). Verde na árvore do commit 3, antes dele.
+- **Commit 3 `bd3431f4`:** `git add -- harness-conf/templates/doc-readme-template.md` (caminho
+  explícito; `git diff --cached --name-only` com um único caminho); assunto
+  `docs(templates): esclarece a contagem do registro e a conferência antes do commit`; 1 file changed,
+  6 insertions(+), 6 deletions(-) (os dois bullets da D12); hook não rejeitou; sem push, sem
+  `--no-verify`, sem `git add -A` nem `git add .`.
+
+Evidências (eng-software):
+- [x] Testes novos: 0 (nenhum nesta etapa).
+- [x] Testes totais: cheque rápido 217/217 passed; `-m all` verde (1411/1411 passed, 2 skips de
+      plataforma).
+- [x] Análise estática: não aplicável nesta etapa (nenhum código novo).
+- [x] Regressão incremental: cheque rápido antes da regressão completa.
+- [x] Decisão recebida de quem o acionou: D13; escopo e mensagem do commit fixados pelo `devflow`;
+      `-m all` verde por árvore antes do commit.
+- [x] Pendências: evidências do checkpoint no plano (nesta subseção e no histórico), regressão da
+      árvore do commit 4 e o commit `chore(plano)`, nesta mesma retomada.
