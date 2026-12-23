@@ -464,6 +464,10 @@ def test_framework_defines_change_record_before_plan_deletion(
     assert "autorização de finalização" in normalized_finalization
     assert "sem pedido separado" in normalized_finalization
     assert (
+        "conferir tamanho e conteúdo proibido antes de commitar"
+        in normalized_finalization
+    )
+    assert (
         normalized_finalization.index("transformar o plano temporário")
         < normalized_finalization.index("atualizar ou criar o índice")
         < normalized_finalization.index("verificar o registro e o índice")

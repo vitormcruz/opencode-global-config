@@ -131,6 +131,10 @@ def test_curador_produto_waits_for_caller_before_revalidation_or_deletion(
         "da especificação do produto" in normalized
     )
     assert "destino lido da especificação do produto" in normalized
+    assert (
+        "conferir tamanho e conteúdo do registro e do índice "
+        "antes de commitar" in normalized
+    )
 
 
 @pytest.mark.unit

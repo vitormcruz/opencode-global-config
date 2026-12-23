@@ -243,6 +243,7 @@ def test_finalization_authorization_handles_change_record_branches(
         in normalized
     )
     assert "atualizar ou criar o índice" in normalized
+    assert "conferir tamanho e conteúdo proibido antes de commitar" in normalized
     assert "verificar o registro e o índice" in normalized
     assert "só então excluir o arquivo de planejamento" in normalized
     assert "se o registro não estiver previsto" in normalized

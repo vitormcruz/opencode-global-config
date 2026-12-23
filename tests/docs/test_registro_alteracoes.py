@@ -167,8 +167,10 @@ def _violacoes_registro(texto: str) -> list[str]:
         violacoes.append(f"falta seção fixa: {', '.join(faltantes)}")
 
     for indice, linha in enumerate(linhas, start=1):
-        match = re.match(r"^##\s+(.*?)\s*$", linha)
-        if match and match.group(1) not in SECOES_FIXAS:
+        match = re.match(r"^(#{2,})\s+(.*?)\s*$", linha)
+        if match and (
+            len(match.group(1)) > 2 or match.group(2) not in SECOES_FIXAS
+        ):
             violacoes.append(
                 f"linha {indice}: seção fora do padrão: {linha!r}"
             )
@@ -199,19 +201,19 @@ def _violacoes_registro(texto: str) -> list[str]:
 
 
 @pytest.mark.unit
-def test_registro_com_51_linhas_falha(tmp_path: Path) -> None:
+def test_record_with_51_lines_fails(tmp_path: Path) -> None:
     texto = _escrever_registro(tmp_path, _registro_estourado(51))
     assert _violacoes_registro(texto)
 
 
 @pytest.mark.unit
-def test_registro_com_50_linhas_passa(tmp_path: Path) -> None:
+def test_record_with_50_lines_passes(tmp_path: Path) -> None:
     texto = _escrever_registro(tmp_path, _registro_estourado(50))
     assert _violacoes_registro(texto) == []
 
 
 @pytest.mark.unit
-def test_registro_sem_resumo_falha(tmp_path: Path) -> None:
+def test_record_without_resumo_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "## Resumo\n\nO produto passou a registrar apenas o conceito "
         "da mudança.\nA regra vive na Especificação do Produto do projeto.\n\n",
@@ -222,7 +224,7 @@ def test_registro_sem_resumo_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_registro_sem_pessoas_falha(tmp_path: Path) -> None:
+def test_record_without_pessoas_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "\n## Pessoas\n\n- humano: decisões do ciclo.\n", "\n"
     )
@@ -231,21 +233,43 @@ def test_registro_sem_pessoas_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_secao_de_evidencia_falha(tmp_path: Path) -> None:
-    texto = _registro_limpo() + "## Evidências\n\n- 112 testes verdes.\n"
+def test_evidence_section_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo() + "### Evidências\n\n- 112 testes verdes.\n"
     texto = _escrever_registro(tmp_path, texto)
-    assert _violacoes_registro(texto)
+    violacoes = _violacoes_registro(texto)
+    assert any("cabeçalho de evidência" in violacao for violacao in violacoes)
 
 
 @pytest.mark.unit
-def test_secao_de_detalhes_falha(tmp_path: Path) -> None:
+def test_details_section_fails(tmp_path: Path) -> None:
     texto = _registro_limpo() + "## Detalhes\n\n- tarefa um concluída.\n"
     texto = _escrever_registro(tmp_path, texto)
     assert _violacoes_registro(texto)
 
 
 @pytest.mark.unit
-def test_hash_hexadecimal_falha(tmp_path: Path) -> None:
+def test_subsection_inside_resumo_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "A regra vive na Especificação do Produto do projeto.\n"
+        "\n"
+        "### Contexto\n"
+        "\n"
+        "O conceito anterior ficava em cada especificação.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto)
+
+
+@pytest.mark.unit
+def test_subsection_after_pessoas_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo() + "### Ajustes\n\n- tarefa um concluída.\n"
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto)
+
+
+@pytest.mark.unit
+def test_hexadecimal_hash_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "A regra vive na Especificação do Produto do projeto (a3f9c2e).",
@@ -255,7 +279,7 @@ def test_hash_hexadecimal_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_mencao_a_modelo_falha(tmp_path: Path) -> None:
+def test_model_mention_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "- humano: decisões do ciclo.",
         "- humano: decisões do ciclo.\n- revisão feita pelo modelo glm.",
@@ -265,13 +289,33 @@ def test_mencao_a_modelo_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_registro_limpo_passa(tmp_path: Path) -> None:
+def test_model_name_in_uppercase_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "- humano: decisões do ciclo.",
+        "- humano: decisões do ciclo.\n- revisão feita pelo modelo GLM.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto)
+
+
+@pytest.mark.unit
+def test_model_name_as_part_of_word_passes(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "- humano: decisões do ciclo.",
+        "- Claudette: decisões do ciclo.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto) == []
+
+
+@pytest.mark.unit
+def test_clean_record_passes(tmp_path: Path) -> None:
     texto = _escrever_registro(tmp_path, _registro_limpo())
     assert _violacoes_registro(texto) == []
 
 
 @pytest.mark.unit
-def test_numero_longo_sem_letra_nao_e_hash(tmp_path: Path) -> None:
+def test_long_number_without_letter_is_not_hash(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "O catálogo passou de 2000000 itens.",
@@ -281,7 +325,7 @@ def test_numero_longo_sem_letra_nao_e_hash(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_palavra_sem_digito_nao_e_hash(tmp_path: Path) -> None:
+def test_word_without_digit_is_not_hash(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "A conferência do conceito ficou acabada no ciclo.",
@@ -291,7 +335,27 @@ def test_palavra_sem_digito_nao_e_hash(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_hash_em_maiusculas_falha(tmp_path: Path) -> None:
+def test_hash_glued_to_letter_passes(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "O identificador za9c1d2e3 é interno do produto.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto) == []
+
+
+@pytest.mark.unit
+def test_hash_of_six_characters_passes(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "A revisão curta do conceito (a3f9c2) ficou registrada.",
+    )
+    texto = _escrever_registro(tmp_path, texto)
+    assert _violacoes_registro(texto) == []
+
+
+@pytest.mark.unit
+def test_uppercase_hash_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "A regra vive na Especificação do Produto do projeto (A3F9C2E).",
@@ -301,7 +365,7 @@ def test_hash_em_maiusculas_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_hash_de_40_caracteres_falha(tmp_path: Path) -> None:
+def test_hash_of_40_characters_fails(tmp_path: Path) -> None:
     texto = _registro_limpo().replace(
         "A regra vive na Especificação do Produto do projeto.",
         "A regra vive na Especificação do Produto do projeto "
@@ -312,20 +376,33 @@ def test_hash_de_40_caracteres_falha(tmp_path: Path) -> None:
 
 
 @pytest.mark.unit
-def test_evidencia_sem_acento_falha(tmp_path: Path) -> None:
-    texto = _registro_limpo() + "## Evidencias\n\n- suíte completa verde.\n"
+def test_hash_of_64_characters_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo().replace(
+        "A regra vive na Especificação do Produto do projeto.",
+        "A regra vive na Especificação do Produto do projeto "
+        "(9d1c0a7f3b8e6d2c5a4f0b9e8d7c6a5f4b3a2d1e"
+        "9c8f7a6b5d4e3f2a1b0c9d8e).",
+    )
     texto = _escrever_registro(tmp_path, texto)
     assert _violacoes_registro(texto)
 
 
 @pytest.mark.unit
-def test_51_linhas_sem_newline_final_falha(tmp_path: Path) -> None:
+def test_evidence_without_accent_fails(tmp_path: Path) -> None:
+    texto = _registro_limpo() + "### Evidencias\n\n- suíte completa verde.\n"
+    texto = _escrever_registro(tmp_path, texto)
+    violacoes = _violacoes_registro(texto)
+    assert any("cabeçalho de evidência" in violacao for violacao in violacoes)
+
+
+@pytest.mark.unit
+def test_51_lines_without_trailing_newline_fails(tmp_path: Path) -> None:
     texto = _escrever_registro(tmp_path, _registro_estourado(51, False))
     assert _violacoes_registro(texto)
 
 
 @pytest.mark.unit
-def test_registros_vigentes_passam_no_guard(repo_root: Path) -> None:
+def test_valid_records_pass_the_guard(repo_root: Path) -> None:
     diretorio = repo_root / "docs" / "changes"
     vigentes = []
     for caminho in sorted(diretorio.glob("*.md")):
