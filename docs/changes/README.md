@@ -4,6 +4,9 @@
 Especificação do Produto (`docs/README.md`, elemento Registro de Alterações).
 Entradas em ordem cronológica decrescente.
 
+- [2026-12-23 — Registro de alterações com critérios objetivos](2026-12-23-registro-alteracoes-criterios-objetivos.md):
+  registro do ciclo com teto de 50 linhas, estrutura fixa de resumo e pessoas
+  humanas e conferência de tamanho e conteúdo antes de commitar.
 - [2026-12-16 — Validação de especificações com o humano](2026-12-16-validacao-especificacoes-agents-global.md):
   especificações produzidas ou alteradas passam por validação humana; esboço
   de diagrama na conversa, disciplina de escrita e threat model.
